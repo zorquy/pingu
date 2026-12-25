@@ -1,7 +1,7 @@
 From 759aca220a528a20931517a3a3980ec0d73120eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:29:38 +0000
-Subject: [PATCH 01/14] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20d?=
+Subject: [PATCH 01/15] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20d?=
  =?UTF-8?q?el=20m=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bl?=
  =?UTF-8?q?oqueo?=
 MIME-Version: 1.0
@@ -851,7 +851,7 @@ index d7fac2bf..7e066cd3 100644
 From 8abfed2f88cc69c016c543504fcf0cb31c8719bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:39:48 +0000
-Subject: [PATCH 02/14] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de?=
+Subject: [PATCH 02/15] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de?=
  =?UTF-8?q?=20=C3=A1lbum=20entera=20de=20una=20foto?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1432,7 +1432,7 @@ index a6e6c4ab..cb466b84 100644
 From 571dbb7ef53ab59b7973ebe90e8fbe4a6039e782 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:43:18 +0000
-Subject: [PATCH 03/14] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20?=
+Subject: [PATCH 03/15] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20?=
  =?UTF-8?q?te=20avisa,=20dos=20pasos=20y=20comparar=20colecciones?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1794,7 +1794,7 @@ index 00000000..ce86971b
 From b13ea7ada3c3b17d4d98af9448b15015b06ce987 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:46:16 +0000
-Subject: [PATCH 04/14] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una?=
+Subject: [PATCH 04/15] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una?=
  =?UTF-8?q?=20foto=20con=20PokeDoc=20y=20escanear=20desde=20los=20ajustes?=
  =?UTF-8?q?=20r=C3=A1pidos?=
 MIME-Version: 1.0
@@ -2183,7 +2183,7 @@ index 00000000..fbc8be32
 From 697d549d049c8e2ac0854bf7d65c33c6ea7d4d99 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:51:39 +0000
-Subject: [PATCH 05/14] 1686: en el iPhone: la ronda en la isla, widgets, Siri
+Subject: [PATCH 05/15] 1686: en el iPhone: la ronda en la isla, widgets, Siri
  y el buscador
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -3773,7 +3773,7 @@ index 7e066cd3..708c1405 100644
 From f160f52ea13317fc41349061a7e998e44eab087a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 10:23:06 +0000
-Subject: [PATCH 06/14] =?UTF-8?q?1687:=20la=20carta=20al=20lado,=20compara?=
+Subject: [PATCH 06/15] =?UTF-8?q?1687:=20la=20carta=20al=20lado,=20compara?=
  =?UTF-8?q?r=20colecciones,=20vender=20a=20dos=20lados=20y=20el=20m=C3=B3v?=
  =?UTF-8?q?il=20como=20esc=C3=A1ner=20del=20ordenador?=
 MIME-Version: 1.0
@@ -5056,7 +5056,7 @@ index d107861c..211f304b 100644
 From f2dd9708efa4c9f32a72c802be8f2aa3a92a1c87 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 10:35:14 +0000
-Subject: [PATCH 07/14] 1688: la app vuelve a arrancar
+Subject: [PATCH 07/15] 1688: la app vuelve a arrancar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -5261,7 +5261,7 @@ index 708c1405..ebec2674 100644
 From a9e9ef91ba2019aa4e151d60324b142b6126d027 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:05:33 +0000
-Subject: [PATCH 08/14] =?UTF-8?q?1689:=20banderas=20en=20el=20mostrador=20?=
+Subject: [PATCH 08/15] =?UTF-8?q?1689:=20banderas=20en=20el=20mostrador=20?=
  =?UTF-8?q?y=20tipos=20de=20energ=C3=ADa=20sin=20repetir?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -5462,7 +5462,7 @@ index 0a80dfa6..133b8984 100644
 From 265b8066350ee1a7a67bf3d698cdeafba9f8fdf6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 15:58:58 +0000
-Subject: [PATCH 09/14] 1690: tocar un aviso en la app lleva a lo que dice
+Subject: [PATCH 09/15] 1690: tocar un aviso en la app lleva a lo que dice
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -6044,7 +6044,7 @@ index ebec2674..098a8a6a 100644
 From 61a1e5174007ae32ff4a26b8bed7764d84013ace Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 20:20:54 +0000
-Subject: [PATCH 10/14] 1691: el estado de cada carta, en los cambios
+Subject: [PATCH 10/15] 1691: el estado de cada carta, en los cambios
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -6450,7 +6450,7 @@ index 133b8984..fe30c95e 100644
 From 5e0a29f9b49d1cc20d23299f63c6cc819bbc3b6b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:20:35 +0000
-Subject: [PATCH 11/14] =?UTF-8?q?1692:=20lo=20que=20vale=20tu=20colecci?=
+Subject: [PATCH 11/15] =?UTF-8?q?1692:=20lo=20que=20vale=20tu=20colecci?=
  =?UTF-8?q?=C3=B3n=20y=20el=20Pok=C3=A9mon=20del=20d=C3=ADa,=20en=20la=20a?=
  =?UTF-8?q?pp?=
 MIME-Version: 1.0
@@ -6794,7 +6794,7 @@ index 43c710bd..ef6e1464 100644
 From a5f935964833997e0ed773e263925d391028eea4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:59:34 +0000
-Subject: [PATCH 12/14] 1693: varias cartas en un pedido a una tienda
+Subject: [PATCH 12/15] 1693: varias cartas en un pedido a una tienda
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -10325,7 +10325,7 @@ index 00000000..9d040f39
 From 1986880e1404a6fd7660b28df1e949e29f50a6f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:04:50 +0000
-Subject: [PATCH 13/14] 1694: el pedido a una tienda, en las apps
+Subject: [PATCH 13/15] 1694: el pedido a una tienda, en las apps
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -10750,7 +10750,7 @@ index b4662235..846922e9 100644
 From 7259bb6674b8c80582caefb87599548d07c8e15a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:11:51 +0000
-Subject: [PATCH 14/14] 1695: la app: lo apuntado no se pierde y nunca dice
+Subject: [PATCH 14/15] 1695: la app: lo apuntado no se pierde y nunca dice
  algo que no es
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -11668,6 +11668,788 @@ index ef6e1464..cac5ccbf 100644
 +  `if (q.isError && !q.data) return <Fallo …>`: con datos, se enseñan. Y todo aviso de fallo pasa por `avisar(…, 'error')`,
 +  que lo dice en español (`base/red.js`). El botón de un aviso es `{ texto, hacer }`.
 +- **Antes de dar un APK, el barrido con el servidor caído** (`CAIDO=1`): ninguna pantalla en silueta ni diciendo cero.
+-- 
+2.43.0
+
+
+From a41dd2bf6af7e7a6e400fb00e2bb625877cdf115 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:15:35 +0000
+Subject: [PATCH 15/15] =?UTF-8?q?1696:=20la=20app=201.0:=20versi=C3=B3n=20?=
+ =?UTF-8?q?nueva,=20enlaces=20y=20remates?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ .well-known/assetlinks.json                   | 10 ++++++
+ BITACORA.md                                   | 18 ++++++++++
+ SCHEMA.md                                     | 21 ++++++++++++
+ admin/js/admin.js                             | 34 +++++++++++++++----
+ app-movil/app.json                            | 16 +++++++--
+ app-movil/modules/casa/ios/CasaModule.swift   |  4 +--
+ app-movil/src/App.js                          | 10 +++---
+ app-movil/src/base/fallos.js                  |  4 ++-
+ app-movil/src/base/ofrecer.js                 |  5 +++
+ app-movil/src/base/version-reglas.js          | 10 ++++++
+ app-movil/src/base/version.js                 |  6 ++--
+ app-movil/src/datos/mensajes.js               |  2 ++
+ app-movil/src/datos/torneo.js                 |  3 +-
+ app-movil/src/datos/tratos.js                 |  2 ++
+ app-movil/src/enlaces.js                      | 11 +++++-
+ app-movil/src/navegacion.js                   |  4 +--
+ app-movil/src/pantallas/Cambios.js            |  2 +-
+ app-movil/src/pantallas/Cuenta.js             |  2 +-
+ app-movil/src/pantallas/Mensajes.js           |  3 +-
+ app-movil/src/pantallas/PanelTu.js            |  2 +-
+ app-movil/src/pantallas/Persona.js            |  3 +-
+ app-movil/src/pantallas/Repeticion.js         |  3 +-
+ app-movil/src/pantallas/Torneo.js             |  2 +-
+ .../src/piezas/{Beta.js => Bienvenida.js}     | 22 ++++++------
+ app-movil/src/piezas/ComprarEnTienda.js       |  3 +-
+ app-movil/src/piezas/OfrecerAvisos.js         | 14 ++++----
+ app-movil/src/piezas/Pedido.js                |  3 +-
+ app-movil/src/piezas/VersionNueva.js          | 30 ++++++++++++++++
+ app-movil/src/piezas/base.js                  |  2 +-
+ app-version.json                              |  8 +++++
+ normas/interfaz.md                            |  6 ++++
+ 31 files changed, 214 insertions(+), 51 deletions(-)
+ create mode 100644 .well-known/assetlinks.json
+ create mode 100644 app-movil/src/base/ofrecer.js
+ create mode 100644 app-movil/src/base/version-reglas.js
+ rename app-movil/src/piezas/{Beta.js => Bienvenida.js} (71%)
+ create mode 100644 app-movil/src/piezas/VersionNueva.js
+ create mode 100644 app-version.json
+
+diff --git a/.well-known/assetlinks.json b/.well-known/assetlinks.json
+new file mode 100644
+index 00000000..38379033
+--- /dev/null
++++ b/.well-known/assetlinks.json
+@@ -0,0 +1,10 @@
++[
++  {
++    "relation": ["delegate_permission/common.handle_all_urls"],
++    "target": {
++      "namespace": "android_app",
++      "package_name": "es.pokedoc.app",
++      "sha256_cert_fingerprints": ["70:33:EE:AF:32:12:89:93:63:34:FD:5B:0D:77:A9:56:57:55:67:0C:0A:B8:E7:E4:B9:FF:8F:1C:DD:CE:9E:FB"]
++    }
++  }
++]
+diff --git a/BITACORA.md b/BITACORA.md
+index cb4d6e3e..6c48af5f 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-25 (933) — PINGU-Claude (1696 — La app 1.0: versión nueva, enlaces y remates)
++
++**La app pasa a 1.0** (Android e iPhone, con el próximo APK); en la web, solo Admin y dos ficheros que lee la app.
++- **Versión nueva**: `app-version.json` (en la web) dice la última y la mínima. La app avisa una vez con lo que trae; si la
++  que tienes ya no funciona, una pantalla que no deja seguir. Hoy no avisa: aún no hay enlace de tienda.
++- **Los enlaces de pokedoc.es abren la app** en Android (cartas, guías, noticias, foro, perfiles, torneos, eventos, cursos).
++  Necesita `/.well-known/assetlinks.json` en la web. En el iPhone falta la cuenta de Apple.
++- Fuera «Beta» y bienvenida nueva. Los avisos del móvil se ofrecen al apuntarte, escribir, proponer o pedir, no al abrir.
++- La isla del iPhone se quedaba en «0:00»: al acabar pone «Tiempo». Textos cortados a 320 px. «· undefined» al abrir un torneo.
++- **Dos cierres posibles** (Mensajes y Quiero) si la sesión llegaba con la pantalla ya abierta.
++- **Admin → Errores**: la app aparte de la web, con su versión y su móvil.
++
++**Ficheros:** `app-version.json`, `.well-known/assetlinks.json`, `admin/js/admin.js`; app-movil: `piezas/{VersionNueva,
++Bienvenida,OfrecerAvisos}.js`, `base/{version,version-reglas,ofrecer,fallos}.js`, `enlaces.js`, `App.js`, manifiesto y app.json.
++
++**Pendiente:** arreglar sin pasar por la tienda (Expo Update) necesita una cuenta de Expo de PINGU. Al publicar: la huella
++de la clave de Google Play en `assetlinks.json` y los enlaces en `app-version.json`.
++
+ ## 2026-12-25 (932) — PINGU-Claude (1695 — La app: lo apuntado no se pierde y nunca dice algo que no es)
+ 
+ **Solo en las apps** (Android e iPhone, con el próximo APK).
+diff --git a/SCHEMA.md b/SCHEMA.md
+index a2b02937..4eb643ff 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,27 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1696 — La app 1.0: versión nueva, enlaces y remates
++
++**Avisar de una versión.** `app-version.json`: `ultima` y `minima` son números de `PAQUETE` (base/version.js); `android` e
++`ios`, el enlace de cada tienda. `queHacer` (base/version-reglas.js) decide: por debajo de `minima`, obliga; por debajo de
++`ultima` y con enlace, avisa una vez. La app lo pide como mucho cada 6 horas. Subir `minima` echa a la gente de la app: solo
++cuando una versión vieja deje de funcionar con la base.
++
++**Los enlaces.** El filtro del manifiesto lleva solo las rutas con pantalla en `pantallaDe` (la prueba compara las tres
++listas). Con enlaces verificados, abrir una de pokedoc.es «en el navegador» volvía a la propia app: `fuera()` pide un
++navegador por su nombre. `assetlinks.json` lleva la huella de la clave con la que se firman los APK de prueba; Google Play
++firma con otra, y hay que añadirla (sin quitar esta) o los enlaces seguirán en el navegador.
++En `app.json` va `intentFilters` y en `android/` está ya aplicado a mano: se cambian los dos.
++
++**La isla.** `Text(timerInterval:)` no se repinta al llegar a cero. Con `staleDate` en el final, el sistema la vuelve a pintar
++y `Queda` pone «Tiempo».
++
++**Ganchos después de un `return`.** Mensajes y Quiero devolvían «entra» antes de llamar a otros ganchos: al llegar la sesión
++con la pantalla abierta, React cierra. Lo caza `test-tanda-1670.mjs`, que hay que correr en cada APK.
++
++**Pruebas:** `test-tanda-1696.mjs`; la 1670, al día.
++
+ ## Tanda 1695 — La app: lo apuntado no se pierde y nunca dice algo que no es
+ 
+ **Por enviar.** Las mutaciones en pausa iban en la caché de lo visto (`pd-datos`), que se tira en cada `PAQUETE` y con
+diff --git a/admin/js/admin.js b/admin/js/admin.js
+index 3306bb83..3ad7ae73 100644
+--- a/admin/js/admin.js
++++ b/admin/js/admin.js
+@@ -1176,25 +1176,43 @@ function descargarCsv(texto, nombre) {
+ 
+ async function loadClientErrors() {
+   const { data: grupos, error: sinGrupos } = await supabase.rpc('errores_agrupados', { p_estado: 'new' })
+-  if (!sinGrupos && Array.isArray(grupos)) return pintarErroresAgrupados(grupos)
++  if (!sinGrupos && Array.isArray(grupos)) {
++    // De dónde sale cada fallo de la app: su versión y el móvil (1696). Van en `user_agent`, que el grupo no trae.
++    const { data: deApp } = await supabase.from('client_errors').select('message, user_agent').eq('status', 'new').like('page_url', '/app/%').order('created_at', { ascending: false }).limit(500)
++    const moviles = new Map()
++    for (const e of deApp || []) (moviles.get(e.message) || moviles.set(e.message, new Set()).get(e.message)).add(movilDeError(e.user_agent))
++    return pintarErroresAgrupados(grupos, moviles)
++  }
+   return loadClientErrorsSueltos()
+ }
+ 
+-function pintarErroresAgrupados(grupos) {
++// «PokeDoc app 14 · motorola moto g22 android 12» → «v14 · motorola moto g22 android 12».
++const movilDeError = (ua) => String(ua || '').replace(/^PokeDoc app /, 'v') || '—'
++// Los de la app y los de la web se arreglan en sitios distintos: cada uno en su lista.
++let erroresDe = 'web'
++const esDeLaApp = (g) => (g.paginas || []).some((p) => String(p).startsWith('/app/'))
++
++function pintarErroresAgrupados(todos, moviles = new Map()) {
++  const deLaApp = todos.filter(esDeLaApp)
++  const grupos = erroresDe === 'app' ? deLaApp : todos.filter((g) => !esDeLaApp(g))
+   const total = grupos.reduce((n, g) => n + Number(g.veces || 0), 0)
+-  ponerContadorNav('errors', grupos.length)
++  ponerContadorNav('errors', todos.length)
+   const container = document.getElementById('errorsTable')
++  const cual = `<div class="admin-row-actions" role="group" aria-label="De dónde" style="margin-bottom: 12px;">${[['web', 'La web', todos.length - deLaApp.length], ['app', 'La app', deLaApp.length]].map(([id, t, n]) => `<button type="button" data-errores-de="${id}" aria-pressed="${id === erroresDe}"${id === erroresDe ? ' class="btn-primary"' : ''}>${t} · ${n}</button>`).join('')}</div>`
++  const enganchar = () => container.querySelectorAll('[data-errores-de]').forEach((b) => b.addEventListener('click', () => { erroresDe = b.dataset.erroresDe; pintarErroresAgrupados(todos, moviles) }))
+   if (!grupos.length) {
+-    container.innerHTML = `<p class="empty-state">No hay errores nuevos.</p>`
++    container.innerHTML = `${cual}<p class="empty-state">No hay errores nuevos.</p>`
++    enganchar()
+     return
+   }
+-  container.innerHTML = `
++  const app = erroresDe === 'app'
++  container.innerHTML = `${cual}
+     <div class="admin-row-actions" style="margin-bottom: 12px; align-items: center;">
+       <span class="admin-note" style="margin: 0;">${grupos.length} errores distintos · ${total.toLocaleString('es-ES')} veces en total</span>
+       <button type="button" data-errores-csv>Exportar CSV</button>
+     </div>
+     <table class="admin-table">
+-      <thead><tr><th>Mensaje</th><th>Veces</th><th>Personas</th><th>Páginas</th><th>Último</th><th></th></tr></thead>
++      <thead><tr><th>Mensaje</th><th>Veces</th><th>Personas</th><th>${app ? 'Pantalla' : 'Páginas'}</th>${app ? '<th>Versión y móvil</th>' : ''}<th>Último</th><th></th></tr></thead>
+       <tbody>
+         ${grupos
+           .map((g, i) => `
+@@ -1202,13 +1220,15 @@ function pintarErroresAgrupados(grupos) {
+             <td title="${escapeHtml(g.traza || '')}">${escapeHtml(g.mensaje)}</td>
+             <td>${Number(g.veces).toLocaleString('es-ES')}</td>
+             <td>${Number(g.personas).toLocaleString('es-ES')}</td>
+-            <td>${escapeHtml((g.paginas || []).slice(0, 3).join(', '))}${(g.paginas || []).length > 3 ? '…' : ''}</td>
++            <td>${escapeHtml((g.paginas || []).slice(0, 3).map((p) => (app ? String(p).replace(/^\/app\//, '') : p)).join(', '))}${(g.paginas || []).length > 3 ? '…' : ''}</td>
++            ${app ? `<td>${escapeHtml([...(moviles.get(g.mensaje) || [])].slice(0, 3).join(', ') || '—')}</td>` : ''}
+             <td>${new Date(g.ultimo).toLocaleString('es-ES')}</td>
+             <td class="admin-row-actions"><button data-errores-descartar="${i}">Descartar ${Number(g.veces) === 1 ? '' : `las ${Number(g.veces).toLocaleString('es-ES')}`}</button></td>
+           </tr>`)
+           .join('')}
+       </tbody>
+     </table>`
++  enganchar()
+   container.querySelector('[data-errores-csv]')?.addEventListener('click', () => {
+     descargarCsv(csvDeErrores(grupos), `errores-pokedoc-${new Date().toISOString().slice(0, 10)}.csv`)
+   })
+diff --git a/app-movil/app.json b/app-movil/app.json
+index d836ee3b..c3737082 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -3,7 +3,7 @@
+     "name": "PokeDoc",
+     "slug": "pokedoc",
+     "scheme": "es.pokedoc.app",
+-    "version": "1.3.2",
++    "version": "1.0.0",
+     "orientation": "portrait",
+     "userInterfaceStyle": "automatic",
+     "icon": "./recursos/icono.png",
+@@ -17,7 +17,19 @@
+       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
+       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
+       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 115, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
++    "android": { "package": "es.pokedoc.app", "versionCode": 116, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
++      "intentFilters": [{ "action": "VIEW", "autoVerify": true, "category": ["DEFAULT", "BROWSABLE"], "data": [
++        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/carta/" },
++        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/guia/" },
++        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/noticias/" },
++        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/tema/" },
++        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/foro/" },
++        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/usuario/" },
++        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/torneo/" },
++        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/eventos/" },
++        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/curso/" },
++        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/rep/" }
++      ] }],
+       "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.WRITE_SETTINGS", "android.permission.ACTIVITY_RECOGNITION"] },
+     "plugins": [
+       "expo-font", "expo-apple-authentication", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications", "expo-background-task",
+diff --git a/app-movil/modules/casa/ios/CasaModule.swift b/app-movil/modules/casa/ios/CasaModule.swift
+index 4fbb96cb..bbe742cb 100644
+--- a/app-movil/modules/casa/ios/CasaModule.swift
++++ b/app-movil/modules/casa/ios/CasaModule.swift
+@@ -25,8 +25,8 @@ public class CasaModule: Module {
+       guard #available(iOS 16.2, *), ActivityAuthorizationInfo().areActivitiesEnabled, let d = (j.data(using: .utf8)).flatMap({ try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }) else { return false }
+       let slug = d["slug"] as? String ?? "", hasta = (d["hasta"] as? Double).map { Date(timeIntervalSince1970: $0 / 1000) }
+       let e = RondaAttributes.ContentState(titulo: d["titulo"] as? String ?? "", mesa: d["mesa"] as? Int ?? 0, rival: d["rival"] as? String ?? "", ronda: d["ronda"] as? String ?? "", hasta: hasta)
+-      // Pasada media hora del final sin saber nada, el sistema la enseña apagada.
+-      let c = ActivityContent(state: e, staleDate: hasta?.addingTimeInterval(1800))
++      // Al acabar el tiempo caduca: así el sistema la vuelve a pintar y pone «Tiempo» (si no, se quedaba en 0:00).
++      let c = ActivityContent(state: e, staleDate: hasta?.addingTimeInterval(1))
+       for a in Activity<RondaAttributes>.activities where a.attributes.slug != slug { await a.end(nil, dismissalPolicy: .immediate) }
+       if let a = Activity<RondaAttributes>.activities.first { if a.content.state != e { await a.update(c) }; return true }
+       return (try? Activity.request(attributes: RondaAttributes(torneo: d["torneo"] as? String ?? "", slug: slug), content: c)) != nil
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 6d536550..cd87a63f 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -21,11 +21,12 @@ import { estoyEn, vigilarFallos } from './base/fallos'
+ import { LETRA, Tema, usarTema } from './base/tema'
+ import { Preferencias } from './base/preferencias'
+ import { Sesion, usarSesion } from './base/sesion'
+-import { abrirEnlace, destino, pantallaDe, modoTienda } from './enlaces'
++import { abrirEnlace, destino, fuera, pantallaDe, modoTienda } from './enlaces'
+ import { Barra } from './navegacion'
+ import { Avisador } from './piezas/Avisador'
+ import { Escena } from './piezas/Escena'
+-import { HolaBeta } from './piezas/Beta'
++import { Bienvenida } from './piezas/Bienvenida'
++import { VersionNueva } from './piezas/VersionNueva'
+ import { Arranque } from './piezas/Arranque'
+ import { Guarda } from './piezas/Guarda'
+ import { SinCobertura } from './piezas/SinCobertura'
+@@ -192,7 +193,7 @@ function Todo() {
+   // Un enlace de pokedoc.es abre su pantalla, esté la app abierta o cerrada.
+   useEffect(() => {
+     if (!listo) return
+-    const ir = (u) => { const p = u && !/:\/\/auth/.test(u) && pantallaDe(u.replace(/^es\.pokedoc\.app:\/\//, '/'), tienda); if (p && nav.isReady()) nav.navigate(...destino(p)) }
++    const ir = (u) => { const p = u && !/:\/\/auth/.test(u) && pantallaDe(u.replace(/^es\.pokedoc\.app:\/\//, '/'), tienda); if (p && nav.isReady()) nav.navigate(...destino(p)); else if (!p && /^https:/.test(u || '')) fuera(u) }
+     const r = setTimeout(() => Linking.getInitialURL().then(ir, () => {}), 60)
+     const s = Linking.addEventListener('url', (e) => ir(e.url))
+     return () => { clearTimeout(r); s.remove() }
+@@ -219,7 +220,8 @@ function Todo() {
+       <OfrecerAvisos />
+       <LoCompartido nav={nav} ir={irAvisado} />
+       <PideCodigo />
+-      {!tienda && <HolaBeta />}
++      {!tienda && <Bienvenida />}
++      <VersionNueva />
+       <Escena />
+       <Avisador />
+       <Arranque />
+diff --git a/app-movil/src/base/fallos.js b/app-movil/src/base/fallos.js
+index 6fe5e83c..6a79144e 100644
+--- a/app-movil/src/base/fallos.js
++++ b/app-movil/src/base/fallos.js
+@@ -4,6 +4,8 @@ import { supabase } from './supabase'
+ import { avisar } from './avisar'
+ import { PAQUETE } from './version'
+ 
++// «motorola moto g22 android 12»: para arreglar un fallo hay que saber en qué móvil pasa.
++export const movil = () => { const c = Platform.constants || {}; return [c.Brand || c.Manufacturer, c.Model || c.interfaceIdiom, `${Platform.OS} ${c.Release || Platform.Version}`].filter(Boolean).join(' ') }
+ const vistos = new Set()
+ // La pantalla en la que se está y la de antes: la pone App.js al moverse.
+ export const donde = { pantalla: 'Inicio', antes: '' }
+@@ -14,7 +16,7 @@ export async function apuntarFallo(e, donde = '') {
+   vistos.add(m)
+   try {
+     const { data } = await supabase.auth.getSession()
+-    await supabase.from('client_errors').insert({ user_id: data?.session?.user?.id || null, message: m, stack: String(e?.stack || '').slice(0, 2000), page_url: `/app/${donde}`, user_agent: `PokeDoc app ${PAQUETE} · ${Platform.OS} ${Platform.Version}` })
++    await supabase.from('client_errors').insert({ user_id: data?.session?.user?.id || null, message: m, stack: String(e?.stack || '').slice(0, 2000), page_url: `/app/${donde}`, user_agent: `PokeDoc app ${PAQUETE} · ${movil()}` })
+   } catch {}
+ }
+ // Lo que falla al tocar algo (no al pintar) cerraba la app entera: se apunta y se sigue.
+diff --git a/app-movil/src/base/ofrecer.js b/app-movil/src/base/ofrecer.js
+new file mode 100644
+index 00000000..561fdb04
+--- /dev/null
++++ b/app-movil/src/base/ofrecer.js
+@@ -0,0 +1,5 @@
++// Pedir los avisos cuando se entiende para qué (1696): te acabas de apuntar a un torneo, de escribir a alguien, de pedir
++// algo. Al abrir la app por primera vez no, que tapaba lo que habías venido a ver. Lo escucha <OfrecerAvisos/>.
++let oye = null
++export const alOfrecer = (f) => { oye = f; return () => { oye = null } }
++export const ofrecerAvisos = (por) => oye?.(por)
+diff --git a/app-movil/src/base/version-reglas.js b/app-movil/src/base/version-reglas.js
+new file mode 100644
+index 00000000..b911b43a
+--- /dev/null
++++ b/app-movil/src/base/version-reglas.js
+@@ -0,0 +1,10 @@
++// ¿HAY UNA VERSIÓN NUEVA? (1696) Lo dice `app-version.json` de la web, que se cambia al publicar una: `ultima` y `minima`
++// son números de PAQUETE, y `android`/`ios`, su enlace en la tienda. Sin enlace no se avisa: no habría adónde ir.
++// 'obliga' solo si la que tienes ya no funciona (`minima`); 'avisa', una vez por versión.
++export function queHacer(info, paquete, sistema, vista = null) {
++  if (!info || typeof info !== 'object') return null
++  const n = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0)
++  if (paquete < n(info.minima)) return 'obliga'
++  if (paquete < n(info.ultima) && info[sistema] && String(vista) !== String(info.ultima)) return 'avisa'
++  return null
++}
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index 54c6025c..3a7f2624 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,5 +1,5 @@
+-// El número de esta app de prueba. Sube con CADA APK: además de salir en Ajustes, es lo que tira
++// El número de esta app (y `ultima` de app-version.json, en la web, al publicarla). Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 13
+-export const VERSION = 'Beta 1.3.2'
++export const PAQUETE = 14
++export const VERSION = '1.0'
+diff --git a/app-movil/src/datos/mensajes.js b/app-movil/src/datos/mensajes.js
+index f190d636..62949e0e 100644
+--- a/app-movil/src/datos/mensajes.js
++++ b/app-movil/src/datos/mensajes.js
+@@ -2,6 +2,7 @@
+ // cierre la app (base/pendientes.js). Van en fila, para que lleguen en orden.
+ import { cliente } from '../base/datos'
+ import { avisar } from '../base/avisar'
++import { ofrecerAvisos } from '../base/ofrecer'
+ import { sendMessage } from '../../../js/messages.js'
+ 
+ export const ENVIAR = ['mensaje', 'enviar']
+@@ -9,5 +10,6 @@ cliente.setMutationDefaults(ENVIAR, {
+   scope: { id: 'mensaje' }, networkMode: 'online',
+   mutationFn: ({ conv, texto, _yo }) => sendMessage(conv, _yo, texto),
+   onError: (_, v) => avisar(`Un mensaje no se ha enviado: «${v.texto.slice(0, 40)}»`, 'error'),
++  onSuccess: () => ofrecerAvisos('mensaje'),
+   onSettled: (_, __, v) => { cliente.invalidateQueries({ queryKey: ['hilo', v.conv] }); cliente.invalidateQueries({ queryKey: ['conversaciones'] }) },
+ })
+diff --git a/app-movil/src/datos/torneo.js b/app-movil/src/datos/torneo.js
+index f9c39af0..2ae8a644 100644
+--- a/app-movil/src/datos/torneo.js
++++ b/app-movil/src/datos/torneo.js
+@@ -1,5 +1,6 @@
+ // Un torneo al momento: se trae entero de una vez, escucha su canal y cada botón es una función de
+ // la base. Lo del organizador son las mismas escrituras que hace la web (js/torneos/ronda.js).
++import { ofrecerAvisos } from '../base/ofrecer'
+ import { useEffect, useMemo } from 'react'
+ import { useQuery } from '@tanstack/react-query'
+ import { cliente, lanzar } from '../base/datos'
+@@ -51,7 +52,7 @@ const rpc = async (f, a) => { const { data, error } = await supabase.rpc(f, a);
+ const releer = (slug) => cliente.invalidateQueries({ queryKey: ['torneo', slug] })
+ export const accion = async (slug, f) => { try { return await f() } finally { await releer(slug) } }
+ // ── De quien juega ──
+-export const inscribirse = (T, tcg, cola) => accion(T.slug, () => rpc('torneos_inscribirse', { p_torneo: T.id, p_tcg_live: tcg, p_cola: cola, p_codigo: null }))
++export const inscribirse = (T, tcg, cola) => accion(T.slug, () => rpc('torneos_inscribirse', { p_torneo: T.id, p_tcg_live: tcg, p_cola: cola, p_codigo: null }).then((r) => { ofrecerAvisos('torneo'); return r }))
+ export const darmeDeBaja = (T, i, ronda) => accion(T.slug, () => rpc('torneos_dar_de_baja', { p_inscripcion: i.id }))
+ export const estoy = (T, m) => accion(T.slug, () => rpc('torneos_checkin', { p_partida: m.id }))
+ export const reportar = (T, m, r, juego) => accion(T.slug, () => rpc('torneos_reportar', { p_partida: m.id, p_resultado: r, p_juego: juego }))
+diff --git a/app-movil/src/datos/tratos.js b/app-movil/src/datos/tratos.js
+index 6ff864aa..c23e5a70 100644
+--- a/app-movil/src/datos/tratos.js
++++ b/app-movil/src/datos/tratos.js
+@@ -1,5 +1,6 @@
+ // Los cambios: traer tus tratos, proponer y dar cada paso. Las reglas son las de la web
+ // (js/cambio-propuesta-puro.js) y cada paso es una función de la base: la app no decide nada.
++import { ofrecerAvisos } from '../base/ofrecer'
+ import { useQuery } from '@tanstack/react-query'
+ import { cliente, lanzar } from '../base/datos'
+ import { supabase } from '../base/supabase'
+@@ -39,6 +40,7 @@ export async function proponer({ para, items, dinero, envio, nota, anterior, dir
+   if (!e.error && envio === 'correo' && dir && items.some((x) => !x.mia)) await ponerEnTrato(id, dir)
+   if (cobro && Number(dinero.cantidad) > 0 && !dinero.pagaYo) await ponerCobroEnTrato(id, cobro)
+   await releerTratos()
++  ofrecerAvisos('trato')
+   return id
+ }
+ // Cada botón del trato, con la función de la base que le toca.
+diff --git a/app-movil/src/enlaces.js b/app-movil/src/enlaces.js
+index 067dce42..6d3a79a0 100644
+--- a/app-movil/src/enlaces.js
++++ b/app-movil/src/enlaces.js
+@@ -1,9 +1,18 @@
+ // Un enlace de PokeDoc abre su pantalla; lo de fuera, el navegador del móvil.
++import { Platform } from 'react-native'
+ import * as WebBrowser from 'expo-web-browser'
+ import { WEB } from './base/arranque'
+ import { RETOS } from '../../js/retos-xp.js'
+ import { retaDeLaDireccion } from '../../js/reta-puro.js'
+ 
++// Al navegador, por su nombre: la app abre los enlaces de pokedoc.es (1696), y sin decir cuál el sistema se los devolvía a
++// ella misma y no pasaba nada.
++let navegador
++export async function fuera(url) {
++  if (Platform.OS === 'android' && navegador === undefined) navegador = await WebBrowser.getCustomTabsSupportingBrowsersAsync().then((r) => r.preferredBrowserPackage || r.defaultBrowserPackage || r.servicePackages?.[0] || null, () => null)
++  return WebBrowser.openBrowserAsync(url, navegador ? { browserPackage: navegador } : {}).catch(() => {})
++}
++
+ // Lo dice la sesión: así no hay que llevarlo a cada enlace.
+ let esTienda = false, miUsuario = null
+ export const modoTienda = (v, usuario = null) => { esTienda = v; miUsuario = usuario }
+@@ -87,5 +96,5 @@ export function pantallaDeAviso({ type = '', link, title, body }, tienda = esTie
+ export function abrirEnlace(nav, url) {
+   const p = pantallaDe(url)
+   if (p) return nav.navigate(...destino(p))
+-  return WebBrowser.openBrowserAsync(new URL(url, WEB).href).catch(() => {})
++  return fuera(new URL(url, WEB).href)
+ }
+diff --git a/app-movil/src/navegacion.js b/app-movil/src/navegacion.js
+index d2f038c6..0f56b764 100644
+--- a/app-movil/src/navegacion.js
++++ b/app-movil/src/navegacion.js
+@@ -115,11 +115,11 @@ export const BotonDeCabecera = ({ icono, nombre, onPress, punto, n }) => (
+   </Toque>
+ )
+ function Cabecera({ titulo, botones: Botones }) {
+-  const nav = useNavigation()
++  const nav = useNavigation(); const { width: ancho } = useWindowDimensions()
+   const { perfil, sesion } = usarSesion(); const { mensajes, avisos } = usarNoLeidos(); const [tu, setTu] = useState(false)
+   return (
+     <View style={{ flexDirection: 'row', alignItems: 'center', height: 58, paddingLeft: M, paddingRight: 12 }}>
+-      <Texto tipo="grande" numberOfLines={1} accessibilityRole="header" estilo={{ flex: 1, fontSize: 26 }}>{typeof titulo === 'function' ? titulo({ perfil, sesion }) : titulo}</Texto>
++      <Texto tipo="grande" numberOfLines={1} accessibilityRole="header" estilo={{ flex: 1, fontSize: ancho < 350 ? 21 : 26 }}>{typeof titulo === 'function' ? titulo({ perfil, sesion }) : titulo}</Texto>
+       {Botones && <Botones />}
+       <BotonDeCabecera icono="search" nombre="Buscar" onPress={() => nav.navigate('Buscar')} />
+       {sesion && <BotonDeCabecera icono="mail" nombre="Mensajes" n={mensajes} onPress={() => nav.navigate('Mensajes')} />}
+diff --git a/app-movil/src/pantallas/Cambios.js b/app-movil/src/pantallas/Cambios.js
+index e8d9a6a2..c663f44d 100644
+--- a/app-movil/src/pantallas/Cambios.js
++++ b/app-movil/src/pantallas/Cambios.js
+@@ -90,8 +90,8 @@ function Mias({ L, vacio, extra, filtro }) {
+ function Quiero({ deseos }) {
+   const yo = usarYo(); const q = useQuery({ queryKey: ['quien-tiene', yo], enabled: Boolean(yo), queryFn: () => quienTiene() })
+   const da = useMemo(() => { const m = new Map(); for (const f of q.data || []) { if (!m.has(f.card_id)) m.set(f.card_id, []); m.get(f.card_id).push(f) } return m }, [q.data])
+-  if (!yo) return <SinCuenta icono="heart" titulo="Lo que buscas" texto="Entra y apunta las cartas que quieres: te diremos quién las da." />
+   const listas = usarListas().data || []
++  if (!yo) return <SinCuenta icono="heart" titulo="Lo que buscas" texto="Entra y apunta las cartas que quieres: te diremos quién las da." />
+   return <Mias L={deseos || []} extra={(l) => { const g = da.get(l.card_id); return g ? { gente: g, personas: g.length } : null }} filtro={{ titulo: 'Cuáles', opciones: [{ id: '', texto: 'Todas', icono: 'layoutGrid' }, { id: 'da', texto: 'Alguien la da', icono: 'users' }, ...listas.map((l) => ({ id: l.id, texto: l.nombre, icono: 'folder' }))], vale: (x, cual) => (cual === 'da' ? Boolean(x.gente) : listas.find((l) => l.id === cual)?.dentro.includes(`${x.carta.id}|${x.carta.market || 'WEST'}`)) }} vacio={<Vacio icono="heart" titulo="Aún no buscas ninguna" texto="En una carta, toca «Quiero» y saldrá aquí." />} />
+ }
+ function Doy({ doy }) {
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index 60a018be..2897a7f9 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -17,7 +17,7 @@ import { avisar } from '../base/avisar'
+ import { usarPreferencias } from '../base/preferencias'
+ import { WEB } from '../base/arranque'
+ import { PAQUETE, VERSION } from '../base/version'
+-import { ContarFallo } from '../piezas/Beta'
++import { ContarFallo } from '../piezas/Bienvenida'
+ import { BorrarCuenta, BotonApple, GenteBloqueada } from '../piezas/TuCuenta'
+ import { usarBloqueados } from '../datos/bloqueos'
+ import { abrirAviso } from '../datos/abrir-aviso'
+diff --git a/app-movil/src/pantallas/Mensajes.js b/app-movil/src/pantallas/Mensajes.js
+index c46c1acc..79466752 100644
+--- a/app-movil/src/pantallas/Mensajes.js
++++ b/app-movil/src/pantallas/Mensajes.js
+@@ -47,8 +47,9 @@ export default function Mensajes({ navigation }) {
+ export function ListaDeMensajes({ navigation, lista, abajo = 60, acento }) {
+   const yo = usarYo(); const t = usarTema(); const a = usarAcento(acento)
+   const q = useQuery({ queryKey: ['conversaciones', yo], enabled: Boolean(yo), queryFn: () => listConversations(yo) })
++  const qc = useQueryClient(); const [guardadas, setGuardadas] = useState(false); const [de, setDe] = useState(null)
+   if (!yo) return <SinCuenta icono="mail" titulo="Tus mensajes" texto="Entra para hablar con la gente de PokeDoc." />
+-  const qc = useQueryClient(); const [guardadas, setGuardadas] = useState(false); const [de, setDe] = useState(null); const todas = ordenarConversaciones((q.data || []).filter((c) => c.otherProfile)); const archivadas = todas.filter((c) => c.archivadaAt)
++  const todas = ordenarConversaciones((q.data || []).filter((c) => c.otherProfile)); const archivadas = todas.filter((c) => c.archivadaAt)
+   const L = guardadas && archivadas.length ? archivadas : todas.filter((c) => !c.archivadaAt)
+   const poner = async (que, si) => { const c = de; setDe(null); vibrar('golpe'); qc.setQueryData(['conversaciones', yo], (X) => (X || []).map((x) => (x.conversationId !== c.conversationId ? x : que === 'fijar' ? { ...x, fijadaAt: si ? new Date().toISOString() : null, archivadaAt: si ? null : x.archivadaAt } : { ...x, archivadaAt: si ? new Date().toISOString() : null, fijadaAt: si ? null : x.fijadaAt }))); try { await ponerEnConversacion(c.conversationId, yo, que, si) } catch { avisar('No se ha podido guardar', 'error') } qc.invalidateQueries({ queryKey: ['conversaciones'] }) }
+   return <View style={{ flex: 1 }}><FlashList {...lista} data={L} ListHeaderComponent={archivadas.length ? <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M, paddingBottom: 6 }}><Ficha texto="Todos" puesta={!guardadas} onPress={() => setGuardadas(false)} /><Ficha texto="Archivados" n={archivadas.length} puesta={guardadas} onPress={() => setGuardadas(true)} /></View> : null} keyExtractor={(c) => c.conversationId} contentContainerStyle={{ paddingBottom: abajo }} refreshControl={<Tirar onRefresh={q.refetch} />} ListEmptyComponent={q.isPending ? <Siluetas n={7} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="mail" titulo="Aún no hay mensajes" texto="Abre la ficha de alguien y toca «Escribir»." />} renderItem={({ item: c }) => <Fila izquierda={<Avatar perfil={c.otherProfile} tamano={52} />} titulo={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDe(c.otherProfile)}</Texto>{c.fijadaAt && <Icono nombre="fijar" tamano={14} color="ambar" />}</View>} onLongPress={() => { vibrar('golpe'); setDe(c) }} debajo={<Texto tipo="chico" color={c.unread ? 'texto' : 'medio'} numberOfLines={1} estilo={c.unread && { fontFamily: LETRA.fuerte }}>{resumen(c.lastMessage, yo)}</Texto>} derecha={<View style={{ alignItems: 'flex-end', gap: 5 }}><Texto tipo="nota" color={c.unread ? a.color : 'medio'}>{c.lastMessage && corto(c.lastMessage.created_at)}</Texto>{c.unread && <View style={{ minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Texto tipo="nota" color={a.tinta} estilo={{ fontFamily: LETRA.negrita }}>{c.noLeidos}</Texto></View>}</View>} onPress={() => navigation.navigate('Conversacion', { id: c.conversationId, persona: c.otherProfile })} />} />
+diff --git a/app-movil/src/pantallas/PanelTu.js b/app-movil/src/pantallas/PanelTu.js
+index 8d1bb012..d0e37a67 100644
+--- a/app-movil/src/pantallas/PanelTu.js
++++ b/app-movil/src/pantallas/PanelTu.js
+@@ -18,7 +18,7 @@ import { Icono } from '../piezas/Icono'
+ import { Texto } from '../piezas/Texto'
+ import { Capa } from '../piezas/Capa'
+ import { Toque, vibrar } from '../piezas/Toque'
+-import { ContarFallo } from '../piezas/Beta'
++import { ContarFallo } from '../piezas/Bienvenida'
+ import { estaViva } from '../../../js/cambio-propuesta-puro.js'
+ import { NIVELES, milesXp, nivelDeXp } from '../../../js/niveles.js'
+ 
+diff --git a/app-movil/src/pantallas/Persona.js b/app-movil/src/pantallas/Persona.js
+index d85582d7..57a0dccf 100644
+--- a/app-movil/src/pantallas/Persona.js
++++ b/app-movil/src/pantallas/Persona.js
+@@ -42,6 +42,7 @@ import { findOrCreateConversation } from '../../../js/messages.js'
+ 
+ const REDES = [['red_instagram', 'instagram', (u) => `https://instagram.com/${u}`], ['red_youtube', 'youtube', (u) => `https://youtube.com/@${u}`], ['red_tiktok', 'tiktok', (u) => `https://tiktok.com/@${u}`], ['red_x', 'xLogo', (u) => `https://x.com/${u}`]]
+ export default function Persona({ route, navigation }) {
++  const { width } = useWindowDimensions()
+   const { username, perfil: previo } = route.params
+   const t = usarTema(); const s = useSafeAreaInsets(); const yo = usarYo(); const qc = useQueryClient(); const a = usarAcento('Comunidad')
+   const [ver, setVer] = useState('cambios'); const [pegada, setPegada] = useState(false); const tope = useRef(1e6)
+@@ -62,7 +63,7 @@ export default function Persona({ route, navigation }) {
+     <View onLayout={(e) => { tope.current = e.nativeEvent.layout.height }} style={{ paddingBottom: 10 }}>
+       <CabezaDePersona p={p} arriba={s.top} />
+       {redes.length > 0 && <View style={{ flexDirection: 'row', paddingHorizontal: M - 10 }}>{redes.map(([k, i, u]) => <Toque key={k} accessibilityLabel={i} onPress={() => Linking.openURL(/^https/.test(p[k]) ? p[k] : u(p[k].replace(/^@/, '')))} estilo={{ width: 46, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={i} tamano={23} color="medio" /></Toque>)}</View>}
+-      {id !== yo && bloqueados?.includes(id) ? <AvisoDeBloqueo persona={p} estilo={{ marginTop: 8, marginHorizontal: M }} /> : id !== yo && <View style={{ flexDirection: 'row', gap: 10, paddingTop: 8, paddingHorizontal: M }}><Boton texto="Proponer cambio" icono="arrowLeftRight" onPress={() => navigation.navigate(...(yo ? ['Proponer', { otro: p }] : ['Entrar']))} estilo={{ flex: 1, paddingHorizontal: 12 }} /><Boton suave icono="messageSquare" onPress={escribir} estilo={{ width: 54, paddingHorizontal: 0 }} /><Boton suave texto={sigo.data ? 'Siguiendo' : 'Seguir'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ paddingHorizontal: 18 }} /></View>}
++      {id !== yo && bloqueados?.includes(id) ? <AvisoDeBloqueo persona={p} estilo={{ marginTop: 8, marginHorizontal: M }} /> : id !== yo && <View style={{ flexDirection: 'row', gap: 10, paddingTop: 8, paddingHorizontal: M }}><Boton texto={width < 350 ? 'Proponer' : 'Proponer cambio'} icono="arrowLeftRight" onPress={() => navigation.navigate(...(yo ? ['Proponer', { otro: p }] : ['Entrar']))} estilo={{ flex: 1, paddingHorizontal: 12 }} /><Boton suave icono="messageSquare" onPress={escribir} estilo={{ width: 54, paddingHorizontal: 0 }} /><Boton suave texto={sigo.data ? 'Siguiendo' : 'Seguir'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ paddingHorizontal: 18 }} /></View>}
+     </View>
+     <View>{pestanias}</View>
+     {!q.data ? <Siluetas n={3} alto={140} /> : ver === 'cambios' ? <DeColeccion id={id} d={q.data} nombre={nombreDe(p)} /> : ver === 'juega' ? <DeJugar id={id} p={p} /> : <Escribe id={id} que={ver} p={p} />}
+diff --git a/app-movil/src/pantallas/Repeticion.js b/app-movil/src/pantallas/Repeticion.js
+index a8f8a4dd..f743c4c6 100644
+--- a/app-movil/src/pantallas/Repeticion.js
++++ b/app-movil/src/pantallas/Repeticion.js
+@@ -30,12 +30,13 @@ import { Image } from 'expo-image'
+ const nombresDe = (l) => { const V = new Map(); const pon = (n) => { if (n && n !== '?' && !V.has(plano(n))) V.set(plano(n), n) }; for (const e of l.eventos) { for (const c of ['carta', 'a', 'de', 'pokemon', 'objetivo', 'sube', 'baja']) pon(e[c]); for (const c of e.cartas || []) pon(c) } return [...V.values()] }
+ 
+ export function Repeticiones({ navigation }) {
++  const { width: ancho } = useWindowDimensions()
+   const yo = usarYo(); const t = usarTema(); const qc = useQueryClient(); const [pega, setPega] = useState(false)
+   const q = useQuery({ queryKey: ['repeticiones', yo], enabled: Boolean(yo), queryFn: () => misRepeticiones(yo) })
+   useLayoutEffect(() => navigation.setOptions({ title: 'Tus repeticiones' }), [])
+   const quitar = (x) => Alert.alert('¿Borrar esta repetición?', x.titulo || '', [{ text: 'No', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { try { await borrar(x.id); qc.invalidateQueries({ queryKey: ['repeticiones', yo] }) } catch (e) { avisar(e.message, 'error') } } }])
+   return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ paddingBottom: 60, gap: 10, paddingHorizontal: M }} refreshControl={<Tirar onRefresh={q.refetch} />}>
+-    <View style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}><Boton texto="Pegar una partida" icono="copy" onPress={() => setPega(true)} estilo={{ flex: 1 }} /><Boton suave texto="Ver un ejemplo" onPress={() => navigation.navigate('Repeticion', { registro: EJEMPLO, titulo: 'De ejemplo' })} /></View>
++    <View style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}><Boton texto={ancho < 350 ? 'Pegar' : 'Pegar una partida'} icono="copy" onPress={() => setPega(true)} estilo={{ flex: 1 }} /><Boton suave texto="Ver un ejemplo" onPress={() => navigation.navigate('Repeticion', { registro: EJEMPLO, titulo: 'De ejemplo' })} /></View>
+     {!yo ? <SinCuenta icono="play" titulo="Guarda tus partidas" texto="Sin cuenta también puedes pegar una y verla." /> : q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={5} alto={76} /> : !q.data.length ? <Vacio icono="play" titulo="Aún no hay ninguna" texto="En TCG Live, al acabar: «Exportar registro». Luego pégalo aquí." /> : q.data.map((x) => <Toque key={x.id} hunde={0.985} onPress={() => navigation.navigate('Repeticion', { id: x.id, titulo: x.titulo })} onLongPress={() => quitar(x)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 22, backgroundColor: t.caja }}><View style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: '#9d7bf533' }}><Icono nombre="play" tamano={24} color="#9d7bf5" /></View><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte" numberOfLines={1}>{x.titulo || `${x.jugador_a} contra ${x.jugador_b}`}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{[x.ganador && `Gana ${x.ganador}`, x.turnos && `${x.turnos} turnos`, new Date(x.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ')}</Texto></View><Icono nombre="chevronRight" tamano={18} color="tenue" /></Toque>)}
+   </ScrollView><Pegar abierta={pega} cerrar={() => setPega(false)} ver={(registro) => { setPega(false); setTimeout(() => navigation.navigate('Repeticion', { registro, nueva: true }), 220) }} /></Seccion>
+ }
+diff --git a/app-movil/src/pantallas/Torneo.js b/app-movil/src/pantallas/Torneo.js
+index 54e23a0a..fe8831e4 100644
+--- a/app-movil/src/pantallas/Torneo.js
++++ b/app-movil/src/pantallas/Torneo.js
+@@ -159,7 +159,7 @@ function Cartel({ T, nombre }) {
+   const t = usarTema(); const a = usarAcento('Jugar'); const dia = (x) => new Date(x).setHours(0, 0, 0, 0), quedan = cuando ? Math.round((dia(cuando) - dia(Date.now())) / 864e5) : null, cerca = quedan === 0 ? 'Hoy' : quedan === 1 ? 'Mañana' : quedan > 1 ? `Faltan ${quedan} días` : null
+   return <View style={{ marginHorizontal: M, borderRadius: 28, overflow: 'hidden', backgroundColor: t.caja }}>
+     <View style={{ height: 172, overflow: 'hidden' }}>{T?.banner_url ? <><Image source={T.banner_url} blurRadius={26} style={{ position: 'absolute', left: -40, right: -40, top: -40, bottom: -40, opacity: 0.8 }} contentFit="cover" /><Image source={T.banner_url} style={{ position: 'absolute', left: 14, right: 14, top: 12, bottom: 30 }} contentFit="contain" cachePolicy="memory-disk" /></> : T && <FondoDeTorneo x={T} alto={172} />}<LinearGradient colors={[`${t.caja}00`, t.caja]} locations={[0.6, 1]} style={{ position: 'absolute', inset: 0 }} /></View>
+-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, paddingTop: 0 }}><View style={{ width: 62, height: 68, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }}><Texto tipo="nota" color="#6d3fe0" estilo={{ fontFamily: 'Inter_700Bold' }}>{cuando?.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase()}</Texto><Texto tipo="grande" color="#0d1b2a">{cuando?.getDate()}</Texto></View><View style={{ flex: 1, gap: 4 }}><Texto tipo="grande" estilo={{ fontSize: 23, lineHeight: 28 }}>{nombre}</Texto><Texto tipo="chico" color={cerca ? a.color : 'medio'}>{cerca ? cerca : cuando?.toLocaleDateString('es-ES', { weekday: 'long' })}{` · ${cuando?.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`}</Texto></View></View>
++    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, paddingTop: 0 }}><View style={{ width: 62, height: 68, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }}><Texto tipo="nota" color="#6d3fe0" estilo={{ fontFamily: 'Inter_700Bold' }}>{cuando?.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase()}</Texto><Texto tipo="grande" color="#0d1b2a">{cuando?.getDate()}</Texto></View><View style={{ flex: 1, gap: 4 }}><Texto tipo="grande" estilo={{ fontSize: 23, lineHeight: 28 }}>{nombre}</Texto><Texto tipo="chico" color={cerca ? a.color : 'medio'}>{cuando ? `${cerca || cuando.toLocaleDateString('es-ES', { weekday: 'long' })} · ${cuando.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : ''}</Texto></View></View>
+   </View>
+ }
+ function Podio({ ids, de, navigation }) {
+diff --git a/app-movil/src/piezas/Beta.js b/app-movil/src/piezas/Bienvenida.js
+similarity index 71%
+rename from app-movil/src/piezas/Beta.js
+rename to app-movil/src/piezas/Bienvenida.js
+index 6ee98466..25ee9092 100644
+--- a/app-movil/src/piezas/Beta.js
++++ b/app-movil/src/piezas/Bienvenida.js
+@@ -1,15 +1,15 @@
+-// Lo de la beta: la bienvenida (una vez) y contar un fallo o una idea, que llega a Admin → Errores
++// La bienvenida (una vez) y contar un fallo o una idea, que llega a Admin → Errores
+ // con la pantalla en la que estabas y tu móvil, para no tener que preguntarlo.
+ import { useEffect, useState } from 'react'
+-import { Platform, TextInput, View } from 'react-native'
++import { TextInput, View } from 'react-native'
+ import { Image } from 'expo-image'
+ import { M, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { avisar } from '../base/avisar'
+-import { donde } from '../base/fallos'
++import { donde, movil } from '../base/fallos'
+ import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
+-import { PAQUETE, VERSION } from '../base/version'
++import { PAQUETE } from '../base/version'
+ import { Boton } from './base'
+ import { Hoja } from './Hoja'
+ import { Icono } from './Icono'
+@@ -17,13 +17,12 @@ import { Texto } from './Texto'
+ import { Trio } from './Trio'
+ import { vibrar } from './Toque'
+ 
+-const movil = () => { const c = Platform.constants || {}; return [c.Brand || c.Manufacturer, c.Model || c.interfaceIdiom, `${Platform.OS} ${c.Release || Platform.Version}`].filter(Boolean).join(' ') }
+ export function ContarFallo({ abierta, cerrar }) {
+   const t = usarTema(); const yo = usarYo(); const [que, setQue] = useState('fallo'); const [x, setX] = useState(''); const [va, setVa] = useState(false); const [en, setEn] = useState('')
+   useEffect(() => { if (abierta) setEn(donde.pantalla === 'Ajustes' ? donde.antes : donde.pantalla) }, [abierta])
+   const mandar = async () => {
+     setVa(true)
+-    const { error } = await supabase.from('client_errors').insert({ user_id: yo || null, message: `${que === 'idea' ? 'IDEA' : 'FALLO'} (beta): ${x.trim()}`.slice(0, 480), stack: x.trim().length > 460 ? x.trim().slice(0, 2000) : '', page_url: `/app/${en}`, user_agent: `PokeDoc app ${PAQUETE} · ${movil()}` }).then((r) => r, (error) => ({ error }))
++    const { error } = await supabase.from('client_errors').insert({ user_id: yo || null, message: `${que === 'idea' ? 'IDEA' : 'FALLO'} (app): ${x.trim()}`.slice(0, 480), stack: x.trim().length > 460 ? x.trim().slice(0, 2000) : '', page_url: `/app/${en}`, user_agent: `PokeDoc app ${PAQUETE} · ${movil()}` }).then((r) => r, (error) => ({ error }))
+     setVa(false)
+     if (error) return avisar('No ha llegado: mira tu conexión', 'error')
+     vibrar('bien'); setX(''); cerrar(); avisar('¡Gracias! Lo miramos')
+@@ -34,13 +33,14 @@ export function ContarFallo({ abierta, cerrar }) {
+     <Texto tipo="nota" color="medio">Se envía con la pantalla en la que estabas y el modelo de tu móvil.</Texto>
+   </View></Hoja>
+ }
+-export function HolaBeta() {
++export function Bienvenida() {
+   const [ver, setVer] = useState(false)
+-  useEffect(() => { if (leerPreferencia('hola-beta') === '1') return; const r = setTimeout(() => setVer(true), 2300); return () => clearTimeout(r) }, [])
+-  const cerrar = () => { setVer(false); guardarPreferencia('hola-beta', '1') }
+-  const L = [['zap', '#e4b44a', 'Es una prueba', 'Está casi todo, pero algo puede fallar.'], ['cards', '#7cbae4', 'Es tu cuenta de verdad', 'Lo que cambies aquí cambia también en la web.'], ['messageSquare', '#f16da4', 'Cuéntanos lo que veas', 'En tu foto, arriba: «¿Algo falla?».']]
++  // Quien ya la vio en la beta no la vuelve a ver.
++  useEffect(() => { if (leerPreferencia('hola') === '1' || leerPreferencia('hola-beta') === '1') return; const r = setTimeout(() => setVer(true), 2300); return () => clearTimeout(r) }, [])
++  const cerrar = () => { setVer(false); guardarPreferencia('hola', '1') }
++  const L = [['scan', '#e4b44a', 'Escanea tus cartas', 'De una en una o la hoja entera del álbum.'], ['trendingUp', '#34d399', 'Mira lo que valen', 'Tu colección, con el precio de cada día.'], ['arrowLeftRight', '#f16da4', 'Cambia y compra', 'Con la gente de PokeDoc y con las tiendas.']]
+   return <Hoja abierta={ver} alCerrar={cerrar} pie={<Boton texto="¡Vamos!" onPress={cerrar} />}><View style={{ paddingHorizontal: M + 6, gap: 18, paddingBottom: 8 }}>
+-    <View style={{ alignItems: 'center', gap: 8 }}><Image source={require('../../recursos/mascota-saluda.webp')} style={{ width: 92, height: 146 }} contentFit="contain" /><Texto tipo="grande" centro>PokeDoc, {VERSION.toLowerCase()}</Texto></View>
++    <View style={{ alignItems: 'center', gap: 8 }}><Image source={require('../../recursos/mascota-saluda.webp')} style={{ width: 92, height: 146 }} contentFit="contain" /><Texto tipo="grande" centro>Esto es PokeDoc</Texto></View>
+     {L.map(([i, c, a, b]) => <View key={a} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><View style={{ width: 48, height: 48, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: `${c}2b` }}><Icono nombre={i} tamano={24} color={c} /></View><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte">{a}</Texto><Texto tipo="chico" color="medio">{b}</Texto></View></View>)}
+   </View></Hoja>
+ }
+diff --git a/app-movil/src/piezas/ComprarEnTienda.js b/app-movil/src/piezas/ComprarEnTienda.js
+index 96e32c7d..86e33d4f 100644
+--- a/app-movil/src/piezas/ComprarEnTienda.js
++++ b/app-movil/src/piezas/ComprarEnTienda.js
+@@ -10,6 +10,7 @@ import { LETRA, M, usarAcento, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { avisar } from '../base/avisar'
++import { ofrecerAvisos } from '../base/ofrecer'
+ import { mensajeDe, ofertasConDibujo } from '../tienda/datos'
+ import { Dibujo, Marcas, nombreDeLinea } from '../tienda/piezas'
+ import { urlDeFotoDeTienda } from '../tienda/fotos'
+@@ -38,7 +39,7 @@ function Dentro({ x, cerrar, tienda, escribir, pedido }) {
+   const enviar = async () => {
+     if (!yo) { cerrar(); return nav.navigate('Entrar') }
+     setVa(true); setMal('')
+-    try { const r = await rpc('tienda_oferta_enviar', { p_stock: x.id, p_precio: precio, p_envio: envio, p_pago: pago, p_unidades: n }); vibrar('bien'); qc.invalidateQueries({ queryKey: ['conversaciones'] }); qc.invalidateQueries({ queryKey: k }); cerrar(); avisar(r?.que === 'pide' ? 'Se la has pedido a la tienda' : 'Oferta enviada', 'bien', { texto: 'Ver', hacer: () => escribir() }) } catch (e) { vibrar('mal'); setMal(mensajeDe(e, e.message)) } setVa(false)
++    try { const r = await rpc('tienda_oferta_enviar', { p_stock: x.id, p_precio: precio, p_envio: envio, p_pago: pago, p_unidades: n }); vibrar('bien'); qc.invalidateQueries({ queryKey: ['conversaciones'] }); qc.invalidateQueries({ queryKey: k }); cerrar(); ofrecerAvisos('tienda'); avisar(r?.que === 'pide' ? 'Se la has pedido a la tienda' : 'Oferta enviada', 'bien', { texto: 'Ver', hacer: () => escribir() }) } catch (e) { vibrar('mal'); setMal(mensajeDe(e, e.message)) } setVa(false)
+   }
+   const fotos = async () => { if (!yo) { cerrar(); return nav.navigate('Entrar') } vibrar('toque'); qc.setQueryData(k, (y) => y && { ...y, pedida: true }); try { await rpc('tienda_pedir_fotos', { p_stock: x.id }); avisar('Te avisamos cuando las suba', 'bien') } catch (e) { q.refetch(); avisar(mensajeDe(e, e.message), 'error') } }
+   const viva = d?.viva, cerrada = viva && viva.estado !== 'abierta'
+diff --git a/app-movil/src/piezas/OfrecerAvisos.js b/app-movil/src/piezas/OfrecerAvisos.js
+index 3d643375..f2757cbb 100644
+--- a/app-movil/src/piezas/OfrecerAvisos.js
++++ b/app-movil/src/piezas/OfrecerAvisos.js
+@@ -1,11 +1,11 @@
+-// Pedir los avisos (tanda 1682). La primera vez que hay algo sin leer: justo entonces se entiende para qué sirven. Una
+-// vez; luego queda en Avisos y en Ajustes. El móvil solo deja preguntar una o dos veces en la vida: antes va esto.
++// Pedir los avisos (tanda 1682). Al hacer algo que tendrá respuesta (1696, base/ofrecer.js), que es cuando se entiende
++// para qué sirven. Una vez; luego queda en Avisos y en Ajustes. El móvil solo deja preguntar una o dos veces en la vida: antes va esto.
+ import { useEffect, useState } from 'react'
+ import { AppState, Linking, Switch, View } from 'react-native'
+ import { M, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
+-import { usarNoLeidos } from '../datos/avisos'
++import { alOfrecer } from '../base/ofrecer'
+ import { HAY_SERVICIO } from '../../modules/casa'
+ import { comoEstanLosAvisos, HAY_AVISOS, pedirAvisos } from '../datos/avisos-movil'
+ import { Boton } from './base'
+@@ -20,11 +20,11 @@ export function usarAvisosDelMovil() {
+   return [como, async () => { if (como === 'no') { Linking.openSettings(); return false } const si = await pedirAvisos(); setComo(await comoEstanLosAvisos()); return si }]
+ }
+ const DE = [['mail', 'Te escriben', '#f16da4'], ['trophy', 'Tu ronda', '#9d7bf5'], ['arrowLeftRight', 'Un cambio', '#34b67f']]
++const POR = { torneo: '¿Te avisamos de tu ronda?', mensaje: '¿Te avisamos si contesta?', trato: '¿Te avisamos si contesta?', tienda: '¿Te avisamos cuando conteste?' }
+ export function OfrecerAvisos() {
+-  const yo = usarYo(), { avisos, mensajes } = usarNoLeidos(), t = usarTema(), [abierta, setAbierta] = useState(false)
+-  const hay = Boolean(yo) && avisos + mensajes > 0
+-  useEffect(() => { if (!HAY_AVISOS || !hay || leerPreferencia('avisos-ofrecidos')) return; const k = setTimeout(() => comoEstanLosAvisos().then((x) => { if (x === 'nada') { guardarPreferencia('avisos-ofrecidos', 'si'); setAbierta(true) } }, () => {}), 6000); return () => clearTimeout(k) }, [hay])
+-  return <Hoja abierta={abierta} alCerrar={() => setAbierta(false)} titulo="¿Te avisamos?"><View style={{ paddingHorizontal: M, gap: 18, paddingBottom: 8 }}>
++  const yo = usarYo(), t = usarTema(), [abierta, setAbierta] = useState(false), [por, setPor] = useState('')
++  useEffect(() => alOfrecer((q) => { if (!HAY_AVISOS || !yo || leerPreferencia('avisos-ofrecidos')) return; setTimeout(() => comoEstanLosAvisos().then((x) => { if (x === 'nada') { guardarPreferencia('avisos-ofrecidos', 'si'); setPor(q); setAbierta(true) } }, () => {}), 1400) }), [yo])
++  return <Hoja abierta={abierta} alCerrar={() => setAbierta(false)} titulo={POR[por] || '¿Te avisamos?'}><View style={{ paddingHorizontal: M, gap: 18, paddingBottom: 8 }}>
+     <View style={{ flexDirection: 'row', gap: 10 }}>{DE.map(([i, x, c]) => <View key={i} style={{ flex: 1, height: 108, borderRadius: 24, alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: t.caja }}><Icono nombre={i} tamano={34} color={c} /><Texto tipo="nota">{x}</Texto></View>)}</View>
+     <Boton texto="Sí, avísame" icono="bell" onPress={async () => { setAbierta(false); await pedirAvisos().catch(() => {}) }} /><Boton suave texto="Ahora no" onPress={() => setAbierta(false)} />
+   </View></Hoja>
+diff --git a/app-movil/src/piezas/Pedido.js b/app-movil/src/piezas/Pedido.js
+index 094e29ce..722a51d4 100644
+--- a/app-movil/src/piezas/Pedido.js
++++ b/app-movil/src/piezas/Pedido.js
+@@ -10,6 +10,7 @@ import { LETRA, M, usarAcento, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { avisar } from '../base/avisar'
++import { ofrecerAvisos } from '../base/ofrecer'
+ import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
+ import { conDibujo, mensajeDe } from '../tienda/datos'
+ import { Dibujo, nombreDeLinea } from '../tienda/piezas'
+@@ -94,7 +95,7 @@ export function HojaDePedido({ abierta, cerrar, pedido, tienda, nombre, escribir
+     try {
+       // Si el de antes ya lo ha contestado la tienda, este va aparte.
+       const r = await pide(pedido.oferta || null).catch((e) => (pedido.oferta && /ya no se puede cambiar/.test(e.message || '') ? pide(null) : Promise.reject(e)))
+-      vibrar('bien'); pedido.cambiar(() => ({ lineas: [], oferta: null })); qc.invalidateQueries({ queryKey: ['conversaciones'] }); cerrar()
++      vibrar('bien'); pedido.cambiar(() => ({ lineas: [], oferta: null })); qc.invalidateQueries({ queryKey: ['conversaciones'] }); cerrar(); ofrecerAvisos('tienda')
+       avisar(r?.que === 'ofrece' ? 'Oferta enviada' : 'Pedido enviado', 'bien', { texto: 'Ver', hacer: () => escribir() })
+     } catch (e) { vibrar('mal'); setMal(mensajeDe(e, 'No se ha podido enviar')); alDiaTodo(L).then((n) => pedido.cambiar(() => ({ lineas: n }))) }
+     setVa(false)
+diff --git a/app-movil/src/piezas/VersionNueva.js b/app-movil/src/piezas/VersionNueva.js
+new file mode 100644
+index 00000000..eea03dbe
+--- /dev/null
++++ b/app-movil/src/piezas/VersionNueva.js
+@@ -0,0 +1,30 @@
++// Una versión nueva (1696): una hoja con lo que trae, una vez. Y si la que tienes ya no funciona, una pantalla que no
++// deja seguir: antes que dejarte apuntar cosas que no van a llegar.
++import { useEffect, useState } from 'react'
++import { AppState, Linking, Platform, View } from 'react-native'
++import { Image } from 'expo-image'
++import { useSafeAreaInsets } from 'react-native-safe-area-context'
++import { M, usarAcento, usarTema } from '../base/tema'
++import { WEB } from '../base/arranque'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
++import { PAQUETE } from '../base/version'
++import { queHacer } from '../base/version-reglas'
++import { Boton } from './base'
++import { Hoja } from './Hoja'
++import { Icono } from './Icono'
++import { Texto } from './Texto'
++
++const SEIS_H = 216e5
++const guardada = () => { try { return JSON.parse(leerPreferencia('version-web') || 'null') } catch { return null } }
++export function VersionNueva() {
++  const t = usarTema(), a = usarAcento('Inicio'), s = useSafeAreaInsets(); const [info, setInfo] = useState(guardada); const [vista, setVista] = useState(() => leerPreferencia('version-vista')); const [lista, setLista] = useState(false)
++  useEffect(() => {
++    const mirar = () => { const g = guardada(); if (g && Date.now() - g.en < SEIS_H && queHacer(g, PAQUETE, Platform.OS) !== 'obliga') return; fetch(`${WEB}/app-version.json`).then((r) => (r.ok ? r.json() : null)).then((x) => { if (!x) return; const n = { ...x, en: Date.now() }; guardarPreferencia('version-web', JSON.stringify(n)); setInfo(n) }, () => {}) }
++    const r = setTimeout(() => { setLista(true); mirar() }, 3500); const q = AppState.addEventListener('change', (e) => e === 'active' && mirar())
++    return () => { clearTimeout(r); q.remove() }
++  }, [])
++  const que = queHacer(info, PAQUETE, Platform.OS, vista), ir = () => Linking.openURL(info?.[Platform.OS] || WEB).catch(() => {})
++  const visto = () => { guardarPreferencia('version-vista', String(info.ultima)); setVista(String(info.ultima)) }
++  if (que === 'obliga') return <View accessibilityViewIsModal style={{ position: 'absolute', inset: 0, zIndex: 50, backgroundColor: t.fondo, alignItems: 'center', justifyContent: 'center', gap: 18, paddingHorizontal: 32, paddingTop: s.top, paddingBottom: s.bottom + 20 }}><Image source={require('../../recursos/mascota-saluda.webp')} style={{ width: 130, height: 206 }} contentFit="contain" /><Texto tipo="grande" centro>Hay que actualizar</Texto><Texto color="medio" centro>Esta versión ya no funciona con PokeDoc. Lo tuyo está a salvo: sigue en tu cuenta.</Texto><Boton ancho icono="refreshCw" texto="Actualizar" onPress={ir} /></View>
++  return <Hoja abierta={lista && que === 'avisa'} alCerrar={visto} titulo={`PokeDoc ${info?.version || ''}`} pie={<View style={{ gap: 8 }}><Boton ancho icono="refreshCw" texto="Actualizar" onPress={() => { visto(); ir() }} /><Boton suave ancho texto="Luego" onPress={visto} /></View>}><View style={{ paddingHorizontal: M, gap: 14, paddingBottom: 8 }}>{(info?.novedades || []).slice(0, 5).map((x) => <View key={x} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icono nombre="sparkles" tamano={20} color={a.color} /><Texto estilo={{ flex: 1 }}>{x}</Texto></View>)}</View></Hoja>
++}
+diff --git a/app-movil/src/piezas/base.js b/app-movil/src/piezas/base.js
+index 17b5461d..c390f5dc 100644
+--- a/app-movil/src/piezas/base.js
++++ b/app-movil/src/piezas/base.js
+@@ -29,7 +29,7 @@ export function Boton({ texto, icono, onPress, suave, ancho, desactivado, color,
+   return (
+     <Toque onPress={onPress} vibra={vibra} disabled={desactivado} accessibilityLabel={texto} estilo={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, paddingHorizontal: 20, borderRadius: 25, backgroundColor: fondo, opacity: desactivado ? 0.45 : 1, alignSelf: ancho ? 'stretch' : 'auto' }, estilo]}>
+       {icono && <Icono nombre={icono} tamano={20} color={letra} />}
+-      {!!texto && <Texto tipo="boton" color={letra} numberOfLines={1}>{texto}</Texto>}
++      {!!texto && <Texto tipo="boton" color={letra} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} estilo={{ flexShrink: 1 }}>{texto}</Texto>}
+     </Toque>
+   )
+ }
+diff --git a/app-version.json b/app-version.json
+new file mode 100644
+index 00000000..7e2fdbac
+--- /dev/null
++++ b/app-version.json
+@@ -0,0 +1,8 @@
++{
++  "ultima": 14,
++  "version": "1.0",
++  "minima": 1,
++  "novedades": ["Varias cartas en un solo pedido a una tienda", "Lo que apuntas sin cobertura no se pierde", "Los enlaces de PokeDoc se abren en la app"],
++  "android": "",
++  "ios": ""
++}
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index cac5ccbf..30da30ad 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -948,3 +948,9 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   `if (q.isError && !q.data) return <Fallo …>`: con datos, se enseñan. Y todo aviso de fallo pasa por `avisar(…, 'error')`,
+   que lo dice en español (`base/red.js`). El botón de un aviso es `{ texto, hacer }`.
+ - **Antes de dar un APK, el barrido con el servidor caído** (`CAIDO=1`): ninguna pantalla en silueta ni diciendo cero.
++- **Al dar una versión de la app** (1696): `PAQUETE` y `VERSION` (base/version.js), `version` y `versionCode` (app.json y
++  build.gradle), y al publicarla, `ultima`, `novedades` y los enlaces en `app-version.json` de la web. `minima` se sube solo
++  si una vieja deja de funcionar: a esa gente no le deja seguir.
++- **Una ruta nueva que la app abra** (1696) va en `pantallaDe`, en `intentFilters` de app.json y en el manifiesto de Android.
++  Para abrir algo de la web desde la app, `fuera(url)`, nunca `openBrowserAsync` a secas.
++- **Pedir los avisos del móvil**: `ofrecerAvisos('…')` (base/ofrecer.js) al hacer algo que tendrá respuesta.
 -- 
 2.43.0
 

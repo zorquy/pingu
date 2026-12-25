@@ -19,7 +19,7 @@ export const supabase =`],
 ])
 // Abrir por enlace (`simctl openurl`) saca «¿Abrir en PokeDoc?» encima de todo y nadie lo pulsa (tanda 1675): la ruta la
 // pide la app a la falsa base y entra por el mismo `ir` que un enlace de verdad.
-ed('src/App.js', [['{!tienda && <HolaBeta />}', '{null}'], ["import { HolaBeta } from './piezas/Beta'\n", `import { HolaBeta } from './piezas/Beta'
+ed('src/App.js', [['{!tienda && <Bienvenida />}', '{null}'], ["import { Bienvenida } from './piezas/Bienvenida'\n", `import { Bienvenida } from './piezas/Bienvenida'
 import { cartaDeUri } from './piezas/Camara'
 import { versionDeHuellas } from '../modules/lector'
 import { File as Fichero, Paths as Sitios } from 'expo-file-system'
