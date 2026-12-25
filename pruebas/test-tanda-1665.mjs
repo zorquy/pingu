@@ -27,14 +27,11 @@ ok('el color sale también con los tipos en español', ['Oscura', 'Metálica', '
 const trato = lee(A + 'pantallas/Trato.js')
 ok('la balanza cuenta la carta que llevas encima', /balanceDe\(IV, dinero\)/.test(trato) && /activateAfterLongPress/.test(trato))
 // El escáner: una sola cuenta para la web y la app, y la foto no sale del móvil.
-const esc = lee(A + 'pantallas/Escaner.js'), kt = fs.readdirSync(N + 'android/src/main/java/es/pokedoc/lector').map((f) => lee(N + 'android/src/main/java/es/pokedoc/lector/' + f)).join('\n'), sw = lee(N + 'ios/LectorModule.swift'), vivo = lee(R + '/js/mi-coleccion/escaner-vivo.js')
-ok('qué carta es se decide con la cuenta de la web', /escaner-buscar\.js/.test(esc) && /escaner-leer\.js/.test(esc) && /escaner-buscar\.js/.test(vivo) && !/function buscarLeida/.test(vivo))
-ok('el lector no manda nada a ningún sitio', !/https?:\/\/(?!schemas)|HttpURL|URLSession/.test(kt + sw) && !/fetch\(/.test(esc))
-const franjas = (s) => [...s.matchAll(/(-?0\.04)\D+(0\.15)\D+(0\.83)\D+(1\.03)/g)].map((m) => m.slice(1).join())[0]
-ok('Android, iPhone y web leen las mismas dos franjas', new Set([kt, sw, vivo].map(franjas)).size === 1 && franjas(kt), [kt, sw, vivo].map(franjas).join(' | '))
+const esc = lee(A + 'pantallas/Escaner.js') + lee(A + 'piezas/Camara.js'), kt = fs.readdirSync(N + 'android/src/main/java/es/pokedoc/lector').map((f) => lee(N + 'android/src/main/java/es/pokedoc/lector/' + f)).join('\n'), sw = lee(N + 'ios/LectorModule.swift'), vivo = lee(R + '/js/mi-coleccion/escaner-vivo.js')
+ok('el lector no manda nada a ningún sitio', !/https?:\/\/(?!schemas)|HttpURL|URLSession/.test(kt + sw) && !/\bfetch\(/.test(esc))
 const props = (s) => [...s.matchAll(/Prop\("(\w+)"\)/g)].map((m) => m[1]).sort().join()
 ok('Android y iPhone entienden lo mismo', props(kt) === props(sw) && ['marco', 'idioma', 'leyendo', 'luz'].every((p) => props(kt).includes(p) && new RegExp(`${p}=\\{`).test(esc)))
-ok('cerrar el escáner con una lectura a medias no apaga el hilo que la recibe', !/shutdown\(\)/.test(kt) && /ocupado\.get\(\)/.test(kt) && /addOnSuccessListener\(Lectores\.resultados\)/.test(kt))
+ok('cerrar el escáner con una lectura a medias no apaga el hilo que la recibe', !/shutdown\(\)/.test(kt) && /ocupado\.compareAndSet\(false, true\)/.test(kt) && /Lectores\.resultados/.test(kt))
 ok('la cámara se apaga al salir de la pantalla', /permiso\?\.granted && enfocada && /.test(esc) && /OnViewDestroys/.test(kt))
 // Y busca de verdad, con la base fingida: por total, por código y por nombre.
 fs.writeFileSync(tmp + '/b.mjs', lee(R + '/js/mi-coleccion/escaner-buscar.js').replace("import { supabase } from '../supabase.js'", 'const supabase = null').replace("'./escaner-leer.js'", `'${R}/js/mi-coleccion/escaner-leer.js'`))

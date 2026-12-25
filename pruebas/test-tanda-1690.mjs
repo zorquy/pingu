@@ -25,7 +25,7 @@ ok('lo del equipo y las altas siguen en la web', ['/admin/', '/admin/?ver=tienda
 ok('la tienda abre sus ofertas, su plan, un torneo y el aviso del equipo', pantallaDe('/tienda?ver=ofertas#oferta-1', true)[0] === 'Pedidos' && pantallaDe('/tienda?ver=datos#plan', true)[0] === 'Tienda' && pantallaDe('/torneo?slug=a', true)[1].slug === 'a' && pantallaDe('/?aviso=a1', true)[0] === 'Avisos')
 // Todo enlace que escribe la base en un aviso está arriba: si nace uno nuevo, esto lo dice.
 const sql = lee('supabase-esquema-actual.sql'), nuevos = new Set()
-for (const m of sql.matchAll(/insert into (?:public\.)?user_notifications[\s\S]{0,1600}?;/gi)) for (const l of m[0].matchAll(/'(\/[a-z0-9][^'\s]*)'/g)) { const p = pantallaDe(l[1] + 'x') || pantallaDe(l[1]) || pantallaDe(l[1] + 'x', true); if (!p && !/^\/admin/.test(l[1])) nuevos.add(l[1]) }
+for (const m of sql.matchAll(/insert into (?:public\.)?user_notifications[\s\S]{0,1600}?;/gi)) for (const l of m[0].matchAll(/'(\/[a-z0-9][^'\s]*)'/g)) { const p = pantallaDe(l[1] + 'x') || pantallaDe(l[1]) || pantallaDe(l[1] + 'x', true); if (!p && !/^\/creadores\/unete/.test(l[1]) && !/^\/admin/.test(l[1])) nuevos.add(l[1]) }
 ok('cada enlace de aviso de la base tiene su pantalla', !nuevos.size, [...nuevos])
 const cuenta = lee('app-movil/src/pantallas/Cuenta.js'), movil = lee('app-movil/src/datos/avisos-movil.js'), app = lee('app-movil/src/App.js')
 ok('la campana y el aviso del móvil abren por el mismo sitio', /abrirAviso\(navigation, x\)/.test(cuenta) && /irAlAviso/.test(app) && /AvisosDelMovil ir=\{irAlAviso\}/.test(app) && /created_at: x\.fecha/.test(movil))

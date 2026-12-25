@@ -21,7 +21,7 @@ PIDS=()
 for c in $(seq 1 "$N"); do
   D="$SC/carril-$c"; PUERTO=$((8900 + c))
   rm -rf "$D"; mkdir -p "$D"
-  (cd /home/user/pingu && tar --exclude=node_modules --exclude=.git -cf - .) | tar -xf - -C "$D"
+  (cd /home/user/pingu && tar --exclude=node_modules --exclude=.git --exclude=./app-movil --exclude=./app-nativa -cf - .) | tar -xf - -C "$D"
   cp "$WT/herramientas/stub-supabase.js" "$D/js/supabase.js"
   cp "$WT/herramientas/stub-vivo.js" "$D/js/vivo.js"
   cp "$WT/rte-lab.html" "$WT/yt-lab.html" "$D/" 2>/dev/null; cp -r "$WT/fotos" "$D/fotos" 2>/dev/null
