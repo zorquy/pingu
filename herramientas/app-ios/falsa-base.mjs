@@ -6,6 +6,9 @@ import * as DE_PERSONA from './datos.mjs'
 import * as DE_TIENDA from '../app-movil/tienda-datos.mjs'
 let { PRIVADO, SESION, RPC } = DE_PERSONA
 const REAL = 'https://zqamujmfavwrsqlgbead.supabase.co'
+// La app de prueba lleva la clave «x» (preparar.mjs): a la de verdad se le pide con la pública, la que va en la app. Con
+// la «x» contestaba 401 y todo lo público salía «No ha llegado».
+const CLAVE = /sb_publishable_[\w-]+/.exec(fs.readFileSync(new URL('./preparar.mjs', import.meta.url), 'utf8'))[0]
 let ruta = ''
 http.createServer(async (q, r) => {
   const u = new URL(q.url, REAL), trozos = []; for await (const t of q) trozos.push(t)
@@ -28,7 +31,7 @@ http.createServer(async (q, r) => {
     }
     if (!lee && !tabla.startsWith('rpc/')) return json([], {}, 201)
     const cab = Object.fromEntries(['apikey', 'accept', 'content-type', 'prefer', 'range', 'range-unit', 'accept-profile'].filter((k) => q.headers[k]).map((k) => [k, q.headers[k]]))
-    if (cab.apikey) cab.authorization = `Bearer ${cab.apikey}`
+    cab.apikey = CLAVE
     const x = await fetch(REAL + q.url, { method: q.method, headers: cab, body: lee ? undefined : cuerpo })
     const h = {}; for (const k of ['content-type', 'content-range']) if (x.headers.get(k)) h[k] = x.headers.get(k)
     r.writeHead(x.status, h); r.end(Buffer.from(await x.arrayBuffer()))
