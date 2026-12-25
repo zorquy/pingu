@@ -55247,6 +55247,18 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1694 — El pedido a una tienda, en las apps
+
+`piezas/Pedido.js` lleva las dos partes: comprar (`usarPedido`, `BotonMas`, `BarraDePedido`, `HojaDePedido`) y lo que se
+ve de un pedido hecho (`LineasDePedido`, `ContestarPedido`), que comparten la conversación y Pedidos. Las cuentas son las
+de la web. Lo que llevas se guarda en el almacén del móvil, por tienda; la web y la app no comparten esa lista.
+- `ofertasConDibujo` (tienda/datos.js) trae de una vez las cartas de todas las líneas.
+- El «+» es hermano del botón de la carta, no hijo: dentro, TalkBack y VoiceOver no lo encuentran.
+- `OfertaEnHilo` llega después que los mensajes y mide más que el margen con que FlashList se pega al final, así que la
+  conversación se abría con la tarjeta tapada. Cuando es lo último, vuelve a bajar.
+
+**Prueba:** `test-tanda-1694.mjs`.
+
 ## Tanda 1693 — Varias cartas en un pedido a una tienda
 
 Un tendero: «no me deja pillarle varias cartas a la vez, solo de una en una con envío de cada uno».

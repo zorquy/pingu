@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-25 (931) — PINGU-Claude (1694 — El pedido a una tienda, en las apps)
+
+**Solo en las apps** (Android e iPhone, con el próximo APK): el pedido de la 1693, en nativo.
+- En una tienda, el «+» sobre cada carta, la barra con lo que llevas y su hoja; «Añadir al pedido» en la de una carta.
+- Para la tienda, en Pedidos y en la conversación: las cartas con sus señas, «Aceptar las 3», «No tengo una» (eliges
+  cuál), «Otro total» y «Rechazar». Si de alguna ya no le queda, lo primero es quitarla.
+- La tarjeta de una oferta quedaba por debajo del borde al abrir la conversación: ahora la lista baja hasta ella.
+
+**Ficheros:** app-movil: `piezas/Pedido.js` (nuevo), `piezas/ComprarEnTienda.js`, `pantallas/{Tienda,Mensajes}.js`,
+`tienda/{Pedidos,datos}.js`. Usa `js/tienda-pedido-puro.js`.
+
+**Pendiente:** la SQL 1693 (sin ella, las apps no enseñan el «+»).
+
 ## 2026-12-25 (930) — PINGU-Claude (1693 — Varias cartas en un pedido a una tienda)
 
 **Qué:** varias cartas en un pedido a una tienda, en la web (PC y móvil) y para la tienda en Mensajes y en Ofertas. Las

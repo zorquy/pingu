@@ -166,7 +166,7 @@ function pintarHoja() {
         ${eligeHtml('envio', 'correo', icons.package(22), 'Por correo', `Un envío · ${euros(cuentaDelPedido(est.lineas, { envio: 'correo', total: est.total }).envio)}`, est.envio === 'correo')}
         ${eligeHtml('envio', 'mano', icons.mapPin(22), 'En mano', 'Quedáis y listo', est.envio === 'mano')}
       </div>
-      <div class="tpd-eliges" role="group" aria-label="Pago">${pagos().map((p) => eligeHtml('pago', p, ICONO_PAGO[p] || icons.coins(22), NOMBRE_PAGO[p] || p, p === 'efectivo' ? 'Al recogerlo' : 'Cuando acepte', est.pago === p, p === 'efectivo' && est.envio === 'correo')).join('')}</div>
+      <div class="tpd-eliges" role="group" aria-label="Pago">${pagos().map((p) => eligeHtml('pago', p, ICONO_PAGO[p] || icons.coins(22), NOMBRE_PAGO[p] || p, p === 'efectivo' ? 'Al recogerlo' : 'Al aceptar', est.pago === p, p === 'efectivo' && est.envio === 'correo')).join('')}</div>
       ${est.ofreciendo ? `<label class="tpd-total-campo" for="tpdTotal"><span>Tu total por ${c.cartas === 1 ? 'la carta' : `las ${c.cartas} cartas`}</span><span class="tpd-total-caja"><input id="tpdTotal" type="text" inputmode="decimal" autocomplete="off" value="${escapeHtml(Number(est.total ?? c.suma).toFixed(2).replace('.', ','))}" aria-describedby="tpdAviso" /><i aria-hidden="true">€</i></span><button type="button" class="link-btn" data-tpd="su-precio">A su precio</button></label>` : ''}
     </div>
     <footer class="tpd-pie"></footer>`

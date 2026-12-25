@@ -22,6 +22,12 @@ export async function conDibujo(F) {
   return F.map((x) => ({ ...x, carta: x.card_id ? C.get(`${x.card_id}|${x.market || 'WEST'}`) || { id: x.card_id, market: x.market, name: x.nombre } : null, producto: x.product_id ? P.find((p) => p.id === x.product_id) || { id: x.product_id, name: x.nombre } : null }))
 }
 
+// Cada oferta con el dibujo de lo suyo y el de sus líneas.
+export async function ofertasConDibujo(F) {
+  const [O, L] = await Promise.all([conDibujo(F), conDibujo(F.flatMap((o) => (o.lineas || []).map((l) => ({ ...l, de: o.id }))))])
+  return O.map((o) => (o.lineas ? { ...o, lineas: L.filter((l) => l.de === o.id) } : o))
+}
+
 export function usarStock(filtros, orden = 'recientes') {
   const yo = usarYo()
   return useInfiniteQuery({
@@ -81,7 +87,7 @@ export function usarPorPoner() {
   return useQuery({ queryKey: [K, yo, 'por-poner'], queryFn: async () => { const F = lanzar(await supabase.from('tienda_stock').select('*').eq('tienda_id', yo).eq('por_poner', true).gt('unidades', 0).order('entro_el', { ascending: false }).limit(200)); return conDibujo(F) } })
 }
 export function usarLotes() { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'lotes'], queryFn: async () => lanzar(await supabase.from('tienda_lotes').select('*').eq('tienda_id', yo).order('creado_el', { ascending: false }).limit(60)) }) }
-export function usarOfertas(que) { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'ofertas', que], refetchInterval: 60_000, queryFn: async () => { const d = await llamar('tienda_ofertas_lista', { p_que: que }); return { ...d, filas: await conDibujo(d.filas || []) } } }) }
+export function usarOfertas(que) { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'ofertas', que], refetchInterval: 60_000, queryFn: async () => { const d = await llamar('tienda_ofertas_lista', { p_que: que }); return { ...d, filas: await ofertasConDibujo(d.filas || []) } } }) }
 export function usarFotosPedidas() { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'fotos-pedidas'], queryFn: async () => { const r = await supabase.rpc('tienda_fotos_pedidas_lista'); return r.error ? [] : conDibujo(r.data || []) } }) }
 export function usarReservas() { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'reservas'], queryFn: async () => { await supabase.rpc('tienda_reservas_al_dia', {}); return conDibujo((await llamar('tienda_reservas_lista')) || []) } }) }
 export function usarFicha() { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'ficha'], queryFn: async () => lanzar(await supabase.from('tiendas').select('*').eq('user_id', yo).maybeSingle()) }) }
