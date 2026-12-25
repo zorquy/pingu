@@ -1,7 +1,7 @@
 From 759aca220a528a20931517a3a3980ec0d73120eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:29:38 +0000
-Subject: [PATCH 01/12] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20d?=
+Subject: [PATCH 01/13] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20d?=
  =?UTF-8?q?el=20m=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bl?=
  =?UTF-8?q?oqueo?=
 MIME-Version: 1.0
@@ -851,7 +851,7 @@ index d7fac2bf..7e066cd3 100644
 From 8abfed2f88cc69c016c543504fcf0cb31c8719bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:39:48 +0000
-Subject: [PATCH 02/12] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de?=
+Subject: [PATCH 02/13] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de?=
  =?UTF-8?q?=20=C3=A1lbum=20entera=20de=20una=20foto?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1432,7 +1432,7 @@ index a6e6c4ab..cb466b84 100644
 From 571dbb7ef53ab59b7973ebe90e8fbe4a6039e782 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:43:18 +0000
-Subject: [PATCH 03/12] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20?=
+Subject: [PATCH 03/13] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20?=
  =?UTF-8?q?te=20avisa,=20dos=20pasos=20y=20comparar=20colecciones?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1794,7 +1794,7 @@ index 00000000..ce86971b
 From b13ea7ada3c3b17d4d98af9448b15015b06ce987 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:46:16 +0000
-Subject: [PATCH 04/12] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una?=
+Subject: [PATCH 04/13] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una?=
  =?UTF-8?q?=20foto=20con=20PokeDoc=20y=20escanear=20desde=20los=20ajustes?=
  =?UTF-8?q?=20r=C3=A1pidos?=
 MIME-Version: 1.0
@@ -2183,7 +2183,7 @@ index 00000000..fbc8be32
 From 697d549d049c8e2ac0854bf7d65c33c6ea7d4d99 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:51:39 +0000
-Subject: [PATCH 05/12] 1686: en el iPhone: la ronda en la isla, widgets, Siri
+Subject: [PATCH 05/13] 1686: en el iPhone: la ronda en la isla, widgets, Siri
  y el buscador
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -3773,7 +3773,7 @@ index 7e066cd3..708c1405 100644
 From f160f52ea13317fc41349061a7e998e44eab087a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 10:23:06 +0000
-Subject: [PATCH 06/12] =?UTF-8?q?1687:=20la=20carta=20al=20lado,=20compara?=
+Subject: [PATCH 06/13] =?UTF-8?q?1687:=20la=20carta=20al=20lado,=20compara?=
  =?UTF-8?q?r=20colecciones,=20vender=20a=20dos=20lados=20y=20el=20m=C3=B3v?=
  =?UTF-8?q?il=20como=20esc=C3=A1ner=20del=20ordenador?=
 MIME-Version: 1.0
@@ -5056,7 +5056,7 @@ index d107861c..211f304b 100644
 From f2dd9708efa4c9f32a72c802be8f2aa3a92a1c87 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 10:35:14 +0000
-Subject: [PATCH 07/12] 1688: la app vuelve a arrancar
+Subject: [PATCH 07/13] 1688: la app vuelve a arrancar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -5261,7 +5261,7 @@ index 708c1405..ebec2674 100644
 From a9e9ef91ba2019aa4e151d60324b142b6126d027 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:05:33 +0000
-Subject: [PATCH 08/12] =?UTF-8?q?1689:=20banderas=20en=20el=20mostrador=20?=
+Subject: [PATCH 08/13] =?UTF-8?q?1689:=20banderas=20en=20el=20mostrador=20?=
  =?UTF-8?q?y=20tipos=20de=20energ=C3=ADa=20sin=20repetir?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -5462,7 +5462,7 @@ index 0a80dfa6..133b8984 100644
 From 265b8066350ee1a7a67bf3d698cdeafba9f8fdf6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 15:58:58 +0000
-Subject: [PATCH 09/12] 1690: tocar un aviso en la app lleva a lo que dice
+Subject: [PATCH 09/13] 1690: tocar un aviso en la app lleva a lo que dice
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -6044,7 +6044,7 @@ index ebec2674..098a8a6a 100644
 From 61a1e5174007ae32ff4a26b8bed7764d84013ace Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 20:20:54 +0000
-Subject: [PATCH 10/12] 1691: el estado de cada carta, en los cambios
+Subject: [PATCH 10/13] 1691: el estado de cada carta, en los cambios
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -6450,7 +6450,7 @@ index 133b8984..fe30c95e 100644
 From 5e0a29f9b49d1cc20d23299f63c6cc819bbc3b6b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:20:35 +0000
-Subject: [PATCH 11/12] =?UTF-8?q?1692:=20lo=20que=20vale=20tu=20colecci?=
+Subject: [PATCH 11/13] =?UTF-8?q?1692:=20lo=20que=20vale=20tu=20colecci?=
  =?UTF-8?q?=C3=B3n=20y=20el=20Pok=C3=A9mon=20del=20d=C3=ADa,=20en=20la=20a?=
  =?UTF-8?q?pp?=
 MIME-Version: 1.0
@@ -6794,7 +6794,7 @@ index 43c710bd..ef6e1464 100644
 From a5f935964833997e0ed773e263925d391028eea4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:59:34 +0000
-Subject: [PATCH 12/12] 1693: varias cartas en un pedido a una tienda
+Subject: [PATCH 12/13] 1693: varias cartas en un pedido a una tienda
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -10318,6 +10318,431 @@ index 00000000..9d040f39
 +$$;
 +
 +notify pgrst, 'reload schema';
+-- 
+2.43.0
+
+
+From 1986880e1404a6fd7660b28df1e949e29f50a6f0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:04:50 +0000
+Subject: [PATCH 13/13] 1694: el pedido a una tienda, en las apps
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                             |  13 +++
+ SCHEMA.md                               |  12 ++
+ app-movil/src/pantallas/Mensajes.js     |   2 +-
+ app-movil/src/pantallas/Tienda.js       |   8 +-
+ app-movil/src/piezas/ComprarEnTienda.js |  36 +++---
+ app-movil/src/piezas/Pedido.js          | 140 ++++++++++++++++++++++++
+ app-movil/src/tienda/Pedidos.js         |  22 ++--
+ app-movil/src/tienda/datos.js           |   8 +-
+ js/tienda-pedido.js                     |   2 +-
+ 9 files changed, 212 insertions(+), 31 deletions(-)
+ create mode 100644 app-movil/src/piezas/Pedido.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index da966b84..26aa4e74 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-25 (931) — PINGU-Claude (1694 — El pedido a una tienda, en las apps)
++
++**Solo en las apps** (Android e iPhone, con el próximo APK): el pedido de la 1693, en nativo.
++- En una tienda, el «+» sobre cada carta, la barra con lo que llevas y su hoja; «Añadir al pedido» en la de una carta.
++- Para la tienda, en Pedidos y en la conversación: las cartas con sus señas, «Aceptar las 3», «No tengo una» (eliges
++  cuál), «Otro total» y «Rechazar». Si de alguna ya no le queda, lo primero es quitarla.
++- La tarjeta de una oferta quedaba por debajo del borde al abrir la conversación: ahora la lista baja hasta ella.
++
++**Ficheros:** app-movil: `piezas/Pedido.js` (nuevo), `piezas/ComprarEnTienda.js`, `pantallas/{Tienda,Mensajes}.js`,
++`tienda/{Pedidos,datos}.js`. Usa `js/tienda-pedido-puro.js`.
++
++**Pendiente:** la SQL 1693 (sin ella, las apps no enseñan el «+»).
++
+ ## 2026-12-25 (930) — PINGU-Claude (1693 — Varias cartas en un pedido a una tienda)
+ 
+ **Qué:** varias cartas en un pedido a una tienda, en la web (PC y móvil) y para la tienda en Mensajes y en Ofertas. Las
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 6517bedf..26d13ef2 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,18 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1694 — El pedido a una tienda, en las apps
++
++`piezas/Pedido.js` lleva las dos partes: comprar (`usarPedido`, `BotonMas`, `BarraDePedido`, `HojaDePedido`) y lo que se
++ve de un pedido hecho (`LineasDePedido`, `ContestarPedido`), que comparten la conversación y Pedidos. Las cuentas son las
++de la web. Lo que llevas se guarda en el almacén del móvil, por tienda; la web y la app no comparten esa lista.
++- `ofertasConDibujo` (tienda/datos.js) trae de una vez las cartas de todas las líneas.
++- El «+» es hermano del botón de la carta, no hijo: dentro, TalkBack y VoiceOver no lo encuentran.
++- `OfertaEnHilo` llega después que los mensajes y mide más que el margen con que FlashList se pega al final, así que la
++  conversación se abría con la tarjeta tapada. Cuando es lo último, vuelve a bajar.
++
++**Prueba:** `test-tanda-1694.mjs`.
++
+ ## Tanda 1693 — Varias cartas en un pedido a una tienda
+ 
+ Un tendero: «no me deja pillarle varias cartas a la vez, solo de una en una con envío de cada uno».
+diff --git a/app-movil/src/pantallas/Mensajes.js b/app-movil/src/pantallas/Mensajes.js
+index aace40ca..1df8bed8 100644
+--- a/app-movil/src/pantallas/Mensajes.js
++++ b/app-movil/src/pantallas/Mensajes.js
+@@ -80,7 +80,7 @@ export function Conversacion({ route, navigation }) {
+     {q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={6} alto={44} /> : <FlashList ref={lista} data={filas} keyExtractor={(m) => m.id} maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.3 }} contentContainerStyle={{ paddingVertical: 14 }} keyboardDismissMode="interactive" ListEmptyComponent={<Vacio icono="messageSquare" titulo="Di hola" />} renderItem={({ item: m }) => {
+       if (m.dia) return <Texto tipo="nota" color="medio" centro estilo={{ paddingVertical: 14 }}>{m.dia}</Texto>
+       const mio = m.sender_id === yo, F = adjuntosDe(m) || [], C = cartasDe(m) || [], P = propuestaDe(m), O = ofertaTiendaDe(m)
+-      if (O && conBotones.has(m.id)) return <OfertaEnHilo id={O.oferta} />
++      if (O && conBotones.has(m.id)) return <OfertaEnHilo id={O.oferta} alLlegar={m.id === filas.at(-1).id ? () => lista.current?.scrollToEnd({ animated: false }) : null} />
+       if (O || fotosTiendaDe(m)) return <Texto tipo="chico" color="medio" centro estilo={{ paddingHorizontal: 40, paddingVertical: 8 }}>{m.body}</Texto>
+       if (P) return <Toque disabled={!P.oferta} onPress={() => navigation.navigate('Trato', { id: P.oferta })} estilo={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 6, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 18, backgroundColor: t.caja }}><Icono nombre="arrowLeftRight" tamano={18} color="ambar" /><Texto tipo="chico">{resumen(m, yo) || 'Una propuesta de cambio'}</Texto></Toque>
+       return <View style={{ alignItems: mio ? 'flex-end' : 'flex-start', paddingHorizontal: 12, marginBottom: 5, opacity: m.enviando ? 0.6 : 1 }}>{F.map((f, i) => { const u = f.local || A.fotos.get(f.ruta), w = width * 0.62, h = Math.min(w * 1.35, f.w && f.h ? (w * f.h) / f.w : w); return <Toque key={i} disabled={!u} onLongPress={() => abreToca(m)} onPress={() => navigation.navigate('Foto', { src: u })}><Image source={u} style={{ width: w, height: h, borderRadius: 20, marginBottom: 4, backgroundColor: t.caja }} contentFit="cover" /></Toque> })}{C.map((c, i) => <CartaDeMensaje key={i} x={c} A={A.cartas} alMantener={() => abreToca(m)} />)}{(m.deleted_at || !!m.body) && <Pressable delayLongPress={260} onLongPress={() => abreToca(m)} style={{ maxWidth: '80%', paddingHorizontal: 15, paddingVertical: 10, borderRadius: 22, borderBottomRightRadius: mio ? 6 : 22, borderBottomLeftRadius: mio ? 22 : 6, backgroundColor: mio ? a.color : t.caja }}><Texto color={mio ? a.tinta : 'texto'}>{m.deleted_at ? 'Mensaje borrado' : m.body}</Texto><Texto tipo="nota" color={mio ? a.tinta : 'medio'} estilo={{ alignSelf: 'flex-end', opacity: 0.75, marginTop: 1 }}>{m.enviando ? '…' : horaDe(m.created_at)}</Texto></Pressable>}<Reacciones L={reaccionesDeMensaje(reac.data, m.id, yo)} onPress={() => abreToca(m)} />{m.id === ultimoVisto && <Texto tipo="nota" color="medio" estilo={{ marginTop: 2 }}>Visto</Texto>}</View> }} />}
+diff --git a/app-movil/src/pantallas/Tienda.js b/app-movil/src/pantallas/Tienda.js
+index 69731ce5..5bb1c1aa 100644
+--- a/app-movil/src/pantallas/Tienda.js
++++ b/app-movil/src/pantallas/Tienda.js
+@@ -19,6 +19,7 @@ import { Bandera } from '../piezas/Bandera'
+ import { Icono } from '../piezas/Icono'
+ import { Avatar, Boton, Fallo, Ficha, Siluetas, Vacio, nombreDe } from '../piezas/base'
+ import { ComprarEnTienda } from '../piezas/ComprarEnTienda'
++import { BarraDePedido, BotonMas, HojaDePedido, usarPedido } from '../piezas/Pedido'
+ import { Chapa } from '../piezas/dinero'
+ import { usarSigo } from '../datos/seguir'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+@@ -48,10 +49,11 @@ function LaTienda({ route, navigation }) {
+   // El aviso habla de una carta: se abre esa.
+   const suya = useQuery({ queryKey: ['tienda-carta', id, carta], enabled: Boolean(carta), queryFn: async () => { const x = lanzar(await supabase.rpc('tienda_escaparate', { p_tienda: id, p_filtros: { carta }, p_orden: 'precio_asc', p_desde: 0, p_cuantas: 1 })); return x ? (await conSuCarta(x)).filas[0] || null : null } })
+   useEffect(() => { if (suya.data) setToca(suya.data); else if (suya.data === null) avisar('Esa carta ya no la tiene') }, [suya.data])
++  const pedido = usarPedido(id, d?.precios === false); const [verPedido, setVerPedido] = useState(false)
+   const [toca, setToca] = useState(null); const [sigo, seguir] = usarSigo(id)
+   const escribir = async (x) => { if (!yo) return navigation.navigate('Entrar'); try { navigation.navigate('Conversacion', { id: await findOrCreateConversation(yo, id), persona: { ...perfil, id }, texto: x ? `Hola, me interesa ${x.nombre} (${euros(x.precio)}). ` : '' }) } catch { avisar('No se ha podido abrir', 'error') } }
+   const cab = <View style={{ gap: 14, paddingBottom: 14 }}><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: M }}><Avatar perfil={perfil} tamano={72} /><View style={{ flex: 1, gap: 3 }}><Texto tipo="grande" estilo={{ fontSize: 24 }}>{nombreDe(perfil)}</Texto>{!!(tienda?.ciudad || tienda?.direccion) && <Toque onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent([tienda.direccion, tienda.ciudad].filter(Boolean).join(', '))}`)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre="mapPin" tamano={16} color="medio" /><Texto tipo="chico" color="medio" numberOfLines={1}>{tienda.ciudad || tienda.direccion}</Texto></Toque>}</View></View><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en la tienda" />{d && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{[['', 'Todo', d.en_escaparate], ['ofertas', 'Ofertas', d.ofertas], ['nuevas', 'Nuevo', d.nuevas], ['destacadas', 'Destacado', d.destacadas]].filter(([, , n], i) => !i || n).map(([k, x, n]) => <Ficha key={k} texto={x} n={n} puesta={sec === k} onPress={() => setSec(k)} />)}</Deslizable>}</View>
+-  return <Seccion value="Colección"><View style={{ flex: 1 }}><FlashList data={L} numColumns={2} keyExtractor={(x) => x.id} ListHeaderComponent={cab} contentContainerStyle={{ paddingBottom: s.bottom + 90 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={q.refetch} />} ListEmptyComponent={q.isPending ? <Siluetas n={3} alto={180} /> : <Vacio icono="store" titulo="Nada por aquí ahora" />}
+-    renderItem={({ item: x, index }) => <Toque onPress={() => setToca(x.product_id ? { ...x, producto: pr.data?.get(x.product_id) && { ...pr.data.get(x.product_id), image: pr.data.get(x.product_id).image_tcggo || pr.data.get(x.product_id).image } } : x)} estilo={{ width: w, marginLeft: index % 2 ? 6 : M, marginBottom: 18, gap: 7 }}>{x.carta ? <Carta carta={x.carta} ancho={w} /> : <View style={{ width: w, height: w * 1.3, borderRadius: 16, backgroundColor: t.caja, padding: 10 }}><Image source={pr.data?.get(x.product_id)?.image_tcggo || pr.data?.get(x.product_id)?.image || pr.data?.get(x.product_id)?.image_url} style={{ flex: 1 }} contentFit="contain" /></View>}{x.gradeo && <View style={{ position: 'absolute', top: 8, left: 8, paddingHorizontal: 9, height: 25, borderRadius: 8, justifyContent: 'center', backgroundColor: '#c8102e' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{x.gradeo}</Texto></View>}<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{x.precio != null && <Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{euros(x.precio)}</Texto>}{x.idioma && <Bandera idioma={x.idioma} alto={13} />}{!x.gradeo && !x.product_id && <Chapa estado={x.estado} />}</View><Texto tipo="chico" color="medio" numberOfLines={1}>{x.nombre}</Texto></Toque>} />
+-    <View style={{ position: 'absolute', left: M, right: M, bottom: s.bottom + 12, flexDirection: 'row', gap: 10 }}><Boton suave texto={sigo ? 'Siguiendo' : 'Seguir'} icono={sigo ? 'check' : 'plus'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ backgroundColor: t.cajaAlta }} /><Boton texto="Escribir" icono="messageSquare" onPress={() => escribir()} estilo={{ flex: 1 }} /></View><ComprarEnTienda x={toca} cerrar={() => setToca(null)} tienda={{ ...perfil, id }} escribir={escribir} /></View></Seccion>
++  return <Seccion value="Colección"><View style={{ flex: 1 }}><FlashList data={L} numColumns={2} keyExtractor={(x) => x.id} ListHeaderComponent={cab} extraData={pedido.lineas} contentContainerStyle={{ paddingBottom: s.bottom + 100 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={q.refetch} />} ListEmptyComponent={q.isPending ? <Siluetas n={3} alto={180} /> : <Vacio icono="store" titulo="Nada por aquí ahora" />}
++    renderItem={({ item: x, index }) => <View style={{ width: w, marginLeft: index % 2 ? 6 : M, marginBottom: 18 }}><Toque onPress={() => setToca(x.product_id ? { ...x, producto: pr.data?.get(x.product_id) && { ...pr.data.get(x.product_id), image: pr.data.get(x.product_id).image_tcggo || pr.data.get(x.product_id).image } } : x)} estilo={{ gap: 7 }}>{x.carta ? <Carta carta={x.carta} ancho={w} /> : <View style={{ width: w, height: w * 1.3, borderRadius: 16, backgroundColor: t.caja, padding: 10 }}><Image source={pr.data?.get(x.product_id)?.image_tcggo || pr.data?.get(x.product_id)?.image || pr.data?.get(x.product_id)?.image_url} style={{ flex: 1 }} contentFit="contain" /></View>}{x.gradeo && <View style={{ position: 'absolute', top: 8, left: 8, paddingHorizontal: 9, height: 25, borderRadius: 8, justifyContent: 'center', backgroundColor: '#c8102e' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{x.gradeo}</Texto></View>}<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{x.precio != null && <Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{euros(x.precio)}</Texto>}{x.idioma && <Bandera idioma={x.idioma} alto={13} />}{!x.gradeo && !x.product_id && <Chapa estado={x.estado} />}</View><Texto tipo="chico" color="medio" numberOfLines={1}>{x.nombre}</Texto></Toque><BotonMas x={x} pedido={pedido} estilo={{ position: 'absolute', right: 8, top: (x.carta ? w / 0.716 : w * 1.3) - 48 }} /></View>} />
++    {pedido.lineas.length > 0 && pedido.activo ? <View style={{ position: 'absolute', left: M, right: M, bottom: s.bottom + 12 }}><BarraDePedido pedido={pedido} abrir={() => setVerPedido(true)} /></View> : <View style={{ position: 'absolute', left: M, right: M, bottom: s.bottom + 12, flexDirection: 'row', gap: 10 }}><Boton suave texto={sigo ? 'Siguiendo' : 'Seguir'} icono={sigo ? 'check' : 'plus'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ backgroundColor: t.cajaAlta }} /><Boton texto="Escribir" icono="messageSquare" onPress={() => escribir()} estilo={{ flex: 1 }} /></View>}<ComprarEnTienda x={toca} cerrar={() => setToca(null)} tienda={{ ...perfil, id }} escribir={escribir} pedido={pedido} /><HojaDePedido abierta={verPedido} cerrar={() => setVerPedido(false)} pedido={pedido} tienda={id} nombre={nombreDe(perfil)} escribir={escribir} /></View></Seccion>
+ }
+diff --git a/app-movil/src/piezas/ComprarEnTienda.js b/app-movil/src/piezas/ComprarEnTienda.js
+index 933d31ac..1d055716 100644
+--- a/app-movil/src/piezas/ComprarEnTienda.js
++++ b/app-movil/src/piezas/ComprarEnTienda.js
+@@ -1,6 +1,6 @@
+ // Una cosa de una tienda: comprarla a su precio u ofrecer otro, pedir que la enseñe o escribirle.
+ // Y su oferta dentro de la conversación, con lo que te toca hacer. Las mismas funciones que la web.
+-import { useState } from 'react'
++import { useEffect, useRef, useState } from 'react'
+ import { View, useWindowDimensions } from 'react-native'
+ import { Image } from 'expo-image'
+ import * as Portapapeles from 'expo-clipboard'
+@@ -10,25 +10,25 @@ import { LETRA, M, usarAcento, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { avisar } from '../base/avisar'
+-import { conDibujo, mensajeDe } from '../tienda/datos'
++import { mensajeDe, ofertasConDibujo } from '../tienda/datos'
+ import { Dibujo, Marcas, nombreDeLinea } from '../tienda/piezas'
+ import { urlDeFotoDeTienda } from '../tienda/fotos'
+ import { CampoDePrecio, E, Segmento } from './dinero'
+ import { Boton, Siluetas } from './base'
+ import { Hoja } from './Hoja'
+ import { Icono } from './Icono'
++import { ContestarPedido, ICONO_PAGO, LineasDePedido, nombreDePedido, quitarDelPedido } from './Pedido'
+ import { Texto } from './Texto'
+ import { Toque, vibrar } from './Toque'
+ import { envioAutomatico } from '../../../js/cambio-propuesta-puro.js'
+ import { NOMBRE_PAGO, PAGOS_TIENDA, minimoDeOferta, puntoDeOferta, queEsLaOferta, textoDePaso, totalDeOferta } from '../../../js/tiendas-puro.js'
+ 
+ const rpc = async (f, a) => { const r = await supabase.rpc(f, a); if (r.error) throw r.error; return r.data }
+-const ICONO_PAGO = { bizum: 'smartphone', paypal: 'send', efectivo: 'banknote' }
+ 
+-export function ComprarEnTienda({ x, cerrar, tienda, escribir }) {
+-  return <Hoja abierta={Boolean(x)} alCerrar={cerrar}>{x && <Dentro key={x.id} x={x} cerrar={cerrar} tienda={tienda} escribir={escribir} />}</Hoja>
++export function ComprarEnTienda({ x, cerrar, tienda, escribir, pedido }) {
++  return <Hoja abierta={Boolean(x)} alCerrar={cerrar}>{x && <Dentro key={x.id} x={x} cerrar={cerrar} tienda={tienda} escribir={escribir} pedido={pedido} />}</Hoja>
+ }
+-function Dentro({ x, cerrar, tienda, escribir }) {
++function Dentro({ x, cerrar, tienda, escribir, pedido }) {
+   const t = usarTema(); const a = usarAcento(); const yo = usarYo(); const nav = useNavigation(); const qc = useQueryClient(); const { width } = useWindowDimensions(); const k = ['comprar', x.id, yo]
+   const q = useQuery({ queryKey: k, staleTime: 0, queryFn: async () => { const [c, v, p, f] = await Promise.all([rpc('tienda_condiciones', { p_tienda: tienda.id }).catch(() => null), yo ? supabase.from('tienda_ofertas').select('id,estado,turno,precio,unidades,envio').eq('comprador_id', yo).eq('stock_id', x.id).in('estado', ['abierta', 'aceptada', 'pagada']).maybeSingle() : {}, yo ? supabase.from('tienda_fotos_pedidas').select('stock_id').eq('comprador_id', yo).eq('stock_id', x.id).is('atendida_at', null).maybeSingle() : {}, supabase.from('tienda_stock_fotos').select('frente,dorso').eq('stock_id', x.id).maybeSingle()]); return { c, viva: v.data || null, pedida: Boolean(p.data), fotos: [f.data?.frente, f.data?.dorso].filter(Boolean).map(urlDeFotoDeTienda) } } })
+   const [precio, setPrecio] = useState(x.precio == null ? null : Number(x.precio)); const [n, setN] = useState(1); const [envio, setEnvio] = useState('mano'); const [pagoPuesto, setPago] = useState(null); const [va, setVa] = useState(false); const [mal, setMal] = useState('')
+@@ -57,25 +57,31 @@ function Dentro({ x, cerrar, tienda, escribir }) {
+       <View style={{ flexDirection: 'row', gap: 10 }}>{pagos.map(([p, y]) => <Elige key={p} si={pago === p} icono={ICONO_PAGO[p]} texto={y} onPress={() => setPago(p)} />)}</View>
+       {!!mal && <Texto tipo="chico" color="mal" centro>{mal}</Texto>}
+       <Boton ancho texto={va ? 'Enviando…' : !(precio > 0) ? 'Pon un precio' : `${pide ? 'Comprar' : 'Ofrecer'} · ${E(total)}`} desactivado={va || !(precio > 0) || corto || !pago} onPress={enviar} />
++      {pedido?.vale(x) && <Boton ancho suave icono={pedido.tiene(x.id) ? 'check' : 'plus'} texto={pedido.tiene(x.id) ? 'En tu pedido' : 'Añadir al pedido'} onPress={() => { const entra = !pedido.tiene(x.id); pedido.alternar(x, n); if (entra) cerrar() }} />}
+     </>}
+     <View style={{ flexDirection: 'row', gap: 10 }}>{!d?.fotos?.length && <Boton suave icono="camera" texto={d?.pedida ? 'Fotos pedidas' : 'Pedir fotos'} desactivado={d?.pedida} onPress={fotos} estilo={{ flex: 1, paddingHorizontal: 10 }} />}<Boton suave icono="messageSquare" texto="Escribir" onPress={() => { cerrar(); escribir({ ...x, nombre: nombreDeLinea(x) }) }} estilo={{ flex: 1, paddingHorizontal: 10 }} /></View>
+   </View>
+ }
+ 
+ // La oferta en el hilo: solo la última línea de cada una enseña los botones.
+-export function OfertaEnHilo({ id }) {
++// `alLlegar`: la tarjeta llega después que los mensajes y es alta; si es lo último, la lista vuelve a bajar hasta ella
++// (más de una vez: el alto de la lista se sabe un instante después que el de la tarjeta).
++export function OfertaEnHilo({ id, alLlegar }) {
+   const t = usarTema(); const qc = useQueryClient(); const [otro, setOtro] = useState(false); const [n, setN] = useState(null); const [va, setVa] = useState(false); const k = ['oferta-tienda', id]
+-  const o = useQuery({ queryKey: k, staleTime: 0, queryFn: async () => { const y = await rpc('tienda_oferta_ver', { p_oferta: id }); return y && (await conDibujo([y]))[0] } }).data
+-  if (!o) return null
++  const q = useQuery({ queryKey: k, staleTime: 0, queryFn: async () => { const y = await rpc('tienda_oferta_ver', { p_oferta: id }); return y && (await ofertasConDibujo([y]))[0] } }), o = q.data, baja = useRef(alLlegar)
++  useEffect(() => { if (!o || !baja.current) return; const T = [60, 260, 600].map((ms) => setTimeout(baja.current, ms)); return () => T.forEach(clearTimeout) }, [Boolean(o)])
++  if (!o) return q.isPending ? <View style={{ height: 260, marginHorizontal: 12, marginVertical: 8, borderRadius: 24, backgroundColor: t.caja, opacity: 0.5 }} /> : null
+   const x = { ...o, estado: o.estado_carta }, p = puntoDeOferta(o, o.soy), toca = o.estado === 'abierta' && o.turno === o.soy, comprador = o.soy === 'comprador'
+-  const haz = async (que, precio = null) => { setVa(true); try { await rpc('tienda_oferta_responder', { p_oferta: id, p_accion: que, p_precio: precio }); vibrar('bien') } catch (e) { vibrar('mal'); avisar(mensajeDe(e, e.message), 'error') } setVa(false); qc.invalidateQueries({ queryKey: k }); qc.invalidateQueries({ queryKey: ['hilo'] }) }
++  const pedido = Boolean(o.lineas), quienes = { soy: o.soy, nombreTienda: o.tienda?.nombre, nombreComprador: o.comprador?.nombre, pedido }
++  const haz = async (que, precio = null) => { setVa(true); try { await (que === 'quitar' ? quitarDelPedido(id, precio) : rpc('tienda_oferta_responder', { p_oferta: id, p_accion: que, p_precio: precio })); vibrar('bien') } catch (e) { vibrar('mal'); avisar(mensajeDe(e, e.message), 'error') } setVa(false); qc.invalidateQueries({ queryKey: k }); qc.invalidateQueries({ queryKey: ['hilo'] }) }
+   return <View style={{ marginHorizontal: 12, marginVertical: 8, padding: 14, gap: 14, borderRadius: 24, backgroundColor: t.caja }}>
+-    <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}><Dibujo x={x} ancho={64} /><View style={{ flex: 1, gap: 5 }}><Texto tipo="nota" color="medio">{p.chapa}</Texto><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(x)}</Texto><Marcas x={x} /><Texto tipo="titulo">{E(o.precio)}{o.unidades > 1 ? ` × ${o.unidades}` : ''}</Texto></View></View>
+-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, rowGap: 6 }}>{[[o.envio === 'correo' ? 'package' : 'users', o.envio === 'correo' ? `Envío ${E(o.envio_precio)}` : 'En mano'], [ICONO_PAGO[o.pago] || 'wallet', NOMBRE_PAGO[o.pago] || o.pago], ['coins', `Total ${E(totalDeOferta(o))}`]].map(([i, y]) => <View key={y} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icono nombre={i} tamano={17} color="medio" /><Texto tipo="chico" color="medio">{y}</Texto></View>)}</View>
++    {pedido ? <View style={{ gap: 8 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1, gap: 3 }}><Texto tipo="nota" color="medio">{p.chapa}</Texto><Texto tipo="titulo" numberOfLines={1}>{nombreDePedido(o)}</Texto></View><Texto tipo="titulo">{E(o.precio)}</Texto></View><LineasDePedido o={o} /></View> : <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}><Dibujo x={x} ancho={64} /><View style={{ flex: 1, gap: 5 }}><Texto tipo="nota" color="medio">{p.chapa}</Texto><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(x)}</Texto><Marcas x={x} /><Texto tipo="titulo">{E(o.precio)}{o.unidades > 1 ? ` × ${o.unidades}` : ''}</Texto></View></View>}
++    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, rowGap: 6 }}>{[[o.envio === 'correo' ? 'package' : 'users', o.envio === 'correo' ? `${pedido ? 'Un envío' : 'Envío'} ${E(o.envio_precio)}` : 'En mano'], [ICONO_PAGO[o.pago] || 'wallet', NOMBRE_PAGO[o.pago] || o.pago], ['coins', `Total ${E(totalDeOferta(o))}`]].map(([i, y]) => <View key={y} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icono nombre={i} tamano={17} color="medio" /><Texto tipo="chico" color="medio">{y}</Texto></View>)}</View>
+     {!!p.frase && <Texto tipo="chico">{p.frase}</Texto>}
+     {comprador && ['aceptada', 'pagada'].includes(o.estado) && !!o.cobro && <Toque vibra="toque" accessibilityLabel={`Copiar ${o.cobro}`} onPress={() => Portapapeles.setStringAsync(o.cobro).then(() => avisar('Copiado'), () => {})} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, paddingHorizontal: 16, borderRadius: 18, backgroundColor: t.cajaAlta }}><Icono nombre={ICONO_PAGO[o.pago] || 'wallet'} tamano={20} color="medio" /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flex: 1 }}>{o.cobro}</Texto><Icono nombre="copy" tamano={19} color="medio" /></Toque>}
+-    {toca ? <View style={{ flexDirection: 'row', gap: 8 }}><Boton suave texto={comprador ? 'Retirar' : 'Rechazar'} desactivado={va} onPress={() => haz(comprador ? 'retirar' : 'rechazar')} estilo={{ flex: 1, paddingHorizontal: 6, backgroundColor: t.cajaAlta }} /><Boton suave texto="Otro precio" desactivado={va} onPress={() => { setN(null); setOtro(true) }} estilo={{ flex: 1, paddingHorizontal: 6, backgroundColor: t.cajaAlta }} /><Boton texto="Aceptar" desactivado={va} onPress={() => haz('aceptar')} estilo={{ flex: 1, paddingHorizontal: 6 }} /></View>
+-      : o.estado === 'abierta' && comprador ? <Boton suave texto="Retirar la oferta" desactivado={va} onPress={() => haz('retirar')} estilo={{ backgroundColor: t.cajaAlta }} /> : null}
+-    <Hoja abierta={otro} alCerrar={() => setOtro(false)} titulo="¿A cuánto?" pie={<Boton ancho texto={n > 0 ? `Ofrecer ${E(n)}` : 'Escribe tu precio'} desactivado={!(n > 0)} onPress={() => { setOtro(false); haz('contraoferta', n) }} />}><View style={{ alignItems: 'center', paddingVertical: 14, gap: 12 }}><CampoDePrecio grande foco valor={n} pista={String(o.precio).replace('.', ',')} alCambiar={setN} nombre="Tu precio" />{(o.pasos || []).slice(-3).map((s, i) => <Texto key={i} tipo="chico" color="medio">{textoDePaso(s, { soy: o.soy, nombreTienda: o.tienda?.nombre, nombreComprador: o.comprador?.nombre })}</Texto>)}</View></Hoja>
++    {toca && pedido && !comprador ? <ContestarPedido o={o} va={va} aceptar={() => haz('aceptar')} rechazar={() => haz('rechazar')} otroTotal={() => { setN(null); setOtro(true) }} quitarLineas={(L) => haz('quitar', L)} />
++      : toca ? <View style={{ flexDirection: 'row', gap: 8 }}><Boton suave texto={comprador ? 'Retirar' : 'Rechazar'} desactivado={va} onPress={() => haz(comprador ? 'retirar' : 'rechazar')} estilo={{ flex: 1, paddingHorizontal: 6, backgroundColor: t.cajaAlta }} /><Boton suave texto={pedido ? 'Otro total' : 'Otro precio'} desactivado={va} onPress={() => { setN(null); setOtro(true) }} estilo={{ flex: 1, paddingHorizontal: 6, backgroundColor: t.cajaAlta }} /><Boton texto="Aceptar" desactivado={va} onPress={() => haz('aceptar')} estilo={{ flex: 1, paddingHorizontal: 6 }} /></View>
++      : o.estado === 'abierta' && comprador ? <Boton suave texto={pedido ? 'Retirar el pedido' : 'Retirar la oferta'} desactivado={va} onPress={() => haz('retirar')} estilo={{ backgroundColor: t.cajaAlta }} /> : null}
++    <Hoja abierta={otro} alCerrar={() => setOtro(false)} titulo={pedido ? '¿Cuánto por todas?' : '¿A cuánto?'} pie={<Boton ancho texto={n > 0 ? `Ofrecer ${E(n)}` : 'Escribe tu precio'} desactivado={!(n > 0)} onPress={() => { setOtro(false); haz('contraoferta', n) }} />}><View style={{ alignItems: 'center', paddingVertical: 14, gap: 12 }}><CampoDePrecio grande foco valor={n} pista={String(o.precio).replace('.', ',')} alCambiar={setN} nombre="Tu precio" />{(o.pasos || []).slice(-3).map((s, i) => <Texto key={i} tipo="chico" color="medio">{textoDePaso(s, quienes)}</Texto>)}</View></Hoja>
+   </View>
+ }
+diff --git a/app-movil/src/piezas/Pedido.js b/app-movil/src/piezas/Pedido.js
+new file mode 100644
+index 00000000..e5d5da0f
+--- /dev/null
++++ b/app-movil/src/piezas/Pedido.js
+@@ -0,0 +1,140 @@
++// TU PEDIDO A UNA TIENDA (1694): varias cartas, un total y un envío. El «+» de cada carta, la barra con lo que llevas y
++// la hoja donde se repasa y se manda; y las líneas de un pedido ya hecho, para la conversación y para la tienda. Las
++// cuentas son las de la web (js/tienda-pedido-puro.js) y lo que llevas se queda en este móvil, una lista por tienda.
++import { useEffect, useRef, useState } from 'react'
++import { View } from 'react-native'
++import { useNavigation } from '@react-navigation/native'
++import { useQuery, useQueryClient } from '@tanstack/react-query'
++import Animated, { FadeInDown, FadeOutDown, LinearTransition, ZoomIn } from 'react-native-reanimated'
++import { LETRA, M, usarAcento, usarTema } from '../base/tema'
++import { usarYo } from '../base/sesion'
++import { supabase } from '../base/supabase'
++import { avisar } from '../base/avisar'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
++import { conDibujo, mensajeDe } from '../tienda/datos'
++import { Dibujo, nombreDeLinea } from '../tienda/piezas'
++import { Boton } from './base'
++import { CampoDePrecio, E } from './dinero'
++import { Hoja } from './Hoja'
++import { Icono } from './Icono'
++import { Senas } from './Senas'
++import { Texto } from './Texto'
++import { Toque, vibrar } from './Toque'
++import { MAX_LINEAS, alDia, cuantas, cuentaDelPedido, nCartas, poner, quitar, sePuedePedir } from '../../../js/tienda-pedido-puro.js'
++import { PAGOS_TIENDA } from '../../../js/tiendas-puro.js'
++
++const rpc = async (f, a) => { const r = await supabase.rpc(f, a); if (r.error) throw r.error; return r.data }
++export const ICONO_PAGO = { bizum: 'smartphone', paypal: 'send', efectivo: 'banknote' }
++export const usarCondiciones = (id) => useQuery({ queryKey: ['tienda-condiciones', id], staleTime: 3e5, enabled: Boolean(id), queryFn: () => rpc('tienda_condiciones', { p_tienda: id }).catch(() => null) })
++
++// Lo que llevas de una tienda. Sin `pedidos` en sus condiciones (la base aún no sabe), no se ofrece.
++export function usarPedido(tienda, sinPrecios) {
++  const cond = usarCondiciones(tienda).data; const clave = `pedido:${tienda}`
++  const [d, setD] = useState(() => { try { const v = JSON.parse(leerPreferencia(clave) || 'null'); return Array.isArray(v?.lineas) ? v : { lineas: [] } } catch { return { lineas: [] } } })
++  const cambiar = (f) => setD((v) => { const n = { ...v, ...f(v) }; guardarPreferencia(clave, JSON.stringify(n)); return n })
++  const tiene = (id) => d.lineas.some((l) => l.id === id)
++  return {
++    ...d, cond, activo: Boolean(cond?.pedidos), cambiar, tiene, vale: (x) => Boolean(cond?.pedidos) && sePuedePedir(x, sinPrecios),
++    alternar: (x, n = 1) => {
++      if (!tiene(x.id) && d.lineas.length >= MAX_LINEAS) return avisar(`Como mucho, ${MAX_LINEAS} cartas distintas`)
++      vibrar(tiene(x.id) ? 'toque' : 'bien'); cambiar((v) => ({ lineas: v.lineas.some((l) => l.id === x.id) ? quitar(v.lineas, x.id) : poner(v.lineas, x, n) }))
++    },
++  }
++}
++
++export function BotonMas({ x, pedido, estilo }) {
++  const a = usarAcento(); if (!pedido.vale(x)) return null
++  const si = pedido.tiene(x.id)
++  return <Toque hunde={0.86} hitSlop={8} accessibilityLabel={si ? `Quitar ${nombreDeLinea(x)} del pedido` : `Añadir ${nombreDeLinea(x)} al pedido`} accessibilityState={{ selected: si }} onPress={() => pedido.alternar(x)} estilo={[{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: si ? '#0b8a60' : a.color, elevation: 4, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 } }, estilo]}><Animated.View key={si} entering={ZoomIn.duration(160)}><Icono nombre={si ? 'check' : 'plus'} tamano={21} color={si ? '#fff' : a.tinta} /></Animated.View></Toque>
++}
++
++export function BarraDePedido({ pedido, abrir }) {
++  const t = usarTema(); const a = usarAcento(); const c = cuentaDelPedido(pedido.lineas, { envio: 'correo' })
++  return <Animated.View entering={FadeInDown.duration(220)} exiting={FadeOutDown.duration(160)}><Toque hunde={0.98} vibra="toque" accessibilityLabel={`Ver tu pedido: ${nCartas(c.cartas)}, ${E(c.suma)}`} onPress={abrir} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, padding: 10, paddingLeft: 14, borderRadius: 34, backgroundColor: t.cajaAlta, elevation: 8, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } }}>
++    <View style={{ flexDirection: 'row' }}>{pedido.lineas.slice(-3).map((l, i, L) => <View key={l.id} style={{ marginLeft: i ? -18 : 0, transform: [{ rotate: `${L.length > 1 ? (i - (L.length - 1) / 2) * 7 : 0}deg` }] }}><Dibujo x={l} ancho={32} /></View>)}</View>
++    <View style={{ flex: 1, gap: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{nCartas(c.cartas)} · {E(c.suma)}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{c.cartas > 1 ? 'Un solo envío' : 'Añade más: un solo envío'}</Texto></View>
++    <View style={{ height: 48, paddingHorizontal: 22, borderRadius: 24, justifyContent: 'center', backgroundColor: a.color }}><Texto tipo="boton" color={a.tinta}>Ver</Texto></View>
++  </Toque></Animated.View>
++}
++
++const Elige = ({ si, onPress, icono, titulo, sub, no }) => { const t = usarTema(); const a = usarAcento(); return <Toque vibra="toque" disabled={no} accessibilityRole="radio" accessibilityState={{ selected: si, disabled: no }} onPress={onPress} estilo={{ flex: 1, gap: 3, padding: 14, borderRadius: 20, borderWidth: 2, borderColor: si ? a.color : 'transparent', backgroundColor: t.caja, opacity: no ? 0.4 : 1 }}><Icono nombre={icono} tamano={22} color={si ? a.color : 'medio'} /><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: LETRA.fuerte, marginTop: 4 }}>{titulo}</Texto>{!!sub && <Texto tipo="nota" color="medio" numberOfLines={1} adjustsFontSizeToFit>{sub}</Texto>}</Toque> }
++const Mueve = ({ nombre, icono, onPress, no }) => <Toque accessibilityLabel={nombre} vibra="toque" hitSlop={4} disabled={no} onPress={onPress} estilo={{ width: 38, height: 44, alignItems: 'center', justifyContent: 'center', opacity: no ? 0.3 : 1 }}><Icono nombre={icono} tamano={19} color="medio" /></Toque>
++
++export function HojaDePedido({ abierta, cerrar, pedido, tienda, nombre, escribir }) {
++  const t = usarTema(); const yo = usarYo(); const nav = useNavigation(); const qc = useQueryClient()
++  const [total, setTotal] = useState(undefined); const [va, setVa] = useState(false); const [mal, setMal] = useState(''); const [antes, setAntes] = useState(null); const viva = useRef(false)
++  const L = pedido.lineas, pagos = PAGOS_TIENDA.filter(([p]) => !pedido.cond?.pagos || pedido.cond.pagos.includes(p))
++  const envio = pedido.envio || 'correo', sirve = pagos.filter(([p]) => p !== 'efectivo' || envio === 'mano'), pago = sirve.some(([p]) => p === pedido.pago) ? pedido.pago : sirve[0]?.[0]
++  const c = cuentaDelPedido(L, { envio, total: total === undefined ? null : total || 0, minimo: pedido.cond?.minimo }), ofrece = total !== undefined
++  // Lo que hay AHORA en la tienda manda: el precio de hoy, y fuera lo que ya no esté (se dice cuál).
++  const alDiaTodo = async (lineas) => {
++    const R = await Promise.all(lineas.map((l) => rpc('tienda_escaparate', { p_tienda: tienda, p_filtros: { id: l.id }, p_orden: 'recientes', p_desde: 0, p_cuantas: 1 }).then((r) => (r ? [l.id, r.filas?.[0] || null] : null), () => null)))
++    const r = alDia(lineas, new Map(R.filter(Boolean)))
++    if (r.fuera.length) avisar(`${r.fuera.map(nombreDeLinea).join(', ')}: ya no ${r.fuera.length === 1 ? 'está' : 'están'} en la tienda`)
++    return r.lineas
++  }
++  useEffect(() => {
++    viva.current = abierta; if (!abierta) return
++    setTotal(undefined); setMal('')
++    alDiaTodo(L).then((n) => pedido.cambiar((v) => ({ lineas: v.lineas.flatMap((l) => { const f = n.find((x) => x.id === l.id); return f ? [{ ...l, ...f, n: l.n > f.unidades ? f.unidades : l.n }] : L.some((x) => x.id === l.id) ? [] : [l] }) })))
++    if (yo && !pedido.oferta) supabase.from('tienda_ofertas').select('id,cartas,precio').eq('comprador_id', yo).eq('tienda_id', tienda).eq('estado', 'abierta').eq('turno', 'tienda').not('cartas', 'is', null).order('created_at', { ascending: false }).limit(1).then((r) => viva.current && setAntes(r.data?.[0] || null), () => {})
++  }, [abierta])
++  useEffect(() => { if (abierta && !L.length) cerrar() }, [L.length])
++  const mover = (id, n) => { setTotal(undefined); pedido.cambiar((v) => ({ lineas: cuantas(v.lineas, id, n) })) }
++  const juntar = async () => {
++    try {
++      const o = await rpc('tienda_oferta_ver', { p_oferta: antes.id }), S = await conDibujo((o?.lineas || []).filter((l) => l.stock_id && !l.quitada).map((l) => ({ ...l, id: l.stock_id, n: undefined, tenia: l.unidades, unidades: l.quedan, precio: l.precio_tienda })))
++      pedido.cambiar((v) => ({ oferta: antes.id, lineas: S.filter((l) => l.unidades > 0).reduce((A, l) => poner(A, l, l.tenia), v.lineas) })); setAntes(null); setTotal(undefined); vibrar('bien')
++    } catch (e) { avisar(mensajeDe(e, 'No se ha podido juntar'), 'error') }
++  }
++  const mandar = async () => {
++    if (!yo) { cerrar(); return nav.navigate('Entrar') }
++    setVa(true); setMal('')
++    const pide = (oferta) => rpc('tienda_pedido_enviar', { p_tienda: tienda, p_lineas: L.map((l) => ({ stock: l.id, unidades: l.n })), p_envio: envio, p_pago: pago, p_total: c.que === 'pide' ? null : c.ofrece, p_oferta: oferta })
++    try {
++      // Si el de antes ya lo ha contestado la tienda, este va aparte.
++      const r = await pide(pedido.oferta || null).catch((e) => (pedido.oferta && /ya no se puede cambiar/.test(e.message || '') ? pide(null) : Promise.reject(e)))
++      vibrar('bien'); pedido.cambiar(() => ({ lineas: [], oferta: null })); qc.invalidateQueries({ queryKey: ['conversaciones'] }); cerrar()
++      avisar(r?.que === 'ofrece' ? 'Oferta enviada' : 'Pedido enviado', 'bien', { texto: 'Ver', alPulsar: () => escribir() })
++    } catch (e) { vibrar('mal'); setMal(mensajeDe(e, 'No se ha podido enviar')); alDiaTodo(L).then((n) => pedido.cambiar(() => ({ lineas: n }))) }
++    setVa(false)
++  }
++  const corto = ofrece && !c.vale
++  const pie = <View style={{ gap: 10 }}>
++    <View style={{ gap: 3 }}>{[[nCartas(c.cartas), c.ofrece, c.que === 'ofrece' && c.suma], envio === 'correo' && ['Un solo envío', c.envio]].filter(Boolean).map(([y, v, a]) => <View key={y} style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Texto tipo="chico" color="medio">{y}</Texto><Texto tipo="chico" color="medio">{a ? <Texto tipo="chico" color="tenue" estilo={{ textDecorationLine: 'line-through' }}>{E(a)}</Texto> : null}{a ? '  ' : ''}{E(v)}</Texto></View>)}
++      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}><Texto tipo="titulo">Total</Texto><Texto tipo="grande">{E(c.aPagar)}</Texto></View></View>
++    {c.ahorra > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Icono nombre="check" tamano={17} color="bien" /><Texto tipo="chico" color="bien" estilo={{ fontFamily: LETRA.fuerte }}>Te ahorras {E(c.ahorra)} de envío</Texto></View>}
++    {!!(mal || corto) && <Texto tipo="chico" color="mal" centro>{mal || (c.ofrece > 0 ? `No mira ofertas por debajo de ${E(c.minimo)}` : 'Escribe cuánto ofreces')}</Texto>}
++    <Boton ancho desactivado={va || !c.vale || !pago} texto={!yo ? 'Crea tu cuenta para pedirlo' : va ? 'Enviando…' : c.que === 'pide' ? `${c.cartas === 1 ? 'Pedirla' : `Pedir las ${c.cartas}`} · ${E(c.aPagar)}` : `Ofrecer ${E(c.ofrece)}`} onPress={mandar} />
++    <Toque vibra="toque" onPress={() => setTotal(ofrece ? undefined : null)} estilo={{ minHeight: 44, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={ofrece ? 'x' : 'edit'} tamano={17} color="medio" /><Texto tipo="chico" color="medio" estilo={{ fontFamily: LETRA.fuerte }}>{ofrece ? 'Mejor a su precio' : 'Ofrecer otro total'}</Texto></Toque>
++  </View>
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo={`Tu pedido a ${nombre}`} pie={pie}><View style={{ paddingHorizontal: M, gap: 14 }}>
++    {antes && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, borderRadius: 22, backgroundColor: t.caja }}><Icono nombre="package" color="medio" /><Texto tipo="chico" estilo={{ flex: 1 }}>{antes.cartas === 1 ? 'Ya tienes una carta pedida' : `Ya tienes ${antes.cartas} cartas pedidas`} sin contestar ({E(antes.precio)})</Texto><Boton suave texto="Juntarlo" onPress={juntar} estilo={{ minHeight: 44, paddingHorizontal: 16, backgroundColor: t.cajaAlta }} /></View>}
++    <View>{L.map((l) => <Animated.View key={l.id} layout={LinearTransition.duration(180)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderColor: t.raya }}><Dibujo x={l} ancho={46} /><View style={{ flex: 1, gap: 6 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(l)}</Texto>{l.product_id ? <Texto tipo="nota" color="medio">Sellado</Texto> : <Senas x={l} />}</View><Texto tipo="fuerte">{E(l.precio * l.n)}</Texto>
++      <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: -10 }}>{l.unidades > 1 && l.n > 0 ? <><Mueve nombre={l.n === 1 ? `Quitar ${nombreDeLinea(l)}` : 'Una menos'} icono={l.n === 1 ? 'x' : 'minus'} onPress={() => mover(l.id, l.n - 1)} /><Texto tipo="fuerte">{l.n}</Texto><Mueve nombre="Una más" icono="plus" no={l.n >= l.unidades} onPress={() => mover(l.id, l.n + 1)} /></> : <Mueve nombre={`Quitar ${nombreDeLinea(l)}`} icono="x" onPress={() => mover(l.id, 0)} />}</View></Animated.View>)}</View>
++    <View style={{ flexDirection: 'row', gap: 10 }}><Elige si={envio === 'correo'} icono="package" titulo="Por correo" sub={`Un envío · ${E(cuentaDelPedido(L, { envio: 'correo', total: total || null }).envio)}`} onPress={() => pedido.cambiar(() => ({ envio: 'correo' }))} /><Elige si={envio === 'mano'} icono="mapPin" titulo="En mano" sub="Quedáis y listo" onPress={() => pedido.cambiar(() => ({ envio: 'mano' }))} /></View>
++    <View style={{ flexDirection: 'row', gap: 10 }}>{pagos.map(([p, y]) => <Elige key={p} si={pago === p} no={p === 'efectivo' && envio === 'correo'} icono={ICONO_PAGO[p]} titulo={y} sub={p === 'efectivo' ? 'Al recogerlo' : 'Al aceptar'} onPress={() => pedido.cambiar(() => ({ pago: p }))} />)}</View>
++    {ofrece && <View style={{ alignItems: 'center', gap: 6, paddingTop: 4 }}><Texto tipo="chico" color="medio">Tu total por {c.cartas === 1 ? 'la carta' : `las ${c.cartas} cartas`}</Texto><CampoDePrecio grande foco valor={total} pista={String(c.suma).replace('.', ',')} alCambiar={(v) => setTotal(v ?? null)} nombre="Tu total" /></View>}
++  </View></Hoja>
++}
++
++// ── Un pedido ya hecho ──
++export const nombreDePedido = (o) => `Pedido de ${nCartas(o.cartas)}`
++
++export function LineasDePedido({ o, estilo }) {
++  const t = usarTema(); const contesta = o.soy !== 'comprador' && o.estado === 'abierta'
++  return <View style={estilo}>{o.lineas.map((l, i) => { const falta = contesta && !l.quitada && l.quedan < l.unidades; return <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderColor: t.raya, opacity: l.quitada ? 0.55 : 1 }}><Dibujo x={l} ancho={40} /><View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={1} estilo={l.quitada && { textDecorationLine: 'line-through' }}>{nombreDeLinea(l)}{l.unidades > 1 ? ` × ${l.unidades}` : ''}</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 7 }}>{l.product_id ? <Texto tipo="nota" color="medio">Sellado</Texto> : <Senas x={l} />}{(l.quitada || falta) && <Texto tipo="nota" color={falta ? 'mal' : 'medio'}>{l.quitada ? 'Ya no la tenía' : l.quedan > 0 ? `Solo te ${l.quedan === 1 ? 'queda 1' : `quedan ${l.quedan}`}` : 'Ya no te queda'}</Texto>}</View></View><Texto tipo="fuerte" color={l.quitada ? 'medio' : 'texto'} estilo={l.quitada && { textDecorationLine: 'line-through' }}>{E(l.precio_tienda * l.unidades)}</Texto></View> })}</View>
++}
++
++// Lo que contesta la tienda a un pedido. Si de alguna ya no le queda, lo primero es quitarla: aceptar no se podría.
++export function ContestarPedido({ o, va, aceptar, rechazar, otroTotal, quitarLineas }) {
++  const t = usarTema(); const [abre, setAbre] = useState(false); const vivas = o.lineas.filter((l) => !l.quitada), faltan = vivas.filter((l) => l.quedan < l.unidades); const [puestas, setPuestas] = useState([])
++  const elegir = () => { setPuestas(faltan.map((l) => l.id)); setAbre(true) }
++  const chico = { flex: 1, paddingHorizontal: 8, backgroundColor: t.cajaAlta }, solo = faltan.length > 0 && vivas.length > 1
++  return <View style={{ gap: 8 }}>
++    {solo ? <Boton ancho icono="x" texto={faltan.length === 1 ? 'Quitar la que falta' : 'Quitar las que faltan'} desactivado={va} onPress={elegir} /> : <Boton ancho icono="check" texto={`${o.cartas === 1 ? 'Aceptarla' : `Aceptar las ${o.cartas}`} · ${E(o.precio)}`} desactivado={va || faltan.length > 0} onPress={aceptar} />}
++    <View style={{ flexDirection: 'row', gap: 8 }}>{!solo && vivas.length > 1 && <Boton suave texto="No tengo una" desactivado={va} onPress={elegir} estilo={{ ...chico, flex: 1.25 }} />}<Boton suave texto="Otro total" desactivado={va} onPress={otroTotal} estilo={chico} /><Boton suave texto="Rechazar" desactivado={va} onPress={rechazar} estilo={chico} /></View>
++    <Hoja abierta={abre} alCerrar={() => setAbre(false)} titulo="¿Cuál no tienes?" pie={<Boton ancho texto={puestas.length === vivas.length ? 'Si no tienes ninguna, recházalo' : puestas.length ? 'Quitar y decírselo' : 'Toca la que no tengas'} desactivado={!puestas.length || puestas.length === vivas.length} onPress={() => { setAbre(false); quitarLineas(puestas) }} />}><View style={{ paddingHorizontal: M }}>{vivas.map((l) => { const si = puestas.includes(l.id); return <Toque key={l.id} vibra="toque" accessibilityRole="checkbox" accessibilityState={{ checked: si }} onPress={() => setPuestas((v) => (si ? v.filter((x) => x !== l.id) : [...v, l.id]))} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 9, borderBottomWidth: 1, borderColor: t.raya }}><Dibujo x={l} ancho={44} /><View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(l)}</Texto>{!l.product_id && <Senas x={l} />}</View><View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: si ? 0 : 2, borderColor: t.tenue, backgroundColor: si ? '#c0392b' : 'transparent' }}>{si && <Icono nombre="x" tamano={18} color="#fff" />}</View></Toque> })}</View></Hoja>
++  </View>
++}
++export const quitarDelPedido = (id, lineas) => rpc('tienda_pedido_quitar', { p_oferta: id, p_lineas: lineas })
+diff --git a/app-movil/src/tienda/Pedidos.js b/app-movil/src/tienda/Pedidos.js
+index 9f2c39bd..133e872d 100644
+--- a/app-movil/src/tienda/Pedidos.js
++++ b/app-movil/src/tienda/Pedidos.js
+@@ -15,6 +15,7 @@ import { Avatar, Boton, Fallo, Ficha, Siluetas, Vacio, nombreDe } from '../pieza
+ import { FilaDeFiltros } from '../piezas/Desplegable'
+ import { Hoja } from '../piezas/Hoja'
+ import { Icono } from '../piezas/Icono'
++import { ContestarPedido, ICONO_PAGO, LineasDePedido, nombreDePedido, quitarDelPedido } from '../piezas/Pedido'
+ import { Texto } from '../piezas/Texto'
+ import { Tirar } from '../piezas/Tirar'
+ import { Toque, vibrar } from '../piezas/Toque'
+@@ -43,21 +44,22 @@ export function Ofertas() {
+ }
+ function Oferta({ o, grande }) {
+   const t = usarTema(); const a = usarAcento(); const hablar = usarHablar(); const [abre, setAbre] = useState(false); const [otro, setOtro] = useState(false); const [n, setN] = useState(null); const [seg, setSeg] = useState(''); const [cancela, setCancela] = useState(false)
+-  const responder = usarHacer((v) => rpc('tienda_oferta_responder', { p_oferta: o.id, p_accion: v.que, p_precio: v.precio ?? null }), (_, v) => ({ aceptar: 'Aceptada: la tienes reservada 7 días', rechazar: 'Rechazada', contraoferta: 'Enviada' }[v.que]))
+-  const paso = usarHacer((v) => rpc('tienda_oferta_paso', { p_oferta: o.id, p_paso: v.que, p_seguimiento: v.seg || null }), (_, v) => ({ pagada: 'Cobrada', hecha: 'Entregada: ya está en tus ventas', cancelar: 'Cancelada: vuelve a tu stock', alargar: 'Siete días más' }[v.que]))
++  const pedido = Boolean(o.lineas), nombre = pedido ? nombreDePedido(o) : nombreDeLinea({ ...o, estado: o.estado_carta })
++  const responder = usarHacer((v) => (v.que === 'quitar' ? quitarDelPedido(o.id, v.lineas) : rpc('tienda_oferta_responder', { p_oferta: o.id, p_accion: v.que, p_precio: v.precio ?? null })), (_, v) => ({ aceptar: pedido ? 'Aceptado: está todo reservado 7 días' : 'Aceptada: la tienes reservada 7 días', rechazar: pedido ? 'Rechazado' : 'Rechazada', contraoferta: 'Enviada', quitar: 'Quitada: se lo hemos dicho' }[v.que]))
++  const paso = usarHacer((v) => rpc('tienda_oferta_paso', { p_oferta: o.id, p_paso: v.que, p_seguimiento: v.seg || null }), (_, v) => ({ pagada: 'Cobrada', hecha: pedido ? 'Entregado: ya está en tus ventas' : 'Entregada: ya está en tus ventas', cancelar: 'Cancelada: vuelve a tu stock', alargar: 'Siete días más' }[v.que]))
+   const quien = o.comprador || {}, toca = o.estado === 'abierta' && o.turno === 'tienda', g = o.coste != null ? Number(o.precio) - Number(o.coste) : null; const punto = puntoDeOferta(o, 'tienda'), x = { ...o, estado: o.estado_carta }
+   const cab = <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Avatar perfil={{ id: quien.id, display_name: quien.nombre, avatar_url: quien.avatar_url }} tamano={28} /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flexShrink: 1 }}>{nombreDe({ display_name: quien.nombre })}</Texto><Texto tipo="nota" color="medio">{haceCuanto(o.updated_at).replace(/^hace /, '')}</Texto></View>
+-  const datos = <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, rowGap: 6 }}>{[[o.envio === 'correo' ? 'package' : 'users', o.envio === 'correo' ? `Envío ${o.envio_precio > 0 ? E(o.envio_precio) : ''}`.trim() : 'En mano'], ['smartphone', NOMBRE_PAGO[o.pago] || o.pago], o.unidades > 1 && ['layers', `${o.unidades} unidades`]].filter(Boolean).map(([i, y]) => <View key={y} style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><Icono nombre={i} tamano={17} color="medio" /><Texto tipo="chico" color="medio">{y}</Texto></View>)}</View>
+-  const botones = toca ? <View style={{ flexDirection: 'row', gap: 8 }}><Toque accessibilityLabel="Rechazar" vibra="toque" onPress={() => responder.mutate({ que: 'rechazar' })} estilo={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(248,113,113,.2)' }}><Icono nombre="x" color="mal" /></Toque><Grande suave texto="Otro precio" vibra="toque" onPress={() => { setN(null); setOtro(true) }} estilo={{ flex: 1, height: 54, paddingHorizontal: 10, backgroundColor: t.cajaAlta }} /><Grande texto="Aceptar" desactivado={responder.isPending} onPress={() => responder.mutate({ que: 'aceptar' })} estilo={{ flex: 1, height: 54, paddingHorizontal: 10 }} /></View>
+-    : o.estado === 'aceptada' ? <Grande icono="banknote" texto="Ya me ha pagado" onPress={() => paso.mutate({ que: 'pagada' })} /> : o.estado === 'pagada' ? <Grande icono="check" texto={o.envio === 'correo' ? 'Ya la he enviado' : 'Entregada'} onPress={() => (o.envio === 'correo' ? setAbre(true) : paso.mutate({ que: 'hecha' }))} /> : null
++  const datos = <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, rowGap: 6 }}>{[[o.envio === 'correo' ? 'package' : 'users', o.envio === 'correo' ? `Envío ${o.envio_precio > 0 ? E(o.envio_precio) : ''}`.trim() : 'En mano'], [ICONO_PAGO[o.pago] || 'wallet', NOMBRE_PAGO[o.pago] || o.pago], o.unidades > 1 && ['layers', `${o.unidades} unidades`]].filter(Boolean).map(([i, y]) => <View key={y} style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><Icono nombre={i} tamano={17} color="medio" /><Texto tipo="chico" color="medio">{y}</Texto></View>)}</View>
++  const botones = toca && pedido ? <ContestarPedido o={o} va={responder.isPending} aceptar={() => responder.mutate({ que: 'aceptar' })} rechazar={() => responder.mutate({ que: 'rechazar' })} otroTotal={() => { setN(null); setOtro(true) }} quitarLineas={(L) => responder.mutate({ que: 'quitar', lineas: L })} /> : toca ? <View style={{ flexDirection: 'row', gap: 8 }}><Toque accessibilityLabel="Rechazar" vibra="toque" onPress={() => responder.mutate({ que: 'rechazar' })} estilo={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(248,113,113,.2)' }}><Icono nombre="x" color="mal" /></Toque><Grande suave texto="Otro precio" vibra="toque" onPress={() => { setN(null); setOtro(true) }} estilo={{ flex: 1, height: 54, paddingHorizontal: 10, backgroundColor: t.cajaAlta }} /><Grande texto="Aceptar" desactivado={responder.isPending} onPress={() => responder.mutate({ que: 'aceptar' })} estilo={{ flex: 1, height: 54, paddingHorizontal: 10 }} /></View>
++    : o.estado === 'aceptada' ? <Grande icono="banknote" texto="Ya me ha pagado" onPress={() => paso.mutate({ que: 'pagada' })} /> : o.estado === 'pagada' ? <Grande icono="check" texto={o.envio === 'correo' ? (pedido ? 'Ya lo he enviado' : 'Ya la he enviado') : pedido ? 'Entregado' : 'Entregada'} onPress={() => (o.envio === 'correo' ? setAbre(true) : paso.mutate({ que: 'hecha' }))} /> : null
+   return <View style={{ marginHorizontal: M, marginBottom: 14, borderRadius: 28, overflow: 'hidden', backgroundColor: t.caja }}>{grande && t.oscuro && <LinearGradient colors={['#14443f', '#1a2733']} style={{ position: 'absolute', inset: 0 }} />}
+-    <Toque hunde={0.99} onPress={() => setAbre(true)} estilo={{ flexDirection: 'row', gap: 16, padding: 16 }}><Dibujo x={x} ancho={grande ? 104 : 72} calidad={grande ? 'high' : 'low'} /><View style={{ flex: 1, gap: 6 }}>{cab}<Texto tipo={grande ? 'cifra' : 'grande'} numberOfLines={1} adjustsFontSizeToFit>{E(o.precio)}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{nombreDeLinea(x)}{o.precio_tienda && Number(o.precio_tienda) !== Number(o.precio) ? ` · pides ${E(o.precio_tienda)}` : ''}</Texto>{g != null && <Texto tipo="chico" color={g < 0 ? 'mal' : 'bien'} estilo={{ fontFamily: LETRA.fuerte }}>{g < 0 ? 'Pierdes' : 'Ganas'} {E(Math.abs(g))}</Texto>}<Marcas x={x} /></View></Toque>
++    <Toque hunde={0.99} onPress={() => setAbre(true)} estilo={{ flexDirection: 'row', gap: 16, padding: 16, paddingBottom: pedido ? 8 : 16 }}>{!pedido && <Dibujo x={x} ancho={grande ? 104 : 72} calidad={grande ? 'high' : 'low'} />}<View style={{ flex: 1, gap: 6 }}>{cab}<Texto tipo={grande ? 'cifra' : 'grande'} numberOfLines={1} adjustsFontSizeToFit>{E(o.precio)}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{pedido ? nombreDePedido(o).replace('Pedido de ', '') : nombreDeLinea(x)}{o.precio_tienda && Number(o.precio_tienda) !== Number(o.precio) ? ` · pides ${E(o.precio_tienda)}` : ''}</Texto>{g != null && <Texto tipo="chico" color={g < 0 ? 'mal' : 'bien'} estilo={{ fontFamily: LETRA.fuerte }}>{g < 0 ? 'Pierdes' : 'Ganas'} {E(Math.abs(g))}</Texto>}{!pedido && <Marcas x={x} />}</View></Toque>{pedido && <LineasDePedido o={o} estilo={{ paddingHorizontal: 16, paddingBottom: 12 }} />}
+     <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}>{datos}{!toca && <Texto tipo="chico" color={punto.clase === 'fin' ? 'medio' : 'texto'}>{[punto.chapa, punto.frase].filter(Boolean).join('. ')}</Texto>}{botones}</View>
+-    <Hoja abierta={otro} alCerrar={() => setOtro(false)} titulo={`Tú pides ${E(o.precio_tienda ?? o.precio)}`} pie={<Boton ancho icono="send" texto={n > 0 ? `Ofrecérsela por ${E(n)}` : 'Escribe tu precio'} desactivado={!(n > 0)} onPress={() => { setOtro(false); responder.mutate({ que: 'contraoferta', precio: n }) }} />}><View style={{ alignItems: 'center', gap: 14, paddingVertical: 10 }}><CampoDePrecio grande foco valor={n} pista={String(o.precio).replace('.', ',')} alCambiar={setN} nombre="Tu precio" />{o.precio_tienda > 0 && <View style={{ flexDirection: 'row', gap: 8 }}>{[[o.precio_tienda, 'Mi precio'], [Math.round((Number(o.precio_tienda) + Number(o.precio)) / 2), 'A medias']].map(([v, y]) => <Ficha key={y} texto={`${y} · ${E(v)}`} puesta={n === Number(v)} onPress={() => setN(Number(v))} />)}</View>}</View></Hoja>
+-    <Hoja abierta={abre} alCerrar={() => { setAbre(false); setCancela(false) }} titulo={`${nombreDeLinea(x)} · ${E(totalDeOferta(o))}`} pie={o.estado === 'pagada' && o.envio === 'correo' ? <Boton ancho icono="send" texto="Enviada" onPress={() => { setAbre(false); paso.mutate({ que: 'hecha', seg: seg.trim() }) }} /> : <Boton ancho suave icono="messageSquare" texto={`Escribir a ${quien.nombre || 'quien compra'}`} onPress={() => { setAbre(false); hablar(quien) }} />}><View style={{ paddingHorizontal: M, gap: 14 }}>
++    <Hoja abierta={otro} alCerrar={() => setOtro(false)} titulo={`Tú pides ${E(o.precio_tienda ?? o.precio)}`} pie={<Boton ancho icono="send" texto={n > 0 ? `${pedido ? 'Dejárselas' : 'Ofrecérsela'} por ${E(n)}` : 'Escribe tu precio'} desactivado={!(n > 0)} onPress={() => { setOtro(false); responder.mutate({ que: 'contraoferta', precio: n }) }} />}><View style={{ alignItems: 'center', gap: 14, paddingVertical: 10 }}><CampoDePrecio grande foco valor={n} pista={String(o.precio).replace('.', ',')} alCambiar={setN} nombre="Tu precio" />{o.precio_tienda > 0 && <View style={{ flexDirection: 'row', gap: 8 }}>{[[o.precio_tienda, 'Mi precio'], [Math.round((Number(o.precio_tienda) + Number(o.precio)) / 2), 'A medias']].map(([v, y]) => <Ficha key={y} texto={`${y} · ${E(v)}`} puesta={n === Number(v)} onPress={() => setN(Number(v))} />)}</View>}</View></Hoja>
++    <Hoja abierta={abre} alCerrar={() => { setAbre(false); setCancela(false) }} titulo={`${nombre} · ${E(totalDeOferta(o))}`} pie={o.estado === 'pagada' && o.envio === 'correo' ? <Boton ancho icono="send" texto={pedido ? 'Enviado' : 'Enviada'} onPress={() => { setAbre(false); paso.mutate({ que: 'hecha', seg: seg.trim() }) }} /> : <Boton ancho suave icono="messageSquare" texto={`Escribir a ${quien.nombre || 'quien compra'}`} onPress={() => { setAbre(false); hablar(quien) }} />}><View style={{ paddingHorizontal: M, gap: 14 }}>
+       {o.estado === 'pagada' && o.envio === 'correo' && <TextInput value={seg} onChangeText={setSeg} maxLength={80} placeholder="Número de seguimiento (si lo tienes)" placeholderTextColor={t.medio} style={{ height: 52, borderRadius: 26, paddingHorizontal: 20, backgroundColor: t.caja, color: t.texto, fontFamily: LETRA.normal, fontSize: 16 }} />}
+-      {(o.pasos || []).map((s, i) => <View key={i} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: i === o.pasos.length - 1 ? a.color : t.tenue }} /><Texto estilo={{ flex: 1 }}>{textoDePaso(s, { soy: 'tienda', nombreComprador: quien.nombre })}</Texto>{s.at && <Texto tipo="nota" color="medio">{dia(s.at)}</Texto>}</View>)}
+-      {o.reservada_hasta && ['aceptada', 'pagada'].includes(o.estado) && <><Texto tipo="chico" color="medio">Reservada hasta {dia(o.reservada_hasta).toLowerCase()}</Texto><View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Alargar 7 días" onPress={() => { setAbre(false); paso.mutate({ que: 'alargar' }) }} estilo={{ flex: 1 }} /><Boton suave texto={cancela ? 'Sí, cancelar' : 'Cancelar'} color={cancela ? '#b42828' : undefined} tinta={cancela ? '#fff' : undefined} onPress={() => { if (!cancela) { vibrar('mal'); return setCancela(true) } setAbre(false); paso.mutate({ que: 'cancelar' }) }} estilo={{ flex: 1 }} /></View></>}
++      {(o.pasos || []).map((s, i) => <View key={i} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: i === o.pasos.length - 1 ? a.color : t.tenue }} /><Texto estilo={{ flex: 1 }}>{textoDePaso(s, { soy: 'tienda', nombreComprador: quien.nombre, pedido })}</Texto>{s.at && <Texto tipo="nota" color="medio">{dia(s.at)}</Texto>}</View>)}
++      {o.reservada_hasta && ['aceptada', 'pagada'].includes(o.estado) && <><Texto tipo="chico" color="medio">{pedido ? 'Reservado' : 'Reservada'} hasta {dia(o.reservada_hasta).toLowerCase()}</Texto><View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Alargar 7 días" onPress={() => { setAbre(false); paso.mutate({ que: 'alargar' }) }} estilo={{ flex: 1 }} /><Boton suave texto={cancela ? 'Sí, cancelar' : 'Cancelar'} color={cancela ? '#b42828' : undefined} tinta={cancela ? '#fff' : undefined} onPress={() => { if (!cancela) { vibrar('mal'); return setCancela(true) } setAbre(false); paso.mutate({ que: 'cancelar' }) }} estilo={{ flex: 1 }} /></View></>}
+     </View></Hoja></View>
+ }
+ function PideFotos({ x }) {
+diff --git a/app-movil/src/tienda/datos.js b/app-movil/src/tienda/datos.js
+index 2da96819..02953b25 100644
+--- a/app-movil/src/tienda/datos.js
++++ b/app-movil/src/tienda/datos.js
+@@ -22,6 +22,12 @@ export async function conDibujo(F) {
+   return F.map((x) => ({ ...x, carta: x.card_id ? C.get(`${x.card_id}|${x.market || 'WEST'}`) || { id: x.card_id, market: x.market, name: x.nombre } : null, producto: x.product_id ? P.find((p) => p.id === x.product_id) || { id: x.product_id, name: x.nombre } : null }))
+ }
+ 
++// Cada oferta con el dibujo de lo suyo y el de sus líneas.
++export async function ofertasConDibujo(F) {
++  const [O, L] = await Promise.all([conDibujo(F), conDibujo(F.flatMap((o) => (o.lineas || []).map((l) => ({ ...l, de: o.id }))))])
++  return O.map((o) => (o.lineas ? { ...o, lineas: L.filter((l) => l.de === o.id) } : o))
++}
++
+ export function usarStock(filtros, orden = 'recientes') {
+   const yo = usarYo()
+   return useInfiniteQuery({
+@@ -81,7 +87,7 @@ export function usarPorPoner() {
+   return useQuery({ queryKey: [K, yo, 'por-poner'], queryFn: async () => { const F = lanzar(await supabase.from('tienda_stock').select('*').eq('tienda_id', yo).eq('por_poner', true).gt('unidades', 0).order('entro_el', { ascending: false }).limit(200)); return conDibujo(F) } })
+ }
+ export function usarLotes() { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'lotes'], queryFn: async () => lanzar(await supabase.from('tienda_lotes').select('*').eq('tienda_id', yo).order('creado_el', { ascending: false }).limit(60)) }) }
+-export function usarOfertas(que) { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'ofertas', que], refetchInterval: 60_000, queryFn: async () => { const d = await llamar('tienda_ofertas_lista', { p_que: que }); return { ...d, filas: await conDibujo(d.filas || []) } } }) }
++export function usarOfertas(que) { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'ofertas', que], refetchInterval: 60_000, queryFn: async () => { const d = await llamar('tienda_ofertas_lista', { p_que: que }); return { ...d, filas: await ofertasConDibujo(d.filas || []) } } }) }
+ export function usarFotosPedidas() { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'fotos-pedidas'], queryFn: async () => { const r = await supabase.rpc('tienda_fotos_pedidas_lista'); return r.error ? [] : conDibujo(r.data || []) } }) }
+ export function usarReservas() { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'reservas'], queryFn: async () => { await supabase.rpc('tienda_reservas_al_dia', {}); return conDibujo((await llamar('tienda_reservas_lista')) || []) } }) }
+ export function usarFicha() { const yo = usarYo(); return useQuery({ queryKey: [K, yo, 'ficha'], queryFn: async () => lanzar(await supabase.from('tiendas').select('*').eq('user_id', yo).maybeSingle()) }) }
+diff --git a/js/tienda-pedido.js b/js/tienda-pedido.js
+index b4662235..846922e9 100644
+--- a/js/tienda-pedido.js
++++ b/js/tienda-pedido.js
+@@ -166,7 +166,7 @@ function pintarHoja() {
+         ${eligeHtml('envio', 'correo', icons.package(22), 'Por correo', `Un envío · ${euros(cuentaDelPedido(est.lineas, { envio: 'correo', total: est.total }).envio)}`, est.envio === 'correo')}
+         ${eligeHtml('envio', 'mano', icons.mapPin(22), 'En mano', 'Quedáis y listo', est.envio === 'mano')}
+       </div>
+-      <div class="tpd-eliges" role="group" aria-label="Pago">${pagos().map((p) => eligeHtml('pago', p, ICONO_PAGO[p] || icons.coins(22), NOMBRE_PAGO[p] || p, p === 'efectivo' ? 'Al recogerlo' : 'Cuando acepte', est.pago === p, p === 'efectivo' && est.envio === 'correo')).join('')}</div>
++      <div class="tpd-eliges" role="group" aria-label="Pago">${pagos().map((p) => eligeHtml('pago', p, ICONO_PAGO[p] || icons.coins(22), NOMBRE_PAGO[p] || p, p === 'efectivo' ? 'Al recogerlo' : 'Al aceptar', est.pago === p, p === 'efectivo' && est.envio === 'correo')).join('')}</div>
+       ${est.ofreciendo ? `<label class="tpd-total-campo" for="tpdTotal"><span>Tu total por ${c.cartas === 1 ? 'la carta' : `las ${c.cartas} cartas`}</span><span class="tpd-total-caja"><input id="tpdTotal" type="text" inputmode="decimal" autocomplete="off" value="${escapeHtml(Number(est.total ?? c.suma).toFixed(2).replace('.', ','))}" aria-describedby="tpdAviso" /><i aria-hidden="true">€</i></span><button type="button" class="link-btn" data-tpd="su-precio">A su precio</button></label>` : ''}
+     </div>
+     <footer class="tpd-pie"></footer>`
 -- 
 2.43.0
 
