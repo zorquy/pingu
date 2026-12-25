@@ -1,5 +1,6 @@
 // Los cambios: traer tus tratos, proponer y dar cada paso. Las reglas son las de la web
 // (js/cambio-propuesta-puro.js) y cada paso es una función de la base: la app no decide nada.
+import { ofrecerAvisos } from '../base/ofrecer'
 import { useQuery } from '@tanstack/react-query'
 import { cliente, lanzar } from '../base/datos'
 import { supabase } from '../base/supabase'
@@ -39,6 +40,7 @@ export async function proponer({ para, items, dinero, envio, nota, anterior, dir
   if (!e.error && envio === 'correo' && dir && items.some((x) => !x.mia)) await ponerEnTrato(id, dir)
   if (cobro && Number(dinero.cantidad) > 0 && !dinero.pagaYo) await ponerCobroEnTrato(id, cobro)
   await releerTratos()
+  ofrecerAvisos('trato')
   return id
 }
 // Cada botón del trato, con la función de la base que le toca.

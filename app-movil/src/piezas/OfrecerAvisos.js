@@ -1,11 +1,11 @@
-// Pedir los avisos (tanda 1682). La primera vez que hay algo sin leer: justo entonces se entiende para qué sirven. Una
-// vez; luego queda en Avisos y en Ajustes. El móvil solo deja preguntar una o dos veces en la vida: antes va esto.
+// Pedir los avisos (tanda 1682). Al hacer algo que tendrá respuesta (1696, base/ofrecer.js), que es cuando se entiende
+// para qué sirven. Una vez; luego queda en Avisos y en Ajustes. El móvil solo deja preguntar una o dos veces en la vida: antes va esto.
 import { useEffect, useState } from 'react'
 import { AppState, Linking, Switch, View } from 'react-native'
 import { M, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
-import { usarNoLeidos } from '../datos/avisos'
+import { alOfrecer } from '../base/ofrecer'
 import { HAY_SERVICIO } from '../../modules/casa'
 import { comoEstanLosAvisos, HAY_AVISOS, pedirAvisos } from '../datos/avisos-movil'
 import { Boton } from './base'
@@ -20,11 +20,11 @@ export function usarAvisosDelMovil() {
   return [como, async () => { if (como === 'no') { Linking.openSettings(); return false } const si = await pedirAvisos(); setComo(await comoEstanLosAvisos()); return si }]
 }
 const DE = [['mail', 'Te escriben', '#f16da4'], ['trophy', 'Tu ronda', '#9d7bf5'], ['arrowLeftRight', 'Un cambio', '#34b67f']]
+const POR = { torneo: '¿Te avisamos de tu ronda?', mensaje: '¿Te avisamos si contesta?', trato: '¿Te avisamos si contesta?', tienda: '¿Te avisamos cuando conteste?' }
 export function OfrecerAvisos() {
-  const yo = usarYo(), { avisos, mensajes } = usarNoLeidos(), t = usarTema(), [abierta, setAbierta] = useState(false)
-  const hay = Boolean(yo) && avisos + mensajes > 0
-  useEffect(() => { if (!HAY_AVISOS || !hay || leerPreferencia('avisos-ofrecidos')) return; const k = setTimeout(() => comoEstanLosAvisos().then((x) => { if (x === 'nada') { guardarPreferencia('avisos-ofrecidos', 'si'); setAbierta(true) } }, () => {}), 6000); return () => clearTimeout(k) }, [hay])
-  return <Hoja abierta={abierta} alCerrar={() => setAbierta(false)} titulo="¿Te avisamos?"><View style={{ paddingHorizontal: M, gap: 18, paddingBottom: 8 }}>
+  const yo = usarYo(), t = usarTema(), [abierta, setAbierta] = useState(false), [por, setPor] = useState('')
+  useEffect(() => alOfrecer((q) => { if (!HAY_AVISOS || !yo || leerPreferencia('avisos-ofrecidos')) return; setTimeout(() => comoEstanLosAvisos().then((x) => { if (x === 'nada') { guardarPreferencia('avisos-ofrecidos', 'si'); setPor(q); setAbierta(true) } }, () => {}), 1400) }), [yo])
+  return <Hoja abierta={abierta} alCerrar={() => setAbierta(false)} titulo={POR[por] || '¿Te avisamos?'}><View style={{ paddingHorizontal: M, gap: 18, paddingBottom: 8 }}>
     <View style={{ flexDirection: 'row', gap: 10 }}>{DE.map(([i, x, c]) => <View key={i} style={{ flex: 1, height: 108, borderRadius: 24, alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: t.caja }}><Icono nombre={i} tamano={34} color={c} /><Texto tipo="nota">{x}</Texto></View>)}</View>
     <Boton texto="Sí, avísame" icono="bell" onPress={async () => { setAbierta(false); await pedirAvisos().catch(() => {}) }} /><Boton suave texto="Ahora no" onPress={() => setAbierta(false)} />
   </View></Hoja>

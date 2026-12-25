@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "es.pokedoc.app",
+      "sha256_cert_fingerprints": ["70:33:EE:AF:32:12:89:93:63:34:FD:5B:0D:77:A9:56:57:55:67:0C:0A:B8:E7:E4:B9:FF:8F:1C:DD:CE:9E:FB"]
+    }
+  }
+]

@@ -1,8 +1,17 @@
 // Un enlace de PokeDoc abre su pantalla; lo de fuera, el navegador del móvil.
+import { Platform } from 'react-native'
 import * as WebBrowser from 'expo-web-browser'
 import { WEB } from './base/arranque'
 import { RETOS } from '../../js/retos-xp.js'
 import { retaDeLaDireccion } from '../../js/reta-puro.js'
+
+// Al navegador, por su nombre: la app abre los enlaces de pokedoc.es (1696), y sin decir cuál el sistema se los devolvía a
+// ella misma y no pasaba nada.
+let navegador
+export async function fuera(url) {
+  if (Platform.OS === 'android' && navegador === undefined) navegador = await WebBrowser.getCustomTabsSupportingBrowsersAsync().then((r) => r.preferredBrowserPackage || r.defaultBrowserPackage || r.servicePackages?.[0] || null, () => null)
+  return WebBrowser.openBrowserAsync(url, navegador ? { browserPackage: navegador } : {}).catch(() => {})
+}
 
 // Lo dice la sesión: así no hay que llevarlo a cada enlace.
 let esTienda = false, miUsuario = null
@@ -87,5 +96,5 @@ export function pantallaDeAviso({ type = '', link, title, body }, tienda = esTie
 export function abrirEnlace(nav, url) {
   const p = pantallaDe(url)
   if (p) return nav.navigate(...destino(p))
-  return WebBrowser.openBrowserAsync(new URL(url, WEB).href).catch(() => {})
+  return fuera(new URL(url, WEB).href)
 }

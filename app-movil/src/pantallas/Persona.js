@@ -42,6 +42,7 @@ import { findOrCreateConversation } from '../../../js/messages.js'
 
 const REDES = [['red_instagram', 'instagram', (u) => `https://instagram.com/${u}`], ['red_youtube', 'youtube', (u) => `https://youtube.com/@${u}`], ['red_tiktok', 'tiktok', (u) => `https://tiktok.com/@${u}`], ['red_x', 'xLogo', (u) => `https://x.com/${u}`]]
 export default function Persona({ route, navigation }) {
+  const { width } = useWindowDimensions()
   const { username, perfil: previo } = route.params
   const t = usarTema(); const s = useSafeAreaInsets(); const yo = usarYo(); const qc = useQueryClient(); const a = usarAcento('Comunidad')
   const [ver, setVer] = useState('cambios'); const [pegada, setPegada] = useState(false); const tope = useRef(1e6)
@@ -62,7 +63,7 @@ export default function Persona({ route, navigation }) {
     <View onLayout={(e) => { tope.current = e.nativeEvent.layout.height }} style={{ paddingBottom: 10 }}>
       <CabezaDePersona p={p} arriba={s.top} />
       {redes.length > 0 && <View style={{ flexDirection: 'row', paddingHorizontal: M - 10 }}>{redes.map(([k, i, u]) => <Toque key={k} accessibilityLabel={i} onPress={() => Linking.openURL(/^https/.test(p[k]) ? p[k] : u(p[k].replace(/^@/, '')))} estilo={{ width: 46, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={i} tamano={23} color="medio" /></Toque>)}</View>}
-      {id !== yo && bloqueados?.includes(id) ? <AvisoDeBloqueo persona={p} estilo={{ marginTop: 8, marginHorizontal: M }} /> : id !== yo && <View style={{ flexDirection: 'row', gap: 10, paddingTop: 8, paddingHorizontal: M }}><Boton texto="Proponer cambio" icono="arrowLeftRight" onPress={() => navigation.navigate(...(yo ? ['Proponer', { otro: p }] : ['Entrar']))} estilo={{ flex: 1, paddingHorizontal: 12 }} /><Boton suave icono="messageSquare" onPress={escribir} estilo={{ width: 54, paddingHorizontal: 0 }} /><Boton suave texto={sigo.data ? 'Siguiendo' : 'Seguir'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ paddingHorizontal: 18 }} /></View>}
+      {id !== yo && bloqueados?.includes(id) ? <AvisoDeBloqueo persona={p} estilo={{ marginTop: 8, marginHorizontal: M }} /> : id !== yo && <View style={{ flexDirection: 'row', gap: 10, paddingTop: 8, paddingHorizontal: M }}><Boton texto={width < 350 ? 'Proponer' : 'Proponer cambio'} icono="arrowLeftRight" onPress={() => navigation.navigate(...(yo ? ['Proponer', { otro: p }] : ['Entrar']))} estilo={{ flex: 1, paddingHorizontal: 12 }} /><Boton suave icono="messageSquare" onPress={escribir} estilo={{ width: 54, paddingHorizontal: 0 }} /><Boton suave texto={sigo.data ? 'Siguiendo' : 'Seguir'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ paddingHorizontal: 18 }} /></View>}
     </View>
     <View>{pestanias}</View>
     {!q.data ? <Siluetas n={3} alto={140} /> : ver === 'cambios' ? <DeColeccion id={id} d={q.data} nombre={nombreDe(p)} /> : ver === 'juega' ? <DeJugar id={id} p={p} /> : <Escribe id={id} que={ver} p={p} />}

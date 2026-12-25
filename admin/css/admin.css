@@ -206,6 +206,12 @@ body {
   color: var(--navy);
 }
 
+/* La elegida (La web / La app, en Errores): clase no, que la regla de arriba le gana en la letra. */
+.admin-row-actions button[aria-pressed="true"] {
+  background: var(--navy-solid);
+  color: var(--blanco-fijo);
+}
+
 .admin-row-actions button.danger {
   background: #fee2e2;
   color: #dc2626;

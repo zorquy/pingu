@@ -948,3 +948,9 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   `if (q.isError && !q.data) return <Fallo …>`: con datos, se enseñan. Y todo aviso de fallo pasa por `avisar(…, 'error')`,
   que lo dice en español (`base/red.js`). El botón de un aviso es `{ texto, hacer }`.
 - **Antes de dar un APK, el barrido con el servidor caído** (`CAIDO=1`): ninguna pantalla en silueta ni diciendo cero.
+- **Al dar una versión de la app** (1696): `PAQUETE` y `VERSION` (base/version.js), `version` y `versionCode` (app.json y
+  build.gradle), y al publicarla, `ultima`, `novedades` y los enlaces en `app-version.json` de la web. `minima` se sube solo
+  si una vieja deja de funcionar: a esa gente no le deja seguir.
+- **Una ruta nueva que la app abra** (1696) va en `pantallaDe`, en `intentFilters` de app.json y en el manifiesto de Android.
+  Para abrir algo de la web desde la app, `fuera(url)`, nunca `openBrowserAsync` a secas.
+- **Pedir los avisos del móvil**: `ofrecerAvisos('…')` (base/ofrecer.js) al hacer algo que tendrá respuesta.

@@ -10,6 +10,7 @@ import { LETRA, M, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
+import { ofrecerAvisos } from '../base/ofrecer'
 import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
 import { conDibujo, mensajeDe } from '../tienda/datos'
 import { Dibujo, nombreDeLinea } from '../tienda/piezas'
@@ -94,7 +95,7 @@ export function HojaDePedido({ abierta, cerrar, pedido, tienda, nombre, escribir
     try {
       // Si el de antes ya lo ha contestado la tienda, este va aparte.
       const r = await pide(pedido.oferta || null).catch((e) => (pedido.oferta && /ya no se puede cambiar/.test(e.message || '') ? pide(null) : Promise.reject(e)))
-      vibrar('bien'); pedido.cambiar(() => ({ lineas: [], oferta: null })); qc.invalidateQueries({ queryKey: ['conversaciones'] }); cerrar()
+      vibrar('bien'); pedido.cambiar(() => ({ lineas: [], oferta: null })); qc.invalidateQueries({ queryKey: ['conversaciones'] }); cerrar(); ofrecerAvisos('tienda')
       avisar(r?.que === 'ofrece' ? 'Oferta enviada' : 'Pedido enviado', 'bien', { texto: 'Ver', hacer: () => escribir() })
     } catch (e) { vibrar('mal'); setMal(mensajeDe(e, 'No se ha podido enviar')); alDiaTodo(L).then((n) => pedido.cambiar(() => ({ lineas: n }))) }
     setVa(false)

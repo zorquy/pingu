@@ -115,11 +115,11 @@ export const BotonDeCabecera = ({ icono, nombre, onPress, punto, n }) => (
   </Toque>
 )
 function Cabecera({ titulo, botones: Botones }) {
-  const nav = useNavigation()
+  const nav = useNavigation(); const { width: ancho } = useWindowDimensions()
   const { perfil, sesion } = usarSesion(); const { mensajes, avisos } = usarNoLeidos(); const [tu, setTu] = useState(false)
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', height: 58, paddingLeft: M, paddingRight: 12 }}>
-      <Texto tipo="grande" numberOfLines={1} accessibilityRole="header" estilo={{ flex: 1, fontSize: 26 }}>{typeof titulo === 'function' ? titulo({ perfil, sesion }) : titulo}</Texto>
+      <Texto tipo="grande" numberOfLines={1} accessibilityRole="header" estilo={{ flex: 1, fontSize: ancho < 350 ? 21 : 26 }}>{typeof titulo === 'function' ? titulo({ perfil, sesion }) : titulo}</Texto>
       {Botones && <Botones />}
       <BotonDeCabecera icono="search" nombre="Buscar" onPress={() => nav.navigate('Buscar')} />
       {sesion && <BotonDeCabecera icono="mail" nombre="Mensajes" n={mensajes} onPress={() => nav.navigate('Mensajes')} />}

@@ -55247,6 +55247,27 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1696 — La app 1.0: versión nueva, enlaces y remates
+
+**Avisar de una versión.** `app-version.json`: `ultima` y `minima` son números de `PAQUETE` (base/version.js); `android` e
+`ios`, el enlace de cada tienda. `queHacer` (base/version-reglas.js) decide: por debajo de `minima`, obliga; por debajo de
+`ultima` y con enlace, avisa una vez. La app lo pide como mucho cada 6 horas. Subir `minima` echa a la gente de la app: solo
+cuando una versión vieja deje de funcionar con la base.
+
+**Los enlaces.** El filtro del manifiesto lleva solo las rutas con pantalla en `pantallaDe` (la prueba compara las tres
+listas). Con enlaces verificados, abrir una de pokedoc.es «en el navegador» volvía a la propia app: `fuera()` pide un
+navegador por su nombre. `assetlinks.json` lleva la huella de la clave con la que se firman los APK de prueba; Google Play
+firma con otra, y hay que añadirla (sin quitar esta) o los enlaces seguirán en el navegador.
+En `app.json` va `intentFilters` y en `android/` está ya aplicado a mano: se cambian los dos.
+
+**La isla.** `Text(timerInterval:)` no se repinta al llegar a cero. Con `staleDate` en el final, el sistema la vuelve a pintar
+y `Queda` pone «Tiempo».
+
+**Ganchos después de un `return`.** Mensajes y Quiero devolvían «entra» antes de llamar a otros ganchos: al llegar la sesión
+con la pantalla abierta, React cierra. Lo caza `test-tanda-1670.mjs`, que hay que correr en cada APK.
+
+**Pruebas:** `test-tanda-1696.mjs`; la 1670, al día.
+
 ## Tanda 1695 — La app: lo apuntado no se pierde y nunca dice algo que no es
 
 **Por enviar.** Las mutaciones en pausa iban en la caché de lo visto (`pd-datos`), que se tira en cada `PAQUETE` y con

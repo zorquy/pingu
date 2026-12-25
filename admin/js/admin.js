@@ -1176,25 +1176,43 @@ function descargarCsv(texto, nombre) {
 
 async function loadClientErrors() {
   const { data: grupos, error: sinGrupos } = await supabase.rpc('errores_agrupados', { p_estado: 'new' })
-  if (!sinGrupos && Array.isArray(grupos)) return pintarErroresAgrupados(grupos)
+  if (!sinGrupos && Array.isArray(grupos)) {
+    // De dónde sale cada fallo de la app: su versión y el móvil (1696). Van en `user_agent`, que el grupo no trae.
+    const { data: deApp } = await supabase.from('client_errors').select('message, user_agent').eq('status', 'new').like('page_url', '/app/%').order('created_at', { ascending: false }).limit(500)
+    const moviles = new Map()
+    for (const e of deApp || []) (moviles.get(e.message) || moviles.set(e.message, new Set()).get(e.message)).add(movilDeError(e.user_agent))
+    return pintarErroresAgrupados(grupos, moviles)
+  }
   return loadClientErrorsSueltos()
 }
 
-function pintarErroresAgrupados(grupos) {
+// «PokeDoc app 14 · motorola moto g22 android 12» → «v14 · motorola moto g22 android 12».
+const movilDeError = (ua) => String(ua || '').replace(/^PokeDoc app /, 'v') || '—'
+// Los de la app y los de la web se arreglan en sitios distintos: cada uno en su lista.
+let erroresDe = 'web'
+const esDeLaApp = (g) => (g.paginas || []).some((p) => String(p).startsWith('/app/'))
+
+function pintarErroresAgrupados(todos, moviles = new Map()) {
+  const deLaApp = todos.filter(esDeLaApp)
+  const grupos = erroresDe === 'app' ? deLaApp : todos.filter((g) => !esDeLaApp(g))
   const total = grupos.reduce((n, g) => n + Number(g.veces || 0), 0)
-  ponerContadorNav('errors', grupos.length)
+  ponerContadorNav('errors', todos.length)
   const container = document.getElementById('errorsTable')
+  const cual = `<div class="admin-row-actions" role="group" aria-label="De dónde" style="margin-bottom: 12px;">${[['web', 'La web', todos.length - deLaApp.length], ['app', 'La app', deLaApp.length]].map(([id, t, n]) => `<button type="button" data-errores-de="${id}" aria-pressed="${id === erroresDe}">${t} · ${n}</button>`).join('')}</div>`
+  const enganchar = () => container.querySelectorAll('[data-errores-de]').forEach((b) => b.addEventListener('click', () => { erroresDe = b.dataset.erroresDe; pintarErroresAgrupados(todos, moviles) }))
   if (!grupos.length) {
-    container.innerHTML = `<p class="empty-state">No hay errores nuevos.</p>`
+    container.innerHTML = `${cual}<p class="empty-state">No hay errores nuevos.</p>`
+    enganchar()
     return
   }
-  container.innerHTML = `
+  const app = erroresDe === 'app'
+  container.innerHTML = `${cual}
     <div class="admin-row-actions" style="margin-bottom: 12px; align-items: center;">
       <span class="admin-note" style="margin: 0;">${grupos.length} errores distintos · ${total.toLocaleString('es-ES')} veces en total</span>
       <button type="button" data-errores-csv>Exportar CSV</button>
     </div>
     <table class="admin-table">
-      <thead><tr><th>Mensaje</th><th>Veces</th><th>Personas</th><th>Páginas</th><th>Último</th><th></th></tr></thead>
+      <thead><tr><th>Mensaje</th><th>Veces</th><th>Personas</th><th>${app ? 'Pantalla' : 'Páginas'}</th>${app ? '<th>Versión y móvil</th>' : ''}<th>Último</th><th></th></tr></thead>
       <tbody>
         ${grupos
           .map((g, i) => `
@@ -1202,13 +1220,15 @@ function pintarErroresAgrupados(grupos) {
             <td title="${escapeHtml(g.traza || '')}">${escapeHtml(g.mensaje)}</td>
             <td>${Number(g.veces).toLocaleString('es-ES')}</td>
             <td>${Number(g.personas).toLocaleString('es-ES')}</td>
-            <td>${escapeHtml((g.paginas || []).slice(0, 3).join(', '))}${(g.paginas || []).length > 3 ? '…' : ''}</td>
+            <td>${escapeHtml((g.paginas || []).slice(0, 3).map((p) => (app ? String(p).replace(/^\/app\//, '') : p)).join(', '))}${(g.paginas || []).length > 3 ? '…' : ''}</td>
+            ${app ? `<td>${escapeHtml([...(moviles.get(g.mensaje) || [])].slice(0, 3).join(', ') || '—')}</td>` : ''}
             <td>${new Date(g.ultimo).toLocaleString('es-ES')}</td>
             <td class="admin-row-actions"><button data-errores-descartar="${i}">Descartar ${Number(g.veces) === 1 ? '' : `las ${Number(g.veces).toLocaleString('es-ES')}`}</button></td>
           </tr>`)
           .join('')}
       </tbody>
     </table>`
+  enganchar()
   container.querySelector('[data-errores-csv]')?.addEventListener('click', () => {
     descargarCsv(csvDeErrores(grupos), `errores-pokedoc-${new Date().toISOString().slice(0, 10)}.csv`)
   })

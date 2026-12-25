@@ -21,11 +21,12 @@ import { estoyEn, vigilarFallos } from './base/fallos'
 import { LETRA, Tema, usarTema } from './base/tema'
 import { Preferencias } from './base/preferencias'
 import { Sesion, usarSesion } from './base/sesion'
-import { abrirEnlace, destino, pantallaDe, modoTienda } from './enlaces'
+import { abrirEnlace, destino, fuera, pantallaDe, modoTienda } from './enlaces'
 import { Barra } from './navegacion'
 import { Avisador } from './piezas/Avisador'
 import { Escena } from './piezas/Escena'
-import { HolaBeta } from './piezas/Beta'
+import { Bienvenida } from './piezas/Bienvenida'
+import { VersionNueva } from './piezas/VersionNueva'
 import { Arranque } from './piezas/Arranque'
 import { Guarda } from './piezas/Guarda'
 import { SinCobertura } from './piezas/SinCobertura'
@@ -192,7 +193,7 @@ function Todo() {
   // Un enlace de pokedoc.es abre su pantalla, esté la app abierta o cerrada.
   useEffect(() => {
     if (!listo) return
-    const ir = (u) => { const p = u && !/:\/\/auth/.test(u) && pantallaDe(u.replace(/^es\.pokedoc\.app:\/\//, '/'), tienda); if (p && nav.isReady()) nav.navigate(...destino(p)) }
+    const ir = (u) => { const p = u && !/:\/\/auth/.test(u) && pantallaDe(u.replace(/^es\.pokedoc\.app:\/\//, '/'), tienda); if (p && nav.isReady()) nav.navigate(...destino(p)); else if (!p && /^https:/.test(u || '')) fuera(u) }
     const r = setTimeout(() => Linking.getInitialURL().then(ir, () => {}), 60)
     const s = Linking.addEventListener('url', (e) => ir(e.url))
     return () => { clearTimeout(r); s.remove() }
@@ -219,7 +220,8 @@ function Todo() {
       <OfrecerAvisos />
       <LoCompartido nav={nav} ir={irAvisado} />
       <PideCodigo />
-      {!tienda && <HolaBeta />}
+      {!tienda && <Bienvenida />}
+      <VersionNueva />
       <Escena />
       <Avisador />
       <Arranque />

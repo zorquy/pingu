@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-25 (933) — PINGU-Claude (1696 — La app 1.0: versión nueva, enlaces y remates)
+
+**La app pasa a 1.0** (Android e iPhone, con el próximo APK); en la web, solo Admin y dos ficheros que lee la app.
+- **Versión nueva**: `app-version.json` (en la web) dice la última y la mínima. La app avisa una vez con lo que trae; si la
+  que tienes ya no funciona, una pantalla que no deja seguir. Hoy no avisa: aún no hay enlace de tienda.
+- **Los enlaces de pokedoc.es abren la app** en Android (cartas, guías, noticias, foro, perfiles, torneos, eventos, cursos).
+  Necesita `/.well-known/assetlinks.json` en la web. En el iPhone falta la cuenta de Apple.
+- Fuera «Beta» y bienvenida nueva. Los avisos del móvil se ofrecen al apuntarte, escribir, proponer o pedir, no al abrir.
+- La isla del iPhone se quedaba en «0:00»: al acabar pone «Tiempo». Textos cortados a 320 px. «· undefined» al abrir un torneo.
+- **Dos cierres posibles** (Mensajes y Quiero) si la sesión llegaba con la pantalla ya abierta.
+- **Admin → Errores**: la app aparte de la web, con su versión y su móvil.
+
+**Ficheros:** `app-version.json`, `.well-known/assetlinks.json`, `admin/js/admin.js`; app-movil: `piezas/{VersionNueva,
+Bienvenida,OfrecerAvisos}.js`, `base/{version,version-reglas,ofrecer,fallos}.js`, `enlaces.js`, `App.js`, manifiesto y app.json.
+
+**Pendiente:** arreglar sin pasar por la tienda (Expo Update) necesita una cuenta de Expo de PINGU. Al publicar: la huella
+de la clave de Google Play en `assetlinks.json` y los enlaces en `app-version.json`.
+
 ## 2026-12-25 (932) — PINGU-Claude (1695 — La app: lo apuntado no se pierde y nunca dice algo que no es)
 
 **Solo en las apps** (Android e iPhone, con el próximo APK).

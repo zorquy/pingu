@@ -18,7 +18,7 @@ import { Icono } from '../piezas/Icono'
 import { Texto } from '../piezas/Texto'
 import { Capa } from '../piezas/Capa'
 import { Toque, vibrar } from '../piezas/Toque'
-import { ContarFallo } from '../piezas/Beta'
+import { ContarFallo } from '../piezas/Bienvenida'
 import { estaViva } from '../../../js/cambio-propuesta-puro.js'
 import { NIVELES, milesXp, nivelDeXp } from '../../../js/niveles.js'
 

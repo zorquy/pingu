@@ -25,8 +25,8 @@ public class CasaModule: Module {
       guard #available(iOS 16.2, *), ActivityAuthorizationInfo().areActivitiesEnabled, let d = (j.data(using: .utf8)).flatMap({ try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }) else { return false }
       let slug = d["slug"] as? String ?? "", hasta = (d["hasta"] as? Double).map { Date(timeIntervalSince1970: $0 / 1000) }
       let e = RondaAttributes.ContentState(titulo: d["titulo"] as? String ?? "", mesa: d["mesa"] as? Int ?? 0, rival: d["rival"] as? String ?? "", ronda: d["ronda"] as? String ?? "", hasta: hasta)
-      // Pasada media hora del final sin saber nada, el sistema la enseña apagada.
-      let c = ActivityContent(state: e, staleDate: hasta?.addingTimeInterval(1800))
+      // Al acabar el tiempo caduca: así el sistema la vuelve a pintar y pone «Tiempo» (si no, se quedaba en 0:00).
+      let c = ActivityContent(state: e, staleDate: hasta?.addingTimeInterval(1))
       for a in Activity<RondaAttributes>.activities where a.attributes.slug != slug { await a.end(nil, dismissalPolicy: .immediate) }
       if let a = Activity<RondaAttributes>.activities.first { if a.content.state != e { await a.update(c) }; return true }
       return (try? Activity.request(attributes: RondaAttributes(torneo: d["torneo"] as? String ?? "", slug: slug), content: c)) != nil

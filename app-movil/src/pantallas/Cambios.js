@@ -90,8 +90,8 @@ function Mias({ L, vacio, extra, filtro }) {
 function Quiero({ deseos }) {
   const yo = usarYo(); const q = useQuery({ queryKey: ['quien-tiene', yo], enabled: Boolean(yo), queryFn: () => quienTiene() })
   const da = useMemo(() => { const m = new Map(); for (const f of q.data || []) { if (!m.has(f.card_id)) m.set(f.card_id, []); m.get(f.card_id).push(f) } return m }, [q.data])
-  if (!yo) return <SinCuenta icono="heart" titulo="Lo que buscas" texto="Entra y apunta las cartas que quieres: te diremos quién las da." />
   const listas = usarListas().data || []
+  if (!yo) return <SinCuenta icono="heart" titulo="Lo que buscas" texto="Entra y apunta las cartas que quieres: te diremos quién las da." />
   return <Mias L={deseos || []} extra={(l) => { const g = da.get(l.card_id); return g ? { gente: g, personas: g.length } : null }} filtro={{ titulo: 'Cuáles', opciones: [{ id: '', texto: 'Todas', icono: 'layoutGrid' }, { id: 'da', texto: 'Alguien la da', icono: 'users' }, ...listas.map((l) => ({ id: l.id, texto: l.nombre, icono: 'folder' }))], vale: (x, cual) => (cual === 'da' ? Boolean(x.gente) : listas.find((l) => l.id === cual)?.dentro.includes(`${x.carta.id}|${x.carta.market || 'WEST'}`)) }} vacio={<Vacio icono="heart" titulo="Aún no buscas ninguna" texto="En una carta, toca «Quiero» y saldrá aquí." />} />
 }
 function Doy({ doy }) {

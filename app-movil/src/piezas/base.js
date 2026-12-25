@@ -29,7 +29,7 @@ export function Boton({ texto, icono, onPress, suave, ancho, desactivado, color,
   return (
     <Toque onPress={onPress} vibra={vibra} disabled={desactivado} accessibilityLabel={texto} estilo={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, paddingHorizontal: 20, borderRadius: 25, backgroundColor: fondo, opacity: desactivado ? 0.45 : 1, alignSelf: ancho ? 'stretch' : 'auto' }, estilo]}>
       {icono && <Icono nombre={icono} tamano={20} color={letra} />}
-      {!!texto && <Texto tipo="boton" color={letra} numberOfLines={1}>{texto}</Texto>}
+      {!!texto && <Texto tipo="boton" color={letra} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} estilo={{ flexShrink: 1 }}>{texto}</Texto>}
     </Toque>
   )
 }
