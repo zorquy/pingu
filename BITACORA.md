@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-25 (930) — PINGU-Claude (1693 — Varias cartas en un pedido a una tienda)
+
+**Qué:** varias cartas en un pedido a una tienda, en la web (PC y móvil) y para la tienda en Mensajes y en Ofertas. Las
+apps, en la 1694.
+- El «+» sobre cada carta del escaparate, la barra con lo que llevas (se guarda en el dispositivo, una por tienda) y la
+  hoja: cuántas, un solo envío, lo que ahorras, cómo pagas, «Ofrecer otro total» y juntarlo con uno sin contestar.
+- La tienda ve las líneas con sus señas, acepta todas a la vez, dice otro total o quita la que ya no tiene.
+- De paso: el menú de arriba no cabía de 1240 a 1370 px y cortaba la foto de tu cuenta; las banderas de `lengua()`
+  medían cero fuera de una fila flex.
+
+**Ficheros:** `supabase-migration-1693-pedido-a-tienda.sql`, `supabase-esquema-actual.sql` (rehecho), `js/tienda-pedido.js`,
+`js/tienda-pedido-puro.js`, `css/tienda-pedido.css`, `js/perfil-tienda.js`, `js/tienda-carta.js`, `js/mensajes-oferta.js`,
+`js/tienda-ofertas.js`, `js/tiendas-puro.js` y sus hojas, `css/style.css` (menú), `css/cardmarket.css`.
+
+**Pendiente:** EJECUTAR la 1693 (se puede subir antes o después: sin ella no sale el «+»). Sin subir.
+
 ## 2026-12-25 (929) — PINGU-Claude (1692 — Lo que vale tu colección y el Pokémon del día, en la app)
 
 **Solo en las apps** (Android e iPhone, con el próximo APK). En la web los dos iban bien. Lo avisó un tendero que prueba la app.

@@ -16,6 +16,7 @@ import { euros } from './cardmarket.js'
 import { icons } from './icons.js'
 import { sinMigracion } from './sin-migracion.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
+import { lengua } from './precio-vista.js'
 import { chapaDeGradeoHtml } from './gradeo-elegir.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
 import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
@@ -42,16 +43,19 @@ function filaHtml(o) {
   const c = o.card_id ? est.cartas.get(o.card_id) : null
   const foto = c ? atributosDeEscaneo(cadenaDeEscaneo(c)) : null
   const punto = puntoDeOferta(o, 'tienda')
+  const pedido = Array.isArray(o.lineas)
   const quien = o.comprador?.username ? `@${o.comprador.username}` : o.comprador?.nombre || 'Alguien'
   const ultimo = (o.pasos || []).at(-1)
-  const que = ultimo?.quien === 'comprador' ? (ultimo.que === 'pide' ? 'te la pide a tu precio' : 'ofrece') : 'le dejas'
+  const que = ultimo?.quien === 'comprador' ? (ultimo.que === 'pide' ? (pedido ? 'las pide a tu precio' : 'te la pide a tu precio') : pedido ? 'ofrece por todo' : 'ofrece') : 'le dejas'
   const margen = o.coste != null ? margenDe(Number(o.precio), Number(o.coste)) : null
   const marca = o.gradeo ? chapaDeGradeoHtml(o.gradeo) : o.product_id ? '' : chapaDeEstadoHtml(o.estado_carta)
   const acciones = est.mod?.accionesDeOferta({ ...o, soy: 'tienda' }) || ''
-  return `<article class="tof-fila msg-oft" data-oferta="${escapeHtml(o.id)}" data-clase="${punto.clase}" id="oferta-${escapeHtml(o.id)}">
-    <span class="tof-foto">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}</span>
+  return `<article class="tof-fila msg-oft${pedido ? ' tof-pedido' : ''}" data-oferta="${escapeHtml(o.id)}" data-clase="${punto.clase}" id="oferta-${escapeHtml(o.id)}">
+    ${pedido ? '' : `<span class="tof-foto">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}</span>`}
     <div class="tof-que">
-      <p class="tof-nombre"><b>${escapeHtml(o.nombre || 'Carta')}</b> ${marca}<span class="tof-idioma">${escapeHtml(String(o.idioma || '').toUpperCase())}</span>${o.unidades > 1 ? `<span class="tof-idioma">× ${o.unidades}</span>` : ''}</p>
+      ${pedido
+        ? `<p class="tof-nombre"><b>Pedido de ${o.cartas === 1 ? '1 carta' : `${o.cartas} cartas`}</b></p>${est.mod.lineasDePedidoHtml({ ...o, soy: 'tienda' }, { deCarta: (l) => est.cartas.get(l.card_id), deProducto: () => null })}`
+        : `<p class="tof-nombre"><b>${escapeHtml(o.nombre || 'Carta')}</b> ${marca}${lengua(o.idioma)}${o.unidades > 1 ? `<span class="tof-idioma">× ${o.unidades}</span>` : ''}</p>`}
       <p class="tof-linea"><span class="tof-chapa">${escapeHtml(punto.chapa)}</span>${escapeHtml(quien)} ${escapeHtml(que)} <b>${escapeHtml(euros(o.precio))}</b>${o.precio_tienda != null && Number(o.precio_tienda) !== Number(o.precio) ? ` · pides ${escapeHtml(euros(o.precio_tienda))}` : ''} ${plazoHtml(o)}</p>
       <p class="tof-linea tof-sub">${o.envio === 'correo' ? `Por correo (${escapeHtml(euros(o.envio_precio))})` : 'En mano'} · ${escapeHtml(NOMBRE_PAGO[o.pago] || o.pago)} · total ${escapeHtml(euros(totalDeOferta(o)))}${margen ? ` · <span class="tof-margen${margen.euros < 0 ? ' neg' : ''}">te deja ${escapeHtml(euros(margen.euros))}</span>` : ''}${o.seguimiento ? ` · seguimiento ${escapeHtml(o.seguimiento)}` : ''}</p>
       <div class="msg-oft-mas" hidden></div>
@@ -88,7 +92,7 @@ function fotosHtml() {
     const marca = f.gradeo ? chapaDeGradeoHtml(f.gradeo) : f.product_id ? '' : chapaDeEstadoHtml(f.estado)
     return `<article class="tof-fila tof-foto-fila" id="fotos-${escapeHtml(f.id)}">
       <span class="tof-foto">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}</span>
-      <div class="tof-que"><p class="tof-nombre"><b>${escapeHtml(f.nombre || 'Carta')}</b> ${marca}<span class="tof-idioma">${escapeHtml(String(f.idioma || '').toUpperCase())}</span></p><p class="tof-linea">${escapeHtml(quien)} quiere verla por delante y por detrás${f.precio != null ? ` · ${escapeHtml(euros(f.precio))}` : ''}</p></div>
+      <div class="tof-que"><p class="tof-nombre"><b>${escapeHtml(f.nombre || 'Carta')}</b> ${marca}${lengua(f.idioma)}</p><p class="tof-linea">${escapeHtml(quien)} quiere verla por delante y por detrás${f.precio != null ? ` · ${escapeHtml(euros(f.precio))}` : ''}</p></div>
       <div class="tof-botones"><button type="button" class="btn-primary msg-oft-btn" data-tof-subir="${escapeHtml(f.id)}">${icons.camera(16)}<span>Subir fotos</span></button><a class="btn-secondary msg-oft-btn" href="/mensajes.html?with=${escapeHtml(f.comprador?.id || '')}">${icons.mail(16)}<span>Ir al chat</span></a><button type="button" class="btn-secondary msg-oft-btn" data-tof-quitar="${escapeHtml(f.id)}">Quitar</button></div>
     </article>`
   }).join('')}</section>`
@@ -125,7 +129,7 @@ async function pedir() {
     return
   }
   est.datos = data
-  await completarCartas(data.filas || [])
+  await completarCartas((data.filas || []).flatMap(est.mod.piezasDe))
   est.mod.ponerOfertas(data.filas || [], 'tienda')
   pintar()
 }
@@ -151,6 +155,7 @@ function pintar() {
 export async function montarOfertas(destino) {
   caja = destino
   hojaInyectada('css/mensajes-oferta.css')
+  hojaInyectada('css/cardmarket.css') // las banderas (.pv-bandera)
   await hojaInyectada('css/tienda-ofertas.css')
   est.mod = await import('./mensajes-oferta.js')
   caja.innerHTML = `

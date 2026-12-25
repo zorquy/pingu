@@ -42,3 +42,16 @@
 @media (max-width: 600px) { .msg-oft-campo input { font-size: var(--t-lg); } }
 /* «Pedir fotos» (1251): la línea con su botón. */
 .msg-oft-fotos .msg-oft-btn { justify-self: start; margin-top: var(--e-xs); }
+
+/* Un pedido (1693): sus cartas en filas, con sus señas y su precio; lo que la tienda ya no tenía, tachado. */
+.msg-oft-cab-pedido { grid-template-columns: minmax(0, 1fr) auto; }
+.msg-oft-lineas { display: grid; margin: 0; padding: 0; list-style: none; }
+.msg-oft-lineas li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--e-md); align-items: center; padding: var(--e-sm) 0; border-top: 1px solid var(--border); }
+.msg-oft-linea-precio { font-weight: 700; font-variant-numeric: tabular-nums; }
+.msg-oft-lineas .quitada { opacity: 0.6; }
+.msg-oft-lineas .quitada :is(b, .msg-oft-linea-precio) { text-decoration: line-through; }
+.msg-oft-falta { color: var(--danger); }
+.msg-oft-faltan { display: grid; flex: 1 0 100%; gap: var(--e-xs); margin: 0; padding: 0; border: 0; }
+.msg-oft-faltan legend { padding: 0; font-weight: 700; }
+.msg-oft-faltan label { display: flex; align-items: center; gap: var(--e-sm); min-height: 44px; font-size: var(--t-sm); }
+.msg-oft-faltan input { width: 20px; height: 20px; }

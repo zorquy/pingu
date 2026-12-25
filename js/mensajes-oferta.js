@@ -18,7 +18,7 @@ import { nombreDeCarta } from './catalogo-series.js'
 import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
 import { nombreDeVariante } from './mi-coleccion/variantes.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
-import { banderaHtml } from './precio-vista.js'
+import { banderaHtml, lengua } from './precio-vista.js'
 import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
 import { chapaDeGradeoHtml } from './gradeo-elegir.js'
 import { hojaInyectada } from './hoja.js'
@@ -40,7 +40,11 @@ export const TITULO_DE_OFERTA = {
   oferta_pagada: 'Pago recibido',
   oferta_hecha: 'Venta hecha',
   oferta_cancelada: 'Venta cancelada',
+  oferta_quitada: 'Falta algo del pedido',
 }
+
+// Lo que lleva cada oferta: ella misma o, en un pedido (1693), sus líneas.
+export const piezasDe = (o) => (Array.isArray(o.lineas) ? o.lineas : [o])
 
 export async function cargarOfertas(ids) {
   hojaInyectada('css/mensajes-oferta.css')
@@ -48,7 +52,7 @@ export async function cargarOfertas(ids) {
   const leidas = await Promise.all(unicos.map((id) => supabase.rpc('tienda_oferta_ver', { p_oferta: id }).then((r) => (r.error ? null : r.data), () => null)))
   unicos.forEach((id, i) => (leidas[i] ? ofertas.set(id, leidas[i]) : ofertas.delete(id)))
   // La foto y el nombre, del catálogo (no del adjunto, que lo escribe quien manda).
-  const vivas = leidas.filter(Boolean)
+  const vivas = leidas.filter(Boolean).flatMap(piezasDe)
   for (const market of ['WEST', 'JP']) {
     const faltan = [...new Set(vivas.filter((o) => o.card_id && (o.market || 'WEST') === market && !cartas.has(o.card_id)).map((o) => o.card_id))]
     if (faltan.length) {
@@ -63,18 +67,50 @@ export async function cargarOfertas(ids) {
   }
 }
 
+// Las líneas de un pedido (1693): cada carta con su foto, sus señas y su precio; lo que la tienda ya no tenía, tachado.
+// A la tienda, mientras contesta, si le queda de cada una.
+export function lineasDePedidoHtml(o, { deCarta = (l) => cartas.get(l.card_id), deProducto = (l) => productos.get(String(l.product_id)) } = {}) {
+  hojaInyectada('css/cardmarket.css')
+  const contesta = o.soy === 'tienda' && o.estado === 'abierta'
+  return `<ul class="msg-oft-lineas">${o.lineas.map((l) => {
+    const c = l.card_id ? deCarta(l) : null
+    const p = l.product_id ? deProducto(l) : null
+    const nombre = c ? nombreDeCarta(c) : p?.name || l.nombre || 'Carta'
+    const foto = c ? atributosDeEscaneo(cadenaDeEscaneo(c)) : p?.image ? `src="${escapeHtml(p.image)}" onerror="this.remove()"` : null
+    const falta = contesta && !l.quitada && Number(l.quedan) < Number(l.unidades)
+    const marca = l.gradeo ? chapaDeGradeoHtml(l.gradeo) : l.product_id ? '' : chapaDeEstadoHtml(l.estado)
+    const version = l.variante && l.variante !== 'normal' ? `<span title="${escapeHtml(nombreDeVariante(l.variante))}">${chapaDeVersionHtml(l.variante, { nombre: false, enLinea: true })}<span class="sr-only">${escapeHtml(nombreDeVariante(l.variante))}</span></span>` : ''
+    return `<li data-linea="${escapeHtml(l.id)}"${l.quitada ? ' class="quitada"' : ''}><span class="msg-oft-foto${l.product_id ? ' msg-oft-producto' : ''}">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}</span>
+      <span class="msg-oft-que"><b>${escapeHtml(nombre)}</b><span class="msg-oft-chapas">${l.idioma && !l.product_id ? lengua(l.idioma) : ''}${marca}${version}${l.unidades > 1 ? `<span>× ${l.unidades}</span>` : ''}${l.quitada ? '<span>Ya no la tenía</span>' : falta ? `<span class="msg-oft-falta">${l.quedan > 0 ? `Solo te ${l.quedan === 1 ? 'queda 1' : `quedan ${l.quedan}`}` : 'Ya no te queda'}</span>` : ''}</span></span>
+      <span class="msg-oft-linea-precio">${escapeHtml(euros(Number(l.precio_tienda) * l.unidades))}</span></li>`
+  }).join('')}</ul>`
+}
+
 const boton = (accion, texto, clase = 'btn-secondary') => `<button type="button" class="${clase} msg-oft-btn" data-oferta-accion="${accion}">${texto}</button>`
+
+// Si de alguna ya no le queda, aceptar no se puede (la base reserva todas o ninguna): lo primero es quitarla.
+function botonesDePedido(o, n) {
+  const vivas = (o.lineas || []).filter((l) => !l.quitada)
+  const faltan = vivas.filter((l) => Number(l.quedan) < Number(l.unidades)).length
+  const primero = faltan && vivas.length > 1
+    ? boton('faltan', faltan === 1 ? 'Quitar la que falta' : 'Quitar las que faltan', 'btn-primary')
+    : `${boton('aceptar', `${n === 1 ? 'Aceptarla' : `Aceptar las ${n}`} · ${escapeHtml(euros(o.precio))}`, 'btn-primary')}${vivas.length > 1 ? boton('faltan', 'No tengo una') : ''}`
+  return `${primero}${boton('contra', 'Otro total')}${boton('rechazar', 'Rechazar')}`
+}
 
 export function accionesDeOferta(o) {
   const yo = o.soy
+  const n = Number(o.cartas) || 0
   if (o.estado === 'abierta' && o.turno === yo) {
     return yo === 'tienda'
-      ? `${boton('aceptar', `Aceptar ${escapeHtml(euros(o.precio))}`, 'btn-primary')}${boton('contra', 'Contraoferta')}${boton('rechazar', 'Rechazar')}`
+      ? n
+        ? botonesDePedido(o, n)
+        : `${boton('aceptar', `Aceptar ${escapeHtml(euros(o.precio))}`, 'btn-primary')}${boton('contra', 'Contraoferta')}${boton('rechazar', 'Rechazar')}`
       : `${boton('aceptar', `Aceptar ${escapeHtml(euros(o.precio))}`, 'btn-primary')}${boton('contra', 'Ofrecer otro')}${boton('retirar', 'Retirar')}`
   }
-  if (o.estado === 'abierta') return yo === 'comprador' ? boton('retirar', 'Retirar mi oferta') : ''
+  if (o.estado === 'abierta') return yo === 'comprador' ? boton('retirar', n ? 'Retirar mi pedido' : 'Retirar mi oferta') : ''
   if (yo === 'tienda' && (o.estado === 'aceptada' || o.estado === 'pagada')) {
-    return `${o.estado === 'aceptada' ? boton('pagada', 'Ya me ha pagado', 'btn-primary') : ''}${boton('hecha', o.envio === 'correo' ? 'La he enviado' : 'Entregada', o.estado === 'pagada' ? 'btn-primary' : 'btn-secondary')}${boton('alargar', '+7 días')}${boton('cancelar', 'Cancelar venta')}`
+    return `${o.estado === 'aceptada' ? boton('pagada', 'Ya me ha pagado', 'btn-primary') : ''}${boton('hecha', o.envio === 'correo' ? (n ? 'Lo he enviado' : 'La he enviado') : n ? 'Entregado' : 'Entregada', o.estado === 'pagada' ? 'btn-primary' : 'btn-secondary')}${boton('alargar', '+7 días')}${boton('cancelar', 'Cancelar venta')}`
   }
   return ''
 }
@@ -83,7 +119,7 @@ export function accionesDeOferta(o) {
 function cobroHtml(o) {
   if (o.soy !== 'comprador' || !['aceptada', 'pagada'].includes(o.estado)) return ''
   const total = euros(totalDeOferta(o))
-  if (o.pago === 'efectivo') return `<p class="msg-oft-cobro">Págale <b>${escapeHtml(total)}</b> en efectivo al recogerla.</p>`
+  if (o.pago === 'efectivo') return `<p class="msg-oft-cobro">Págale <b>${escapeHtml(total)}</b> en efectivo al ${o.cartas ? 'recogerlo' : 'recogerla'}.</p>`
   if (!o.cobro) return `<p class="msg-oft-cobro">Págale <b>${escapeHtml(total)}</b> por ${escapeHtml(NOMBRE_PAGO[o.pago] || o.pago)}: pídele los datos por aquí.</p>`
   return `<p class="msg-oft-cobro">Págale <b>${escapeHtml(total)}</b> por ${escapeHtml(NOMBRE_PAGO[o.pago])}: <span class="msg-oft-dato">${escapeHtml(o.cobro)}</span> <button type="button" class="link-btn" data-oferta-copiar="${escapeHtml(o.cobro)}">Copiar</button></p>`
 }
@@ -91,25 +127,27 @@ function cobroHtml(o) {
 function tarjetaHtml(o) {
   const c = o.card_id ? cartas.get(o.card_id) : null
   const p = o.product_id ? productos.get(String(o.product_id)) : null
-  const nombre = c ? nombreDeCarta(c) : p?.name || 'Carta'
+  const pedido = Array.isArray(o.lineas)
+  const nombre = pedido ? `Pedido de ${o.cartas === 1 ? '1 carta' : `${o.cartas} cartas`}` : c ? nombreDeCarta(c) : p?.name || 'Carta'
   const foto = c ? atributosDeEscaneo(cadenaDeEscaneo(c)) : p?.image ? `src="${escapeHtml(p.image)}" onerror="this.remove()"` : null
   const punto = puntoDeOferta(o, o.soy)
-  const nombres = { soy: o.soy, nombreTienda: o.tienda?.nombre || 'La tienda', nombreComprador: o.comprador?.nombre || 'Quien compra' }
+  const nombres = { soy: o.soy, nombreTienda: o.tienda?.nombre || 'La tienda', nombreComprador: o.comprador?.nombre || 'Quien compra', pedido }
   // Bandera y versión con icono (1603); viven en cardmarket.css.
   hojaInyectada('css/cardmarket.css')
   const marca = o.gradeo ? chapaDeGradeoHtml(o.gradeo) : o.product_id ? '' : chapaDeEstadoHtml(o.estado_carta)
-  const envio = o.envio === 'correo' ? `Por correo · ${euros(o.envio_precio)}` : 'En mano'
+  const envio = o.envio === 'correo' ? `${pedido ? 'Un envío' : 'Por correo'} · ${euros(o.envio_precio)}` : 'En mano'
   const margen = o.soy === 'tienda' && o.coste != null ? margenDe(Number(o.precio), Number(o.coste)) : null
   return `<div class="msg-oft" data-oferta="${escapeHtml(o.id)}" data-clase="${punto.clase}">
-    <div class="msg-oft-cab">
-      <span class="msg-oft-foto${o.product_id ? ' msg-oft-producto' : ''}">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}</span>
+    <div class="msg-oft-cab${pedido ? ' msg-oft-cab-pedido' : ''}">
+      ${pedido ? '' : `<span class="msg-oft-foto${o.product_id ? ' msg-oft-producto' : ''}">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}</span>`}
       <span class="msg-oft-que">
         <small>${o.soy === 'tienda' ? `Te quiere comprar ${escapeHtml(o.comprador?.nombre || '')}` : `Compra en ${escapeHtml(o.tienda?.nombre || 'la tienda')}`}</small>
         <b>${escapeHtml(nombre)}</b>
-        <span class="msg-oft-chapas">${marca}${o.idioma ? `<span title="${escapeHtml(String(o.idioma).toUpperCase())}">${banderaHtml(o.idioma)}</span>` : ''}${o.variante && o.variante !== 'normal' ? `<span title="${escapeHtml(nombreDeVariante(o.variante))}">${chapaDeVersionHtml(o.variante, { nombre: false, enLinea: true })}<span class="sr-only">${escapeHtml(nombreDeVariante(o.variante))}</span></span>` : ''}${o.unidades > 1 ? `<span>× ${o.unidades}</span>` : ''}</span>
+        ${pedido ? '' : `<span class="msg-oft-chapas">${marca}${o.idioma ? `<span title="${escapeHtml(String(o.idioma).toUpperCase())}">${banderaHtml(o.idioma)}</span>` : ''}${o.variante && o.variante !== 'normal' ? `<span title="${escapeHtml(nombreDeVariante(o.variante))}">${chapaDeVersionHtml(o.variante, { nombre: false, enLinea: true })}<span class="sr-only">${escapeHtml(nombreDeVariante(o.variante))}</span></span>` : ''}${o.unidades > 1 ? `<span>× ${o.unidades}</span>` : ''}</span>`}
       </span>
       <span class="msg-oft-chapa">${escapeHtml(punto.chapa)}</span>
     </div>
+    ${pedido ? lineasDePedidoHtml(o) : ''}
     <ol class="msg-oft-pasos">${(o.pasos || []).map((x) => `<li>${escapeHtml(textoDePaso(x, nombres))}</li>`).join('')}</ol>
     <p class="msg-oft-resumen"><b>${escapeHtml(euros(o.precio))}</b>${o.unidades > 1 ? ` × ${o.unidades}` : ''} · ${escapeHtml(envio)} · ${escapeHtml(NOMBRE_PAGO[o.pago] || o.pago)} · Total ${escapeHtml(euros(totalDeOferta(o)))}${margen ? ` <span class="msg-oft-margen">· te deja ${escapeHtml(euros(margen.euros))}</span>` : ''}</p>
     ${punto.frase ? `<p class="msg-oft-frase">${escapeHtml(punto.frase)}</p>` : ''}
@@ -150,11 +188,15 @@ function abrirMas(tarjeta, accion, o) {
   const mas = tarjeta.querySelector('.msg-oft-mas')
   const campo = (id, etiqueta, valor, tipo = 'text') => `<label class="msg-oft-campo" for="${id}"><span>${etiqueta}</span><input id="${id}" type="${tipo}" ${tipo === 'text' ? '' : ''}value="${escapeHtml(valor)}" autocomplete="off" /></label>`
   if (accion === 'contra') {
-    mas.innerHTML = `${campo(`oftPrecio-${o.id}`, o.soy === 'tienda' ? 'Tu precio (€)' : 'Tu oferta (€)', Number(o.precio).toFixed(2))}${o.soy === 'tienda' && o.coste != null ? `<small class="msg-oft-coste">Te costó ${escapeHtml(euros(o.coste))}</small>` : ''}${boton('contra-ok', 'Enviar', 'btn-primary')}`
+    mas.innerHTML = `${campo(`oftPrecio-${o.id}`, o.cartas ? 'Tu total por todas (€)' : o.soy === 'tienda' ? 'Tu precio (€)' : 'Tu oferta (€)', Number(o.precio).toFixed(2))}${o.soy === 'tienda' && o.coste != null ? `<small class="msg-oft-coste">Te costó ${escapeHtml(euros(o.coste))}</small>` : ''}${boton('contra-ok', 'Enviar', 'btn-primary')}`
+  } else if (accion === 'faltan') {
+    // Marcadas ya las que no le quedan en el stock: es lo que casi siempre va a quitar.
+    const vivas = o.lineas.filter((l) => !l.quitada)
+    mas.innerHTML = `<fieldset class="msg-oft-faltan"><legend>¿Cuál no tienes?</legend>${vivas.map((l) => `<label><input type="checkbox" value="${escapeHtml(l.id)}"${Number(l.quedan) < Number(l.unidades) ? ' checked' : ''} /> <span>${escapeHtml(l.card_id && cartas.get(l.card_id) ? nombreDeCarta(cartas.get(l.card_id)) : l.nombre || 'Carta')}</span>${l.gradeo ? chapaDeGradeoHtml(l.gradeo) : l.product_id ? '' : chapaDeEstadoHtml(l.estado)}</label>`).join('')}</fieldset>${boton('faltan-ok', 'Quitar y decírselo', 'btn-primary')}`
   } else if (accion === 'hecha') {
-    mas.innerHTML = `${campo(`oftSeg-${o.id}`, 'Número de seguimiento (si lo tiene)', o.seguimiento || '')}${boton('hecha-ok', 'Hecho: la he enviado', 'btn-primary')}`
+    mas.innerHTML = `${campo(`oftSeg-${o.id}`, 'Número de seguimiento (si lo tiene)', o.seguimiento || '')}${boton('hecha-ok', o.cartas ? 'Hecho: lo he enviado' : 'Hecho: la he enviado', 'btn-primary')}`
   } else if (accion === 'cancelar') {
-    mas.innerHTML = `<p class="msg-oft-frase">La carta vuelve a tu stock y se le avisa.</p>${boton('cancelar-ok', 'Sí, cancelar la venta', 'btn-secondary msg-oft-peligro')}`
+    mas.innerHTML = `<p class="msg-oft-frase">${o.cartas ? 'Las cartas vuelven' : 'La carta vuelve'} a tu stock y se le avisa.</p>${boton('cancelar-ok', 'Sí, cancelar la venta', 'btn-secondary msg-oft-peligro')}`
   }
   mas.hidden = false
   mas.querySelector('input')?.focus()
@@ -167,10 +209,12 @@ const RPC = {
   'contra-ok': (o, t) => ['tienda_oferta_responder', { p_oferta: o.id, p_accion: 'contraoferta', p_precio: Number(String(t.querySelector('.msg-oft-mas input')?.value || '').replace(',', '.')) }],
   pagada: (o) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'pagada' }],
   'hecha-ok': (o, t) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'hecha', p_seguimiento: t.querySelector('.msg-oft-mas input')?.value || null }],
+  'faltan-ok': (o, t) => ['tienda_pedido_quitar', { p_oferta: o.id, p_lineas: [...t.querySelectorAll('.msg-oft-mas input:checked')].map((x) => x.value) }],
   alargar: (o) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'alargar' }],
   'cancelar-ok': (o) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'cancelar' }],
 }
-const HECHO = { aceptar: 'Aceptada: queda reservada 7 días.', rechazar: 'Rechazada.', retirar: 'Oferta retirada.', 'contra-ok': 'Contraoferta enviada.', pagada: 'Apuntado: ya te ha pagado.', 'hecha-ok': '¡Venta hecha!', alargar: 'Reserva alargada 7 días.', 'cancelar-ok': 'Venta cancelada: la carta vuelve a tu stock.' }
+const HECHO = { aceptar: 'Aceptada: queda reservada 7 días.', rechazar: 'Rechazada.', retirar: 'Oferta retirada.', 'contra-ok': 'Contraoferta enviada.', pagada: 'Apuntado: ya te ha pagado.', 'hecha-ok': '¡Venta hecha!', alargar: 'Reserva alargada 7 días.', 'cancelar-ok': 'Venta cancelada: la carta vuelve a tu stock.', 'faltan-ok': 'Quitado del pedido: se lo hemos dicho.' }
+const HECHO_PEDIDO = { aceptar: 'Aceptado: queda todo reservado 7 días.', rechazar: 'Rechazado.', retirar: 'Pedido retirado.', 'contra-ok': 'Tu total, enviado.', 'cancelar-ok': 'Venta cancelada: las cartas vuelven a tu stock.' }
 
 // Un oyente para todo el hilo: los botones de las tarjetas. `alCambiar`
 // vuelve a pedir el hilo (el paso deja su mensaje y la tarjeta se mueve).
@@ -211,18 +255,20 @@ export function engancharOfertas(raiz, { alCambiar, miId = null }) {
     const o = ofertas.get(tarjeta?.dataset.oferta)
     if (!o) return
     const accion = b.dataset.ofertaAccion
-    if (accion === 'contra' || accion === 'cancelar' || (accion === 'hecha' && o.envio === 'correo')) return abrirMas(tarjeta, accion, o)
+    if (accion === 'contra' || accion === 'cancelar' || accion === 'faltan' || (accion === 'hecha' && o.envio === 'correo')) return abrirMas(tarjeta, accion, o)
     const [nombre, args] = (RPC[accion] || RPC[`${accion}-ok`])(o, tarjeta)
     const error = tarjeta.querySelector('.msg-oft-error')
     if (accion === 'contra-ok' && !(args.p_precio > 0)) { error.textContent = 'Escribe un precio.'; return }
+    if (accion === 'faltan-ok' && !args.p_lineas.length) { error.textContent = 'Marca cuál no tienes.'; return }
     for (const x of tarjeta.querySelectorAll('button')) x.disabled = true
     const { error: e2 } = await supabase.rpc(nombre, args)
     if (e2) {
+      if (e2.hint) e2.message = `${e2.message} ${e2.hint}`
       for (const x of tarjeta.querySelectorAll('button')) x.disabled = false
       error.textContent = String(e2.message || 'No se ha podido.').replace(/^.*?ERROR:\s*/, '')
       return
     }
-    showToast(HECHO[accion] || HECHO[`${accion}-ok`] || 'Hecho.', 'success')
+    showToast((o.cartas && (HECHO_PEDIDO[accion] || HECHO_PEDIDO[`${accion}-ok`])) || HECHO[accion] || HECHO[`${accion}-ok`] || 'Hecho.', 'success')
     await alCambiar?.()
   })
 }

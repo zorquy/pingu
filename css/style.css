@@ -838,11 +838,11 @@ body:has(.nav-menu-mobile.open) {
   }
 }
 
-/* S829: con Novedades la barra no cabía de 1240 a 1399 (78 px a 1280). */
+/* S829 y S1693: de 1240 a 1399 la barra no cabía y cortaba la foto de tu cuenta (106 px a 1280). */
 @media (min-width: 1240px) and (max-width: 1399px) {
-  .nav-inner { padding-inline: 32px; }
-  .nav-links { gap: 4px; }
-  .nav-links > a, .nav-grupo-btn { padding-inline: 8px; }
+  .nav-inner { max-width: none; padding-inline: 20px; }
+  .nav-links { gap: 2px; }
+  .nav-links > a, .nav-grupo-btn { padding-inline: 7px; }
   .nav-grupo-btn { gap: 4px; }
 }
 

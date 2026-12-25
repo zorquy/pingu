@@ -55247,6 +55247,38 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1693 — Varias cartas en un pedido a una tienda
+
+Un tendero: «no me deja pillarle varias cartas a la vez, solo de una en una con envío de cada uno».
+
+**La base.** Un pedido es una fila de `tienda_ofertas` con `cartas` (cuántas unidades suman) y sus líneas en
+`tienda_oferta_lineas`; con `cartas` vacío es la compra de una carta de siempre (1250). La cabecera lleva `stock_id` vacío,
+`unidades` 1, `precio` = lo que se ofrece por TODAS y `precio_tienda` = la suma a precio de la tienda, así que
+`totalDeOferta`, los turnos, las 48 horas y los avisos valen sin tocarlos.
+- `tienda_pedido_enviar`: el precio de cada línea lo pone la base (no lo manda quien compra); el mínimo mira el total; un
+  envío por `cambio_envio_tarifa(total, unidades)`; con `p_oferta` cambia entero uno sin contestar. Hasta 60 líneas y 5
+  pedidos esperando por tienda.
+- `tienda_pedido_quitar`: «ya no tengo una». El total baja en proporción a lo que valía (o a la suma, si iba a su precio)
+  y contesta quien compra. Todas no: para eso está rechazar.
+- Aceptar reserva TODAS o ninguna, y el error dice cuál falta. El total se reparte con `tienda_repartir`, así cada carta
+  entra en las ventas con su precio. Vender es un ticket con varias `tienda_ventas`; cancelar, alargar y vencer van juntas.
+  Con una reserva suelta (quitada a mano) no se vende a medias: solo se puede cancelar.
+- Las líneas solo las leen las dos partes (RLS por la cabecera); el coste solo sale para la tienda
+  (`tienda_pedido_lineas`, que no se llama desde fuera).
+- `tienda_condiciones.pedidos`: la web y las apps no enseñan el «+» hasta que la base sabe de pedidos.
+
+**La web.** Las cuentas, en `js/tienda-pedido-puro.js` (las usan también las apps). «Te ahorras» compara con el envío de
+cada carta por separado; puede ser cero, porque pasar de 25 € obliga a certificado. Al abrir la hoja se vuelve a pedir cada
+línea a la tienda: precio de hoy, y fuera lo vendido, diciendo cuál. La barra ocupa el sitio de la burbuja de la sección.
+La hoja se repinta por dentro (`.tpd-dentro`), no entera: `showToast` cuelga los avisos del diálogo abierto.
+Si a la tienda ya no le queda alguna, el botón principal es «Quitar la que falta»: aceptar no se podría.
+
+**El menú de PC.** De 1240 a 1399 px medía 1203 más huecos dentro de 1096: la foto de la cuenta se salía hasta 106 px (el
+enlace «Tiendas» entró después de la 829). Ahora ocupa el ancho entero, con menos aire entre enlaces.
+
+**Pruebas:** `test-tanda-1693.mjs` (PostgreSQL: dinero, reservas, RLS, coste, caducar, y una carta como en la 1250) y
+`test-tanda-1693-pantalla.mjs` (móvil y PC, comprador y tienda; con `FOTOS=` deja capturas).
+
 ## Tanda 1692 — Lo que vale tu colección y el Pokémon del día, en la app
 
 - El día de un reto es UTC en todas partes: `hoyUTC` en las funciones, `current_date` en la base y `diaDeHoy` en la app (`app-movil/src/datos/reto-del-dia.js`). El tablero trae su `dia`, y es el que se manda a `retos_jugar`: así la silueta (del árbitro) y las opciones (del tablero) no pueden ser de días distintos. `pedirTablero` vuelve a pedirlo si la copia de la CDN es aún la de ayer, y `vigencia` solo lo guarda para siempre si es el de hoy.

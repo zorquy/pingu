@@ -14,6 +14,8 @@
 .tof-lista { display: grid; gap: var(--e-sm); }
 .tof-vacio { margin: 0; padding: var(--e-xl) var(--e-md); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text-mid); text-align: center; }
 .tof-fila.msg-oft { grid-template-columns: 52px minmax(0, 1fr) auto; align-items: start; gap: var(--e-md); }
+.tof-fila.tof-pedido { grid-template-columns: minmax(0, 1fr) auto; }
+.tof-pedido .msg-oft-lineas { max-width: 560px; }
 .tof-destacada { box-shadow: 0 0 0 2px var(--rango-tienda); }
 .tof-foto { display: block; aspect-ratio: 245 / 342; border-radius: var(--e-xs); background: var(--ice); overflow: hidden; }
 .tof-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -35,6 +37,7 @@
 .tof-botones .msg-oft-acciones { display: contents; }
 @media (max-width: 760px) {
   .tof-fila.msg-oft { grid-template-columns: 44px minmax(0, 1fr); }
+  .tof-fila.tof-pedido { grid-template-columns: minmax(0, 1fr); }
   .tof-botones { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
 }
 /* Cómo cobras, en Datos. */

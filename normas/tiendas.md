@@ -219,3 +219,7 @@
 - **La caja que se cierra (`tienda_cajas`, 1677) es una por día y solo de su tienda**: volver a contarla la corrige.
 - **Vender en el ordenador va a dos lados** (1687): tu stock a la izquierda (`estante`), el tique y el cobro a la derecha (`.tdv-ticket`), desde
   1100 px. En el móvil es una columna, como siempre: lo que se añada se mira en los dos.
+- **Un pedido es una oferta con líneas** (1693): `tienda_ofertas.cartas` relleno = pedido, y sus cartas en
+  `tienda_oferta_lineas`; `precio` es el total de todas. Quien lea una oferta mira si trae `lineas` antes de pintar «la
+  carta». Aceptar reserva todas o ninguna, los precios los pone la base y una venta es un ticket. Las cuentas que ve la
+  gente, en `js/tienda-pedido-puro.js` (web y apps). El «+» solo sale si `tienda_condiciones` dice `pedidos`.

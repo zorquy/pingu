@@ -131,7 +131,7 @@ function baldosaHtml(f) {
     f.nueva ? '<span class="pt-chapa-foto pt-chapa-nueva">Nueva</span>' : '',
   ].join('')
   return `<article class="pt-carta${f.de_tu_lista ? ' tuya' : ''}${antes ? ' pt-oferta' : ''}">
-    <a class="pt-foto${f.product_id ? ' pt-foto-producto' : ''}" href="${escapeHtml(href || '#')}" data-pt-abrir="${escapeHtml(f.id)}"${c ? ` data-marca-carta="${escapeHtml(c.id)}"` : ''} aria-label="${escapeHtml(nombre)}">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}${chapas ? `<span class="pt-chapas-foto">${chapas}</span>` : ''}${f.gradeo && !f.product_id ? chapaDeGradeoHtml(f.gradeo, { clase: 'chapa-gradeo-foto' }) : ''}${f.de_tu_lista ? `<span class="pt-tuya" title="De tu lista">${ICONOS_COLECCION.corazon(14)}</span>` : ''}</a>
+    <span class="pt-foto-marco"><a class="pt-foto${f.product_id ? ' pt-foto-producto' : ''}" href="${escapeHtml(href || '#')}" data-pt-abrir="${escapeHtml(f.id)}"${c ? ` data-marca-carta="${escapeHtml(c.id)}"` : ''} aria-label="${escapeHtml(nombre)}">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}${chapas ? `<span class="pt-chapas-foto">${chapas}</span>` : ''}${f.gradeo && !f.product_id ? chapaDeGradeoHtml(f.gradeo, { clase: 'chapa-gradeo-foto' }) : ''}${f.de_tu_lista ? `<span class="pt-tuya" title="De tu lista">${ICONOS_COLECCION.corazon(14)}</span>` : ''}</a>${est.pedidoM?.botonMasHtml(f) || ''}</span>
     <span class="pt-precio">${precio}</span>
     <span class="pt-nombre">${escapeHtml(nombre)}</span>
     <span class="pt-detalle">${f.product_id || f.gradeo ? '' : chapaDeEstadoHtml(f.estado)}${idioma}${escapeHtml(resto)}</span>
@@ -463,6 +463,14 @@ export async function montarPerfilTienda(destino, perfil, sesion, { previa = fal
       pedir()
     }
   })
+  // Varias cartas en un pedido (1693): el «+» y la barra. Ni en la previa, ni la propia tienda, ni otra tienda.
+  if (!previa && sesion?.user?.id !== perfil.id && !document.documentElement.classList.contains('pd-tienda')) {
+    import('./tienda-pedido.js').then((m) => m.montarPedido({
+      caja, tienda: perfil, nombreTienda: perfil.display_name || perfil.username || 'Tienda', sesion, cartas: est.cartas, productos: est.productos, completar,
+      filaDe: (id) => todas().find((x) => x.id === id), sinPrecios: () => est.datos?.precios === false,
+      alActivar: () => { est.pedidoM = m; if (est.datos) pintar() },
+    })).catch(() => {})
+  }
   pedir().then(abrirDelEnlace).catch(() => {})
   seguir().catch(() => {})
 }
@@ -514,6 +522,7 @@ async function abrirLinea(f, lineas = null) {
     elegida: elegida.id,
     fotos: est.fotos,
     sinPrecios: est.datos?.precios === false,
+    pedido: est.pedidoM,
     alCerrar: () => ponerEnLaDireccion(null),
   })
 }

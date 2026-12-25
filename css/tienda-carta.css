@@ -98,12 +98,15 @@ html:has(.ptc[open]) { overflow: hidden; }
 .ptc-sku span { font-family: ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0.02em; color: var(--text); user-select: all; }
 .ptc-acciones { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
 .ptc-acciones .btn-primary { flex: 1 1 auto; }
+/* Con «Añadir al pedido» (1693), el de comprarla va solo en su fila. */
+.ptc-acciones:has(.ptc-al-pedido) .btn-primary { flex-basis: 100%; }
+.ptc-al-pedido { flex: 1 1 auto; justify-content: center; }
 .ptc-nota { margin: 0; color: var(--text-mid); font-size: var(--t-sm); }
 .ptc-ficha { justify-self: start; color: var(--text-mid); font-size: var(--t-sm); text-decoration: underline; text-underline-offset: 2px; }
 
 /* Comprar (1250): el precio editable, la entrega, el pago y el total, en la
    caja del precio; el botón dice «Pedir por» u «Ofrecer» según lo escrito. */
-.ptc-trato { display: grid; gap: var(--e-md); }
+.ptc-trato { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-md); }
 .ptc-compra { display: grid; gap: var(--e-sm); padding: var(--e-md); border-radius: var(--radius-lg); background: var(--ice); }
 .ptc-campo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-sm); font-size: var(--t-sm); font-weight: 600; color: var(--text-mid); }
 .ptc-campo > span:first-child { flex: 1 0 100%; }

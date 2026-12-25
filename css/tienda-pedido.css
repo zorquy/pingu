@@ -1,0 +1,86 @@
+/* Tu pedido a una tienda (1693): js/tienda-pedido.js. El «+» sobre la foto (abajo a la derecha: arriba van las marcas de
+   «la tienes» y «la quieres»), la barra con lo que llevas y la hoja: desde abajo en el móvil, panel a la derecha en PC. */
+.pt-foto-marco { position: relative; display: block; }
+.tpd-mas { position: absolute; right: var(--e-xs); bottom: var(--e-xs); z-index: 3; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--acento); color: var(--acento-texto); box-shadow: var(--shadow-md); cursor: pointer; }
+.tpd-mas[aria-pressed='true'] { background: var(--success-solid); color: var(--blanco-fijo); animation: tpd-entra 0.22s ease-out; }
+.tpd-mas:active { transform: scale(0.92); }
+/* El dedo tiene 44 px aunque el círculo sea menor. */
+.tpd-mas::after { content: ''; position: absolute; inset: -6px; }
+@keyframes tpd-entra { from { transform: scale(0.7); } }
+
+.tpd-barra { position: fixed; right: var(--e-xl); bottom: var(--e-xl); z-index: 60; display: flex; align-items: center; gap: var(--e-md); width: min(420px, calc(100vw - var(--e-lg) * 2)); min-height: 64px; padding: var(--e-sm) var(--e-sm) var(--e-sm) var(--e-md); border: 1px solid var(--border-strong); border-radius: var(--radius-xl); background: var(--white); color: var(--text); font: inherit; text-align: left; box-shadow: var(--shadow-lg); cursor: pointer; animation: tpd-sube 0.25s ease-out; }
+@keyframes tpd-sube { from { opacity: 0; transform: translateY(16px); } }
+.tpd-abanico { display: flex; flex: none; }
+.tpd-abanico span { position: relative; width: 32px; aspect-ratio: 245 / 342; border-radius: var(--e-xs); background: var(--ice); overflow: hidden; box-shadow: var(--shadow-sm); }
+.tpd-abanico span + span { margin-left: -16px; }
+.tpd-abanico span:first-child:not(:last-child) { transform: rotate(-6deg); }
+.tpd-abanico span:last-child:not(:first-child) { transform: rotate(6deg); }
+.tpd-abanico img, .tpd-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tpd-barra-texto { display: grid; flex: 1; min-width: 0; }
+.tpd-barra-texto b { font-size: var(--t-md); font-variant-numeric: tabular-nums; }
+.tpd-barra-texto small { color: var(--text-mid); font-size: var(--t-xs); }
+.tpd-barra-ver { flex: none; padding: var(--e-sm) var(--e-lg); border-radius: var(--radius-pill); background: var(--acento); color: var(--acento-texto); font-weight: 700; }
+
+.tpd[open] { display: block; position: fixed; inset: 0 0 0 auto; width: 460px; max-width: 100vw; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--white); color: var(--text); box-shadow: var(--shadow-lg); animation: tpd-lado 0.22s ease-out; }
+@keyframes tpd-lado { from { transform: translateX(40px); opacity: 0; } }
+.tpd-dentro { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; max-height: inherit; }
+.tpd::backdrop { background: rgb(0 0 0 / 55%); }
+html:has(.tpd[open]) { overflow: hidden; }
+.tpd-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--e-md); padding: var(--e-lg) var(--e-xl) var(--e-sm); }
+.tpd-cab h2 { margin: 0; font-family: var(--font-display); font-size: var(--t-xl); text-wrap: balance; }
+.tpd-cerrar { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ice); color: var(--text-mid); cursor: pointer; }
+.tpd-cuerpo { display: grid; gap: var(--e-md); align-content: start; padding: 0 var(--e-xl) var(--e-lg); overflow-y: auto; overscroll-behavior: contain; }
+.tpd-anterior { display: flex; align-items: center; gap: var(--e-sm); padding: var(--e-sm) var(--e-md); border-radius: var(--radius-lg); background: var(--ice); font-size: var(--t-sm); }
+.tpd-anterior span { flex: 1; min-width: 0; }
+.tpd-anterior svg { flex: none; }
+.tpd-lineas { display: grid; margin: 0; padding: 0; list-style: none; }
+.tpd-linea { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto auto; gap: var(--e-md); align-items: center; padding: var(--e-sm) 0; border-bottom: 1px solid var(--border); }
+.tpd-foto { display: block; aspect-ratio: 245 / 342; border-radius: var(--e-xs); background: var(--ice); overflow: hidden; }
+.tpd-foto-producto img { object-fit: contain; }
+.tpd-que { display: grid; gap: var(--e-xs); min-width: 0; }
+.tpd-que > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpd-senas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-xs); color: var(--text-mid); font-size: var(--t-xs); }
+.tpd-precio { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tpd-n { display: flex; align-items: center; }
+.tpd-n b { min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.tpd-n button { display: grid; place-items: center; width: 36px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-mid); font: inherit; font-size: var(--t-lg); font-weight: 700; cursor: pointer; }
+.tpd-n button:disabled { opacity: 0.35; cursor: default; }
+.tpd-eliges { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--e-sm); }
+.tpd-elige { display: grid; gap: 2px; justify-items: start; padding: var(--e-md); border: 2px solid transparent; border-radius: var(--radius-lg); background: var(--ice); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tpd-elige svg { color: var(--text-mid); }
+.tpd-elige[aria-pressed='true'] { border-color: var(--rango-tienda); }
+.tpd-elige[aria-pressed='true'] svg { color: var(--rango-tienda); }
+.tpd-elige:disabled { opacity: 0.45; cursor: not-allowed; }
+.tpd-elige b { margin-top: var(--e-xs); font-size: var(--t-sm); }
+.tpd-elige small { color: var(--text-mid); font-size: var(--t-xs); }
+.tpd-total-campo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-xs) var(--e-md); align-items: center; font-size: var(--t-sm); font-weight: 600; }
+.tpd-total-campo > span:first-child { grid-column: 1 / -1; color: var(--text-mid); }
+.tpd-total-caja { display: flex; align-items: center; min-height: 52px; padding: 0 var(--e-md); border-radius: var(--radius-md); background: var(--white); box-shadow: inset 0 0 0 2px var(--rango-tienda); font-family: var(--font-display); font-size: var(--t-xl); font-weight: 700; }
+.tpd-total-caja input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: inherit; font: inherit; font-variant-numeric: tabular-nums; }
+.tpd-total-caja input:focus { box-shadow: none; }
+.tpd-total-caja:focus-within { box-shadow: inset 0 0 0 2px var(--rango-tienda), var(--shadow-ring); }
+.tpd-total-caja i { font-style: normal; }
+.tpd-pie { display: grid; gap: var(--e-sm); padding: var(--e-md) var(--e-xl) calc(var(--e-lg) + var(--seguro-abajo)); border-top: 1px solid var(--border); }
+.tpd-cuenta { display: grid; gap: 2px; margin: 0; color: var(--text-mid); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.tpd-cuenta div { display: flex; align-items: baseline; justify-content: space-between; }
+.tpd-cuenta dd { margin: 0; }
+.tpd-a-pagar { color: var(--text); font-family: var(--font-display); font-size: var(--t-xl); font-weight: 700; }
+.tpd-ahorra { display: flex; align-items: center; gap: var(--e-xs); margin: 0; color: var(--success); font-size: var(--t-sm); font-weight: 600; }
+.tpd-aviso { margin: 0; color: var(--danger); font-size: var(--t-sm); font-weight: 600; }
+.tpd-aviso:empty { display: none; }
+.tpd-enviar { justify-content: center; width: 100%; min-height: 52px; font-size: var(--t-md); }
+.tpd-otro { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-sm); min-height: 44px; border: 0; background: transparent; color: var(--text-mid); font: inherit; font-size: var(--t-sm); font-weight: 600; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .tpd-barra { right: var(--e-md); left: var(--e-md); bottom: calc(var(--e-md) + var(--seguro-abajo)); width: auto; }
+  /* Ocupa el sitio de la burbuja con las páginas de la sección: las dos no caben. */
+  html.con-pedido .bm-burbuja { display: none; }
+  html.con-barra-movil .tpd-barra { bottom: calc(80px + var(--seguro-abajo)); }
+  .tpd[open] { inset: auto 0 0; width: 100vw; height: auto; max-height: 92dvh; border-radius: var(--radius-xl) var(--radius-xl) 0 0; animation-name: tpd-sube; }
+  .tpd-cab { padding: var(--e-md) var(--e-md) 0 var(--e-lg); }
+  .tpd-cuerpo { padding-inline: var(--e-lg); }
+  .tpd-pie { padding-inline: var(--e-lg); padding-bottom: calc(var(--e-sm) + var(--seguro-abajo)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tpd-barra, .tpd[open], .tpd-mas { animation: none; }
+}

@@ -317,6 +317,8 @@ a.pv-fila-enlace:hover span:first-of-type {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
   background: var(--ice);
 }
+/* `lengua()` (precio-vista.js): sin esto, fuera de una fila flex la bandera mide cero. */
+.tdm-idi { display: inline-flex; align-items: center; }
 .pv-bandera[data-idioma='es'] { background: linear-gradient(#c60b1e 25%, #ffc400 25% 75%, #c60b1e 75%); }
 .pv-bandera[data-idioma='en'] { background: linear-gradient(#cf142b, #cf142b) center / 100% 3px no-repeat, linear-gradient(90deg, #cf142b, #cf142b) center / 3px 100% no-repeat, linear-gradient(var(--blanco-fijo), var(--blanco-fijo)) center / 100% 5px no-repeat, linear-gradient(90deg, var(--blanco-fijo), var(--blanco-fijo)) center / 5px 100% no-repeat, #00247d; }
 .pv-bandera[data-idioma='de'] { background: linear-gradient(#000 33%, #d00 33% 66%, #ffce00 66%); }

@@ -63,6 +63,11 @@ function dialogo() {
       if (est.compra.envio === 'correo' && est.compra.pago === 'efectivo') est.compra.pago = pagosDe().find((p) => p !== 'efectivo') || 'efectivo'
       return pintarCompra()
     }
+    if (e.target.closest('[data-ptc="al-pedido"]')) {
+      est.pedido.alternarEnPedido(linea(), est.compra.unidades)
+      // Añadida: se vuelve a la tienda, donde la barra dice lo que llevas.
+      return est.pedido.enElPedido(linea().id) ? dlg.close() : pintar()
+    }
     if (e.target.closest('[data-ptc="enviar"]')) return enviar(e.target.closest('[data-ptc="enviar"]'))
     if (e.target.closest('[data-ptc="pedir-fotos"]')) return pedirFotos(e.target.closest('[data-ptc="pedir-fotos"]'))
     if (e.target.closest('[data-ptc="fotos"]')) {
@@ -182,9 +187,17 @@ function compraHtml(f) {
       ${sinCuenta
         ? `<a class="btn-primary" href="/auth.html?registro=1&volver=${encodeURIComponent(volverAqui())}">Crea tu cuenta para comprar</a>`
         : '<button type="button" class="btn-primary" data-ptc="enviar"></button>'}
+      ${alPedidoHtml(f)}
       <a class="btn-secondary" href="${escapeHtml(sinCuenta ? `/auth.html?registro=1&volver=${encodeURIComponent(`/mensajes.html?with=${est.tienda.id}&carta=${f.id}`)}` : `/mensajes.html?with=${encodeURIComponent(est.tienda.id)}&carta=${encodeURIComponent(f.id)}`)}">${icons.mail(16)}<span>Escribir</span></a>
     </div>
     <p class="ptc-nota-trato">La tienda acepta, te contraoferta o la rechaza; lo verás en Mensajes. Si acepta, te la reserva 7 días.</p>`
+}
+
+// Con más cartas de la misma tienda, un solo envío (1693, js/tienda-pedido.js).
+function alPedidoHtml(f) {
+  if (!est.pedido?.hayPedidos() || pide(f) == null) return ''
+  const si = est.pedido.enElPedido(f.id)
+  return `<button type="button" class="btn-secondary ptc-al-pedido" data-ptc="al-pedido" aria-pressed="${si}">${si ? icons.check(16) : icons.plus(16)}<span>${si ? 'En tu pedido' : 'Añadir al pedido'}</span></button>`
 }
 
 // Lo que cambia al escribir o tocar: el aviso, el envío, el total y el botón.
@@ -312,13 +325,13 @@ async function prepararCompra() {
 
 // `lineas`: las de la tienda con esa carta (o el producto), ya pedidas.
 // `elegida`: la que se abre (la que se tocó, o la del enlace).
-export async function abrirCartaDeTienda({ tienda, nombreTienda, sesion = null, previa = false, carta = null, producto = null, lineas, elegida = null, fotos = null, sinPrecios = false, alCerrar = null }) {
+export async function abrirCartaDeTienda({ tienda, nombreTienda, sesion = null, previa = false, carta = null, producto = null, lineas, elegida = null, fotos = null, sinPrecios = false, pedido = null, alCerrar = null }) {
   if (!lineas?.length) return false
   await hojaInyectada('css/tienda-carta.css')
   // Las banderas de cada opción (.pv-bandera) son de cardmarket.css (1263).
   hojaInyectada('css/cardmarket.css')
   dialogo()
-  est = { tienda, nombreTienda, sesion, previa, propia: sesion?.user?.id === tienda.id, carta, producto, lineas, elegida: elegida || lineas[0].id, fotos, sinPrecios, alCerrar, condiciones: null, vivas: new Map(), compra: null, enviando: false }
+  est = { tienda, nombreTienda, sesion, previa, propia: sesion?.user?.id === tienda.id, carta, producto, lineas, elegida: elegida || lineas[0].id, fotos, sinPrecios, pedido, alCerrar, condiciones: null, vivas: new Map(), compra: null, enviando: false }
   await prepararCompra()
   est.compra = compraDe(linea())
   pintar()

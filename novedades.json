@@ -34,6 +34,19 @@
   ],
   "entradas": [
     {
+      "fecha": "2026-12-25",
+      "tipo": "arreglo",
+      "titulo": "El menú de arriba, entero en portátiles",
+      "texto": "En algunos portátiles el menú no cabía y tu foto quedaba cortada. Ya se ve entero."
+    },
+    {
+      "fecha": "2026-12-25",
+      "tipo": "nuevo",
+      "titulo": "Varias cartas en un pedido a una tienda",
+      "texto": "Toca el «+» en las cartas que quieras de una tienda y pídelas juntas: un solo envío y un solo pago. También puedes ofrecer un total por todas.",
+      "enlace": "/tiendas"
+    },
+    {
       "fecha": "2026-12-24",
       "tipo": "arreglo",
       "titulo": "El estado de cada carta, en los cambios",
