@@ -12472,7 +12472,7 @@ index cac5ccbf..30da30ad 100644
 2.43.0
 
 
-From f5293d6e382818b4d911a5588a6be2d1eb8026aa Mon Sep 17 00:00:00 2001
+From 1f2fa3cac8fbb4427264019e6cf0f4679b770302 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:59:50 +0000
 Subject: [PATCH 16/16] =?UTF-8?q?1697:=20la=20primera=20vez=20sin=20red,?=
@@ -12484,7 +12484,7 @@ Content-Transfer-Encoding: 8bit
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
 ---
- BITACORA.md                           | 17 +++++++++++++++++
+ BITACORA.md                           | 21 +++++++++++++++++++++
  SCHEMA.md                             | 11 +++++++++++
  app-movil/src/pantallas/Curso.js      |  3 ++-
  app-movil/src/pantallas/Foro.js       |  2 +-
@@ -12493,14 +12493,17 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  app-movil/src/piezas/SinCobertura.js  |  2 +-
  app-movil/src/piezas/base.js          | 10 +++++++++-
  app-movil/targets/widgets/Ronda.swift |  2 +-
+ css/app-nativa.css                    |  2 +-
+ css/escaner.css                       |  2 +-
+ css/recibo.css                        |  2 +-
  normas/interfaz.md                    |  2 ++
- 10 files changed, 47 insertions(+), 7 deletions(-)
+ 13 files changed, 54 insertions(+), 10 deletions(-)
 
 diff --git a/BITACORA.md b/BITACORA.md
-index 6c48af5f..402b2035 100644
+index 6c48af5f..a5c58d8d 100644
 --- a/BITACORA.md
 +++ b/BITACORA.md
-@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
  antes de cada push (ver CLAUDE.md). Formato:
  
  ```
@@ -12515,7 +12518,11 @@ index 6c48af5f..402b2035 100644
 +- Sin tu perfil todavía, «Hola» sin la coma colgando.
 +- iPhone: al acabar la ronda, la isla y la pantalla de bloqueo cortaban «Tiem…»: ahora la letra se ajusta.
 +
-+Ficheros: `app-movil/src/piezas/{base,SinCobertura}.js`, `app-movil/src/pantallas/{Tema,Curso,Foro,Inicio}.js`,
++De la suite web (172 pruebas de tiendas, menú y mensajes): 33 rojos que ya lo son en producción (pruebas viejas) y dos
++nuestros, solo de la app antigua (`app-nativa.css`, por el marco de la foto de la 1693, y los márgenes de `escaner.css` y
++`recibo.css`), arreglados.
++
++Ficheros: `css/{app-nativa,escaner,recibo}.css`, `app-movil/src/piezas/{base,SinCobertura}.js`, `app-movil/src/pantallas/{Tema,Curso,Foro,Inicio}.js`,
 +`app-movil/targets/widgets/Ronda.swift`, `normas/interfaz.md`. Prueba: `test-tanda-1697.mjs`.
 +
 +**Pendiente**: ejecutar la SQL 1693; el «sube» de las 1682 a 1697. Los enlaces de pokedoc.es solo se abren en la app
@@ -12668,6 +12675,41 @@ index 20ec2767..a9ae6c12 100644
  }
  
  struct RondaViva: Widget {
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index a159f575..05577d38 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -2719,7 +2719,7 @@ html.app-tienda .pt-barra :is(.pt-busca, .pt-select) { width: 100%; min-width: 0
+ html.app-tienda .pt-barra .pt-select { padding-right: 30px; font-size: 14px; }
+ html.app-tienda .pt-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+ html.app-tienda .pt-carta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; padding: 0; border: 0; background: none; box-shadow: none; }
+-html.app-tienda .pt-carta .pt-foto { grid-column: 1 / -1; margin-bottom: 8px; }
++html.app-tienda .pt-carta .pt-foto-marco { grid-column: 1 / -1; margin-bottom: 8px; }
+ html.app-tienda .pt-carta .pt-precio { grid-column: 1; font: 700 20px/1.2 var(--font-display, inherit); }
+ html.app-tienda .pt-carta .pt-detalle { grid-row: 2; grid-column: 2; margin: 0; font-size: 0; }
+ html.app-tienda .pt-carta .pt-detalle .chapa-estado { font-size: 12px; }
+diff --git a/css/escaner.css b/css/escaner.css
+index d07709d6..53975c55 100644
+--- a/css/escaner.css
++++ b/css/escaner.css
+@@ -1,5 +1,5 @@
+ /* /escaner (1687): pasar del QR del ordenador a la app. */
+-.es { min-height: 100dvh; box-sizing: border-box; padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(28px + var(--seguro-abajo)); display: flex; flex-direction: column; align-items: center; }
++.es { min-height: 100dvh; box-sizing: border-box; padding: calc(24px + var(--sa-top, env(safe-area-inset-top, 0px))) 24px calc(28px + var(--seguro-abajo)); display: flex; flex-direction: column; align-items: center; }
+ .es-caja { flex: 1; width: 100%; max-width: 380px; display: grid; align-content: center; justify-items: center; gap: 16px; text-align: center; }
+ .es-dibujo { width: 124px; height: 124px; border-radius: 36px; display: grid; place-items: center; background: var(--white); color: var(--acento); }
+ .es-caja h1 { margin: 8px 0 0; font-size: 1.7rem; text-wrap: balance; }
+diff --git a/css/recibo.css b/css/recibo.css
+index cffbebcf..745ec0be 100644
+--- a/css/recibo.css
++++ b/css/recibo.css
+@@ -1,5 +1,5 @@
+ /* El recibo de una tienda (1677): un papel en medio, y nada más. */
+-.rc { max-width: 520px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(32px + var(--seguro-abajo)); display: grid; gap: 20px; }
++.rc { max-width: 520px; margin: 0 auto; padding: calc(24px + var(--sa-top, env(safe-area-inset-top, 0px))) 16px calc(32px + var(--seguro-abajo)); display: grid; gap: 20px; }
+ .rc-papel { background: var(--white); border: 1px solid var(--border); border-radius: 28px; padding: 28px 20px 22px; box-shadow: var(--shadow-sm); min-height: 320px; }
+ .rc-hueco { height: 64px; border-radius: 16px; background: var(--bg); margin-bottom: 14px; }
+ .rc-tienda { display: grid; justify-items: center; gap: 4px; text-align: center; }
 diff --git a/normas/interfaz.md b/normas/interfaz.md
 index 30da30ad..5931cea7 100644
 --- a/normas/interfaz.md
