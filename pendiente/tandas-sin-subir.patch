@@ -1,7 +1,7 @@
 From 759aca220a528a20931517a3a3980ec0d73120eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:29:38 +0000
-Subject: [PATCH 01/15] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20d?=
+Subject: [PATCH 01/16] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20d?=
  =?UTF-8?q?el=20m=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bl?=
  =?UTF-8?q?oqueo?=
 MIME-Version: 1.0
@@ -851,7 +851,7 @@ index d7fac2bf..7e066cd3 100644
 From 8abfed2f88cc69c016c543504fcf0cb31c8719bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:39:48 +0000
-Subject: [PATCH 02/15] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de?=
+Subject: [PATCH 02/16] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de?=
  =?UTF-8?q?=20=C3=A1lbum=20entera=20de=20una=20foto?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1432,7 +1432,7 @@ index a6e6c4ab..cb466b84 100644
 From 571dbb7ef53ab59b7973ebe90e8fbe4a6039e782 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:43:18 +0000
-Subject: [PATCH 03/15] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20?=
+Subject: [PATCH 03/16] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20?=
  =?UTF-8?q?te=20avisa,=20dos=20pasos=20y=20comparar=20colecciones?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1794,7 +1794,7 @@ index 00000000..ce86971b
 From b13ea7ada3c3b17d4d98af9448b15015b06ce987 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:46:16 +0000
-Subject: [PATCH 04/15] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una?=
+Subject: [PATCH 04/16] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una?=
  =?UTF-8?q?=20foto=20con=20PokeDoc=20y=20escanear=20desde=20los=20ajustes?=
  =?UTF-8?q?=20r=C3=A1pidos?=
 MIME-Version: 1.0
@@ -2183,7 +2183,7 @@ index 00000000..fbc8be32
 From 697d549d049c8e2ac0854bf7d65c33c6ea7d4d99 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:51:39 +0000
-Subject: [PATCH 05/15] 1686: en el iPhone: la ronda en la isla, widgets, Siri
+Subject: [PATCH 05/16] 1686: en el iPhone: la ronda en la isla, widgets, Siri
  y el buscador
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -3773,7 +3773,7 @@ index 7e066cd3..708c1405 100644
 From f160f52ea13317fc41349061a7e998e44eab087a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 10:23:06 +0000
-Subject: [PATCH 06/15] =?UTF-8?q?1687:=20la=20carta=20al=20lado,=20compara?=
+Subject: [PATCH 06/16] =?UTF-8?q?1687:=20la=20carta=20al=20lado,=20compara?=
  =?UTF-8?q?r=20colecciones,=20vender=20a=20dos=20lados=20y=20el=20m=C3=B3v?=
  =?UTF-8?q?il=20como=20esc=C3=A1ner=20del=20ordenador?=
 MIME-Version: 1.0
@@ -5056,7 +5056,7 @@ index d107861c..211f304b 100644
 From f2dd9708efa4c9f32a72c802be8f2aa3a92a1c87 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 10:35:14 +0000
-Subject: [PATCH 07/15] 1688: la app vuelve a arrancar
+Subject: [PATCH 07/16] 1688: la app vuelve a arrancar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -5261,7 +5261,7 @@ index 708c1405..ebec2674 100644
 From a9e9ef91ba2019aa4e151d60324b142b6126d027 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:05:33 +0000
-Subject: [PATCH 08/15] =?UTF-8?q?1689:=20banderas=20en=20el=20mostrador=20?=
+Subject: [PATCH 08/16] =?UTF-8?q?1689:=20banderas=20en=20el=20mostrador=20?=
  =?UTF-8?q?y=20tipos=20de=20energ=C3=ADa=20sin=20repetir?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -5462,7 +5462,7 @@ index 0a80dfa6..133b8984 100644
 From 265b8066350ee1a7a67bf3d698cdeafba9f8fdf6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 15:58:58 +0000
-Subject: [PATCH 09/15] 1690: tocar un aviso en la app lleva a lo que dice
+Subject: [PATCH 09/16] 1690: tocar un aviso en la app lleva a lo que dice
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -6044,7 +6044,7 @@ index ebec2674..098a8a6a 100644
 From 61a1e5174007ae32ff4a26b8bed7764d84013ace Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 20:20:54 +0000
-Subject: [PATCH 10/15] 1691: el estado de cada carta, en los cambios
+Subject: [PATCH 10/16] 1691: el estado de cada carta, en los cambios
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -6450,7 +6450,7 @@ index 133b8984..fe30c95e 100644
 From 5e0a29f9b49d1cc20d23299f63c6cc819bbc3b6b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:20:35 +0000
-Subject: [PATCH 11/15] =?UTF-8?q?1692:=20lo=20que=20vale=20tu=20colecci?=
+Subject: [PATCH 11/16] =?UTF-8?q?1692:=20lo=20que=20vale=20tu=20colecci?=
  =?UTF-8?q?=C3=B3n=20y=20el=20Pok=C3=A9mon=20del=20d=C3=ADa,=20en=20la=20a?=
  =?UTF-8?q?pp?=
 MIME-Version: 1.0
@@ -6794,7 +6794,7 @@ index 43c710bd..ef6e1464 100644
 From a5f935964833997e0ed773e263925d391028eea4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 14:59:34 +0000
-Subject: [PATCH 12/15] 1693: varias cartas en un pedido a una tienda
+Subject: [PATCH 12/16] 1693: varias cartas en un pedido a una tienda
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -10325,7 +10325,7 @@ index 00000000..9d040f39
 From 1986880e1404a6fd7660b28df1e949e29f50a6f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:04:50 +0000
-Subject: [PATCH 13/15] 1694: el pedido a una tienda, en las apps
+Subject: [PATCH 13/16] 1694: el pedido a una tienda, en las apps
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -10750,7 +10750,7 @@ index b4662235..846922e9 100644
 From 7259bb6674b8c80582caefb87599548d07c8e15a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:11:51 +0000
-Subject: [PATCH 14/15] 1695: la app: lo apuntado no se pierde y nunca dice
+Subject: [PATCH 14/16] 1695: la app: lo apuntado no se pierde y nunca dice
  algo que no es
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -11672,10 +11672,10 @@ index ef6e1464..cac5ccbf 100644
 2.43.0
 
 
-From a41dd2bf6af7e7a6e400fb00e2bb625877cdf115 Mon Sep 17 00:00:00 2001
+From 3f941cb70938cdd997ee8a8d0849ffa9eedc7aac Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:15:35 +0000
-Subject: [PATCH 15/15] =?UTF-8?q?1696:=20la=20app=201.0:=20versi=C3=B3n=20?=
+Subject: [PATCH 15/16] =?UTF-8?q?1696:=20la=20app=201.0:=20versi=C3=B3n=20?=
  =?UTF-8?q?nueva,=20enlaces=20y=20remates?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -11687,6 +11687,7 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  .well-known/assetlinks.json                   | 10 ++++++
  BITACORA.md                                   | 18 ++++++++++
  SCHEMA.md                                     | 21 ++++++++++++
+ admin/css/admin.css                           |  6 ++++
  admin/js/admin.js                             | 34 +++++++++++++++----
  app-movil/app.json                            | 16 +++++++--
  app-movil/modules/casa/ios/CasaModule.swift   |  4 +--
@@ -11715,7 +11716,7 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  app-movil/src/piezas/base.js                  |  2 +-
  app-version.json                              |  8 +++++
  normas/interfaz.md                            |  6 ++++
- 31 files changed, 214 insertions(+), 51 deletions(-)
+ 32 files changed, 220 insertions(+), 51 deletions(-)
  create mode 100644 .well-known/assetlinks.json
  create mode 100644 app-movil/src/base/ofrecer.js
  create mode 100644 app-movil/src/base/version-reglas.js
@@ -11800,8 +11801,25 @@ index a2b02937..4eb643ff 100644
  ## Tanda 1695 — La app: lo apuntado no se pierde y nunca dice algo que no es
  
  **Por enviar.** Las mutaciones en pausa iban en la caché de lo visto (`pd-datos`), que se tira en cada `PAQUETE` y con
+diff --git a/admin/css/admin.css b/admin/css/admin.css
+index c2a00584..12f84919 100644
+--- a/admin/css/admin.css
++++ b/admin/css/admin.css
+@@ -206,6 +206,12 @@ body {
+   color: var(--navy);
+ }
+ 
++/* La elegida (La web / La app, en Errores): clase no, que la regla de arriba le gana en la letra. */
++.admin-row-actions button[aria-pressed="true"] {
++  background: var(--navy-solid);
++  color: var(--blanco-fijo);
++}
++
+ .admin-row-actions button.danger {
+   background: #fee2e2;
+   color: #dc2626;
 diff --git a/admin/js/admin.js b/admin/js/admin.js
-index 3306bb83..3ad7ae73 100644
+index 3306bb83..c5036be0 100644
 --- a/admin/js/admin.js
 +++ b/admin/js/admin.js
 @@ -1176,25 +1176,43 @@ function descargarCsv(texto, nombre) {
@@ -11833,7 +11851,7 @@ index 3306bb83..3ad7ae73 100644
 -  ponerContadorNav('errors', grupos.length)
 +  ponerContadorNav('errors', todos.length)
    const container = document.getElementById('errorsTable')
-+  const cual = `<div class="admin-row-actions" role="group" aria-label="De dónde" style="margin-bottom: 12px;">${[['web', 'La web', todos.length - deLaApp.length], ['app', 'La app', deLaApp.length]].map(([id, t, n]) => `<button type="button" data-errores-de="${id}" aria-pressed="${id === erroresDe}"${id === erroresDe ? ' class="btn-primary"' : ''}>${t} · ${n}</button>`).join('')}</div>`
++  const cual = `<div class="admin-row-actions" role="group" aria-label="De dónde" style="margin-bottom: 12px;">${[['web', 'La web', todos.length - deLaApp.length], ['app', 'La app', deLaApp.length]].map(([id, t, n]) => `<button type="button" data-errores-de="${id}" aria-pressed="${id === erroresDe}">${t} · ${n}</button>`).join('')}</div>`
 +  const enganchar = () => container.querySelectorAll('[data-errores-de]').forEach((b) => b.addEventListener('click', () => { erroresDe = b.dataset.erroresDe; pintarErroresAgrupados(todos, moviles) }))
    if (!grupos.length) {
 -    container.innerHTML = `<p class="empty-state">No hay errores nuevos.</p>`
@@ -12450,6 +12468,204 @@ index cac5ccbf..30da30ad 100644
 +- **Una ruta nueva que la app abra** (1696) va en `pantallaDe`, en `intentFilters` de app.json y en el manifiesto de Android.
 +  Para abrir algo de la web desde la app, `fuera(url)`, nunca `openBrowserAsync` a secas.
 +- **Pedir los avisos del móvil**: `ofrecerAvisos('…')` (base/ofrecer.js) al hacer algo que tendrá respuesta.
+-- 
+2.43.0
+
+
+From c35897abc3470e85f75735f09524c6dac42dc9ea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:59:50 +0000
+Subject: [PATCH 16/16] =?UTF-8?q?1697:=20la=20primera=20vez=20sin=20red,?=
+ =?UTF-8?q?=20y=20lo=20que=20ya=20no=20est=C3=A1,=20se=20dicen?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                          | 16 ++++++++++++++++
+ SCHEMA.md                            | 11 +++++++++++
+ app-movil/src/pantallas/Curso.js     |  3 ++-
+ app-movil/src/pantallas/Foro.js      |  2 +-
+ app-movil/src/pantallas/Inicio.js    |  2 +-
+ app-movil/src/pantallas/Tema.js      |  3 ++-
+ app-movil/src/piezas/SinCobertura.js |  2 +-
+ app-movil/src/piezas/base.js         | 10 +++++++++-
+ normas/interfaz.md                   |  2 ++
+ 9 files changed, 45 insertions(+), 6 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 6c48af5f..5d72c54c 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-25 (934) — PINGU-Claude (1697 — La primera vez sin red, y lo que ya no está, se dicen)
++
++Repaso del APK 1.0 antes de darlo, en el emulador (que no tiene red). Solo app (Android y iPhone); en la web, nada
++salvo lo de Admin, que va en la 1696 (la pestaña elegida de Errores no se leía).
++
++- La primera vez que se abre sin cobertura, los huecos grises se quedaban para siempre: ahora dice «Sin cobertura» y
++  que se carga solo al volver la señal.
++- Un tema, un curso o una sala que ya no existen salían en blanco: lo dicen, con su salida.
++- Sin tu perfil todavía, «Hola» sin la coma colgando.
++
++Ficheros: `app-movil/src/piezas/{base,SinCobertura}.js`, `app-movil/src/pantallas/{Tema,Curso,Foro,Inicio}.js`,
++`normas/interfaz.md`. Prueba: `test-tanda-1697.mjs`.
++
++**Pendiente**: ejecutar la SQL 1693; el «sube» de las 1682 a 1697. Los enlaces de pokedoc.es solo se abren en la app
++cuando `.well-known/assetlinks.json` esté en producción, y Android lo mira AL INSTALAR: primero subir, luego instalar.
++
+ ## 2026-12-25 (933) — PINGU-Claude (1696 — La app 1.0: versión nueva, enlaces y remates)
+ 
+ **La app pasa a 1.0** (Android e iPhone, con el próximo APK); en la web, solo Admin y dos ficheros que lee la app.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 4eb643ff..2cbef214 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1697 — La primera vez sin red, y lo que ya no está, se dicen
++
++Las consultas van en `offlineFirst`: el primer intento sale y, si falla sin red, se PARAN (`isPending` con `fetchStatus:
++'paused'`), no dan error; por eso `Fallo` no salía nunca y las siluetas se quedaban. `Siluetas` mira `usarHayRed()` y, al
++segundo y medio y con tres huecos o más (los de una pantalla, no los de un trozo), pinta el `Vacio` de «Sin cobertura»;
++sin botón, porque la consulta sigue sola al volver la señal. `maybeSingle()` da `null` cuando no hay fila: Tema, Curso y
++Sala lo tratan ya como los demás.
++
++El emulador de aquí no puede salir a internet (el proxy pide un certificado que Android no acepta) y sus capturas salen
++negras: sirve para ver que arranca, que se navega (`/tmp/ui.sh` lee el árbol) y justo para el caso sin red.
++
+ ## Tanda 1696 — La app 1.0: versión nueva, enlaces y remates
+ 
+ **Avisar de una versión.** `app-version.json`: `ultima` y `minima` son números de `PAQUETE` (base/version.js); `android` e
+diff --git a/app-movil/src/pantallas/Curso.js b/app-movil/src/pantallas/Curso.js
+index f07a5f2e..be10c2e6 100644
+--- a/app-movil/src/pantallas/Curso.js
++++ b/app-movil/src/pantallas/Curso.js
+@@ -21,7 +21,7 @@ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Pokemon } from '../piezas/Pokemon'
+ import { Carta } from '../piezas/Carta'
+-import { Boton, Fallo, Siluetas } from '../piezas/base'
++import { Boton, Fallo, Siluetas, Vacio } from '../piezas/base'
+ import { MEDALLA, usarGuias, COLOR_TEMA } from './Aprender'
+ import { anotarRespuesta, cerrarPartida, claveDePregunta, esPractica, multiplicadorDe, normaliza, nuevaPartida, xpPorMejoraDeMedalla } from '../../../js/curso-juego.js'
+ import { guardarPartida, mejorPartida } from '../../../js/curso-datos.js'
+@@ -71,6 +71,7 @@ export default function Curso({ route, navigation }) {
+     } catch { avisar('No se ha podido guardar', 'error') }
+   }
+   if (q.isError && !q.data) return <View style={{ flex: 1, paddingTop: s.top }}><Fallo reintentar={q.refetch} /></View>
++  if (g === null) return <View style={{ flex: 1, paddingTop: s.top + 40 }}><Vacio icono="graduationCap" titulo="Este curso ya no está" boton="Volver" onPress={navigation.goBack} /></View>
+   if (!pasos || !b) return <View style={{ flex: 1, paddingTop: s.top + 70 }}><Siluetas n={5} alto={74} /></View>
+   const color = COLOR_TEMA[temas.find((c) => c.id === g.category_id)?.slug] || '#0f9488'
+   const juego = JUGABLES.has(b.type)
+diff --git a/app-movil/src/pantallas/Foro.js b/app-movil/src/pantallas/Foro.js
+index 438600e8..1e2d5ffc 100644
+--- a/app-movil/src/pantallas/Foro.js
++++ b/app-movil/src/pantallas/Foro.js
+@@ -101,7 +101,7 @@ export function Sala({ route, navigation }) {
+   const yo = usarYo()
+   const q = useQuery({ queryKey: ['sala', slug], queryFn: async () => { const b = lanzar(await supabase.from('forum_boards_resumen').select('*').eq('slug', slug).maybeSingle()); if (!b) return null; const T = await conGente(lanzar(await supabase.from('forum_threads').select(TEMAS).eq('board_id', b.id).order('is_pinned', { ascending: false }).order('last_post_at', { ascending: false }).limit(60))); return { b, T } } })
+   useLayoutEffect(() => navigation.setOptions({ title: route.params.titulo || q.data?.b?.name || '', headerRight: () => yo && q.data?.b?.post_policy === 'todos' ? <BotonDeCabecera icono="edit" nombre="Escribir un tema" onPress={() => navigation.navigate('TemaNuevo', { board: q.data.b })} /> : null }), [q.data, yo])
+-  return <Seccion value="Comunidad"><FlashList data={q.data?.T || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={q.data?.b?.description ? <Texto color="medio" estilo={{ paddingHorizontal: M, paddingBottom: 8 }}>{q.data.b.description}</Texto> : null} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="messageSquare" titulo="Aún no hay temas" />} renderItem={({ item: x }) => <FilaDeTema x={x} sinSala />} /></Seccion>
++  return <Seccion value="Comunidad"><FlashList data={q.data?.T || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={q.data?.b?.description ? <Texto color="medio" estilo={{ paddingHorizontal: M, paddingBottom: 8 }}>{q.data.b.description}</Texto> : null} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="messageSquare" titulo={q.data === null ? 'Esta sala ya no está' : 'Aún no hay temas'} />} renderItem={({ item: x }) => <FilaDeTema x={x} sinSala />} /></Seccion>
+ }
+ // ── Eventos ──
+ const TIPO_EVENTO = { card_show: 'Card show', trade_night: 'Trade night', torneo: 'Torneo', prerelease: 'Prerelease' }
+diff --git a/app-movil/src/pantallas/Inicio.js b/app-movil/src/pantallas/Inicio.js
+index 99d053d1..3924da05 100644
+--- a/app-movil/src/pantallas/Inicio.js
++++ b/app-movil/src/pantallas/Inicio.js
+@@ -36,7 +36,7 @@ import { ANIO, fase, seVe } from '../../../js/tu-anio-fecha.js'
+ import Svg, { Circle } from 'react-native-svg'
+ 
+ export const PARTES = [
+-  { id: 'inicio', texto: 'Inicio', icono: 'home', titulo: ({ perfil, sesion }) => (sesion ? `Hola, ${nombreDe(perfil) === 'Alguien' ? '' : nombreDe(perfil)}` : 'PokeDoc'), Pantalla: Hoy },
++  { id: 'inicio', texto: 'Inicio', icono: 'home', titulo: ({ perfil, sesion }) => (!sesion ? 'PokeDoc' : nombreDe(perfil) === 'Alguien' ? 'Hola' : `Hola, ${nombreDe(perfil)}`), Pantalla: Hoy },
+   { id: 'noticias', texto: 'Noticias', icono: 'newspaper', Pantalla: Noticias },
+   { id: 'proximos', texto: 'Próximos', icono: 'calendar', Pantalla: Proximos },
+   { id: 'novedades', texto: 'Novedades', icono: 'sparkles', Pantalla: Novedades },
+diff --git a/app-movil/src/pantallas/Tema.js b/app-movil/src/pantallas/Tema.js
+index adae8263..b0fc0037 100644
+--- a/app-movil/src/pantallas/Tema.js
++++ b/app-movil/src/pantallas/Tema.js
+@@ -22,7 +22,7 @@ import { Html } from '../piezas/Html'
+ import { Hoja } from '../piezas/Hoja'
+ import { MasDePersona } from '../piezas/MasDePersona'
+ import { usarBloqueados } from '../datos/bloqueos'
+-import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, nombreDe } from '../piezas/base'
++import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Vacio, nombreDe } from '../piezas/base'
+ import { haceCuanto } from '../../../js/foro-comun.js'
+ import { usarSalas } from './Foro'
+ import { CrearEncuesta, Encuesta, encuestaVacia, falloDeEncuesta } from '../piezas/Encuesta'
+@@ -91,6 +91,7 @@ export default function Tema({ route, navigation }) {
+   const mandar = () => { if (!escrito.trim()) return; if (edita) return guardarEdicion(); enviar.mutate({ html: aHtml(escrito), texto: escrito, cita }); setEscrito(''); setCita(null) }
+   const gracias = async (m) => { if (!yo) return navigation.navigate('Entrar'); const mia = d.gracias.some((r) => r.post_id === m.id && r.user_id === yo); vibrar('golpe'); qc.setQueryData(k, (x) => ({ ...x, gracias: mia ? x.gracias.filter((r) => !(r.post_id === m.id && r.user_id === yo)) : [...x.gracias, { post_id: m.id, user_id: yo, kind: 'like' }] })); const { error } = mia ? await supabase.from('forum_post_reactions').delete().eq('post_id', m.id).eq('user_id', yo) : await supabase.from('forum_post_reactions').insert({ post_id: m.id, user_id: yo, kind: 'like' }); if (error) q.refetch() }
+   if (q.isError && !d) return <Fallo reintentar={q.refetch} />
++  if (d === null) return <Vacio icono="messageSquare" titulo="Este tema ya no está" texto="Lo han borrado o cambiado de sitio." boton="Ir al foro" onPress={() => navigation.navigate('Comunidad', { parte: { id: 'foro', en: Date.now() } })} />
+   const de = (x) => d.gente.find((p) => p.id === x)
+   return (
+     <Seccion value="Comunidad">
+diff --git a/app-movil/src/piezas/SinCobertura.js b/app-movil/src/piezas/SinCobertura.js
+index cf424742..e9b55789 100644
+--- a/app-movil/src/piezas/SinCobertura.js
++++ b/app-movil/src/piezas/SinCobertura.js
+@@ -15,7 +15,7 @@ export function SinCobertura() {
+   useEffect(() => { if (!mal) return; setLarga(true); setViejo(hace(deCuandoEsLoQueVes())); const r = setTimeout(() => setLarga(false), 5000); return () => clearTimeout(r) }, [mal, red, n])
+   useEffect(() => { if (red && habia.current && !n) avisar(habia.current === 1 ? 'Ya se ha enviado lo que apuntaste' : `Enviadas las ${habia.current} cosas que apuntaste`); habia.current = red ? (n ? habia.current : 0) : n }, [red, n])
+   if (!mal) return null
+-  return <Animated.View entering={FadeInUp} exiting={FadeOutUp} layout={LinearTransition.duration(220)} accessibilityLiveRegion="polite" pointerEvents="none" style={{ position: 'absolute', top: s.top + 56, alignSelf: 'center', height: 34, borderRadius: 17, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#f0a940', boxShadow: '0 6px 18px rgba(0,0,0,.35)' }}>
++  return <Animated.View entering={FadeInUp} exiting={FadeOutUp} layout={LinearTransition.duration(220)} accessible accessibilityLabel={red ? 'PokeDoc no contesta' : 'Sin cobertura'} accessibilityLiveRegion="polite" pointerEvents="none" style={{ position: 'absolute', top: s.top + 56, alignSelf: 'center', height: 34, borderRadius: 17, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#f0a940', boxShadow: '0 6px 18px rgba(0,0,0,.35)' }}>
+     <Icono nombre="sinRed" tamano={17} color="#2a1a04" />
+     {(larga || n > 0) && <Texto tipo="chico" color="#2a1a04" estilo={{ fontFamily: 'Inter_700Bold' }}>{larga ? [red ? 'PokeDoc no contesta' : 'Sin cobertura', n ? `${n} por enviar` : viejo].filter(Boolean).join(' · ') : n}</Texto>}
+   </Animated.View>
+diff --git a/app-movil/src/piezas/base.js b/app-movil/src/piezas/base.js
+index c390f5dc..fb167883 100644
+--- a/app-movil/src/piezas/base.js
++++ b/app-movil/src/piezas/base.js
+@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } fr
+ import { avatarColorForKey, getInitial } from '../../../js/avatar.js'
+ import { M, usarAcento, usarTema } from '../base/tema'
+ import { WEB } from '../base/arranque'
++import { usarHayRed } from '../base/conexion'
+ import { Icono } from './Icono'
+ import { Texto } from './Texto'
+ import { Toque } from './Toque'
+@@ -74,7 +75,14 @@ export function Silueta({ alto = 68, ancho = '100%', radio = 14, estilo }) {
+   const s = useAnimatedStyle(() => ({ opacity: o.value }))
+   return <Animated.View style={[{ height: alto, width: ancho, borderRadius: radio, backgroundColor: t.caja }, s, estilo]} />
+ }
+-export const Siluetas = ({ n = 6, alto = 56 }) => <View style={{ gap: 14, padding: M }}>{Array.from({ length: n }, (_, i) => <Silueta key={i} alto={alto} />)}</View>
++// Sin red y sin nada guardado (la primera vez que se abre), los huecos grises se quedaban para siempre sin decir por qué:
++// la píldora se encoge a los cinco segundos. La consulta espera sola a que vuelva la señal, así que no hay botón.
++export function Siluetas({ n = 6, alto = 56 }) {
++  const red = usarHayRed(); const [tarda, setTarda] = useState(false)
++  useEffect(() => { if (red) return setTarda(false); const r = setTimeout(() => setTarda(true), 1500); return () => clearTimeout(r) }, [red])
++  if (tarda && n >= 3) return <Vacio icono="sinRed" titulo="Sin cobertura" texto="Esto aún no lo tienes guardado en el móvil. En cuanto vuelva la señal, se carga solo." />
++  return <View style={{ gap: 14, padding: M }}>{Array.from({ length: n }, (_, i) => <Silueta key={i} alto={alto} />)}</View>
++}
+ export function Vacio({ icono, titulo, texto, boton, onPress }) {
+   return (
+     <View style={{ alignItems: 'center', gap: 8, paddingHorizontal: 34, paddingVertical: 56 }}>
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 30da30ad..5931cea7 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -947,6 +947,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+ - **Un vacío no es una respuesta si algo no llegó** (1695): lo mira `deVerdad` en cada consulta. En la pantalla,
+   `if (q.isError && !q.data) return <Fallo …>`: con datos, se enseñan. Y todo aviso de fallo pasa por `avisar(…, 'error')`,
+   que lo dice en español (`base/red.js`). El botón de un aviso es `{ texto, hacer }`.
++- **`null` es «ya no está», y se dice** (1697): si la consulta de UNA cosa (un tema, un curso, una sala) vuelve vacía, la
++  pantalla lleva su `Vacio` con salida; y sin red ni nada guardado lo dice `Siluetas` (con tres huecos o más), no la píldora sola.
+ - **Antes de dar un APK, el barrido con el servidor caído** (`CAIDO=1`): ninguna pantalla en silueta ni diciendo cero.
+ - **Al dar una versión de la app** (1696): `PAQUETE` y `VERSION` (base/version.js), `version` y `versionCode` (app.json y
+   build.gradle), y al publicarla, `ultima`, `novedades` y los enlaces en `app-version.json` de la web. `minima` se sube solo
 -- 
 2.43.0
 
