@@ -53,6 +53,11 @@ console.log('── Los clientes ──')
 const lee = (p) => readFileSync(`${RAIZ}/${p}`, 'utf8'), D = lee('js/mi-coleccion/datos.js')
 check('nadie pide las columnas viejas de la línea', !/COLUMNAS_BASE = '[^']*valor_manual,precio_compra/.test(D) && /privado:user_collection_privado\(precio_compra,notas\)/.test(D))
 check('la app añade por la misma puerta', /D\.crearLinea\(/.test(lee('app-movil/src/datos/coleccion.js')))
+// La web de hoy con la base de ayer: el primer intento se rechaza entero y se repite como antes, una vez.
+const prueba = new Function(`${D.slice(D.indexOf('const COLUMNAS_BASE'), D.indexOf('export let COLUMNAS_LINEA')).replace('let hayCambio', 'var hayCambio')} let COLUMNAS_LINEA = COLUMNAS_BASE; ${D.slice(D.indexOf("const PRIVADAS ="), D.indexOf('function conLoPrivado'))}; return conLineas`)()
+const pedidas = []; const pide = async (c) => { pedidas.push(c); return /privado:/.test(c) ? { error: { code: 'PGRST200', message: "Could not find a relationship between 'user_collection' and 'user_collection_privado'" } } : { data: 'ok' } }
+check('sin la SQL, lee como antes, también dos a la vez', (await Promise.all([prueba(pide), prueba(pide)])).every((r) => r.data === 'ok') && (await prueba(pide)).data === 'ok' && pedidas.length === 5 && /updated_at,precio_compra,notas$/.test(pedidas[4]), pedidas.join(' || '))
+check('otro fallo no se repite', (await prueba(async () => ({ error: { code: '42501', message: 'x' } }))).error.code === '42501')
 const junta = new Function(`${D.slice(D.indexOf("const PRIVADAS ="), D.indexOf('export async function crearLinea'))}; return { conLoPrivado, reciente }`)()
 const j = (o) => JSON.stringify(o)
 check('lo privado vuelve a su sitio en la línea', j(junta.conLoPrivado({ id: 1, privado: { precio_compra: 5, notas: 'x' } })) === '{"id":1,"precio_compra":5,"notas":"x"}')
