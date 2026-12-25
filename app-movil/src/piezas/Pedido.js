@@ -95,7 +95,7 @@ export function HojaDePedido({ abierta, cerrar, pedido, tienda, nombre, escribir
       // Si el de antes ya lo ha contestado la tienda, este va aparte.
       const r = await pide(pedido.oferta || null).catch((e) => (pedido.oferta && /ya no se puede cambiar/.test(e.message || '') ? pide(null) : Promise.reject(e)))
       vibrar('bien'); pedido.cambiar(() => ({ lineas: [], oferta: null })); qc.invalidateQueries({ queryKey: ['conversaciones'] }); cerrar()
-      avisar(r?.que === 'ofrece' ? 'Oferta enviada' : 'Pedido enviado', 'bien', { texto: 'Ver', alPulsar: () => escribir() })
+      avisar(r?.que === 'ofrece' ? 'Oferta enviada' : 'Pedido enviado', 'bien', { texto: 'Ver', hacer: () => escribir() })
     } catch (e) { vibrar('mal'); setMal(mensajeDe(e, 'No se ha podido enviar')); alDiaTodo(L).then((n) => pedido.cambiar(() => ({ lineas: n }))) }
     setVa(false)
   }

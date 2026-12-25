@@ -6,10 +6,14 @@ import * as Crypto from 'expo-crypto'
 import * as WebBrowser from 'expo-web-browser'
 import { supabase } from './supabase'
 import { cliente } from './datos'
+import { reponer } from './pendientes'
+import { guardarPreferencia, leerPreferencia } from './preferencias'
 import { olvidarCuenta, recordarCuenta, tipoDe } from './cuentas'
 import { celebrarNivel } from '../puentes/celebrar'
 import { nivelDeXp } from '../../../js/niveles.js'
 
+// Tu ficha de la última vez: sin red, o mientras llega, sigues siendo tú (y no «Entra y ponlo a tu gusto»).
+const perfilGuardado = (id) => { try { return id ? JSON.parse(leerPreferencia(`perfil-${id}`) || 'null') : null } catch { return null } }
 const Contexto = createContext({ lista: false, sesion: null })
 export const usarSesion = () => useContext(Contexto)
 export const usarYo = () => useContext(Contexto).sesion?.user?.id || null
@@ -25,17 +29,18 @@ export function Sesion({ children }) {
       if (sesion && de.current && de.current !== sesion.user.id) cliente.clear()
       if (sesion) de.current = sesion.user.id
       // Si es una tienda se sabe del disco: sin eso, al abrir salía un momento la app de una persona.
-      setE((a) => ({ lista: true, sesion, perfil: a.sesion?.user?.id === sesion?.user?.id ? a.perfil : null, tipo: sesion ? tipoDe(sesion.user.id) : null }))
+      setE((a) => ({ lista: true, sesion, perfil: a.sesion?.user?.id === sesion?.user?.id ? a.perfil : perfilGuardado(sesion?.user?.id), sinPerfil: false, tipo: sesion ? tipoDe(sesion.user.id) : null }))
       if (!sesion) return
       recordarCuenta(sesion)
+      reponer(sesion.user.id) // lo que esta cuenta dejó por enviar
       const { data } = await supabase.from('user_profiles').select('*').eq('id', sesion.user.id).maybeSingle()
-      if (vive && data) { setE((a) => ({ ...a, perfil: data, tipo: data.tipo || 'persona' })); recordarCuenta(sesion, data) }
+      if (vive && data) { setE((a) => ({ ...a, perfil: data, tipo: data.tipo || 'persona', sinPerfil: false })); recordarCuenta(sesion, data); guardarPreferencia(`perfil-${sesion.user.id}`, JSON.stringify(data)) } else if (vive) setE((a) => ({ ...a, sinPerfil: !a.perfil }))
     }
     supabase.auth.getSession().then(({ data }) => poner(data.session)).catch(() => poner(null))
     const { data } = supabase.auth.onAuthStateChange((que, sesion) => { if (que === 'SIGNED_OUT') cliente.clear(); if (que !== 'INITIAL_SESSION') setTimeout(() => poner(sesion), 0) })
     return () => { vive = false; data.subscription.unsubscribe() }
   }, [])
-  const valor = useMemo(() => ({ ...e, releer: async () => { const { data } = await supabase.from('user_profiles').select('*').eq('id', e.sesion?.user?.id).maybeSingle(); if (data) setE((a) => ({ ...a, perfil: data })) } }), [e])
+  const valor = useMemo(() => ({ ...e, releer: async () => { const { data } = await supabase.from('user_profiles').select('*').eq('id', e.sesion?.user?.id).maybeSingle(); if (data) setE((a) => ({ ...a, perfil: data, sinPerfil: false })) } }), [e])
   // La XP también sube en el servidor (los retos): si al releer el perfil es otro nivel, se celebra.
   const nivel = useRef(null)
   useEffect(() => { const p = e.perfil; if (!p) { nivel.current = null; return } const N = nivelDeXp(p.total_xp); if (nivel.current?.id === p.id && N.min > nivel.current.min) celebrarNivel(N.level); nivel.current = { id: p.id, min: N.min } }, [e.perfil])

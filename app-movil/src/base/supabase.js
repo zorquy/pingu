@@ -3,6 +3,7 @@
 import { AppState, Platform } from 'react-native'
 import { createClient } from '@supabase/supabase-js'
 import * as SecureStore from 'expo-secure-store'
+import { vigilado } from './red'
 
 // SecureStore guarda hasta 2 KB por clave y una sesión pasa de ahí: a trozos.
 const TROZO = 1800
@@ -22,6 +23,10 @@ export const seguro = {
 }
 export const BASE = 'https://zqamujmfavwrsqlgbead.supabase.co', CLAVE = 'sb_publishable_ohfCPNNVCoqcVBainTbDlg_04mJliQZ'
 export const supabase = createClient(BASE, CLAVE, {
+  // Sin esto, con el servidor caído cada consulta se repetía sola tres veces y otras tres: medio minuto de siluetas.
+  // Una se corta a los 15 s; repetirla es cosa de react-query (base/datos.js).
+  db: { retry: false, timeout: 15_000 },
+  global: { fetch: vigilado },
   auth: { storage: Platform.OS === 'web' ? globalThis.localStorage : seguro, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce' },
 })
 AppState.addEventListener('change', (e) => { if (e === 'active') supabase.auth.startAutoRefresh(); else supabase.auth.stopAutoRefresh() })

@@ -942,3 +942,9 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   zona, durante una o dos horas cada noche se mezclan dos días.
 - **Lo que vale tu colección son las cartas MÁS el sellado** (1692): `usarValor().total`. Una cifra que también esté en la web se compara
   con la de la web con la misma cuenta antes de darla por buena.
+- **Lo que se apunta sin red** (1695) solo espera si tiene `setMutationDefaults` con `networkMode: 'online'` y sus
+  variables llevan `_id` y `_yo`: entonces lo guarda `base/pendientes.js` hasta enviarse. Todo lo demás falla y se dice.
+- **Un vacío no es una respuesta si algo no llegó** (1695): lo mira `deVerdad` en cada consulta. En la pantalla,
+  `if (q.isError && !q.data) return <Fallo …>`: con datos, se enseñan. Y todo aviso de fallo pasa por `avisar(…, 'error')`,
+  que lo dice en español (`base/red.js`). El botón de un aviso es `{ texto, hacer }`.
+- **Antes de dar un APK, el barrido con el servidor caído** (`CAIDO=1`): ninguna pantalla en silueta ni diciendo cero.

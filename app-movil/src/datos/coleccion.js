@@ -4,7 +4,7 @@ import { onlineManager, useMutation, useQuery } from '@tanstack/react-query'
 import { cliente } from '../base/datos'
 import * as D from '../../../js/mi-coleccion/datos.js'
 import { setsDelCatalogo, olvidarSets } from '../../../js/sets-catalogo.js'
-import { esDelTCG, idsDeColeccion, nombreDeSet, plegarHermanos } from '../../../js/catalogo-series.js'
+import { esDelTCG, idsDeColeccion, nombreDeCarta, nombreDeSet, plegarHermanos } from '../../../js/catalogo-series.js'
 import { urlDeLogo } from '../../../js/carta-ruta.js'
 import { valorDe, valorDeLinea } from '../../../js/cardmarket.js'
 import { anadirDeseo, borrarDeseo, deseosDe, tacharCumplidos } from '../../../js/mi-coleccion/cambios.js'
@@ -12,6 +12,7 @@ import { erasDeEstanteria } from '../../../js/mi-coleccion/estanteria.js'
 import { valorParaElPanel } from '../../../js/productos-valor.js'
 import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
+import { deVerdad, esDeRed } from '../base/red'
 import { volar } from '../base/escena'
 import { mirarLogros } from '../base/logros'
 import { usarYo } from '../base/sesion'
@@ -19,7 +20,7 @@ import { usarYo } from '../base/sesion'
 const HORA = 36e5
 export const logosDe = (s) => [s.market === 'WEST' ? s.logo_scrydex : s.logo_tcggo, s.logo_tcggo, s.logo_scrydex, urlDeLogo(s.logo_path, s.market)].filter(Boolean)
 export function usarSets(mercado = 'WEST') {
-  const q = useQuery({ queryKey: ['sets', mercado], staleTime: 6 * HORA, queryFn: () => { olvidarSets(); return setsDelCatalogo(mercado) } })
+  const q = useQuery({ queryKey: ['sets', mercado], staleTime: 6 * HORA, queryFn: () => { olvidarSets(); return deVerdad(() => setsDelCatalogo(mercado), (L) => L.length < 60) /* sin base solo salen los que van escritos (McDonald's) */ } })
   const sets = useMemo(() => plegarHermanos((q.data || []).filter(esDelTCG).map((s) => ({ ...s }))), [q.data])
   // Las eras y su orden, los mismos que en la web (con lo que se coloca a mano en /admin).
   const aMano = useQuery({ queryKey: ['eras', mercado], staleTime: 6 * HORA, queryFn: async () => { const { data } = await supabase.from('tcg_eras').select('id,nombre,orden,grupo').eq('market', mercado); return data || [] } })
@@ -58,7 +59,7 @@ export function usarValor() {
     return L
   }, [historia.data, ahora.data])
   const sellado = Number(caja.data?.total) || 0, cartas = puntos.at(-1)?.valor ?? (ahora.data && !ahora.data.lineas ? 0 : null)
-  return { puntos, ultima: historia.data?.at(-1), cartas, sellado, total: cartas == null || caja.isLoading ? null : cartas + sellado, vacia: ahora.data && !ahora.data.lineas && !caja.isLoading && !caja.data?.unidades, cargando: historia.isPending && Boolean(yo), refetch: () => Promise.all([historia.refetch(), ahora.refetch(), caja.refetch()]) }
+  return { puntos, ultima: historia.data?.at(-1), cartas, sellado, total: cartas == null || caja.isLoading ? null : cartas + sellado, vacia: ahora.data && !ahora.data.lineas && !caja.isLoading && !caja.data?.unidades, cargando: historia.isPending && Boolean(yo), fallo: (historia.isError || ahora.isError) && cartas == null, refetch: () => Promise.all([historia.refetch(), ahora.refetch(), caja.refetch()]) }
 }
 // Desde la última foto de hace esos días, como en la web. `entero`: si la historia no llega tan atrás, no se dice.
 export const cambioDesde = (puntos, dias, entero) => {
@@ -104,7 +105,13 @@ const HACER = {
   quiero: ['deseos', async ({ carta, deseo, idioma, _yo, _id }) => { if (deseo) return borrarDeseo(real(deseo.id)); const r = await anadirDeseo({ user_id: _yo, card_id: carta.id, idioma: idioma || null }); if (r?.id) reales.set(_id, r.id); return r }],
 }
 const releer = (clave, yo) => { cliente.invalidateQueries({ queryKey: [clave, yo] }); cliente.invalidateQueries({ queryKey: ['valor-ahora', yo] }) }
-for (const [que, [clave, mutationFn]] of Object.entries(HACER)) cliente.setMutationDefaults(['coleccion', que], { mutationFn, scope: { id: 'coleccion' }, onSettled: (_, __, v) => releer(clave, v._yo) })
+for (const [que, [clave, mutationFn]] of Object.entries(HACER)) cliente.setMutationDefaults(['coleccion', que], {
+  mutationFn, scope: { id: 'coleccion' }, networkMode: 'online',
+  // Vuelve la señal a medias y la primera petición se cae: se insiste un poco antes de darlo por perdido.
+  retry: (n, e) => n < 3 && esDeRed(e), retryDelay: (n) => 2000 * 2 ** n,
+  // Lo que se envía después de cerrar y abrir la app no tiene pantalla que lo diga: lo dice esto.
+  onError: (e, v) => avisar(`No ha entrado${v.carta?.name ? `: ${nombreDeCarta(v.carta)}` : ' un cambio de tu colección'}. Prueba otra vez.`, 'error'),
+  onSettled: (_, __, v) => releer(clave, v._yo) })
 let cuenta = 0
 function usarCambio(que, pintar, dicho) {
   const yo = usarYo()

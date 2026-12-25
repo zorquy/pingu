@@ -15,6 +15,7 @@ import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
+import { ENVIAR } from '../datos/mensajes'
 import { Tirar } from '../piezas/Tirar'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
@@ -70,14 +71,14 @@ export function Conversacion({ route, navigation }) {
   const borra = async (m) => { setToca(null); qc.setQueryData(k, (d) => d && { ...d, m: d.m.map((x) => (x.id === m.id ? { ...x, deleted_at: new Date().toISOString(), body: '', adjuntos: [] } : x)) }); try { await deleteMessage(m.id); const F = adjuntosDe(m); if (F.length) borrarFotos(F) } catch { avisar('No se ha podido borrar', 'error'); q.refetch() } }
   // Fotos o una carta: el mensaje sale al momento, atenuado hasta que llega.
   const conAdjuntos = async (hacer, provisional) => { const x = escrito.trim(), n = `mio-${Date.now()}`; setEscrito(''); vibrar('golpe'); qc.setQueryData(k, (d) => d && { ...d, m: [...d.m, { id: n, sender_id: yo, body: x, adjuntos: provisional, created_at: new Date().toISOString(), enviando: true }] }); try { await sendMessage(id, yo, x, await hacer()) } catch { setEscrito(x); avisar('No se ha enviado. Prueba otra vez.', 'error'); qc.setQueryData(k, (d) => d && { ...d, m: d.m.filter((y) => y.id !== n) }) } qc.invalidateQueries({ queryKey: k }); qc.invalidateQueries({ queryKey: ['conversaciones'] }) }
-  const envia = useMutation({ mutationFn: (x) => sendMessage(id, yo, x), onMutate: (x) => { const antes = qc.getQueryData(k); qc.setQueryData(k, (d) => d && { ...d, m: [...d.m, { id: `mio-${Date.now()}`, sender_id: yo, body: x, created_at: new Date().toISOString(), enviando: true }] }); return { antes } }, onError: (e, x, c) => { qc.setQueryData(k, c.antes); setEscrito(x); avisar('No se ha enviado. Prueba otra vez.', 'error') }, onSuccess: () => { qc.invalidateQueries({ queryKey: k }); qc.invalidateQueries({ queryKey: ['conversaciones'] }) } })
+  const envia = useMutation({ mutationKey: ENVIAR, onMutate: ({ texto: x, _id }) => { const antes = qc.getQueryData(k); qc.setQueryData(k, (d) => d && { ...d, m: [...d.m, { id: _id, sender_id: yo, body: x, created_at: new Date().toISOString(), enviando: true }] }); return { antes } }, onError: (e, v, c) => { qc.setQueryData(k, (d) => (c?.antes && d ? { ...d, m: d.m.filter((y) => y.id !== v._id) } : d)); setEscrito((y) => y || v.texto); avisar('No se ha enviado. Prueba otra vez.', 'error') } })
   const filas = useMemo(() => { const F = []; let dia = null; for (const m of q.data?.m || []) { const d = m.created_at.slice(0, 10); if (d !== dia) { dia = d; F.push({ id: `d-${d}`, dia: etiquetaDeDia(m.created_at) }) } F.push(m) } return F }, [q.data])
   const conBotones = useMemo(() => ultimosDeOfertas(q.data?.m || []), [q.data])
   const ultimoVisto = q.data?.l && [...(q.data.m || [])].reverse().find((m) => m.sender_id === yo && m.created_at <= q.data.l)?.id
-  const mandar = () => { const x = escrito.trim(); if (!x) return; vibrar('golpe'); setEscrito(''); envia.mutate(x) }
+  const mandar = () => { const x = escrito.trim(); if (!x) return; vibrar('golpe'); setEscrito(''); envia.mutate({ conv: id, texto: x, _yo: yo, _id: `mio-${Date.now()}` }) }
   const abreToca = (m) => { if (m.enviando || m.deleted_at) return; vibrar('golpe'); setToca(m) }
   return <Seccion value="Comunidad"><KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={alto - s.bottom}>
-    {q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={6} alto={44} /> : <FlashList ref={lista} data={filas} keyExtractor={(m) => m.id} maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.3 }} contentContainerStyle={{ paddingVertical: 14 }} keyboardDismissMode="interactive" ListEmptyComponent={<Vacio icono="messageSquare" titulo="Di hola" />} renderItem={({ item: m }) => {
+    {q.isError && !q.data ? <View style={{ flex: 1 }}><Fallo reintentar={q.refetch} /></View> : q.isPending ? <View style={{ flex: 1 }}><Siluetas n={6} alto={44} /></View> : <FlashList ref={lista} data={filas} keyExtractor={(m) => m.id} maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.3 }} contentContainerStyle={{ paddingVertical: 14 }} keyboardDismissMode="interactive" ListEmptyComponent={<Vacio icono="messageSquare" titulo="Di hola" />} renderItem={({ item: m }) => {
       if (m.dia) return <Texto tipo="nota" color="medio" centro estilo={{ paddingVertical: 14 }}>{m.dia}</Texto>
       const mio = m.sender_id === yo, F = adjuntosDe(m) || [], C = cartasDe(m) || [], P = propuestaDe(m), O = ofertaTiendaDe(m)
       if (O && conBotones.has(m.id)) return <OfertaEnHilo id={O.oferta} alLlegar={m.id === filas.at(-1).id ? () => lista.current?.scrollToEnd({ animated: false }) : null} />

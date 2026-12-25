@@ -55247,6 +55247,27 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1695 — La app: lo apuntado no se pierde y nunca dice algo que no es
+
+**Por enviar.** Las mutaciones en pausa iban en la caché de lo visto (`pd-datos`), que se tira en cada `PAQUETE` y con
+`cliente.clear()` al cambiar de cuenta: lo apuntado se perdía sin decirlo. Ahora van en `pd-pendientes`, sin versión y con
+dueño (`_yo`). Las reglas, puras, en `base/pendientes-reglas.js`:
+- entra lo que está en pausa; sale al resolverse (bien o mal); desaparecer de la memoria no lo saca;
+- mientras se envía queda marcado (`vuelo`): si la app se cierra ahí, no se repite, porque podría haber entrado;
+- `reponer(yo)` devuelve al entrar solo lo de esa cuenta. Se rescata una vez lo que dejó la 1.3.2 en su caché.
+Solo espera red lo que tiene su función en `setMutationDefaults` (colección, ventas, mensajes). Lo demás va con
+`networkMode: 'always'`: antes esperaba en memoria, la píldora decía «1 por enviar» y al cerrar se perdía.
+
+**La verdad.** Muchas funciones compartidas con la web devuelven una lista vacía cuando la base falla. `vigilado` (el fetch
+de Supabase) cuenta las respuestas de `/rest/v1/` que no llegaron, y `defaultQueryOptions` envuelve cada consulta en
+`deVerdad`: un vacío con un fallo por medio es un error, así que se dice y no pisa lo guardado. Las expansiones llevan su
+propio «vacío» (menos de 60: sin base solo salen las de McDonald's, que van escritas).
+- `db: { retry: false, timeout: 15_000 }`: postgrest repetía tres veces por su cuenta y react-query otra vez encima.
+- Una pantalla con `isError` y datos enseña los datos: `if (q.isError && !q.data)`.
+- La ficha de la sesión se guarda (`pd-perfil-<id>`): sin red, «Tu perfil» pedía entrar.
+
+**Prueba:** `test-tanda-1695.mjs`, con el react-query de la app: cerrar, cambiar de versión y de cuenta, a medio enviar.
+
 ## Tanda 1694 — El pedido a una tienda, en las apps
 
 `piezas/Pedido.js` lleva las dos partes: comprar (`usarPedido`, `BotonMas`, `BarraDePedido`, `HojaDePedido`) y lo que se

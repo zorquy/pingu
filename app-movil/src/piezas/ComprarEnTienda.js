@@ -38,7 +38,7 @@ function Dentro({ x, cerrar, tienda, escribir, pedido }) {
   const enviar = async () => {
     if (!yo) { cerrar(); return nav.navigate('Entrar') }
     setVa(true); setMal('')
-    try { const r = await rpc('tienda_oferta_enviar', { p_stock: x.id, p_precio: precio, p_envio: envio, p_pago: pago, p_unidades: n }); vibrar('bien'); qc.invalidateQueries({ queryKey: ['conversaciones'] }); qc.invalidateQueries({ queryKey: k }); cerrar(); avisar(r?.que === 'pide' ? 'Se la has pedido a la tienda' : 'Oferta enviada', 'bien', { texto: 'Ver', alPulsar: () => escribir() }) } catch (e) { vibrar('mal'); setMal(mensajeDe(e, e.message)) } setVa(false)
+    try { const r = await rpc('tienda_oferta_enviar', { p_stock: x.id, p_precio: precio, p_envio: envio, p_pago: pago, p_unidades: n }); vibrar('bien'); qc.invalidateQueries({ queryKey: ['conversaciones'] }); qc.invalidateQueries({ queryKey: k }); cerrar(); avisar(r?.que === 'pide' ? 'Se la has pedido a la tienda' : 'Oferta enviada', 'bien', { texto: 'Ver', hacer: () => escribir() }) } catch (e) { vibrar('mal'); setMal(mensajeDe(e, e.message)) } setVa(false)
   }
   const fotos = async () => { if (!yo) { cerrar(); return nav.navigate('Entrar') } vibrar('toque'); qc.setQueryData(k, (y) => y && { ...y, pedida: true }); try { await rpc('tienda_pedir_fotos', { p_stock: x.id }); avisar('Te avisamos cuando las suba', 'bien') } catch (e) { q.refetch(); avisar(mensajeDe(e, e.message), 'error') } }
   const viva = d?.viva, cerrada = viva && viva.estado !== 'abierta'

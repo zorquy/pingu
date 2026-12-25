@@ -230,7 +230,7 @@ export default function App() {
   useEffect(() => { const s = AppState.addEventListener('change', (e) => focusManager.setFocused(e === 'active')); return () => s.remove() }, [])
   return (
     <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><KeyboardProvider>
-      <PersistQueryClientProvider client={cliente} persistOptions={persistir} onSuccess={() => { cliente.resumePausedMutations() }}>
+      <PersistQueryClientProvider client={cliente} persistOptions={persistir}>
         <Preferencias>{(modo) => <Tema modo={modo}><Sesion><Guarda nombre="todo"><Todo /></Guarda></Sesion></Tema>}</Preferencias>
       </PersistQueryClientProvider>
     </KeyboardProvider></SafeAreaProvider></GestureHandlerRootView>

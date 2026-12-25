@@ -78,8 +78,8 @@ function Hoy() {
     <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={todo} />}>
       {lista && !sesion && <Bienvenida />}
       {sesion && !v.vacia && <Toque hunde={0.99} onPress={() => nav.navigate('Colección', { parte: { id: 'panel', en: Date.now() } })} accessibilityLabel={`Tu colección vale ${euros(v.total)}`}>
-        <View style={{ paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio">Tu colección</Texto>{v.total == null ? <Silueta alto={46} ancho={200} radio={10} /> : <Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1}>{euros(v.total)}</Texto>}{c && <Texto tipo="fuerte" color={c.euros >= 0 ? 'bien' : 'mal'}>{c.euros >= 0 ? '▲' : '▼'} {euros(Math.abs(c.euros))} <Texto tipo="chico" color="medio">este mes</Texto></Texto>}</View>
-        <Grafica puntos={v.puntos.slice(-31)} ancho={width} alto={96} color={!c || c.euros >= 0 ? t.bien : t.mal} />
+        <View style={{ paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio">Tu colección</Texto>{v.fallo ? <Texto tipo="titulo" color="medio">No ha llegado. Tira para probar.</Texto> : v.total == null ? <Silueta alto={46} ancho={200} radio={10} /> : <Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1}>{euros(v.total)}</Texto>}{c && <Texto tipo="fuerte" color={c.euros >= 0 ? 'bien' : 'mal'}>{c.euros >= 0 ? '▲' : '▼'} {euros(Math.abs(c.euros))} <Texto tipo="chico" color="medio">este mes</Texto></Texto>}</View>
+        {!v.fallo && <Grafica puntos={v.puntos.slice(-31)} ancho={width} alto={96} color={!c || c.euros >= 0 ? t.bien : t.mal} />}
       </Toque>}
       <MiAnio />
       <Tramo titulo="Para hoy" estilo={{ marginTop: 20 }} />
@@ -144,6 +144,7 @@ function Proximos() {
   const q = usarProximos(mercado); const ya = usarSalidos(mercado)
   const [s, ...L] = q.data || []
   const w = anchoDe(width, 2, 12)
+  const fallo = q.isError && !q.data && !ya.data
   const avisos = useQuery({ queryKey: ['avisos-de-sets', yo], enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('user_release_alerts').select('clave, market').eq('user_id', yo)).map((x) => `${x.clave}|${x.market}`) })
   const aviso = Boolean(s && avisos.data?.includes(`${s.id}|${mercado}`))
   const setAviso = async (v) => { if (!yo) return nav.navigate('Entrar'); const k = ['avisos-de-sets', yo], una = `${s.id}|${mercado}`, antes = qc.getQueryData(k); vibrar(v ? 'bien' : 'toque'); qc.setQueryData(k, (L = []) => (v ? [...L, una] : L.filter((x) => x !== una))); const T = supabase.from('user_release_alerts'); const { error } = await (v ? T.upsert({ user_id: yo, clave: String(s.id), market: mercado, nombre: s.name, semana: true, dia: true, preventa: false }, { onConflict: 'user_id,clave,market' }) : T.delete().eq('user_id', yo).eq('clave', String(s.id)).eq('market', mercado)); if (error) { qc.setQueryData(k, antes); avisar('No se ha podido guardar', 'error') } }
@@ -160,9 +161,9 @@ function Proximos() {
         {logo ? <Image source={logo} style={{ width: '86%', height: 118 }} contentFit="contain" /> : <Texto tipo="grande" centro>{s.name}</Texto>}
         <View style={{ flexDirection: 'row', gap: 8 }}>{cuenta.map(([n, x]) => <View key={x} style={{ width: 80, height: 74, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: t.oscuro ? 'rgba(8,16,24,.62)' : 'rgba(255,255,255,.8)' }}><Texto tipo="grande" estilo={{ fontVariant: ['tabular-nums'] }}>{n}</Texto><Texto tipo="nota" color="medio">{x}</Texto></View>)}</View>
         <Boton texto={aviso ? 'Te avisaremos' : 'Avísame cuando salga'} icono={aviso ? 'check' : 'bell'} suave={aviso} ancho onPress={() => setAviso(!aviso)} />
-      </View> : q.isPending ? <Siluetas n={1} alto={300} /> : null}
+      </View> : q.isPending ? <Siluetas n={1} alto={300} /> : fallo ? <Fallo reintentar={() => { q.refetch(); ya.refetch() }} /> : null}
       {L.map((x) => <Fila key={x.id} titulo={x.name} debajo={cortaFecha(x.release_date)} izquierda={<View style={{ width: 88, height: 46, alignItems: 'center', justifyContent: 'center' }}>{(x.logo_scrydex || x.logo_tcggo) ? <Image source={x.logo_scrydex || x.logo_tcggo} style={{ width: 88, height: 46 }} contentFit="contain" /> : <Icono nombre="calendar" tamano={26} color="medio" />}</View>} derecha={<Texto tipo="chico" color="medio">{faltan(x.release_date)} días</Texto>} />)}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: M, marginTop: 28 }}><Icono nombre="store" tamano={22} color={a.color} /><Texto tipo="titulo" estilo={{ flex: 1 }}>Ya en tiendas</Texto><Texto tipo="chico" color="medio">{ya.data?.length || ''}</Texto></View></View>}
+      <View style={{ display: fallo ? 'none' : 'flex', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: M, marginTop: 28 }}><Icono nombre="store" tamano={22} color={a.color} /><Texto tipo="titulo" estilo={{ flex: 1 }}>Ya en tiendas</Texto><Texto tipo="chico" color="medio">{ya.data?.length || ''}</Texto></View></View>}
     ListEmptyComponent={ya.isPending ? <Siluetas n={4} alto={130} /> : null}
     renderItem={({ item: x }) => x.anio ? <Texto tipo="fuerte" color="medio" estilo={{ paddingHorizontal: M, paddingTop: 16, paddingBottom: 10 }}>{x.anio}</Texto> : <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: M, paddingBottom: 12 }}>{x.par.map((y) => <CuadroDeSet key={y.id} s={{ ...y, market: mercado }} n={0} ancho={w} fecha={cortaFecha(y.release_date)} abrir={() => abrir(y)} />)}</View>} />
 }

@@ -20,7 +20,7 @@ import { Hoja } from '../piezas/Hoja'
 import { Icono } from '../piezas/Icono'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
-import { Boton, Fila, Tramo } from '../piezas/base'
+import { Boton, Fallo, Fila, Siluetas, Tramo, Vacio } from '../piezas/base'
 import { idiomaDe } from '../../../js/cardmarket.js'
 import { productosPorIds } from '../../../js/productos-valor.js'
 import { cuentaDelPack, enlaceCardmarketDeProducto, enlaceTcgplayerDeProducto, esPreventa, idiomasDeProducto, nombreDeIdioma, nombreDeTipo, pagadoDeLineas, precioDeProducto, preciosPorIdioma, relacionConPvp, rutaDeProducto, tipoDeProducto } from '../../../js/productos.js'
@@ -42,6 +42,7 @@ export default function Producto({ route, navigation }) {
   useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <BotonDeCabecera icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${f.name}\n${WEB}${rutaDeProducto({ id })}` })} /> }), [f.name])
   const anadir = () => { if (!yo) return navigation.navigate('Entrar'); if (idiomas.length === 1) return meter(idiomas[0]); setElige(true) }
   const meter = (i) => { setElige(false); vibrar('bien'); poner.mutate({ product_id: id, idioma: i, cantidad: (mios.find((x) => x.idioma === i)?.cantidad || 0) + 1 }); avisar('En tu colección') }
+  if (!f.name) return q.isPending ? <Siluetas n={3} alto={160} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="package" titulo="Ese producto ya no está" />
   return <Seccion value="Colección"><View style={{ flex: 1 }}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: s.bottom + 110 }}>
       <View style={{ marginHorizontal: M, height: width * 0.72, borderRadius: 28, padding: 22, backgroundColor: '#fff' }}><Image source={f.image} style={{ flex: 1 }} contentFit="contain" /></View>

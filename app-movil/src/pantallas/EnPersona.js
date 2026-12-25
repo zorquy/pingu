@@ -51,7 +51,7 @@ function Cruce({ username, navigation, otraVez }) {
   const { perfil } = usarSesion(); const { width } = useWindowDimensions(); const t = usarTema(); const w = anchoDe(width - 28, 3)
   const otro = useQuery({ queryKey: ['quien', username], queryFn: async () => lanzar(await supabase.from('user_profiles').select('id, username, display_name, avatar_url').ilike('username', username.replace(/[%_\\]/g, '\\$&')).maybeSingle()) })
   const o = otro.data, q = usarParaCambiar(o?.id)
-  if (otro.isError || q.isError) return <Fallo reintentar={() => { otro.refetch(); q.refetch() }} />
+  if ((otro.isError && !otro.data) || (q.isError && !q.data)) return <Fallo reintentar={() => { otro.refetch(); q.refetch() }} />
   if (otro.isPending || (o && q.isPending)) return <Siluetas n={3} alto={180} />
   if (!o) return <Vacio icono="user" titulo="No encuentro a esa persona" boton="Leer otro código" onPress={otraVez} />
   const P = q.data.P, da = q.data.suyas.filter((x) => x.pega), doy = q.data.mias.filter((x) => x.pega)

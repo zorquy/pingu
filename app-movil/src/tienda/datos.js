@@ -5,6 +5,7 @@ import { onlineManager, useInfiniteQuery, useMutation, useQuery, keepPreviousDat
 import { cliente, lanzar } from '../base/datos'
 import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
+import { dicho } from '../base/red'
 import { usarSesion, usarYo } from '../base/sesion'
 import { cartasPorClaves } from '../../../js/mi-coleccion/datos.js'
 import { cuentaDeCaja, periodoDeHoy, precioQueCuenta, rangoDePeriodo } from '../../../js/tiendas-puro.js'
@@ -13,7 +14,7 @@ export const ZONA = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/
 const K = 'tienda-mia'
 export const releer = () => cliente.invalidateQueries({ queryKey: [K] })
 const llamar = async (f, a) => lanzar(await supabase.rpc(f, a))
-export const mensajeDe = (e, x = 'No se ha podido guardar') => (/PGRST202|schema cache|does not exist|42P01|42703/i.test(`${e?.code} ${e?.message}`) ? 'Falta un paso en la base para esto' : String(e?.message || x).replace(/^.*?ERROR:\s*/, ''))
+export const mensajeDe = (e, x = 'No se ha podido guardar') => (/PGRST202|schema cache|does not exist|42P01|42703/i.test(`${e?.code} ${e?.message}`) ? 'Falta un paso en la base para esto' : dicho(String(e?.message || x).replace(/^.*?ERROR:\s*/, '')))
 
 // Cada línea, con la carta o el producto para pintarla.
 export async function conDibujo(F) {
@@ -122,7 +123,7 @@ export const usarProblemas = () => useQuery({ queryKey: [K, 'problemas'], queryF
 cliente.setMutationDefaults(['tienda', 'vender'], {
   scope: { id: 'tienda-vender' }, networkMode: 'online',
   mutationFn: async ({ lineas, donde, pago }) => llamar('tienda_vender', { p_lineas: lineas, p_donde: donde, p_pago: pago }),
-  onError: (e, v) => { if (v.sinRed) { globalThis.localStorage?.setItem(PENDIENTES, JSON.stringify([...leer(), { en: v.en, total: v.total, nombres: v.nombres, por: mensajeDe(e) }])); cliente.invalidateQueries({ queryKey: [K, 'problemas'] }); avisar('Una venta sin cobertura no ha entrado: míralo en tu Panel', 'error') } },
+  onError: (e, v) => { if (v.sinRed) { globalThis.localStorage?.setItem(PENDIENTES, JSON.stringify([...leer(), { en: v.en, total: v.total, nombres: v.nombres, por: mensajeDe(e) }])); cliente.invalidateQueries({ queryKey: [K, 'problemas'] }); avisar('Una venta no ha entrado: está en tu Panel para que la repitas', 'error') } },
   onSettled: releer,
 })
 export function usarVender() {
@@ -130,7 +131,7 @@ export function usarVender() {
   // Devuelve la venta, o { guardada: true } si no hay red.
   return async ({ lineas, donde, pago, total }) => {
     const sinRed = !onlineManager.isOnline()
-    const v = { lineas: lineas.map((l) => ({ stock_id: l.id, unidades: l.vender, precio: l.cobrado })), donde, pago, total, sinRed, en: Date.now(), nombres: lineas.map((l) => l.nombre) }
+    const v = { _yo: yo, lineas: lineas.map((l) => ({ stock_id: l.id, unidades: l.vender, precio: l.cobrado })), donde, pago, total, sinRed, en: Date.now(), nombres: lineas.map((l) => l.nombre) }
     const quitar = () => cliente.setQueryData([K, yo, 'vendible'], (L) => (L || []).map((x) => { const y = lineas.find((l) => l.id === x.id); return y ? { ...x, unidades: x.unidades - y.vender } : x }).filter((x) => x.unidades > 0))
     if (sinRed) { m.mutate(v); quitar(); return { guardada: true, total } }
     const r = await m.mutateAsync(v); quitar(); return r

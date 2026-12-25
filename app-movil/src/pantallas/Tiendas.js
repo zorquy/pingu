@@ -38,7 +38,7 @@ function Escaparate() {
   const T = A.data?.tiendas || []
   const q = useQuery({ queryKey: ['escaparate', T.map((x) => x.id).join(), b.trim(), orden], enabled: T.length > 0, placeholderData: (x) => x, queryFn: async () => { const R = await Promise.all(T.map(async (s) => { const r = await supabase.rpc('tienda_escaparate', { p_tienda: s.id, p_filtros: b.trim() ? { q: b.trim() } : {}, p_orden: 'recientes', p_desde: 0, p_cuantas: 60 }); const L = r.data?.filas || r.data?.lineas || r.data?.stock || []; return L.map((x) => ({ ...x, tienda: s })) })); return conDibujo(R.flat()) } })
   const L = useMemo(() => { let L = (q.data || []).filter((x) => (que === 'todo' || (que === 'cartas') === Boolean(x.carta)) && (!de || x.tienda.id === de)); L = [...L].sort((x, y) => orden === 'recientes' ? String(y.entro_el || y.created_at || '').localeCompare(String(x.entro_el || x.created_at || '')) : orden === 'precio_asc' ? x.precio - y.precio : y.precio - x.precio); return L }, [q.data, que, de, orden])
-  if (A.isError) return <Fallo reintentar={A.refetch} />
+  if (A.isError && !A.data) return <Fallo reintentar={A.refetch} />
   return <FlashList {...p} data={L} numColumns={3} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: p.abajo }}
     ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10), paddingTop: 12 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en todas las tiendas" />
       <FilaDeFiltros estilo={{ gap: 14, paddingTop: 16 }}>{T.map((s) => { const si = de === s.id; return <Toque key={s.id} vibra="toque" accessibilityLabel={nombreDe(s)} onPress={() => setDe(si ? '' : s.id)} estilo={{ alignItems: 'center', gap: 6, width: 68, opacity: de && !si ? 0.45 : 1 }}><Avatar perfil={s} tamano={60} aro={si ? '#e4b44a' : t.raya} /><Texto tipo="nota" numberOfLines={1}>{nombreDe(s)}</Texto></Toque> })}</FilaDeFiltros>
@@ -51,7 +51,7 @@ function Lista() {
   const q = usarAgenda(); const [ciudad, setCiudad] = useState(''); const [como, setComo] = useState('')
   const T = (q.data?.tiendas || []).filter((s) => (!ciudad || s.ciudad === ciudad) && (!como || (como === 'local' ? s.con_local : como === 'online' ? s.online : s.de_tu_lista > 0)))
   const ciudades = [...new Set((q.data?.tiendas || []).map((s) => s.ciudad).filter(Boolean))]
-  if (q.isError) return <Fallo reintentar={q.refetch} />
+  if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
   return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo, paddingTop: 14 }}>{q.isPending ? <Siluetas n={3} alto={220} /> : <>
     <Cifras datos={[[q.data.cifras.tiendas, 'tiendas', 'store'], [q.data.cifras.ciudades, 'ciudades', 'mapPin'], [q.data.cifras.cartas, 'cartas', 'cards']]} />
     <FilaDeFiltros><Desplegable titulo="Dónde" opciones={[{ id: '', texto: 'Toda España', icono: 'mapPin' }, ...ciudades.map((c) => ({ id: c, texto: c, icono: 'mapPin' }))]} elegida={ciudad} alElegir={setCiudad} />{[['lista', 'De tu lista', 'heart'], ['local', 'Con local', 'store'], ['online', 'Online', 'globe']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={como === k} onPress={() => setComo(como === k ? '' : k)} />)}</FilaDeFiltros>

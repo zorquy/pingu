@@ -63,6 +63,7 @@ function Panel() {
   const { perfil } = usarSesion()
   const sacar = async (f) => { avisar('Preparándolo…'); try { await f(yo, nombreDe(perfil)) } catch (e) { avisar(e.message || 'No se ha podido', 'error') } }
   if (!yo) return <SinCuenta titulo="Tu colección, aquí" texto="Entra con tu cuenta de PokeDoc y verás lo que valen tus cartas." />
+  if (v.fallo) return <Fallo reintentar={v.refetch} />
   if (v.vacia) return <Vacio icono="cards" titulo="Aún no tienes cartas" texto="Pásalas por la cámara y verás lo que valen." boton="Escanear cartas" onPress={() => nav.navigate('Escaner')} />
   return (
     <View style={{ flex: 1 }}><ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={v.refetch} />}>

@@ -93,7 +93,7 @@ function Cursos() {
   const C = guias.filter(esCurso)
   const hechos = C.filter((g) => pr?.m[g.id]).length
   const sigue = C.find((g) => pr?.p[g.id]?.status === 'started') || C.find((g) => !pr?.m[g.id])
-  return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={q.refetch} />}>{q.isPending ? <Siluetas n={5} alto={110} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <>
+  return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={q.refetch} />}>{q.isPending ? <Siluetas n={5} alto={110} /> : q.isError && !q.data ? <Fallo reintentar={q.refetch} /> : <>
     {sigue && <Toque onPress={() => nav.navigate('Curso', { slug: sigue.slug })} estilo={{ marginHorizontal: M, marginBottom: 14, padding: 18, borderRadius: 24, gap: 12, backgroundColor: t.caja }}><Texto tipo="chico" color="medio">{hechos ? `${hechos} de ${C.length} hechos` : 'Aprende jugando, en cinco minutos'}</Texto><Texto tipo="titulo">{sigue.title}</Texto><Boton texto={pr?.p[sigue.id]?.status === 'started' ? 'Seguir' : 'Empezar'} icono="play" onPress={() => nav.navigate('Curso', { slug: sigue.slug })} /></Toque>}
     <Temas temas={temas.filter((c) => C.some((g) => g.category_id === c.id))} cuantas={(c) => { const L = C.filter((g) => g.category_id === c.id), h = L.filter((g) => pr?.m[g.id]).length; return h ? `${h} de ${L.length}` : `${L.length} ${L.length === 1 ? 'curso' : 'cursos'}` }} alElegir={(c) => nav.navigate('TemaDeGuias', { tema: c, cursos: true })} /></>}</ScrollView>
 }

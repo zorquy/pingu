@@ -13,7 +13,7 @@ import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Carta } from '../piezas/Carta'
 import { Hoja } from '../piezas/Hoja'
-import { Boton, Ficha, nombreDe } from '../piezas/base'
+import { Boton, Fallo, Ficha, Siluetas, nombreDe } from '../piezas/base'
 import { elegirFoto, subirFoto } from '../piezas/foto'
 import { ElegirCarta } from './Album'
 import { SinCuenta } from './Coleccion'
@@ -25,7 +25,7 @@ import { REDES, TEMAS, esCreador, nombreDeCuenta } from '../../../js/perfil-rede
 const COLORES = ['#1f5a7c', '#7d5bd0', '#c5434d', '#2f9468', '#dba636', '#d95c97', '#3b4753']
 const DE_RED = { instagram: '#d9488b', youtube: '#e5383b' }
 export default function EditarPerfil({ navigation }) {
-  const { perfil: p, releer } = usarSesion(); const yo = p?.id; const t = usarTema(); const a = usarAcento('Inicio'); const { width } = useWindowDimensions(); const alto = useHeaderHeight(); const qc = useQueryClient()
+  const { perfil: p, releer, sesion, sinPerfil } = usarSesion(); const yo = p?.id; const t = usarTema(); const a = usarAcento('Inicio'); const { width } = useWindowDimensions(); const alto = useHeaderHeight(); const qc = useQueryClient()
   const [x, setX] = useState(null); const [V, setV] = useState(null); const [hueco, setHueco] = useState(null); const [red, setRed] = useState(null); const [va, setVa] = useState(false)
   useEffect(() => { if (p && !x) setX({ display_name: p.display_name || nombreDe(p), bio: p.bio || '', banner_color: p.banner_color || COLORES[0], avatar_url: p.avatar_url, banner_url: p.banner_url, creador_temas: p.creador_temas || [], ...Object.fromEntries(REDES.map((r) => [r.col, p[r.col] || ''])) }) }, [p])
   useQuery({ queryKey: ['mi-vitrina', yo], enabled: Boolean(yo), gcTime: 0, queryFn: async () => { const r = await leerVitrina(yo); if (r.estado !== 'ok') throw new Error(r.estado); const L = r.cartas; setV((v) => v || L); return true } })
@@ -38,6 +38,7 @@ export default function EditarPerfil({ navigation }) {
     try { const { error } = await supabase.from('user_profiles').update(fila).eq('id', yo); if (error) throw error; if (V) await guardarVitrina(yo, V.map((c) => claveDeCarta(c.id, c.market))); await releer(); for (const k of ['persona', 'de-coleccion', 'mi-vitrina']) qc.invalidateQueries({ queryKey: [k] }); vibrar('bien'); avisar('Perfil guardado', 'bien'); navigation.goBack() } catch (e) { vibrar('mal'); avisar('No se ha podido guardar', 'error'); setVa(false) }
   }
   useLayoutEffect(() => navigation.setOptions({ title: 'Tu perfil', headerRight: () => <Toque disabled={va || !x} onPress={guardar} estilo={{ paddingHorizontal: 14, height: 44, justifyContent: 'center' }}><Texto tipo="fuerte" color={va ? 'medio' : a.color}>{va ? 'Un momento' : 'Guardar'}</Texto></Toque> }))
+  if (!p && sesion) return sinPerfil ? <Fallo reintentar={releer} /> : <Siluetas n={5} alto={90} />
   if (!p) return <SinCuenta icono="user" titulo="Tu perfil" texto="Entra y ponlo a tu gusto." />
   if (!x) return null
   const campo = { borderRadius: 18, paddingHorizontal: 16, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja, minHeight: 54 }, w = Math.floor((width - 2 * M - 28 - 20) / 3), L = V || []

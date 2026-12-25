@@ -31,7 +31,7 @@ import { Energia, Rareza } from '../piezas/Marcas'
 import { tipoEs } from '../../../js/carta-traducciones.js'
 import { num } from '../piezas/bloques'
 import { Bandera } from '../piezas/Bandera'
-import { Avatar, Boton, Fila, Silueta, Tramo, nombreDe } from '../piezas/base'
+import { Avatar, Boton, Fallo, Fila, Silueta, Tramo, Vacio, nombreDe } from '../piezas/base'
 import { logosDe, nombreSet, usarSets, usarAnadir, usarAnadirVolando, usarCambiarLinea, usarDeseos, usarLineas, usarPrecioDeCarta, usarQuiero, valorDeCopia, valorDeUna } from '../datos/coleccion'
 import { ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
@@ -79,11 +79,11 @@ export default function Carta({ route, navigation }) {
   const [i, setI] = useState(i0)
   const id = L[i].id, market = L[i].market || 'WEST'
   const previa = L[i].name || L[i].name_es || L[i].name_en ? L[i] : undefined
-  const carta = useQuery({ queryKey: ['carta', market, id || ruta], initialData: previa, initialDataUpdatedAt: 0, staleTime: 864e5, queryFn: async () => {
+  const pide = useQuery({ queryKey: ['carta', market, id || ruta], initialData: previa, initialDataUpdatedAt: 0, staleTime: 864e5, queryFn: async () => {
     if (id) return (await cartasPorIds([id], market)).get(id) || null
     const c = candidatosDeRuta(`/carta/${ruta}`)
     return elegirCartaDeRuta([...(await cartasPorIds(c)).values()]) || null
-  } }).data
+  } }), carta = pide.data
   const W = Math.min(width * 0.7, (height * 0.46) * PROPORCION), H = W / PROPORCION
   const X = (width - W) / 2, Y = s.top + 58, paso = width * 0.86
   const p = useSharedValue(0) // 0 en su miniatura, 1 aquí
@@ -133,7 +133,7 @@ export default function Carta({ route, navigation }) {
             <Animated.ScrollView ref={rollo} onScroll={lista} scrollEventThrottle={16} bounces={false} overScrollMode="never" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: s.bottom + 110 }}>
               <GestureDetector gesture={Gesture.Race(lado, dos)}><View accessible accessibilityLabel={`${carta ? nombreDeCarta(carta) : 'Carta'}${ultima ? `, ${i + 1} de ${L.length}` : ''}`} accessibilityActions={ultima ? [{ name: 'increment' }, { name: 'decrement' }] : undefined} accessibilityRole={ultima ? 'adjustable' : 'image'}
                 onAccessibilityAction={(e) => { const n = Math.max(0, Math.min(ultima, i + (e.nativeEvent.actionName === 'increment' ? 1 : -1))); pos.value = n; pasar(n) }} style={{ height: Y + H + 18 }} /></GestureDetector>
-              <Animated.View style={texto}>{carta ? <Contenido key={`${carta.id}|${market}`} carta={carta} market={market} /> : <View style={{ padding: M, gap: 12 }}><Silueta alto={30} ancho={200} /><Silueta alto={46} ancho={150} /></View>}</Animated.View>
+              <Animated.View style={texto}>{carta ? <Contenido key={`${carta.id}|${market}`} carta={carta} market={market} /> : pide.isError ? <Fallo reintentar={pide.refetch} /> : pide.isSuccess ? <Vacio icono="cards" titulo="Esa carta no está" texto="Búscala por su nombre o su número." /> : <View style={{ padding: M, gap: 12 }}><Silueta alto={30} ancho={200} /><Silueta alto={46} ancho={150} /></View>}</Animated.View>
             </Animated.ScrollView>
           </GestureDetector>
           {[i - 1, i, i + 1].map((k) => (L[k] ? <Grande key={k} {...{ k, i, i0, pos, p, tira, tx, baja, g, base, desde, W, H, X, Y, paso }} enfocada={k === i} carta={k === i ? carta || previa : L[k]} /> : null))}

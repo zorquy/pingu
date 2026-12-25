@@ -119,7 +119,7 @@ function Mazos() {
   const p = usarParte('mazos'); const nav = useNavigation(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12); const t = usarTema(); const yo = usarYo(); const q = usarMazos()
   if (!yo) return <SinCuenta icono="layers" titulo="Tus mazos" texto="Entra y los tendrás aquí, con lo que ganas con cada uno." />
   if (q.isPending) return <Siluetas n={5} alto={96} />
-  if (q.isError) return <Fallo reintentar={q.refetch} />
+  if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
   return <><FlashList {...p} data={[...(q.data || []), { id: 'nuevo', nuevo: true }]} numColumns={2} keyExtractor={(m) => m.id} contentContainerStyle={{ paddingBottom: p.abajo, paddingTop: 8, paddingLeft: M, paddingRight: M - 12 }} refreshControl={<Tirar onRefresh={q.refetch} />}
     renderItem={({ item: m }) => m.nuevo ? <Toque onPress={() => nav.navigate('Mazo', {})} accessibilityLabel="Nuevo mazo" estilo={{ width: w, height: 236, marginRight: 12, marginBottom: 14, borderRadius: 24, borderWidth: 2, borderStyle: 'dashed', borderColor: t.raya, alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icono nombre="plus" tamano={34} color="medio" /><Texto tipo="fuerte" color="medio">Nuevo mazo</Texto></Toque> : <CajaDeMazo m={m} w={w} abrir={() => nav.navigate('Mazo', { id: m.id })} />} /></>
 }

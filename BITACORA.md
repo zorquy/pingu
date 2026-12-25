@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-25 (932) — PINGU-Claude (1695 — La app: lo apuntado no se pierde y nunca dice algo que no es)
+
+**Solo en las apps** (Android e iPhone, con el próximo APK).
+- **Lo apuntado sin cobertura no se pierde**: cartas, ventas y mensajes se guardan aparte y sobreviven a cerrar la app, a
+  una versión nueva y a cambiar de cuenta. Se envían una sola vez; lo que se cortó a medio enviar no se repite, se dice.
+- **Nunca dice algo que no es**: con el servidor caído salía «Aún no hay mensajes», «Aún no tienes cartas» o «0 miembros».
+  Ahora dice que no ha llegado, y en 1-2 segundos (antes, hasta medio minuto de siluetas). Lo que ya se vio se queda, con
+  «PokeDoc no contesta · lo de hace 2 h».
+- Los avisos de fallo, en español y con su icono (no salía). «Ver», al comprar en una tienda, no hacía nada.
+- **El banco del iPhone**: lo público salía «No ha llegado» porque pedía con una clave inventada. No era la app.
+
+**Ficheros:** app-movil: `base/{pendientes,pendientes-reglas,red}.js` y `datos/mensajes.js` (nuevos), `base/{datos,supabase,
+conexion,sesion,avisar}.js`, `App.js`, `piezas/{SinCobertura,Avisador}.js` y las pantallas que no decían el fallo.
+En `pruebas`: `test-tanda-1695.mjs`, `herramientas/app-ios/falsa-base.mjs`.
+
 ## 2026-12-25 (931) — PINGU-Claude (1694 — El pedido a una tienda, en las apps)
 
 **Solo en las apps** (Android e iPhone, con el próximo APK): el pedido de la 1693, en nativo.

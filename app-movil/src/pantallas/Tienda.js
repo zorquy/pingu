@@ -33,7 +33,7 @@ export default function Tienda(props) {
   const { id, username } = props.route.params
   const q = useQuery({ queryKey: ['tienda-de', username], enabled: !id, queryFn: async () => lanzar(await supabase.from('user_profiles').select('id, username, display_name, avatar_url').eq('username', username).maybeSingle()) })
   if (id) return <LaTienda {...props} />
-  if (q.isError) return <Fallo reintentar={q.refetch} />
+  if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
   if (!q.data) return q.isPending ? <Siluetas n={4} alto={150} /> : <Vacio icono="store" titulo="Esta tienda ya no está" />
   return <LaTienda {...props} route={{ ...props.route, params: { ...props.route.params, id: q.data.id, perfil: q.data } }} />
 }

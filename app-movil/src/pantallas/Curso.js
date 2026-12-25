@@ -70,7 +70,7 @@ export default function Curso({ route, navigation }) {
       qc.invalidateQueries({ queryKey: ['progreso'] }); releer(); mirarLogros(yo, null, releer)
     } catch { avisar('No se ha podido guardar', 'error') }
   }
-  if (q.isError) return <View style={{ flex: 1, paddingTop: s.top }}><Fallo reintentar={q.refetch} /></View>
+  if (q.isError && !q.data) return <View style={{ flex: 1, paddingTop: s.top }}><Fallo reintentar={q.refetch} /></View>
   if (!pasos || !b) return <View style={{ flex: 1, paddingTop: s.top + 70 }}><Siluetas n={5} alto={74} /></View>
   const color = COLOR_TEMA[temas.find((c) => c.id === g.category_id)?.slug] || '#0f9488'
   const juego = JUGABLES.has(b.type)

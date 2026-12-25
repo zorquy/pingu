@@ -84,7 +84,7 @@ export function Proponer({ route, navigation }) {
   function poner(x) { vibrar('toque'); setItems((L) => [...L, x.nueva ? { ...x, key: clave(), nueva: undefined } : x]) }
   const cantidad = (v, pagaYo = dinero.pagaYo) => { setCifra(v); setDinero((d) => ({ ...d, pagaYo, cantidad: eur(v) })) }
   const cuadrar = () => { const x = dineroQueCuadra(I); vibrar('bien'); setCifra(x.cantidad ? (Number.isInteger(x.cantidad) ? String(x.cantidad) : x.cantidad.toFixed(2).replace('.', ',')) : ''); setDinero((d) => ({ ...d, ...x })) }
-  if (q.isError) return <Fallo reintentar={q.refetch} />
+  if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
   if (!items) return <Siluetas n={3} alto={190} />
   const falta = !I.length ? 'Pon al menos una carta' : tipo !== 'cambio' && !(dinero.cantidad > 0) ? (tipo === 'compro' ? 'Pon lo que pagas' : 'Pon lo que pides') : null
   return <Seccion value="Colección"><View ref={mesa} collapsable={false} style={{ flex: 1 }}><KeyboardAwareScrollView bottomOffset={120} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: M, paddingTop: 4, gap: 14, paddingBottom: 130 }}>
