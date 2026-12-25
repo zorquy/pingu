@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-25 (929) — PINGU-Claude (1692 — Lo que vale tu colección y el Pokémon del día, en la app)
+
+**Solo en las apps** (Android e iPhone, con el próximo APK). En la web los dos iban bien. Lo avisó un tendero que prueba la app.
+
+- **Lo que vale tu colección** no contaba el producto sellado: en la web salían 9.108 € y en la app 7.432. Ahora la cifra es la misma (Inicio, Panel, la imagen de tu colección y el widget), y el Panel dice cuánto son cartas y cuánto sellado. «Este mes» se calcula como en la web.
+- **«¿Quién es ese Pokémon?» sin la respuesta entre las opciones**: el reto cambia a las 00:00 UTC, pero la app usaba el día de España. Quien la abría entre las 00:00 y la 01:00 (las 02:00 en verano) guardaba para todo el día las opciones de ayer con la silueta de hoy. Podía pasar en los seis retos. Ahora manda el día que dice el tablero.
+- Los retos de los widgets cuentan con el mismo día.
+
+**Ficheros**: app-movil: `datos/reto-del-dia.js` (nuevo), `pantallas/{Retos,Inicio,Coleccion}.js`, `datos/{coleccion,sellado,widgets}.js`, `modules/casa` (Widgets.kt), `targets/widgets/Widgets.swift`, versión 1.3.2 (PAQUETE 13); `normas/interfaz.md`. En `pruebas`: `test-tanda-1692.mjs`; la 1666 da al widget una historia de un mes entero.
+
 ## 2026-12-24 (928) — PINGU-Claude (1691 — El estado de cada carta, en los cambios)
 
 **En la web** (ordenador y móvil) **y en las apps** (con el próximo APK). Lo avisó un tendero: dos copias de la misma carta, una Good y otra Excellent, se veían iguales en un cambio.

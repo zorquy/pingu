@@ -8,10 +8,13 @@ struct Momento: TimelineEntry { let date: Date; let d: [String: Any] }
 struct Fuente: TimelineProvider {
   func placeholder(in: Context) -> Momento { Momento(date: .now, d: ["valor": "1.250 €", "cambio": "▲ 3 %", "sube": true]) }
   func getSnapshot(in c: Context, completion: @escaping (Momento) -> Void) { completion(c.isPreview && Caja.datos.isEmpty ? placeholder(in: c) : Momento(date: .now, d: Caja.datos)) }
-  // A medianoche cambian los días que faltan y los retos.
+  // A medianoche cambian los días que faltan; y a las 00:00 UTC, los retos (1692).
   func getTimeline(in: Context, completion: @escaping (Timeline<Momento>) -> Void) {
     let hoy = Calendar.current.startOfDay(for: .now)
-    completion(Timeline(entries: [Momento(date: .now, d: Caja.datos)] + (1...3).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: hoy) }.map { Momento(date: $0, d: Caja.datos) }, policy: .atEnd))
+    var utc = Calendar(identifier: .gregorian); utc.timeZone = TimeZone(identifier: "UTC")!
+    let hoyUTC = utc.startOfDay(for: .now)
+    let cuando = (1...3).flatMap { n in [Calendar.current.date(byAdding: .day, value: n, to: hoy), utc.date(byAdding: .day, value: n, to: hoyUTC)] }.compactMap { $0 }
+    completion(Timeline(entries: [Momento(date: .now, d: Caja.datos)] + Set(cuando).sorted().map { Momento(date: $0, d: Caja.datos) }, policy: .atEnd))
   }
 }
 let verde = Color(red: 0.2, green: 0.83, blue: 0.6), rojo = Color(red: 0.95, green: 0.42, blue: 0.45)
@@ -73,7 +76,7 @@ struct RetosVista: View {
   @Environment(\.widgetFamily) var forma
   let e: Momento
   var body: some View {
-    let f = DateFormatter(); let _ = { f.dateFormat = "yyyy-MM-dd" }()
+    let f = DateFormatter(); let _ = { f.dateFormat = "yyyy-MM-dd"; f.timeZone = TimeZone(identifier: "UTC") }() // el reto cambia a las 00:00 UTC (1692)
     let mismo = f.string(from: e.date) == e.d["retosDia"] as? String, de = max(1, e.d["retosDe"] as? Int ?? 8), n = mismo ? e.d["retos"] as? Int ?? 0 : 0, racha = e.d["racha"] as? Int ?? 0
     if forma == .accessoryCircular { Gauge(value: Double(n), in: 0...Double(de)) { Image(systemName: "target") } currentValueLabel: { Text("\(n)") }.gaugeStyle(.accessoryCircularCapacity) }
     else { VStack(spacing: 8) { ZStack { Circle().stroke(.white.opacity(0.2), lineWidth: 10); Circle().trim(from: 0, to: CGFloat(n) / CGFloat(de)).stroke(.white, style: StrokeStyle(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(-90)); VStack(spacing: -2) { Text("\(n)").font(.system(size: 32, weight: .bold, design: .rounded)); Text("de \(de)").font(.caption2) } }.padding(4); HStack(spacing: 4) { Image(systemName: "flame.fill").foregroundStyle(ambar); Text("\(racha) \(racha == 1 ? "día" : "días")").font(.caption.bold()) } }.foregroundStyle(.white) }

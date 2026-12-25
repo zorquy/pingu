@@ -9,6 +9,7 @@ import { urlDeLogo } from '../../../js/carta-ruta.js'
 import { valorDe, valorDeLinea } from '../../../js/cardmarket.js'
 import { anadirDeseo, borrarDeseo, deseosDe, tacharCumplidos } from '../../../js/mi-coleccion/cambios.js'
 import { erasDeEstanteria } from '../../../js/mi-coleccion/estanteria.js'
+import { valorParaElPanel } from '../../../js/productos-valor.js'
 import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
 import { volar } from '../base/escena'
@@ -48,19 +49,23 @@ export function usarValor() {
   const yo = usarYo()
   const historia = useQuery({ queryKey: ['valor', yo], enabled: Boolean(yo), queryFn: () => D.valorHistorico(yo) })
   const ahora = useQuery({ queryKey: ['valor-ahora', yo], enabled: Boolean(yo), queryFn: () => D.valorComoElPanel(yo) })
+  // Las cartas y, aparte, el producto sellado: la cifra grande es la suma, como en la web (1692). La historia es solo de cartas.
+  const caja = useQuery({ queryKey: ['valor-sellado', yo], enabled: Boolean(yo), queryFn: async () => (await valorParaElPanel(yo)) || { total: 0, unidades: 0 } })
   const puntos = useMemo(() => {
     const L = (historia.data || []).map((f) => ({ dia: f.dia, valor: Number(f.valor) || 0 }))
     const hoy = new Date().toISOString().slice(0, 10)
     if (ahora.data?.lineas) { if (L.at(-1)?.dia === hoy) L[L.length - 1] = { dia: hoy, valor: ahora.data.total }; else L.push({ dia: hoy, valor: ahora.data.total }) }
     return L
   }, [historia.data, ahora.data])
-  return { puntos, ultima: historia.data?.at(-1), total: puntos.at(-1)?.valor ?? null, vacia: ahora.data && !ahora.data.lineas, cargando: historia.isPending && Boolean(yo), refetch: () => Promise.all([historia.refetch(), ahora.refetch()]) }
+  const sellado = Number(caja.data?.total) || 0, cartas = puntos.at(-1)?.valor ?? (ahora.data && !ahora.data.lineas ? 0 : null)
+  return { puntos, ultima: historia.data?.at(-1), cartas, sellado, total: cartas == null || caja.isLoading ? null : cartas + sellado, vacia: ahora.data && !ahora.data.lineas && !caja.isLoading && !caja.data?.unidades, cargando: historia.isPending && Boolean(yo), refetch: () => Promise.all([historia.refetch(), ahora.refetch(), caja.refetch()]) }
 }
-export const cambioDesde = (puntos, dias) => {
+// Desde la última foto de hace esos días, como en la web. `entero`: si la historia no llega tan atrás, no se dice.
+export const cambioDesde = (puntos, dias, entero) => {
   if (puntos.length < 2) return null
   const corte = new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10)
-  const a = puntos.find((p) => p.dia >= corte) || puntos[0], b = puntos.at(-1)
-  return a === b ? null : { euros: b.valor - a.valor, pct: a.valor ? ((b.valor - a.valor) / a.valor) * 100 : null }
+  const antes = puntos.findLast((p) => p.dia <= corte), a = antes || puntos[0], b = puntos.at(-1)
+  return a === b || (entero && !antes) ? null : { euros: b.valor - a.valor, pct: a.valor ? ((b.valor - a.valor) / a.valor) * 100 : null }
 }
 // Las cartas que más valen de las tuyas.
 export function usarMejores(n = 12) {

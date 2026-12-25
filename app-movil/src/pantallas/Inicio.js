@@ -70,7 +70,7 @@ function Hoy() {
   const noticias = usarNoticias()
   const foro = useQuery({ queryKey: ['foro-inicio'], queryFn: () => pedirForo() })
   const sets = usarProximos()
-  const c = cambioDesde(v.puntos, 30)
+  const c = cambioDesde(v.puntos, 30, true)
   const sigue = hoy.data?.sigue?.progreso?.[0]
   const torneo = (hoy.data?.torneos || []).filter((x) => new Date(x.start_at) > Date.now() - 864e5 && !['finished', 'cancelled'].includes(x.status)).sort((a, b) => new Date(a.start_at) - new Date(b.start_at))[0]
   const todo = () => Promise.all([v.refetch(), hoy.refetch(), noticias.refetch(), foro.refetch(), sets.refetch()])

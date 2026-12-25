@@ -4,14 +4,15 @@ import { usarValor, cambioDesde, nombreSet } from './coleccion'
 import { usarYo } from '../base/sesion'
 import { usarCerrojo } from '../base/cerrojo'
 import { leerPreferencia } from '../base/preferencias'
-import { diaDeHoy, usarRetosDeHoy } from '../pantallas/Retos'
+import { diaDeHoy } from './reto-del-dia'
+import { usarRetosDeHoy } from '../pantallas/Retos'
 import { RETOS } from '../../../js/retos-xp.js'
 import { usarProximos } from '../pantallas/Inicio'
 import { euros } from '../../../js/cardmarket.js'
 import { HAY_CASA, dejarWidgets } from '../../modules/casa'
 
 export function paraWidgets({ yo, total, puntos, tapado, hechos, racha, sets, hoy }) {
-  const c = cambioDesde(puntos, 30), s = (sets || []).find((x) => x.release_date >= hoy)
+  const c = cambioDesde(puntos, 30, true), s = (sets || []).find((x) => x.release_date >= hoy)
   return {
     valor: !yo ? 'Entra en PokeDoc' : tapado ? '••••• €' : total == null ? '—' : euros(total),
     cambio: yo && c ? `${c.euros >= 0 ? '▲' : '▼'} ${tapado || c.pct == null ? '' : `${euros(Math.abs(c.euros))} · `}${c.pct == null ? '' : `${Math.abs(c.pct).toLocaleString('es-ES', { maximumFractionDigits: 1 })} %`} este mes` : '',

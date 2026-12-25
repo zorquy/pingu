@@ -30,6 +30,6 @@ export function usarPonerSellado() {
       return { antes }
     },
     onError: (_, __, c) => { qc.setQueryData(k, c?.antes); avisar('No se ha podido guardar', 'error') },
-    onSettled: () => qc.invalidateQueries({ queryKey: k }),
+    onSettled: () => { qc.invalidateQueries({ queryKey: k }); qc.invalidateQueries({ queryKey: ['valor-sellado', yo] }) },
   })
 }

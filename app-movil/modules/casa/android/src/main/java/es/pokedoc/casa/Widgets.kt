@@ -21,6 +21,7 @@ import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 import kotlin.concurrent.thread
 import org.json.JSONArray
 import org.json.JSONObject
@@ -76,7 +77,9 @@ object Widgets {
         if (g != null) v.setImageViewBitmap(R.id.foto, g)
       } to "/mi-coleccion"
       Retos::class.java -> RemoteViews(c.packageName, R.layout.casa_retos).also { v ->
-        val hechos = if (hoy == d.optString("retosDia")) d.optInt("retos", 0) else 0
+        // El reto cambia a las 00:00 UTC, no a las de aquí (1692).
+        val deReto = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date())
+        val hechos = if (deReto == d.optString("retosDia")) d.optInt("retos", 0) else 0
         val de = maxOf(1, d.optInt("retosDe", 6)); val racha = d.optInt("racha", 0)
         v.setImageViewBitmap(R.id.foto, anillo(hechos, de))
         v.setTextViewText(R.id.chico, if (hechos >= de) "¡Hechos!" else if (racha > 1) "Racha de $racha" else "Retos de hoy")

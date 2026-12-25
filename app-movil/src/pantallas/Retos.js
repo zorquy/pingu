@@ -34,9 +34,9 @@ import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { diaLibre, otraLibre } from '../../../js/retos-libre.js'
 import { euros } from '../../../js/cardmarket.js'
 import { RETOS, xpDe } from '../../../js/retos-xp.js'
+import { diaDeHoy, pedirTablero, vigencia } from '../datos/reto-del-dia'
 import { POKEMON_POR_DEX } from '../../../js/torneos/sprites-pokemon.js'
 
-export const diaDeHoy = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(new Date())
 const FUNCION = { carta: 'carta-del-dia', caro: 'mas-caro', silueta: 'quien-es', ordena: 'ordena-precio', expansion: 'que-expansion', parejas: 'parejas' }
 const claveFicha = (j) => `pokedoc-ficha-${j}`
 const fichaDe = (j, dia) => { try { const g = JSON.parse(localStorage.getItem(claveFicha(j)) || 'null'); return g?.dia === dia ? g : null } catch { return null } }
@@ -52,7 +52,7 @@ export function usarRetosDeHoy() {
   } })
   return { hechos: q.data?.hechos || {}, racha: Number(q.data?.racha) || 0, releer: q.refetch }
 }
-const tableroDe = (juego, dia, libre) => ({ queryKey: ['reto', juego, libre || dia], staleTime: Infinity, queryFn: async () => { const x = await fetch(`/.netlify/functions/${FUNCION[juego]}${libre ? `?libre=${libre}` : ''}`); if (!x.ok) throw new Error(x.status); return x.json() } })
+const tableroDe = (juego, dia, libre) => ({ queryKey: ['reto', juego, libre || dia], staleTime: vigencia(libre, dia), queryFn: () => pedirTablero(FUNCION[juego], { libre, hoy: dia }) })
 const fotosDe = (p) => [p.foto, ...(p.cartas || []).map((c) => c.foto), ...(p.rondas || []).flatMap((r) => [r.foto, ...(r.opciones || []).map((o) => o.logo_tcggo || o.logo_scrydex)])].filter((u) => typeof u === 'string' && u).map(deLaWeb)
 // Lo que se va a jugar baja antes de tocarlo, con sus fotos: por eso la lista de retos y el final
 // de uno lo llaman. De uno en uno, para no quitarle sitio a lo que se está viendo.
@@ -74,20 +74,24 @@ export default function Reto({ route, navigation }) {
   const { juego, libre, reta } = route.params
   const r = RETOS.find((x) => x.juego === juego)
   const s = useSafeAreaInsets()
-  const dia = useMemo(diaDeHoy, [])
+  const hoy = useMemo(() => diaDeHoy(), [])
   const [p, setP] = useState(null)
   const [fallo, setFallo] = useState(null)
   const [fin, setFin] = useState(false)
   const en = useRef(false)
-  const tablero = tableroDe(juego, dia, libre)
+  const tablero = tableroDe(juego, hoy, libre)
   const pub = useQuery(tablero)
+  // El árbitro juega SIEMPRE el día del tablero que se ve.
+  const dia = (!libre && pub.data?.dia) || hoy
   // El tablero lo crea su función la primera vez que se pide: el árbitro no lo conoce hasta
   // entonces. En «otra» se espera siempre; en el del día, solo si el árbitro dice que no está.
   const abrir = async () => {
     setFallo(null)
     try {
       if (libre) await cliente.fetchQuery(tablero)
-      const d = await jugar(juego, dia, null, libre).catch(async () => { await cliente.fetchQuery(tablero); return jugar(juego, dia, null, libre) })
+      const pronto = libre ? null : jugar(juego, hoy, null, libre).catch(() => null)
+      const suyo = (!libre && (await cliente.fetchQuery(tablero)).dia) || hoy, ya = await pronto
+      const d = ya && suyo === hoy ? ya : await jugar(juego, suyo, null, libre)
       setP(d); if (d.estado.terminada) setFin(true)
     } catch (e) { setFallo(e) }
   }

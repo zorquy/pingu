@@ -938,3 +938,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   que compara con los enlaces que escribe la base.
 - **Una copia de alguien lleva siempre sus señas** (1691; en la foto, una Good y una Excellent son iguales): `senasHtml` en la web y
   `<Senas x={copia} />` en la app. No juntes las copias de una persona solo por carta e idioma: cuentan el estado, el gradeo y la versión.
+- **El día de un reto es UTC, y lo dice su tablero** (1692, `datos/reto-del-dia.js`): nunca la fecha de España ni la del móvil. Con otra
+  zona, durante una o dos horas cada noche se mezclan dos días.
+- **Lo que vale tu colección son las cartas MÁS el sellado** (1692): `usarValor().total`. Una cifra que también esté en la web se compara
+  con la de la web con la misma cuenta antes de darla por buena.

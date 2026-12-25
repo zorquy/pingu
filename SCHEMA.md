@@ -55247,6 +55247,12 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1692 — Lo que vale tu colección y el Pokémon del día, en la app
+
+- El día de un reto es UTC en todas partes: `hoyUTC` en las funciones, `current_date` en la base y `diaDeHoy` en la app (`app-movil/src/datos/reto-del-dia.js`). El tablero trae su `dia`, y es el que se manda a `retos_jugar`: así la silueta (del árbitro) y las opciones (del tablero) no pueden ser de días distintos. `pedirTablero` vuelve a pedirlo si la copia de la CDN es aún la de ayer, y `vigencia` solo lo guarda para siempre si es el de hoy.
+- `usarValor` da `cartas`, `sellado` y `total` (la suma, `valorParaElPanel` de la web). `puntos`, la historia, es solo de cartas: no hay historia del sellado; al leer un punto de la gráfica se dice.
+- `cambioDesde(puntos, dias, entero)` parte de la última foto de hace esos días, como `cambioDelMes`; con `entero`, si la historia no llega, no hay cambio.
+
 ## Tanda 1691 — El estado de cada carta, en los cambios
 
 Una copia de alguien nunca se enseña solo con su foto: dos copias de la misma carta son iguales en ella. En la web, `senasHtml` (1599) debajo de la miniatura; donde van varias muy juntas, `conSenas` (la miniatura y sus señas sin bandera). En la app, `<Senas x={copia} />` (`piezas/Senas.js`), y sobre una carta muy pequeña, solo `<Chapa>`. Una carta que se PIDE (`pedida` sin `linea`) no tiene copia todavía: va sin estado.
