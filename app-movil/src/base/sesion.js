@@ -7,6 +7,7 @@ import * as WebBrowser from 'expo-web-browser'
 import { supabase } from './supabase'
 import { cliente } from './datos'
 import { avisar } from './avisar'
+import { WEB } from './arranque'
 import { reponer } from './pendientes'
 import { guardarPreferencia, leerPreferencia } from './preferencias'
 import { olvidarCuenta, recordarCuenta, tipoDe } from './cuentas'
@@ -50,10 +51,16 @@ export function Sesion({ children }) {
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
 }
 const VUELTA = 'es.pokedoc.app://auth'
+// El iPhone pregunta «PokeDoc quiere usar … para iniciar sesión» con el dominio que se abre: por pokedoc.es y no por la dirección
+// de Supabase (1702; la redirección está en netlify.toml). Si la web no contesta enseguida, directo: entrar no depende de ella.
+export async function porNuestraPuerta(url) {
+  const viva = await Promise.race([fetch(`${WEB}/app-version.json`).then((r) => r.ok, () => false), new Promise((r) => setTimeout(() => r(false), 2000))])
+  return viva ? `${WEB}/entrar-google${new URL(url).search}` : url
+}
 export async function entrarConGoogle() {
   const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: VUELTA, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } } })
   if (error) throw error
-  const r = await WebBrowser.openAuthSessionAsync(data.url, VUELTA)
+  const r = await WebBrowser.openAuthSessionAsync(await porNuestraPuerta(data.url), VUELTA)
   if (r.type !== 'success') return false
   const u = new URL(r.url)
   const fallo = u.searchParams.get('error_description')

@@ -959,3 +959,5 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Una cuenta creada en la app no tiene nombre hasta que se le pregunta** (1699, `piezas/Estrenar.js`): Apple y Google la crean solas y la
   web lo pide en onboarding. Lo que se añada allí al darse de alta, aquí también. Y `perfil.username` puede ser `null`: ninguna pantalla
   puede depender de él (borrar la cuenta dependía, y no dejaba).
+- **La app entra con Google por `pokedoc.es/entrar-google`** (1702): es una redirección de `netlify.toml` que no se puede quitar mientras haya
+  apps instaladas que la usen. El iPhone enseña ese dominio al pedir permiso.

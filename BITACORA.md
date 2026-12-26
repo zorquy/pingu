@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-26 (939) — PINGU-Claude (1702 — App: al entrar con Google, el iPhone dice «pokedoc.es» y no la dirección de Supabase)
+
+La marca ya está verificada: la pantalla de Google dice «Ir a PokeDoc». Quedaba el aviso del iPhone, que enseña el dominio de la primera
+dirección. La app abre `pokedoc.es/entrar-google`, que redirige a Supabase (`netlify.toml`). En Android no hay ese aviso, pero va igual.
+En la web no cambia nada. Sale en la 1.0.1.
+
+**Pendiente**: la redirección tiene que estar en producción ANTES de compilar la 1.0.1. Probarlo en un iPhone.
+
 ## 2026-12-26 (938) — PINGU-Claude (1701 — Lo que pide Google para enseñar «PokeDoc» al entrar)
 
 Al entrar con Google sale la dirección de Supabase porque la marca no está verificada. Google la rechazó: la web no está a nombre de
