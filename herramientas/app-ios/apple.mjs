@@ -35,9 +35,12 @@ if (app) {
     const d = await api(`builds/${b.id}/buildBetaDetail`).catch(() => null)
     console.log(`BIEN  versión ${b.attributes.version}: ${b.attributes.processingState} · interna ${d?.attributes.internalBuildState} · externa ${d?.attributes.externalBuildState}`)
   }
+  // Lo que pide TestFlight para probadores de fuera: solo si está, no lo que dice.
+  const [loc, rev] = await Promise.all([api(`apps/${app.id}/betaAppLocalizations`), api(`apps/${app.id}/betaAppReviewDetail`)].map((p) => p.catch(() => null)))
+  console.log(`BIEN  prueba externa: ${(loc || []).map((l) => `${l.attributes.locale} descripción ${Boolean(l.attributes.description)} correo ${Boolean(l.attributes.feedbackEmail)}`).join(', ') || 'sin textos'} · contacto ${Boolean(rev?.attributes.contactEmail)} · cuenta ${Boolean(rev?.attributes.demoAccountName)}`)
   for (const g of await api(`betaGroups?filter[app]=${app.id}`)) {
     const [gente, vs] = await Promise.all([api(`betaGroups/${g.id}/betaTesters?limit=200`), api(`betaGroups/${g.id}/builds?limit=5`)].map((p) => p.catch(() => [])))
-    console.log(`BIEN  grupo «${g.attributes.name}» ${g.attributes.isInternalGroup ? 'interno' : 'externo'}: ${gente.length} personas (${gente.map((t) => t.attributes.state).join(', ')}) · todas las versiones: ${g.attributes.hasAccessToAllBuilds} · ${vs.map((v) => v.attributes.version).join(', ')}`)
+    console.log(`BIEN  grupo «${g.attributes.name}» ${g.attributes.isInternalGroup ? 'interno' : 'externo'}: ${gente.length} personas (${gente.map((t) => t.attributes.state).join(', ')}) · todas las versiones: ${g.attributes.hasAccessToAllBuilds} · ${vs.map((v) => v.attributes.version).join(', ')} · enlace ${g.attributes.publicLinkEnabled ? 'abierto' : 'no'}`)
   }
   // Quién puede entrar en la cuenta: sin nombres ni correos, que estos registros los ve cualquiera.
   const [gente, espera, fichas] = await Promise.all([api('users?limit=50'), api('userInvitations?limit=50'), api(`apps/${app.id}/appStoreVersions`)].map((p) => p.catch((e) => { console.log('FALTA', e.message); return [] })))
