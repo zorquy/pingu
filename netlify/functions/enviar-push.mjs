@@ -75,6 +75,9 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
   }
 }
 
+// Lo que falle con Apple sale en el semáforo de /admin, como lo del navegador: guardado dentro de `iphone` no lo leía nadie.
+const falloDeApple = (ahora, ...R) => { const r = R.find((x) => x?.ultimoError || x?.saltado); return r ? { fecha: ahora.toISOString(), motivo: `iPhone: ${r.ultimoError || r.saltado}` } : null }
+
 async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, mensajes }) {
   const privada = env.PUSH_VAPID_PRIVATE
   if (!privada) return saltar('falta PUSH_VAPID_PRIVATE en Netlify: no se envía nada')
@@ -100,7 +103,8 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
     clave
   )
   if (!avisos || avisos.length === 0) {
-    await apuntar({ hecho: true, enviados: 0, revisados: 0, ...(mensajes && { iphoneMensajes: mensajes }) })
+    const deApple = falloDeApple(ahora, mensajes)
+    await apuntar({ hecho: true, enviados: 0, revisados: 0, ...(mensajes && { iphoneMensajes: mensajes }), ...(deApple && { ultimoError: deApple }) })
     return { ok: true, enviados: 0, revisados: 0 }
   }
 
@@ -164,6 +168,7 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
   })
 
   const suscripciones = (subs || []).length
+  ultimoError ||= falloDeApple(ahora, iphone, mensajes)
   await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones, iphone, ...(mensajes && { iphoneMensajes: mensajes }), ...(ultimoError ? { ultimoError } : {}) })
   return { ok: true, enviados, caducadas, fallidos, revisados: avisos.length }
 }

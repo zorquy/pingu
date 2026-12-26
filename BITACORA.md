@@ -15,6 +15,7 @@ falta Firebase); en la web, en PC y móvil, no cambia nada.
   nuevas: `APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`. Sin ellas o sin la migración, todo sigue como antes.
 - **App**: se apunta al dar permiso y al abrirse, y se quita al salir de la cuenta. `VERSION` 1.0.1.
 - `privacidad.html`: lo cuenta.
+- 1703b: un fallo de Apple sale en el semáforo de /admin (Avisos push).
 
 Prueba: `test-tanda-1703.mjs` (un Apple de mentira por HTTP/2 que comprueba la firma).
 
