@@ -63,6 +63,10 @@ const pasada = () => procesar({ env, rest, enviar: async (_s, x) => { nav.push(J
 const rr = await Promise.all([pasada(), pasada(), pasada()])
 check('cada aviso y cada mensaje, una sola vez', mandados.sort().join() === 'Ane,n1,n2' && nav.sort().join() === 'n1,n2' && rr.every((x) => x.ok), { mandados, nav, rr })
 
+console.log('── La clave ──')
+const { default: timbre } = await import(`${RAIZ}/netlify/functions/timbre.mjs`), llama = async (dada, buena) => { if (buena == null) delete process.env.TIMBRE_SECRETO; else process.env.TIMBRE_SECRETO = buena; return (await timbre(new Request('https://x.es/t?que=nada', { method: 'POST', headers: dada ? { 'x-timbre': dada } : {} }))).status }
+check('sin la variable lo dice; con otra clave, no; con un salto de línea colado, sí', await llama('abc', null) === 503 && await llama('abc', 'otra') === 401 && await llama(null, 'abc') === 401 && await llama('abc', ' abc\n') === 404)
+
 console.log('── Sale hoy ──')
 const L = await import(`${RAIZ}/netlify/functions/lanzamiento-push.mjs`), aApple = []
 const r = await L.procesar({ env, enviar: async () => {}, ahora: new Date('2027-02-05T07:15:00Z'), abrirApple: () => ({ mandar: async (_t, a) => { aApple.push(a); return { estado: 200 } }, cerrar() {} }),

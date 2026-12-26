@@ -1,9 +1,9 @@
 From 94d789cbad9367c17e98fea2796ada4a680043ab Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 16:50:19 +0000
-Subject: [PATCH] =?UTF-8?q?1704:=20los=20avisos=20salen=20al=20guardarse,?=
- =?UTF-8?q?=20nadie=20los=20recibe=20dos=20veces=20y=20=C2=AB=C2=A1sale=20?=
- =?UTF-8?q?hoy!=C2=BB=20llega=20al=20iPhone?=
+Subject: [PATCH 1/2] =?UTF-8?q?1704:=20los=20avisos=20salen=20al=20guardar?=
+ =?UTF-8?q?se,=20nadie=20los=20recibe=20dos=20veces=20y=20=C2=AB=C2=A1sale?=
+ =?UTF-8?q?=20hoy!=C2=BB=20llega=20al=20iPhone?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -540,6 +540,38 @@ index 00000000..54823831
 +
 +-- 4. Una llamada de prueba, para que el paso 3 tenga algo que enseñar.
 +select public.timbre_ya('push');
+-- 
+2.43.0
+
+
+From 30692758a059b36244dbd9ece985f68023250c0d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 17:02:26 +0000
+Subject: [PATCH 2/2] 1704b: el timbre aguanta un espacio colado en la clave y
+ dice si falta
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ netlify/functions/timbre.mjs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/netlify/functions/timbre.mjs b/netlify/functions/timbre.mjs
+index daeba876..dab8d258 100644
+--- a/netlify/functions/timbre.mjs
++++ b/netlify/functions/timbre.mjs
+@@ -26,7 +26,10 @@ export function claveBuena(dada, buena) {
+ 
+ export default async function timbre(req) {
+   if (req.method !== 'POST') return new Response('Solo POST', { status: 405 })
+-  if (!claveBuena(req.headers.get('x-timbre'), process.env.TIMBRE_SECRETO)) return new Response('No', { status: 401 })
++  // Sin espacios ni saltos de línea, que se cuelan al pegarla (1704). Y si falta, se dice: con un 401 parecía que no casaba.
++  const buena = String(process.env.TIMBRE_SECRETO || '').trim()
++  if (!buena) return new Response('Falta TIMBRE_SECRETO en Netlify', { status: 503 })
++  if (!claveBuena(req.headers.get('x-timbre')?.trim(), buena)) return new Response('No', { status: 401 })
+   const que = new URL(req.url).searchParams.get('que')
+   const trabajo = TRABAJOS[que]
+   if (!trabajo) return new Response('¿Qué?', { status: 404 })
 -- 
 2.43.0
 
