@@ -1,0 +1,183 @@
+From 1f8af75143935b8a6aae4d0a6c60bc54e1ad5248 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 13:18:40 +0000
+Subject: [PATCH] =?UTF-8?q?1700:=20App:=20tras=20quitar=20la=20cuenta=20va?=
+ =?UTF-8?q?c=C3=ADa,=20se=20ofrece=20unir=20Apple=20ah=C3=AD=20mismo?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                      | 10 ++++++++++
+ SCHEMA.md                        |  3 +++
+ app-movil/app.json               |  2 +-
+ app-movil/src/App.js             |  3 ++-
+ app-movil/src/base/version.js    |  2 +-
+ app-movil/src/piezas/Estrenar.js | 22 ++++++++++++++++++++--
+ app-movil/src/piezas/TuCuenta.js | 15 +++++++++++----
+ 7 files changed, 48 insertions(+), 9 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 34adbe2a..c055239b 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-26 (937) — PINGU-Claude (1700 — App: tras quitar la cuenta vacía, se ofrece unir Apple ahí mismo)
++
++PINGU probó la 110: quitó la vacía, entró con Google y, al volver con Apple, otra cuenta vacía. Unir Apple estaba solo en Ajustes y
++nadie lo iba a encontrar. Solo app (se ve en el iPhone; en Android no hay Apple). En la web, nada.
++
++- Al entrar en tu cuenta después de «Ya tenía cuenta», sale «Ya estás en tu cuenta · Unir Apple» (`UnirAlEntrar`). También sigue en Ajustes.
++- La hoja se cierra antes de abrir la ventana de Apple, que si no la tapa.
++
++Ficheros: `app-movil/src/{App,base/version,piezas/Estrenar,piezas/TuCuenta}.js`, `app-movil/app.json`. Prueba: `test-tanda-1699.mjs`.
++
+ ## 2026-12-26 (936) — PINGU-Claude (1699 — App: una cuenta nueva tiene nombre, y Apple no deja a nadie en una vacía)
+ 
+ PINGU probó la 1.0 (104) en su iPhone desde TestFlight: va fina. Al entrar con Apple se le creó otra cuenta. Solo app; en la
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 27e5927c..dcceeebc 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108563,3 +108563,6 @@ Unir Apple es `auth.linkIdentity({ provider, token, nonce })` y necesita «Allow
+ En `checkAchievements`, si el `update` de los logros falla se para: `addXP` vuelve a llamarla y se repetía sin fin, sumando XP cada vez.
+ 
+ Prueba: `test-tanda-1699.mjs`.
++
++**1700**: `quitarVacia` solo libera ese Apple; unirlo es otro paso. Si la vacía era de Apple se guarda `unir-apple` en el móvil y, al llegar
++del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una vez.
+diff --git a/app-movil/app.json b/app-movil/app.json
+index 084ee5ba..296e2dea 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -17,7 +17,7 @@
+       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
+       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
+       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 118, "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
++    "android": { "package": "es.pokedoc.app", "versionCode": 119, "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
+       "intentFilters": [{ "action": "VIEW", "autoVerify": true, "category": ["DEFAULT", "BROWSABLE"], "data": [
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/carta/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/guia/" },
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 1e74c513..5fecb9bf 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -66,7 +66,7 @@ import FotoCompartida from './pantallas/FotoCompartida'
+ import { BuscadorDelIphone } from './datos/buscador-iphone'
+ import { LoCompartido } from './piezas/LoCompartido'
+ import { PideCodigo, QueAvisos, Seguridad } from './pantallas/Seguridad'
+-import { Estrenar } from './piezas/Estrenar'
++import { Estrenar, UnirAlEntrar } from './piezas/Estrenar'
+ import Tablero from './pantallas/Tablero'
+ import EnPersona from './pantallas/EnPersona'
+ import Historia from './pantallas/Historia'
+@@ -222,6 +222,7 @@ function Todo() {
+       <LoCompartido nav={nav} ir={irAvisado} />
+       <PideCodigo />
+       <Estrenar nav={nav} />
++      <UnirAlEntrar />
+       {!tienda && <Bienvenida />}
+       <VersionNueva />
+       <Escena />
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index f6ebda65..a0b2693e 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,5 +1,5 @@
+ // El número de esta app (y `ultima` de app-version.json, en la web, al publicarla). Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 16
++export const PAQUETE = 17
+ export const VERSION = '1.0'
+diff --git a/app-movil/src/piezas/Estrenar.js b/app-movil/src/piezas/Estrenar.js
+index 9d8a1fa6..df84f861 100644
+--- a/app-movil/src/piezas/Estrenar.js
++++ b/app-movil/src/piezas/Estrenar.js
+@@ -7,12 +7,14 @@ import { LETRA, M, usarTema } from '../base/tema'
+ import { quitarVacia, usarSesion } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { avisar } from '../base/avisar'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
+ import { slugify, uniqueUsername } from '../puentes/app'
+ import { Boton } from './base'
+ import { Hoja } from './Hoja'
+ import { Icono } from './Icono'
+ import { Texto } from './Texto'
+ import { Toque, vibrar } from './Toque'
++import { usarUnirApple } from './TuCuenta'
+ 
+ export const faltaNombre = ({ sesion, perfil, fresco }) => Boolean(sesion && fresco && perfil && perfil.id === sesion.user.id && perfil.tipo !== 'tienda' && !perfil.username)
+ // El nombre que trae Apple o Google. Un correo oculto de Apple son letras sueltas: no vale de nombre.
+@@ -23,12 +25,12 @@ export function nombreSugerido(sesion) {
+ export function Estrenar({ nav }) {
+   const s = usarSesion(), { sesion, perfil, releer } = s, t = usarTema(), yo = sesion?.user?.id
+   const [paso, setPaso] = useState('pregunta'), [nombre, setNombre] = useState(''), [edad, setEdad] = useState(false), [va, setVa] = useState(false), [luego, setLuego] = useState(null)
+-  const falta = faltaNombre(s)
++  const falta = faltaNombre(s), deApple = sesion?.user?.app_metadata?.provider === 'apple'
+   // Nunca encima de la animación de arranque.
+   const [arrancada, setArrancada] = useState(false); useEffect(() => { const r = setTimeout(() => setArrancada(true), 2600); return () => clearTimeout(r) }, [])
+   useEffect(() => { if (!falta) return; setPaso(sesion.user.app_metadata?.provider === 'email' ? 'nombre' : 'pregunta'); setNombre(perfil.display_name || nombreSugerido(sesion)); setEdad(false) }, [falta, yo])
+   const con = (f) => async () => { setVa(true); try { await f(); vibrar('bien') } catch (e) { vibrar('mal'); avisar(e.message, 'error') } setVa(false) }
+-  const quitar = con(async () => { try { await quitarVacia(yo) } catch (e) { if (e.conCartas) setPaso('nombre'); throw e } nav.navigate('Entrar', { siempre: true }) })
++  const quitar = con(async () => { try { await quitarVacia(yo) } catch (e) { if (e.conCartas) setPaso('nombre'); throw e } if (deApple) guardarPreferencia('unir-apple', '1'); nav.navigate('Entrar', { siempre: true }) })
+   const guardar = con(async () => {
+     const n = nombre.trim(), poner = async () => supabase.from('user_profiles').upsert({ id: yo, username: await uniqueUsername(n, yo), display_name: n, onboarding_completed: true })
+     let { error } = await poner()
+@@ -50,3 +52,19 @@ export function Estrenar({ nav }) {
+     </View>}
+   </Hoja>
+ }
++// Venías de quitar la vacía y ya has entrado en la tuya: se ofrece unir Apple ahí mismo. Dejarlo en Ajustes no servía: quien
++// volvía a entrar con Apple se encontraba OTRA cuenta vacía (le pasó a PINGU, 1700).
++export const tocaUnir = ({ sesion, perfil, fresco }, pendiente) => Boolean(pendiente && sesion && fresco && perfil?.id === sesion.user.id && perfil.username)
++export function UnirAlEntrar() {
++  const s = usarSesion(), [unir, va] = usarUnirApple(), [abierta, setAbierta] = useState(false), yo = s.sesion?.user?.id
++  useEffect(() => { if (!tocaUnir(s, leerPreferencia('unir-apple') === '1')) return; const r = setTimeout(() => setAbierta(true), 900); return () => clearTimeout(r) }, [yo, s.fresco, s.perfil?.username])
++  const fin = () => { guardarPreferencia('unir-apple', '0'); setAbierta(false) }
++  // La hoja se quita antes: en el iPhone va por encima de todo y taparía la ventana de Apple. Si no sale bien, vuelve.
++  const probar = async () => { setAbierta(false); await new Promise((r) => setTimeout(r, 450)); if (await unir()) fin(); else setAbierta(true) }
++  return <Hoja abierta={abierta} alCerrar={fin} pie={<View style={{ gap: 10 }}><Boton texto={va ? 'Un momento…' : 'Unir Apple'} desactivado={va} onPress={probar} /><Boton suave texto="Ahora no" desactivado={va} onPress={fin} /></View>}>
++    <View style={{ paddingHorizontal: M + 6, paddingVertical: 14, alignItems: 'center', gap: 12 }}>
++      <View style={{ width: 84, height: 84, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: '#34b67f2b' }}><Icono nombre="check" tamano={42} color="#34b67f" /></View>
++      <Texto tipo="grande" centro>Ya estás en tu cuenta</Texto><Texto color="medio" centro>Une Apple y la próxima vez entrarás aquí con un toque.</Texto>
++    </View>
++  </Hoja>
++}
+diff --git a/app-movil/src/piezas/TuCuenta.js b/app-movil/src/piezas/TuCuenta.js
+index aa1e0d01..d8128f09 100644
+--- a/app-movil/src/piezas/TuCuenta.js
++++ b/app-movil/src/piezas/TuCuenta.js
+@@ -21,12 +21,19 @@ import { vibrar } from './Toque'
+ // El de Apple, sin tocar: sus normas no dejan cambiarle ni el texto ni el logo.
+ export const BotonApple = ({ oscuro, onPress }) => <Apple.AppleAuthenticationButton buttonType={Apple.AppleAuthenticationButtonType.CONTINUE} buttonStyle={oscuro ? Apple.AppleAuthenticationButtonStyle.WHITE : Apple.AppleAuthenticationButtonStyle.BLACK} cornerRadius={25} style={{ height: 50 }} onPress={onPress} />
+ 
+-// Entrar con Apple a la cuenta de siempre.
++// Entrar con Apple a la cuenta de siempre: desde Ajustes, o justo después de quitar la vacía (piezas/Estrenar.js).
++export function usarUnirApple() {
++  const yo = usarYo(), qc = useQueryClient(), [va, setVa] = useState(false)
++  const unir = async () => {
++    setVa(true)
++    try { const si = await unirApple(); if (si) { qc.setQueryData(['con-apple', yo], true); vibrar('bien'); avisar('Hecho. Ya puedes entrar con Apple') } return si } catch (e) { vibrar('mal'); avisar(e.message, 'error'); return false } finally { setVa(false) }
++  }
++  return [unir, va]
++}
+ export function UnirApple() {
+-  const yo = usarYo(), qc = useQueryClient(), [va, setVa] = useState(false), k = ['con-apple', yo]
+-  const q = useQuery({ queryKey: k, enabled: APPLE && Boolean(yo), queryFn: tieneApple })
++  const yo = usarYo(), [unir, va] = usarUnirApple()
++  const q = useQuery({ queryKey: ['con-apple', yo], enabled: APPLE && Boolean(yo), queryFn: tieneApple })
+   if (!APPLE || !yo || q.data === undefined) return null
+-  const unir = async () => { setVa(true); try { if (await unirApple()) { qc.setQueryData(k, true); vibrar('bien'); avisar('Hecho. Ya puedes entrar con Apple') } } catch (e) { vibrar('mal'); avisar(e.message, 'error') } setVa(false) }
+   return <Fila titulo="Entrar con Apple" debajo={q.data ? 'Unido a esta cuenta' : va ? 'Un momento…' : 'Únelo a esta cuenta'} onPress={q.data || va ? undefined : unir} izquierda={<Icono nombre="lock" color="medio" />} derecha={<Icono nombre={q.data ? 'check' : 'plus'} tamano={18} color={q.data ? '#34b67f' : 'tenue'} />} />
+ }
+ 
+-- 
+2.43.0
+

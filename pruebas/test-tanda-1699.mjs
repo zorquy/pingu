@@ -18,6 +18,9 @@ check('el nombre de usuario se hace igual que en la web', (() => { const f = new
 check('pide los 14 años y lo apunta como la web', /Tengo 14 años o más/.test(E) && /edad_14_aceptada/.test(E) && /&& edad/.test(E))
 check('la pantalla está puesta en la app', /<Estrenar nav=\{nav\} \/>/.test(lee('App.js')))
 check('solo se quita una cuenta sin cartas ni deseos', /quitarVacia[\s\S]+user_collection[\s\S]+user_wants[\s\S]+cuenta_borrar_ya/.test(S) && /Boolean\(route\.params\?\.siempre\)/.test(C))
+const { tocaUnir } = new Function(`${saca(E, /export const tocaUnir[^\n]+/)}\nreturn { tocaUnir }`)(), mia = { ...p, username: 'ash' }
+check('1700: tras quitar la vacía, al entrar en la tuya se ofrece unir Apple', tocaUnir({ sesion: u, perfil: mia, fresco: true }, true) && /<UnirAlEntrar \/>/.test(lee('App.js')) && /if \(deApple\) guardarPreferencia\('unir-apple', '1'\)/.test(E))
+check('1700: y solo entonces', !tocaUnir({ sesion: u, perfil: mia, fresco: true }, false) && !tocaUnir({ sesion: u, perfil: p, fresco: true }, true) && !tocaUnir({ sesion: null, perfil: null, fresco: true }, true))
 check('unir Apple a la de siempre, en Ajustes', /linkIdentity\(ficha\)/.test(S) && /identity_already_exists/.test(S) && /<UnirApple \/>/.test(C))
 check('sin nombre de usuario también se puede borrar la cuenta', /perfil\?\.username \|\| 'borrar'/.test(T))
 check('una cuenta cerrada no entra en la app', /is_banned\) \{ await salir/.test(S))
