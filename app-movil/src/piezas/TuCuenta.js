@@ -21,12 +21,19 @@ import { vibrar } from './Toque'
 // El de Apple, sin tocar: sus normas no dejan cambiarle ni el texto ni el logo.
 export const BotonApple = ({ oscuro, onPress }) => <Apple.AppleAuthenticationButton buttonType={Apple.AppleAuthenticationButtonType.CONTINUE} buttonStyle={oscuro ? Apple.AppleAuthenticationButtonStyle.WHITE : Apple.AppleAuthenticationButtonStyle.BLACK} cornerRadius={25} style={{ height: 50 }} onPress={onPress} />
 
-// Entrar con Apple a la cuenta de siempre.
+// Entrar con Apple a la cuenta de siempre: desde Ajustes, o justo después de quitar la vacía (piezas/Estrenar.js).
+export function usarUnirApple() {
+  const yo = usarYo(), qc = useQueryClient(), [va, setVa] = useState(false)
+  const unir = async () => {
+    setVa(true)
+    try { const si = await unirApple(); if (si) { qc.setQueryData(['con-apple', yo], true); vibrar('bien'); avisar('Hecho. Ya puedes entrar con Apple') } return si } catch (e) { vibrar('mal'); avisar(e.message, 'error'); return false } finally { setVa(false) }
+  }
+  return [unir, va]
+}
 export function UnirApple() {
-  const yo = usarYo(), qc = useQueryClient(), [va, setVa] = useState(false), k = ['con-apple', yo]
-  const q = useQuery({ queryKey: k, enabled: APPLE && Boolean(yo), queryFn: tieneApple })
+  const yo = usarYo(), [unir, va] = usarUnirApple()
+  const q = useQuery({ queryKey: ['con-apple', yo], enabled: APPLE && Boolean(yo), queryFn: tieneApple })
   if (!APPLE || !yo || q.data === undefined) return null
-  const unir = async () => { setVa(true); try { if (await unirApple()) { qc.setQueryData(k, true); vibrar('bien'); avisar('Hecho. Ya puedes entrar con Apple') } } catch (e) { vibrar('mal'); avisar(e.message, 'error') } setVa(false) }
   return <Fila titulo="Entrar con Apple" debajo={q.data ? 'Unido a esta cuenta' : va ? 'Un momento…' : 'Únelo a esta cuenta'} onPress={q.data || va ? undefined : unir} izquierda={<Icono nombre="lock" color="medio" />} derecha={<Icono nombre={q.data ? 'check' : 'plus'} tamano={18} color={q.data ? '#34b67f' : 'tenue'} />} />
 }
 

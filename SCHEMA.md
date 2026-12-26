@@ -108563,3 +108563,6 @@ Unir Apple es `auth.linkIdentity({ provider, token, nonce })` y necesita «Allow
 En `checkAchievements`, si el `update` de los logros falla se para: `addXP` vuelve a llamarla y se repetía sin fin, sumando XP cada vez.
 
 Prueba: `test-tanda-1699.mjs`.
+
+**1700**: `quitarVacia` solo libera ese Apple; unirlo es otro paso. Si la vacía era de Apple se guarda `unir-apple` en el móvil y, al llegar
+del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una vez.

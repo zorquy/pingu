@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-26 (937) — PINGU-Claude (1700 — App: tras quitar la cuenta vacía, se ofrece unir Apple ahí mismo)
+
+PINGU probó la 110: quitó la vacía, entró con Google y, al volver con Apple, otra cuenta vacía. Unir Apple estaba solo en Ajustes y
+nadie lo iba a encontrar. Solo app (se ve en el iPhone; en Android no hay Apple). En la web, nada.
+
+- Al entrar en tu cuenta después de «Ya tenía cuenta», sale «Ya estás en tu cuenta · Unir Apple» (`UnirAlEntrar`). También sigue en Ajustes.
+- La hoja se cierra antes de abrir la ventana de Apple, que si no la tapa.
+
+Ficheros: `app-movil/src/{App,base/version,piezas/Estrenar,piezas/TuCuenta}.js`, `app-movil/app.json`. Prueba: `test-tanda-1699.mjs`.
+
 ## 2026-12-26 (936) — PINGU-Claude (1699 — App: una cuenta nueva tiene nombre, y Apple no deja a nadie en una vacía)
 
 PINGU probó la 1.0 (104) en su iPhone desde TestFlight: va fina. Al entrar con Apple se le creó otra cuenta. Solo app; en la
