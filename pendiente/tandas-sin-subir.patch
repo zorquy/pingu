@@ -1,7 +1,7 @@
 From 1f8af75143935b8a6aae4d0a6c60bc54e1ad5248 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 13:18:40 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?1700:=20App:=20tras=20quitar=20la=20cuenta?=
+Subject: [PATCH 1/3] =?UTF-8?q?1700:=20App:=20tras=20quitar=20la=20cuenta?=
  =?UTF-8?q?=20vac=C3=ADa,=20se=20ofrece=20unir=20Apple=20ah=C3=AD=20mismo?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -185,7 +185,7 @@ index aa1e0d01..d8128f09 100644
 From 54eedd2ca42d6d5c69564eb142635378157bae44 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 13:58:35 +0000
-Subject: [PATCH 2/2] =?UTF-8?q?1700b:=20Bit=C3=A1cora:=20la=201.0=20(110),?=
+Subject: [PATCH 2/3] =?UTF-8?q?1700b:=20Bit=C3=A1cora:=20la=201.0=20(110),?=
  =?UTF-8?q?=20enviada=20a=20la=20App=20Store?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -212,6 +212,88 @@ index c055239b..ad8bfd2a 100644
  ## 2026-12-26 (936) — PINGU-Claude (1699 — App: una cuenta nueva tiene nombre, y Apple no deja a nadie en una vacía)
  
  PINGU probó la 1.0 (104) en su iPhone desde TestFlight: va fina. Al entrar con Apple se le creó otra cuenta. Solo app; en la
+-- 
+2.43.0
+
+
+From b00b3700f1e644c8d0d58dea9e09be89afb8c527 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 15:03:43 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?1701:=20Lo=20que=20pide=20Google=20para=20e?=
+ =?UTF-8?q?nse=C3=B1ar=20=C2=ABPokeDoc=C2=BB=20al=20entrar?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md     | 10 ++++++++++
+ SCHEMA.md       |  5 +++++
+ index.html      |  2 +-
+ privacidad.html |  2 ++
+ 4 files changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index ad8bfd2a..dda825ff 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-26 (938) — PINGU-Claude (1701 — Lo que pide Google para enseñar «PokeDoc» al entrar)
++
++Al entrar con Google sale la dirección de Supabase porque la marca no está verificada. Google la rechazó: la web no está a nombre de
++PINGU en Search Console, y dice que la portada no explica qué es la app ni coincide el nombre. Web en PC y móvil; en las apps, nada.
++
++- `index.html`: la frase de la portada sin cuenta empieza por «PokeDoc es la web gratis en español para…».
++- `privacidad.html`: qué nos da Google, para qué y cómo quitarlo.
++
++**Pendiente**: PINGU verifica pokedoc.es en Search Console, espera 24 h y repite «Verificar marca».
++
+ ## 2026-12-26 (937) — PINGU-Claude (1700 — App: tras quitar la cuenta vacía, se ofrece unir Apple ahí mismo)
+ 
+ PINGU probó la 110: quitó la vacía, entró con Google y, al volver con Apple, otra cuenta vacía. Unir Apple estaba solo en Ajustes y
+diff --git a/SCHEMA.md b/SCHEMA.md
+index dcceeebc..2ac46ae8 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108566,3 +108566,8 @@ Prueba: `test-tanda-1699.mjs`.
+ 
+ **1700**: `quitarVacia` solo libera ese Apple; unirlo es otro paso. Si la vacía era de Apple se guarda `unir-apple` en el móvil y, al llegar
+ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una vez.
++
++## Tanda 1701 — la verificación de marca de Google
++
++En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
++cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+diff --git a/index.html b/index.html
+index ac8ac752..df0cc86d 100644
+--- a/index.html
++++ b/index.html
+@@ -200,7 +200,7 @@
+         <div class="hero-copy">
+           <span class="hero-pill">🇪🇸 La comunidad española de Pokémon TCG</span>
+           <h1>Tu colección, con <em>lo que vale</em>. Y gente que la entiende.</h1>
+-          <p>Apunta tus cartas y mira su precio cada día, aprende con guías y cursos, juega retos y torneos. Todo en español y gratis.</p>
++          <p>PokeDoc es la web gratis en español para coleccionar y jugar a Pokémon TCG: apunta tus cartas y mira su precio cada día, aprende con guías y cursos, y juega retos y torneos.</p>
+           <div class="hero-actions">
+             <a href="/auth.html?registro=1" class="btn-primary">Crear mi cuenta gratis</a>
+             <a href="/cartas" class="btn-outline">Ver el catálogo</a>
+diff --git a/privacidad.html b/privacidad.html
+index 0212b0ed..3b6647e2 100644
+--- a/privacidad.html
++++ b/privacidad.html
+@@ -207,6 +207,8 @@
+       <li><strong>Seguridad de tu cuenta:</strong> si activas el doble factor, la app de códigos que uses (nosotros no vemos la clave), y la lista de dónde tienes la sesión abierta (navegador y fecha, sin tu IP).</li>
+     </ul>
+ 
++    <p><strong>Si entras con Google.</strong> Google nos da tu nombre, tu correo y tu foto de perfil, y nada más. Los usamos solo para crear tu cuenta, reconocerte cuando vuelves y rellenar tu perfil, que puedes cambiar. No pedimos acceso a tu Gmail, a tus contactos ni a tus archivos, no usamos esos datos para publicidad y no los vendemos ni se los damos a nadie, salvo a los proveedores del punto 6 que hacen funcionar PokeDoc. Puedes quitarnos el acceso desde tu cuenta de Google y borrar tu cuenta de PokeDoc en <a href="/ajustes?ver=borrar">Ajustes</a>.</p>
++
+     <h2>3. Para qué los usamos</h2>
+     <ul>
+       <li>Para que puedas iniciar sesión y usar las funciones de la comunidad (guías, mensajes, seguidores, notificaciones...).</li>
 -- 
 2.43.0
 
