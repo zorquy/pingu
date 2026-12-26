@@ -41,3 +41,14 @@ console.log(cuadra ? `BIEN  equipo${equipo ? '' : ' (sin comprobar)'}` : `FALTA 
 const app = (await api('apps?filter[bundleId]=es.pokedoc.app'))[0]
 console.log(app ? `BIEN  ficha «${app.attributes.name}» (${app.attributes.sku})` : 'FALTA la ficha de la app en App Store Connect')
 if (process.argv[2] === 'mirar' && !(app && cuadra)) process.exit(3)
+// Cómo va lo subido (etapa «estado»): si Apple lo ha procesado, en qué grupos está y cuánta gente hay, sin nombres.
+if (app) {
+  for (const b of await api(`builds?filter[app]=${app.id}&sort=-uploadedDate&limit=3`)) {
+    const d = await api(`builds/${b.id}/buildBetaDetail`).catch(() => null)
+    console.log(`BIEN  versión ${b.attributes.version}: ${b.attributes.processingState} · interna ${d?.attributes.internalBuildState} · externa ${d?.attributes.externalBuildState}`)
+  }
+  for (const g of await api(`betaGroups?filter[app]=${app.id}`)) {
+    const [gente, vs] = await Promise.all([api(`betaGroups/${g.id}/betaTesters?limit=200`), api(`betaGroups/${g.id}/builds?limit=5`)].map((p) => p.catch(() => [])))
+    console.log(`BIEN  grupo «${g.attributes.name}» ${g.attributes.isInternalGroup ? 'interno' : 'externo'}: ${gente.length} personas (${gente.map((t) => t.attributes.state).join(', ')}) · todas las versiones: ${g.attributes.hasAccessToAllBuilds} · ${vs.map((v) => v.attributes.version).join(', ')}`)
+  }
+}

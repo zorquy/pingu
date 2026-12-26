@@ -35,7 +35,7 @@ jobs:
           node herramientas/app-ios/apple.mjs ${{ steps.q.outputs.que == 'identificadores' && 'identificadores' || 'mirar' }} && r=0 || r=$?; rm -f "$APPLE_KEY_FILE"; exit $r
   iphone:
     needs: que
-    if: needs.que.outputs.que != 'identificadores'
+    if: needs.que.outputs.que == 'compilar' || needs.que.outputs.que == 'subir'
     runs-on: macos-26
     timeout-minutes: 90
     steps:
