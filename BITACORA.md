@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-26 (944) — PINGU-Claude (1708 — Android: los avisos llegan al momento, por Firebase)
+
+La app de Android los iba a buscar cada cuarto de hora. Ahora hace como el iPhone: deja la seña de su móvil y se los manda Google.
+
+- **Base** (`supabase-migration-1708-avisos-android.sql`): `android_avisos` y sus dos funciones; `tiene_donde_avisar` junta en un sitio
+  quién puede recibir un aviso (iPhone, Android o navegador).
+- **Netlify** (`netlify/lib/fcm.mjs`): `enviar-push`, `racha-push` y `lanzamiento-push` mandan también a Android. Variable nueva:
+  `FIREBASE_CUENTA`. Sin ella, sin la migración o sin móviles, todo sigue igual. Se ve en el semáforo de /admin.
+- **App**: se apunta y se quita igual que el iPhone. Con esto llegan también a Android la racha y «¡sale hoy!».
+- `privacidad.html`: lo cuenta.
+
+Prueba: `test-tanda-1708.mjs`.
+
+**Pendiente**: PINGU crea el proyecto de Firebase, pone `FIREBASE_CUENTA` en Netlify y me pasa `google-services.json` (no es secreto): va en
+`app-movil/` con `googleServicesFile` en app.json. Después, APK nuevo, ejecutar la 1708 y «sube».
+
 ## 2026-12-26 (943) — PINGU-Claude (1707 — App: tapar lo que vale tu colección vale en toda la app)
 
 PINGU: tapado con el ojo en Colección, en Inicio seguía saliendo el dinero; y al tapar, el ojo se movía hacia la izquierda.

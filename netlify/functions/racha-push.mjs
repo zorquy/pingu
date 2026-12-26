@@ -1,5 +1,6 @@
 import webpush from 'web-push'
 import { aIphones } from '../lib/apns.mjs'
+import { aAndroids } from '../lib/fcm.mjs'
 
 // El rescate de la racha: por la tarde, a quien tiene la racha VIVA
 // (jugó ayer) pero hoy todavía no ha jugado, un push recordándole que
@@ -35,7 +36,7 @@ export function diaUTC(desplaza = 0, ahora = new Date()) {
   return new Date(ahora.getTime() + desplaza * 86400_000).toISOString().slice(0, 10)
 }
 
-export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, ahora = new Date() } = {}) {
+export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, pedir = fetch, ahora = new Date() } = {}) {
   const clave = env.SUPABASE_SERVICE_ROLE_KEY
   const privada = env.PUSH_VAPID_PRIVATE
   if (!clave) return { ok: true, saltado: 'sin SUPABASE_SERVICE_ROLE_KEY: no se envía nada' }
@@ -101,9 +102,10 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
     }
   }
 
-  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios: enPeligro.map((p) => ({ user_id: p.id, titulo: 'Tu racha está en peligro', texto: `Llevas ${p.current_streak} ${p.current_streak === 1 ? 'día seguido' : 'días seguidos'}. Juega el reto de hoy y no la pierdas.`, link: '/retos', tipo: 'racha', junta: 'racha' })) })
+  const envios = enPeligro.map((p) => ({ user_id: p.id, titulo: 'Tu racha está en peligro', texto: `Llevas ${p.current_streak} ${p.current_streak === 1 ? 'día seguido' : 'días seguidos'}. Juega el reto de hoy y no la pierdas.`, link: '/retos', tipo: 'racha', junta: 'racha' }))
+  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios }), android = await aAndroids({ rest, clave, env, pedir, envios })
 
-  return { ok: true, enPeligro: enPeligro.length, enviados, caducadas, iphone }
+  return { ok: true, enPeligro: enPeligro.length, enviados, caducadas, iphone, android }
 }
 
 export default async function handler() {

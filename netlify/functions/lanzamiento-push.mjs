@@ -1,5 +1,6 @@
 import webpush from 'web-push'
 import { aIphones } from '../lib/apns.mjs'
+import { aAndroids } from '../lib/fcm.mjs'
 
 // El aviso de «¡sale hoy!»: por la mañana mira el calendario de
 // lanzamientos (site_settings, clave `lanzamientos`) y, si algún set
@@ -54,7 +55,7 @@ export function setsDeHoy({ lista = [], catalogo = [], hoy, avisados = new Set()
   return salida.filter((s) => !avisados.has(claveDeSet(s)))
 }
 
-export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, ahora = new Date() } = {}) {
+export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, pedir = fetch, ahora = new Date() } = {}) {
   const clave = env.SUPABASE_SERVICE_ROLE_KEY
   const privada = env.PUSH_VAPID_PRIVATE
   if (!clave) return { ok: true, saltado: 'sin SUPABASE_SERVICE_ROLE_KEY: no se envía nada' }
@@ -123,9 +124,10 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
   }
 
   // Y a todos los iPhone (1704): hasta aquí este aviso solo llegaba a los navegadores.
-  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios: deHoy.map((set, i) => ({ titulo: `¡${set.nombre} ya está aquí!`, texto: 'El set sale hoy. Mira qué trae.', link: '/lanzamientos', tipo: 'lanzamiento', junta: `sale-${set.fecha}-${i}` })) })
+  const envios = deHoy.map((set, i) => ({ titulo: `¡${set.nombre} ya está aquí!`, texto: 'El set sale hoy. Mira qué trae.', link: '/lanzamientos', tipo: 'lanzamiento', junta: `sale-${set.fecha}-${i}` }))
+  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios }), android = await aAndroids({ rest, clave, env, pedir, envios })
 
-  return { ok: true, sets: deHoy.length, enviados, caducadas, iphone }
+  return { ok: true, sets: deHoy.length, enviados, caducadas, iphone, android }
 }
 
 export default async function handler() {

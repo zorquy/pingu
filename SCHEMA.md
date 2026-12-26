@@ -108572,6 +108572,13 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1708 — Android por Firebase
+
+`android_avisos` (token, user_id) y `android_avisos_apuntar/quitar`, como las del iPhone. `netlify/lib/fcm.mjs` pide el pase a Google con
+la cuenta de servicio (JWT RS256, se guarda 50 minutos) y manda un mensaje por móvil a la API v1. Va SOLO con `data`: es lo que
+expo-notifications pinta con la app cerrada, con `title`, `message`, `channelId`, `tag` y `body` (JSON con el enlace, lo que recibe la app
+al tocarlo). Una seña se borra solo si Google dice `UNREGISTERED`: un aviso mal hecho también da 400 y se llevaría a todo el mundo.
+
 ## Tanda 1707 — App: una sola respuesta para el ojo
 
 `datos/oculto.js` (`usarOculto`, `estaOculto`, `TAPADO`) con `useSyncExternalStore`; guarda en la preferencia de siempre, `valor-oculto`.

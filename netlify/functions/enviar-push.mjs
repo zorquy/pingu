@@ -1,5 +1,6 @@
 import webpush from 'web-push'
 import { aIphones, apartar, mensajesAIphones } from '../lib/apns.mjs'
+import { aAndroids } from '../lib/fcm.mjs'
 import { aNavegadores } from '../lib/navegadores.mjs'
 import { FILTRO_DE_NOCHE, esDeNoche, juntarLosDeLaNoche } from '../lib/avisos-horas.mjs'
 import { urlDeImagen } from '../../js/carta-ruta.js'
@@ -51,7 +52,7 @@ async function restReal(ruta, clave, opciones = {}) {
 // fallaba por otra cosa que 404/410 se tragaba entero.
 export const CLAVE_ESTADO = 'enviar_push'
 
-export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, ahora = new Date() } = {}) {
+export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, pedir = fetch, ahora = new Date() } = {}) {
   const clave = env.SUPABASE_SERVICE_ROLE_KEY
   if (!clave) return { ok: true, saltado: 'sin SUPABASE_SERVICE_ROLE_KEY: no se envía nada' }
   const apuntar = (valor) =>
@@ -70,7 +71,9 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
     // Los mensajes privados al iPhone (1703), antes y aparte: no dependen de las claves del navegador. Sin la migración
     // 1703 la tabla no existe y se sigue como siempre.
     const mensajes = await mensajesAIphones({ rest, clave, env, abrir: abrirApple }).catch((e) => (/42P01|PGRST205|iphone_cola/.test(String(e?.message)) ? null : { fallidos: 1, ultimoError: String(e?.message || e).slice(0, 200) }))
-    return await pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, mensajes })
+    // Y a los Android (1708), los mismos.
+    const android = await aAndroids({ rest, clave, env, pedir, envios: mensajes?.envios })
+    return await pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, pedir, mensajes, android })
   } catch (e) {
     const motivo = String(e?.message || e).slice(0, 200)
     await apuntar({ ultimoError: { fecha: ahora.toISOString(), motivo } })
@@ -81,14 +84,15 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
 // Lo del iPhone, en su propia clave (1703b) y solo si había algo que mandar: el estado de esta función se pisa cada cinco minutos y
 // no quedaba rastro de por qué no había llegado un aviso.
 export const CLAVE_IPHONE = 'avisos_iphone'
-async function apuntarIphone(rest, clave, ahora, ...R) {
+export const CLAVE_ANDROID = 'avisos_android'
+async function apuntarMovil(rest, clave, ahora, cual, ...R) {
   const L = R.filter((r) => r && (r.enviados || r.caducados || r.fallidos || r.saltado)); if (!L.length) return
   const suma = (k) => L.reduce((n, r) => n + (r[k] || 0), 0), mal = L.map((r) => r.ultimoError || r.saltado).find(Boolean), t = ahora.toISOString()
   const valor = { hecho: true, enviados: suma('enviados'), caducados: suma('caducados'), fallidos: suma('fallidos'), ultimaPasada: t, ...(mal && { ultimoError: { fecha: t, motivo: mal } }) }
-  await rest('scrydex_estado', clave, { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ clave: CLAVE_IPHONE, valor, updated_at: t }]) }).catch(() => {})
+  await rest('scrydex_estado', clave, { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ clave: cual, valor, updated_at: t }]) }).catch(() => {})
 }
 
-async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, mensajes }) {
+async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, pedir, mensajes, android }) {
   const privada = env.PUSH_VAPID_PRIVATE
   if (!privada) return saltar('falta PUSH_VAPID_PRIVATE en Netlify: no se envía nada')
 
@@ -128,7 +132,8 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
   // Y a los iPhone de esa misma gente (1703), por Apple.
   const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios })
 
-  await apuntarIphone(rest, clave, ahora, mensajes, iphone)
+  await apuntarMovil(rest, clave, ahora, CLAVE_IPHONE, mensajes, iphone)
+  await apuntarMovil(rest, clave, ahora, CLAVE_ANDROID, android, await aAndroids({ rest, clave, env, pedir, envios }))
   const suma = (k) => nm[k] + n[k], enviados = suma('enviados'), caducadas = suma('caducadas'), fallidos = suma('fallidos'), ultimoError = n.ultimoError || nm.ultimoError
   await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones: suma('suscripciones'), ...(ultimoError ? { ultimoError } : {}) })
   return { ok: true, enviados, caducadas, fallidos, revisados: avisos.length }

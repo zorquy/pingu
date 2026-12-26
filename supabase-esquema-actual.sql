@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 360 migraciones en el orden en que
+-- (rama pruebas), aplicando las 361 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -741,6 +741,43 @@ begin
     where (f.follower_id = new.user_id and f.following_id = new.bloqueado)
        or (f.follower_id = new.bloqueado and f.following_id = new.user_id);
   return new;
+end $$;
+
+--
+-- Name: android_avisos_apuntar(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.android_avisos_apuntar(p_token text) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $_$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then
+    raise exception 'Hace falta entrar.' using errcode = '42501';
+  end if;
+  if p_token is null or length(p_token) not between 60 and 500 or p_token !~ '^[0-9A-Za-z_:-]+$' then
+    raise exception 'Esa seña no es de un Android.' using errcode = '22023';
+  end if;
+  insert into public.android_avisos (token, user_id) values (p_token, v_uid)
+  on conflict (token) do update set user_id = excluded.user_id, updated_at = now();
+  delete from public.android_avisos a where a.user_id = v_uid and a.token in (
+    select b.token from public.android_avisos b where b.user_id = v_uid order by b.updated_at desc offset 10);
+  return true;
+end $_$;
+
+--
+-- Name: android_avisos_quitar(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.android_avisos_quitar(p_token text) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+begin
+  delete from public.android_avisos where token = p_token and user_id = auth.uid();
+  return found;
 end $$;
 
 --
@@ -3833,7 +3870,7 @@ declare
     array['user_products', 'user_id'], array['user_albums', 'user_id'], array['user_decks', 'user_id'],
     array['user_direcciones', 'user_id'], array['user_cobros', 'user_id'], array['user_cumple', 'user_id'],
     array['user_privado', 'user_id'], array['user_follows', 'follower_id'], array['user_follows', 'following_id'],
-    array['push_subscriptions', 'user_id'], array['avisos_volver', 'user_id'], array['iphone_avisos', 'user_id'], array['iphone_cola', 'user_id'], array['user_price_alerts', 'user_id'], array['user_release_alerts', 'user_id'],
+    array['push_subscriptions', 'user_id'], array['android_avisos', 'user_id'], array['avisos_volver', 'user_id'], array['iphone_avisos', 'user_id'], array['iphone_cola', 'user_id'], array['user_price_alerts', 'user_id'], array['user_release_alerts', 'user_id'],
     array['user_showcase', 'user_id'], array['user_play_pokemon', 'user_id'],
     array['match_log', 'user_id'], array['match_log_ajustes', 'user_id'], array['match_log_torneos', 'user_id'],
     array['user_notifications', 'recipient_id'], array['forum_subscriptions', 'user_id'], array['forum_thread_reads', 'user_id'],
@@ -6081,9 +6118,7 @@ begin
     select new.id, cp.user_id, new.conversation_id, coalesce(v_nombre, 'Alguien'),
            coalesce(nullif(left(btrim(regexp_replace(new.body, '\s+', ' ', 'g')), 140), ''), 'Te ha mandado una foto')
       from public.conversation_participants cp
-     where cp.conversation_id = new.conversation_id and cp.user_id <> new.sender_id
-       and (exists (select 1 from public.iphone_avisos a where a.user_id = cp.user_id)
-         or exists (select 1 from public.push_subscriptions s where s.user_id = cp.user_id))
+     where cp.conversation_id = new.conversation_id and cp.user_id <> new.sender_id and public.tiene_donde_avisar(cp.user_id)
        and not exists (select 1 from public.user_profiles u where u.id = cp.user_id and 'private_message' = any (u.notification_prefs_disabled))
      limit 1
     on conflict (id) do nothing;
@@ -8151,9 +8186,7 @@ CREATE FUNCTION public.racha_reservar(p_ids uuid[]) RETURNS SETOF uuid
     AS $$
   insert into public.avisos_volver (user_id, dia, tipo)
   select u.id, (now() at time zone 'Europe/Madrid')::date, 'racha' from public.user_profiles u
-   where u.id = any (p_ids) and not ('reto_dia' = any (coalesce(u.notification_prefs_disabled, '{}')))
-     -- Solo quien tiene dónde recibirlo: si no, le gastaría el aviso del día sin que lo vea.
-     and (exists (select 1 from public.iphone_avisos m where m.user_id = u.id) or exists (select 1 from public.push_subscriptions s where s.user_id = u.id))
+   where u.id = any (p_ids) and not ('reto_dia' = any (coalesce(u.notification_prefs_disabled, '{}'))) and public.tiene_donde_avisar(u.id)
   on conflict (user_id, dia) do update set tipo = 'racha' where public.avisos_volver.tipo = 'nada'
   returning user_id
 $$;
@@ -13091,6 +13124,19 @@ CREATE FUNCTION public.tiendas_recien(p_cuantas integer DEFAULT 8) RETURNS jsonb
 $$;
 
 --
+-- Name: tiene_donde_avisar(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tiene_donde_avisar(p_user uuid) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+  select exists (select 1 from public.iphone_avisos a where a.user_id = p_user)
+      or exists (select 1 from public.android_avisos a where a.user_id = p_user)
+      or exists (select 1 from public.push_subscriptions s where s.user_id = p_user)
+$$;
+
+--
 -- Name: timbre_hay_trabajo(text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -15405,6 +15451,17 @@ CREATE TABLE public.adviento_casillas (
     dia integer NOT NULL,
     abierta_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT adviento_casillas_dia_check CHECK (((dia >= 1) AND (dia <= 24)))
+);
+
+--
+-- Name: android_avisos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.android_avisos (
+    token text NOT NULL,
+    user_id uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 --
@@ -18569,6 +18626,13 @@ ALTER TABLE ONLY public.adviento_casillas
     ADD CONSTRAINT adviento_casillas_pkey PRIMARY KEY (user_id, anio, dia);
 
 --
+-- Name: android_avisos android_avisos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.android_avisos
+    ADD CONSTRAINT android_avisos_pkey PRIMARY KEY (token);
+
+--
 -- Name: app_feedback app_feedback_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -19988,6 +20052,12 @@ ALTER TABLE ONLY public.xp_diario
 
 ALTER TABLE ONLY public.xp_mes
     ADD CONSTRAINT xp_mes_pkey PRIMARY KEY (user_id, mes);
+
+--
+-- Name: android_avisos_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX android_avisos_user ON public.android_avisos USING btree (user_id);
 
 --
 -- Name: arquetipos_activos; Type: INDEX; Schema: public; Owner: -
@@ -21742,6 +21812,13 @@ ALTER TABLE ONLY public.account_deletion_requests
 
 ALTER TABLE ONLY public.adviento_casillas
     ADD CONSTRAINT adviento_casillas_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.user_profiles(id) ON DELETE CASCADE;
+
+--
+-- Name: android_avisos android_avisos_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.android_avisos
+    ADD CONSTRAINT android_avisos_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 --
 -- Name: app_feedback app_feedback_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -23502,6 +23579,12 @@ CREATE POLICY ajustes_partidas_crear ON public.match_log_ajustes FOR INSERT TO a
 --
 
 CREATE POLICY ajustes_partidas_ver ON public.match_log_ajustes FOR SELECT TO authenticated USING ((user_id = auth.uid()));
+
+--
+-- Name: android_avisos; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.android_avisos ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: app_feedback; Type: ROW SECURITY; Schema: public; Owner: -
@@ -26553,6 +26636,20 @@ GRANT ALL ON FUNCTION public.adviento_abrir(p_dia integer) TO service_role;
 REVOKE ALL ON FUNCTION public.al_bloquear() FROM PUBLIC;
 
 --
+-- Name: FUNCTION android_avisos_apuntar(p_token text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.android_avisos_apuntar(p_token text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.android_avisos_apuntar(p_token text) TO authenticated;
+
+--
+-- Name: FUNCTION android_avisos_quitar(p_token text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.android_avisos_quitar(p_token text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.android_avisos_quitar(p_token text) TO authenticated;
+
+--
 -- Name: FUNCTION aviso_apuntarme(p_aviso uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -28485,6 +28582,12 @@ GRANT ALL ON FUNCTION public.tiendas_recien(p_cuantas integer) TO anon;
 GRANT ALL ON FUNCTION public.tiendas_recien(p_cuantas integer) TO authenticated;
 
 --
+-- Name: FUNCTION tiene_donde_avisar(p_user uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tiene_donde_avisar(p_user uuid) FROM PUBLIC;
+
+--
 -- Name: FUNCTION timbre_hay_trabajo(p_que text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -28787,6 +28890,12 @@ GRANT ALL ON FUNCTION public.xp_sumar(p_cuanto integer) TO service_role;
 --
 
 GRANT SELECT ON TABLE public.adviento_casillas TO authenticated;
+
+--
+-- Name: TABLE android_avisos; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.android_avisos TO service_role;
 
 --
 -- Name: TABLE aviso_cifras; Type: ACL; Schema: public; Owner: -
