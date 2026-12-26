@@ -22,4 +22,5 @@ jobs:
         run: |
           for s in APPLE_KEY_ID APPLE_ISSUER_ID APPLE_TEAM_ID; do export "$s=$(printf '%s' "${!s}" | tr -d '[:space:]')"; done
           (umask 077; printf "%s\n" "$APPLE_KEY" | sed "/^[[:space:]]*$/d" > "$APPLE_KEY_FILE"); trap 'rm -f "$APPLE_KEY_FILE"' EXIT
-          node herramientas/app-ios/apple.mjs mirar && node herramientas/app-ios/ficha.mjs
+          read -r que cual _ < <(tail -1 herramientas/app-ios/ficha.txt)
+          if [ "$que" = enviar ]; then node herramientas/app-ios/enviar.mjs "$cual"; else node herramientas/app-ios/apple.mjs mirar && node herramientas/app-ios/ficha.mjs; fi
