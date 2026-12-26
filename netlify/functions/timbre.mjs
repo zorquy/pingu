@@ -26,7 +26,10 @@ export function claveBuena(dada, buena) {
 
 export default async function timbre(req) {
   if (req.method !== 'POST') return new Response('Solo POST', { status: 405 })
-  if (!claveBuena(req.headers.get('x-timbre'), process.env.TIMBRE_SECRETO)) return new Response('No', { status: 401 })
+  // Sin espacios ni saltos de línea, que se cuelan al pegarla (1704). Y si falta, se dice: con un 401 parecía que no casaba.
+  const buena = String(process.env.TIMBRE_SECRETO || '').trim()
+  if (!buena) return new Response('Falta TIMBRE_SECRETO en Netlify', { status: 503 })
+  if (!claveBuena(req.headers.get('x-timbre')?.trim(), buena)) return new Response('No', { status: 401 })
   const que = new URL(req.url).searchParams.get('que')
   const trabajo = TRABAJOS[que]
   if (!trabajo) return new Response('¿Qué?', { status: 404 })
