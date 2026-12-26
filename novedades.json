@@ -34,6 +34,26 @@
   ],
   "entradas": [
     {
+      "fecha": "2026-12-26",
+      "tipo": "nuevo",
+      "titulo": "Avisos con algo tuyo",
+      "texto": "Te avisamos si sube una carta tuya, baja una que quieres, sale un cambio redondo o te faltan pocas para acabar una expansión. Como mucho uno al día, y se apagan en Ajustes.",
+      "enlace": "/ajustes?ver=avisos"
+    },
+    {
+      "fecha": "2026-12-26",
+      "tipo": "mejora",
+      "titulo": "Los mensajes también suenan",
+      "texto": "Si tienes los avisos activados en el navegador, un mensaje privado suena aunque PokeDoc esté cerrado. De noche, solo los mensajes y tu torneo.",
+      "enlace": "/ajustes?ver=avisos"
+    },
+    {
+      "fecha": "2026-12-26",
+      "tipo": "arreglo",
+      "titulo": "Avisos de lo que pasa en la app",
+      "texto": "Si alguien te responde, te sigue o reacciona a tu mensaje desde la app, ya te enteras."
+    },
+    {
       "fecha": "2026-12-25",
       "tipo": "arreglo",
       "titulo": "Lo que pagaste, solo para ti",

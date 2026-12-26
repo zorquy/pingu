@@ -30,7 +30,7 @@ import {
 } from './foro-comun.js'
 import { calculateLevel, levelBadgeHtml, levelLadderHtml, tierLadderHtml } from './gamification.js'
 import { orosPorUsuario } from './medallero.js'
-import { marcarLeido, marcasDeLectura, estaSuscrito, suscribir, desuscribir, avisarSuscritos } from './foro-lecturas.js'
+import { marcarLeido, marcasDeLectura, estaSuscrito, suscribir, desuscribir } from './foro-lecturas.js'
 import { perfilesMencionados, enlazarMenciones, porNombre } from './menciones.js'
 import { engancharCompartir } from './compartir.js'
 import { cargarEncuesta, encuestaHtml, engancharEncuesta } from './encuesta.js'
@@ -923,7 +923,6 @@ async function alternarReaccion(postId, kind, boton) {
     return
   }
   const laMia = boton.getAttribute('aria-pressed') === 'true'
-  const yaTeniaAlguna = !!boton.closest('.foro-reacciones')?.querySelector('.foro-reaccion-mia')
   const { error } = laMia
     ? await supabase.from('forum_post_reactions').delete().eq('post_id', postId).eq('user_id', sesion.user.id)
     : await supabase
@@ -934,17 +933,6 @@ async function alternarReaccion(postId, kind, boton) {
     const propio = /row-level security/i.test(error.message || '')
     showToast(propio ? 'No puedes reaccionar a tu propio mensaje.' : 'No se ha podido: ' + error.message)
     return
-  }
-  if (!laMia && !yaTeniaAlguna) {
-    const autor = boton.closest('article[data-mensaje]')?.dataset.autor
-    createNotification({
-      recipientId: autor,
-      actorId: sesion.user.id,
-      type: 'forum_reaction',
-      title: `Han reaccionado a tu mensaje: ${REACCIONES.find(([k]) => k === kind)?.[2] || ''}`.trim(),
-      body: tema.title,
-      link: `${urlTema(tema.id)}#mensaje-${postId}`,
-    }).catch(() => {})
   }
   await pintarMensajes()
 }
@@ -1143,7 +1131,7 @@ async function montarRespuesta() {
       return
     }
 
-    await avisar(cuerpo)
+    await avisar()
     marcarLeido(sesion.user.id, tema.id)
     citandoA = null
     citadosExtra = new Set()
@@ -1309,53 +1297,14 @@ function citarTexto(texto, postId, quien, { anclar = true, enfocar = true } = {}
   hueco.scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
 
-async function avisar(cuerpo) {
-  const destinatarios = new Set()
-  const citados = new Set()
-  if (tema.author_id && tema.author_id !== sesion.user.id) destinatarios.add(tema.author_id)
-  const idsCitados = [citandoA, ...citadosExtra].filter(Boolean)
-  if (idsCitados.length) {
-    const { data } = await supabase.from('forum_posts').select('author_id').in('id', idsCitados)
-    for (const fila of data || []) {
-      if (fila.author_id && fila.author_id !== sesion.user.id) {
-        destinatarios.add(fila.author_id)
-        citados.add(fila.author_id)
-      }
-    }
-  }
-
-  const mencionados = await perfilesMencionados(cuerpo || '', { avisar: true })
-  mencionados.forEach((p) => {
-    if (p.id !== sesion.user.id) destinatarios.add(p.id)
-  })
-
-  await Promise.all(
-    [...destinatarios].map((uid) =>
-      createNotification({
-        recipientId: uid,
-        actorId: sesion.user.id,
-        type: 'forum_reply',
-        // El aviso dice POR QUÉ te llega: mención > cita > respuesta.
-        title: mencionados.some((p) => p.id === uid)
-          ? 'Te han mencionado en el foro'
-          : citados.has(uid)
-            ? 'Te han citado en el foro'
-            : 'Te han respondido en el foro',
-        body: tema.title,
-        link: urlTema(tema.id),
-      })
-    )
-  )
-
-  const { data: mio } = await supabase
-    .from('forum_posts')
-    .select('id')
-    .eq('thread_id', tema.id)
-    .eq('author_id', sesion.user.id)
-    .order('created_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-  if (mio?.id) await avisarSuscritos(tema.id, mio.id, tema.title, destinatarios)
+// Quién se entera lo decide la base al guardar el mensaje (1705): la mención, la cita, tu tema y los que lo siguen. Aquí solo lo
+// que ella no sabe: a quién más se cita cuando se citan varios.
+async function avisar() {
+  const ids = [...citadosExtra].filter(Boolean)
+  if (!ids.length) return
+  const { data } = await supabase.from('forum_posts').select('author_id').in('id', ids)
+  const gente = new Set((data || []).map((f) => f.author_id).filter((x) => x && x !== sesion.user.id))
+  await Promise.all([...gente].map((uid) => createNotification({ recipientId: uid, actorId: sesion.user.id, type: 'forum_reply', title: 'Te han citado en el foro', body: tema.title, link: urlTema(tema.id) })))
 }
 
 async function paginaDelMensaje(postId) {

@@ -3,7 +3,7 @@ export function seccionDeAviso(tipo = '') {
   const t = String(tipo || '')
   if (t.startsWith('forum_')) return 'Comunidad'
   if (t.startsWith('torneo_') || t.startsWith('tournament_')) return 'Jugar'
-  if (t.startsWith('cambio_') || t.startsWith('trade_') || t === 'aviso_precio' || t === 'tienda_la_tiene' || t === 'tienda_novedad') return 'Colección'
+  if (t.startsWith('cambio_') || t.startsWith('trade_') || t === 'aviso_precio' || t.startsWith('carta_') || t === 'set_casi' || t === 'tienda_la_tiene' || t === 'tienda_novedad') return 'Colección'
   if (t === 'tienda_oferta' || t === 'tienda_fotos') return 'Mensajes'
   return null
 }

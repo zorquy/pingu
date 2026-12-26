@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-26 (942) — PINGU-Claude (1705 y 1706 — los avisos los pone la base, y seis nuevos con algo tuyo)
+
+**1705.** Los avisos del foro (mención, cita, respuesta), de reacciones y de seguidores los ponía el navegador de quien escribía. La app
+no lo hacía: responder, reaccionar o seguir a alguien desde el móvil no avisaba a NADIE. Ahora los pone la base al guardarse.
+- `supabase-migration-1705-avisos-en-la-base.sql`. Los que aún mande una web guardada de antes se descartan sin error.
+- Los mensajes privados suenan también en el navegador (antes, solo el número del sobre) y se pueden apagar en Ajustes.
+- De 23 a 9 (España) solo suenan los mensajes y tu torneo. Lo demás sale a las nueve; más de tres, juntos en uno.
+
+**1706.** `supabase-migration-1706-avisos-para-volver.sql`: tu reto o tu racha, sube una carta tuya, baja una que quieres, cambio redondo,
+te faltan pocas y la liga cierra. Uno al día por persona (`avisos_volver`), a la hora a la que suele jugar; cinco sin entrar, uno por
+semana. El de la racha de la tarde respeta ese uno. Se apagan en Ajustes › Avisos (web y app).
+
+Ficheros: `enviar-push`, `racha-push`, `avisos-recordatorio`, `netlify/lib/{avisos-horas,navegadores,apns}.mjs`, `sw.js`, `js/{tema,usuario,
+perfil-tienda,guide-forum,foro-lecturas,notifications,avisos-*,numeros-seccion}.js`, y en la app `avisos-reglas`, `avisos-movil`, `Seguridad`.
+Pruebas: `test-tanda-1705.mjs`, `test-tanda-1706.mjs`.
+
+**Pendiente**: PINGU ejecuta la 1705 y la 1706 ANTES de subir (la web ya no pone esos avisos). Android al momento espera a Firebase.
+
 ## 2026-12-26 (941) — PINGU-Claude (1704 — los avisos salen al momento, y «¡sale hoy!» llega al iPhone)
 
 PINGU: «el aviso sigue tardando, más de un minuto». Había dos esperas: el reloj de cada minuto y, si la clave no casa, el de cada cinco.

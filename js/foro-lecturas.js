@@ -117,15 +117,3 @@ export async function desuscribir(userId, threadId) {
     return false
   }
 }
-
-export async function avisarSuscritos(threadId, postId, titulo, yaAvisados = []) {
-  if (!threadId || !postId) return 0
-  const base = { p_thread: threadId, p_post: postId, p_titulo: titulo || '' }
-  try {
-    let { data, error } = await supabase.rpc('forum_avisar_suscritos', { ...base, p_ya_avisados: [...yaAvisados] })
-    if (error && /PGRST202|p_ya_avisados|Could not find the function/i.test(`${error.code} ${error.message}`)) ({ data, error } = await supabase.rpc('forum_avisar_suscritos', base))
-    return error ? 0 : data || 0
-  } catch {
-    return 0
-  }
-}

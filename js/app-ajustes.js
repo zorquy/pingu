@@ -16,6 +16,7 @@ export const DE_QUE_AVISA = {
   __proto__: null,
   mensajes: ['mail', 'rosa', 'Te escriben o te nombran'], foro: ['messageSquare', 'morado', 'Te responden o te citan'], guias: ['bookOpen', 'verde', 'Comentan la tuya o se publica'],
   gente: ['users', 'azul', 'Te siguen, y lo nuevo de quien sigues'], torneos: ['trophy', 'naranja', 'Tu ronda y tu mesa'],
+  tuyo: ['trendingUp', 'verde', 'Suben, bajan, te faltan pocas y tus retos'],
   cambios: ['arrowLeftRight', 'oro', 'Alguien da una que buscas'], pokedoc: ['sparkles', 'rojo', 'Novedades y tus logros'],
 }
 // La pantalla de Avisos: primero por dónde y luego de qué.

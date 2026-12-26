@@ -10,7 +10,6 @@ import { esCreador, checkHtml, redesHtml } from './perfil-redes.js'
 import { showToast } from './toast.js'
 import { tarjetaDeGuia } from './guia-tarjeta.js'
 import { cifrasHtml, contarCartasYTorneos, urlDeColeccion, ponerCartasEnLosa } from './perfil-cifras.js'
-import { createNotification } from './notifications.js'
 import { icons } from './icons.js'
 import { inlineIconHtml } from './content-icon.js'
 import { MOSTRAR_PLANES } from './planes.js'
@@ -284,17 +283,6 @@ async function loadFollowButton() {
       showToast('No se ha podido guardar: ' + error.message, 'error')
       await loadFollowSummary()
       return
-    }
-    if (!antes) {
-      const follower = await getProfile(currentSession.user.id)
-      await createNotification({
-        recipientId: profileId,
-        actorId: currentSession.user.id,
-        type: 'new_follower',
-        title: 'Nuevo seguidor',
-        body: follower?.display_name || follower?.username || 'Alguien',
-        link: follower ? profileUrl(follower) : '/usuarios.html',
-      })
     }
     await loadFollowSummary()
   }

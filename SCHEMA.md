@@ -108572,6 +108572,27 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1706 — seis avisos con algo tuyo, uno al día
+
+- `avisos_volver` (user_id, dia, tipo, clave): el libro. La clave primaria (persona, día) es lo que hace cumplir «uno al día», también
+  frente a `racha-push` (`racha_reservar`). `nada` es «mirado y sin motivo»; se borra a los dos días y lo demás a los noventa.
+- `aviso_para_volver(persona, ahora)` elige el mejor motivo, en este orden: `liga_cierra` (domingo desde las 17, entre los veinte
+  primeros), `reto_dia` con racha de 3 o más en juego, `trade_redondo` (una vez por persona cada 60 días, dos por semana), `carta_baja`
+  (frente a hace 30 días; 15 % y 3 €), `carta_sube` (frente a hace 7; 15 % y 5 €; una por semana), `set_casi` (faltan de 1 a 5 y hay un
+  90 %; las secretas no cuentan) y `reto_dia` sin racha (dos por semana).
+- `precio_movido`: lo guardado es la copia más barata a la venta, y con una sola copia salta sin que cambie nada. Pide que TODOS los
+  precios de los últimos cuatro días estén por encima (o por debajo) de los de entonces, un tope de 2,5 veces y que otro idioma o el
+  mercado americano vayan a la vez. Sin precio en el idioma de la copia, no dice nada.
+- `avisos_para_volver(ahora, tope 50)`: la llama `avisos-recordatorio` cada hora hasta que no queda nadie. Con 700 cartas por persona,
+  50 personas en unos 2 segundos.
+
+## Tanda 1705 — los avisos que ponía el navegador, en la base
+
+`foro_avisar`, `reaccion_avisar`, `seguidor_avisar` y `comentario_mencion_avisar` son disparadores que pasan por `aviso_poner`: mira lo
+apagado, los bloqueos y los vetados. `aviso_de_la_web` descarta los mismos si los manda un navegador; `aviso_poner` se identifica con
+`set_config('pokedoc.avisa')`, solo durante su insert. Citar a varios a la vez lo sigue mandando la web («Te han citado en el foro»).
+`aviso_suena_ya(tipo, ahora)` es el silencio de noche y `netlify/lib/avisos-horas.mjs` hace la misma cuenta.
+
 ## Tanda 1704 — los avisos, al momento
 
 `supabase-migration-1704-timbre-al-momento.sql`. `timbre_ya(que)` pide la llamada a Netlify con `pg_net` en la misma transacción que

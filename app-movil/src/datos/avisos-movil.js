@@ -10,7 +10,7 @@ import * as Fondo from 'expo-background-task'
 import { supabase } from '../base/supabase'
 import { usarYo } from '../base/sesion'
 import { usarNoLeidos } from './avisos'
-import { canalDe, paraSonar, quitar } from './avisos-reglas'
+import { canalDe, esDeNoche, paraSonar, quitar } from './avisos-reglas'
 import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
 
 export const HAY_AVISOS = Platform.OS !== 'web'
@@ -35,7 +35,7 @@ export async function mirarAvisos({ callado = false } = {}) {
   if (!HAY_AVISOS) return 0
   const { data } = await supabase.auth.getSession(); const yo = data.session?.user?.id; if (!yo) return 0
   const d = await traer(yo), vistos = leerVistos()
-  const { L, ids } = paraSonar({ ...d, vistos })
+  const { L, ids } = paraSonar({ ...d, vistos, noche: !callado && esDeNoche() })
   if (!ids.length) return 0
   // Se apunta antes de sonar: si el móvil corta la tarea a medias, mejor uno de menos que el mismo cada cuarto de hora.
   guardarPreferencia('avisos-vistos', JSON.stringify([...ids, ...vistos].slice(0, 200)))

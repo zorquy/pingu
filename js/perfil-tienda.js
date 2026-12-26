@@ -8,11 +8,10 @@
 // el coste) y arriba lo que tiene de TU lista. La carta abre su pop-up de
 // siempre (un enlace a /carta, la 1043) y lleva sus marcas (la 943).
 import { supabase } from './supabase.js'
-import { escapeHtml, getInitial, avatarStyle, getProfile, profileUrl } from './app.js'
+import { escapeHtml, getInitial, avatarStyle } from './app.js'
 import { urlParaCss } from './html.js'
 import { hojaInyectada } from './hoja.js'
 import { showToast } from './toast.js'
-import { createNotification } from './notifications.js'
 import { euros, IDIOMAS } from './cardmarket.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
 import { nombreDeCarta, nombreDeSet } from './catalogo-series.js'
@@ -278,10 +277,6 @@ async function seguir() {
       pinta()
       if (cuenta) cuenta.textContent = String(Math.max(0, (Number(cuenta.textContent) || 0) + (sigo ? 1 : -1)))
       return showToast('No se ha podido guardar.', 'error')
-    }
-    if (!antes) {
-      const yo = await getProfile(est.sesion.user.id)
-      createNotification({ recipientId: est.perfil.id, actorId: est.sesion.user.id, type: 'new_follower', title: 'Nuevo seguidor', body: yo?.display_name || yo?.username || 'Alguien', link: yo ? profileUrl(yo) : '/usuarios.html' }).catch(() => {})
     }
   }
 }

@@ -2,15 +2,19 @@
 export const quitar = (s) => String(s || '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/\s+/g, ' ').trim()
 export const canalDe = (tipo) => (tipo === 'mensaje' ? 'mensajes' : /^torneo/.test(tipo) ? 'torneos' : 'general')
 
+// De 23 a 9 solo suenan los mensajes y tu torneo (1705, como en `netlify/lib/avisos-horas.mjs`). Lo demás sale por la mañana.
+export const esDeNoche = (d = new Date()) => d.getHours() < 9 || d.getHours() > 22
+export const esperaALaManana = (tipo) => tipo !== 'mensaje' && !(/^torneo_/.test(tipo || '') && !['torneo_apertura', 'torneo_final'].includes(tipo))
+
 // De lo que hay sin leer a lo que suena. `vistos`: lo que ya sonó o ya viste con la app abierta. Más de tres, uno que
 // los cuenta: diez avisos seguidos se apagan y no se vuelven a encender.
-export function paraSonar({ avisos, mensajes, vistos }) {
+export function paraSonar({ avisos, mensajes, vistos, noche = false }) {
   const ya = new Set(vistos), porSala = new Map()
   for (const m of mensajes) { const x = porSala.get(m.conversation_id); if (!x || x.created_at < m.created_at) porSala.set(m.conversation_id, { ...m, n: (x?.n || 0) + 1 }); else x.n++ }
   const L = [
     ...[...porSala.values()].map((m) => ({ id: `m-${m.id}`, tipo: 'mensaje', titulo: quitar(m.de) || 'Mensaje nuevo', texto: m.n > 1 ? `${m.n} mensajes nuevos` : quitar(m.body).slice(0, 140) || 'Te ha mandado una foto', link: `/mensajes?c=${m.conversation_id}`, sala: m.conversation_id })),
     ...avisos.map((a) => ({ id: `a-${a.id}`, tipo: a.type, titulo: quitar(a.title) || 'PokeDoc', texto: quitar(a.body).slice(0, 140), link: a.link || null, fecha: a.created_at })),
-  ].filter((x) => !ya.has(x.id))
+  ].filter((x) => !ya.has(x.id) && !(noche && esperaALaManana(x.tipo)))
   const ids = L.map((x) => x.id)
   if (L.length <= 3) return { L, ids }
   const m = L.filter((x) => x.tipo === 'mensaje').length

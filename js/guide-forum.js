@@ -3,7 +3,7 @@ import { escapeHtml, getInitial, profileUrl, avatarStyle } from './app.js'
 import { showToast } from './toast.js'
 import { reportButtonHtml, wireReportButtons } from './report.js'
 import { contributorCounts, badgeHtml } from './contributor-badge.js'
-import { notifyGuideComment, createNotification } from './notifications.js'
+import { notifyGuideComment } from './notifications.js'
 import { perfilesMencionados, enlazarMenciones, porNombre } from './menciones.js'
 import { atributosDeRango, COLUMNAS_RANGO } from './rangos.js'
 
@@ -181,7 +181,6 @@ export function initGuideForum({ containerEl, guideId, currentSession, isAdmin =
         esNoticia,
       }).catch((err) => console.error('No se pudo avisar del comentario:', err.message))
 
-      await avisarMencionados(body, currentSession.user.id, guideSlug).catch(() => {})
       replyingTo = null
       const newCount = (count || 0) + 1
       render(Math.max(1, Math.ceil(newCount / PAGE_SIZE)))
@@ -190,22 +189,4 @@ export function initGuideForum({ containerEl, guideId, currentSession, isAdmin =
 
   const initialPage = Math.max(1, parseInt(new URLSearchParams(window.location.search).get('page') || '1', 10) || 1)
   render(initialPage)
-}
-
-async function avisarMencionados(body, actorId, guideSlug) {
-  const gente = await perfilesMencionados(escapeHtml(body || ''), { avisar: true })
-  await Promise.all(
-    gente
-      .filter((p) => p.id !== actorId)
-      .map((p) =>
-        createNotification({
-          recipientId: p.id,
-          actorId,
-          type: 'guide_comment',
-          title: 'Te han mencionado en un comentario',
-          body: body.slice(0, 140),
-          link: `/guia/${encodeURIComponent(guideSlug || '')}`,
-        })
-      )
-  )
 }

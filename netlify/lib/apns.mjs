@@ -124,5 +124,6 @@ export async function mensajesAIphones({ rest, clave, env = process.env, abrir =
     user_id: m.user_id, titulo: m.titulo, texto: m.n > 1 ? `${m.n} mensajes nuevos` : m.texto,
     link: `/mensajes?c=${m.conversation_id}`, tipo: 'mensaje', hilo: `c-${m.conversation_id}`, fecha: m.created_at,
   }))
-  return aIphones({ rest, clave, env, envios, abrir })
+  // `envios` vuelve también: los navegadores reciben los mismos.
+  return { ...(await aIphones({ rest, clave, env, envios, abrir })), envios }
 }

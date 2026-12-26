@@ -468,14 +468,23 @@ self.addEventListener('push', (e) => {
   // verdad al abrirse; aquí, solo que hay algo nuevo.
   if (self.navigator?.setAppBadge) self.navigator.setAppBadge().catch(() => {})
   e.waitUntil(
-    self.registration.showNotification(datos.title || 'PokeDoc', {
-      body: datos.body || '',
-      icon: '/assets/app-icon-192.png',
-      badge: '/assets/icon-192.png',
-      data: { link: datos.link || '/' },
-      // Dos avisos del mismo tipo no se apilan hasta el infinito.
-      tag: datos.tag || 'pokedoc',
-    })
+    (async () => {
+      // Con esa conversación delante ya lo estás leyendo (1705). Safari obliga a enseñar siempre algo.
+      if (datos.suena && !/^((?!chrom|android).)*safari/i.test(self.navigator?.userAgent || '')) {
+        const c = new URL(datos.link || '/', self.location.origin).searchParams.get('c')
+        const abiertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+        if (c && abiertas.some((v) => v.focused && new URL(v.url).searchParams.get('c') === c)) return
+      }
+      await self.registration.showNotification(datos.title || 'PokeDoc', {
+        body: datos.body || '',
+        icon: datos.foto || '/assets/app-icon-192.png',
+        badge: '/assets/icon-192.png',
+        data: { link: datos.link || '/' },
+        // Dos avisos del mismo tipo no se apilan hasta el infinito. Los mensajes de una conversación tampoco, pero cada uno suena.
+        tag: datos.tag || 'pokedoc',
+        renotify: Boolean(datos.suena),
+      })
+    })()
   )
 })
 

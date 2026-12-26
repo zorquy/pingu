@@ -1,5 +1,8 @@
 import webpush from 'web-push'
 import { aIphones, apartar, mensajesAIphones } from '../lib/apns.mjs'
+import { aNavegadores } from '../lib/navegadores.mjs'
+import { FILTRO_DE_NOCHE, esDeNoche, juntarLosDeLaNoche } from '../lib/avisos-horas.mjs'
+import { urlDeImagen } from '../../js/carta-ruta.js'
 
 // Empuja a los navegadores suscritos los avisos NUEVOS de
 // user_notifications (los mismos de la campanita). Corre sola cada 5
@@ -101,78 +104,43 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
       return webpush.sendNotification(suscripcion, cuerpo)
     })
 
+  const navegadores = (envios) => aNavegadores({ rest, clave, mandar, envios, sitio, ahora })
+  // Los mensajes privados, también a los navegadores (1705): hasta aquí en la web solo salía el número del sobre.
+  const nm = await navegadores(mensajes?.envios || [])
+
   // Los avisos sin empujar. Solo los recientes: un aviso de hace días ya
-  // se vio en la campanita, y empujarlo tarde molesta más que ayuda.
-  const desde = new Date(Date.now() - 24 * 3600e3).toISOString()
+  // se vio en la campanita, y empujarlo tarde molesta más que ayuda. De noche, solo lo que no puede esperar: lo demás se queda
+  // sin marcar y sale a las nueve.
+  const desde = new Date(+ahora - 24 * 3600e3).toISOString()
   const nuevos = await rest(
-    `user_notifications?pushed_at=is.null&created_at=gte.${encodeURIComponent(desde)}` +
+    `user_notifications?pushed_at=is.null&created_at=gte.${encodeURIComponent(desde)}${esDeNoche(ahora) ? FILTRO_DE_NOCHE : ''}` +
       `&select=id,recipient_id,type,title,body,link,created_at&order=created_at.asc&limit=${POR_PASADA}`,
     clave
   )
   // Se APUNTAN antes de mandar (1704, la regla de la 665). Desde que el timbre suena al guardar cada aviso, dos pasadas
   // pueden ir a la vez: solo manda la que consigue marcarlo, y nadie lo recibe dos veces.
   const avisos = nuevos?.length ? await apartar(rest, clave, nuevos, 'user_notifications', '&pushed_at=is.null', { method: 'PATCH', body: JSON.stringify({ pushed_at: new Date().toISOString() }) }) : []
-  if (avisos.length === 0) {
-    await apuntarIphone(rest, clave, ahora, mensajes)
-    await apuntar({ hecho: true, enviados: 0, revisados: 0 })
-    return { ok: true, enviados: 0, revisados: 0 }
-  }
-
-  const destinatarios = [...new Set(avisos.map((a) => a.recipient_id).filter(Boolean))]
-  const subs = destinatarios.length
-    ? await rest(
-        `push_subscriptions?user_id=in.(${destinatarios.join(',')})&select=endpoint,user_id,p256dh,auth`,
-        clave
-      )
-    : []
-  const porUsuario = {}
-  for (const s of subs || []) (porUsuario[s.user_id] ||= []).push(s)
-
-  let enviados = 0
-  let caducadas = 0
-  let fallidos = 0
-  let ultimoError = null
-  for (const aviso of avisos) {
-    for (const s of porUsuario[aviso.recipient_id] || []) {
-      try {
-        await mandar(
-          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          JSON.stringify({
-            title: aviso.title || 'PokeDoc',
-            body: aviso.body || '',
-            link: new URL(aviso.link || '/', sitio).href,
-            tag: aviso.type || 'pokedoc',
-          })
-        )
-        enviados++
-      } catch (e) {
-        // 404/410: esa suscripción murió (permiso retirado, navegador
-        // reinstalado). Se limpia para no insistirle a un muerto.
-        if (e?.statusCode === 404 || e?.statusCode === 410) {
-          await rest(`push_subscriptions?endpoint=eq.${encodeURIComponent(s.endpoint)}`, clave, {
-            method: 'DELETE',
-          }).catch(() => {})
-          caducadas++
-        }
-        // Otros fallos (el servicio de push caído, una clave que no casa
-        // con la de la suscripción) se dejan estar: el aviso se marca
-        // revisado igualmente —reintentar push viejos en bucle sería spam
-        // en diferido—, pero se APUNTA, que es como se ve que no llegan.
-        else {
-          fallidos++
-          ultimoError = { fecha: ahora.toISOString(), motivo: `${e?.statusCode || ''} ${String(e?.body || e?.message || e).slice(0, 200)}`.trim() }
-        }
-      }
-    }
-  }
-
+  const fotos = await fotosDe(rest, clave, avisos).catch(() => new Map())
+  const envios = juntarLosDeLaNoche(avisos).filter((a) => a.recipient_id).map((a) => ({
+    user_id: a.recipient_id, titulo: a.title, texto: a.body, link: a.link, tipo: a.type, hilo: a.type, junta: a.id, fecha: a.created_at, foto: fotos.get(cartaDe(a.link)),
+  }))
+  const n = await navegadores(envios)
   // Y a los iPhone de esa misma gente (1703), por Apple.
-  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios: avisos.filter((a) => a.recipient_id).map((a) => ({ user_id: a.recipient_id, titulo: a.title, texto: a.body, link: a.link, tipo: a.type, hilo: a.type, junta: a.id, fecha: a.created_at })) })
+  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios })
 
   await apuntarIphone(rest, clave, ahora, mensajes, iphone)
-  const suscripciones = (subs || []).length
-  await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones, ...(ultimoError ? { ultimoError } : {}) })
+  const suma = (k) => nm[k] + n[k], enviados = suma('enviados'), caducadas = suma('caducadas'), fallidos = suma('fallidos'), ultimoError = n.ultimoError || nm.ultimoError
+  await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones: suma('suscripciones'), ...(ultimoError ? { ultimoError } : {}) })
   return { ok: true, enviados, caducadas, fallidos, revisados: avisos.length }
+}
+
+// La foto de la carta de la que habla el aviso, para el navegador.
+const cartaDe = (link) => String(link || '').match(/\/carta\?id=([^&#]+)/)?.[1]
+async function fotosDe(rest, clave, avisos) {
+  const ids = [...new Set(avisos.map((a) => cartaDe(a.link)).filter(Boolean))]
+  if (!ids.length) return new Map()
+  const C = (await rest(`tcg_cards?select=id,market,image_path&id=in.(${ids.map((x) => `"${x}"`).join(',')})`, clave)) || []
+  return new Map(C.map((c) => [encodeURIComponent(c.id), urlDeImagen(c.image_path, 'low', c.market)]).filter(([, u]) => u))
 }
 
 export default async function handler() {

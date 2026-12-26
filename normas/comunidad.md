@@ -236,8 +236,8 @@
   de nada»): la cuenta de PokeDoc no saca imágenes del reto desde el panel.
 - **Un aviso del foro llega UNA vez** (tanda 993): la web avisa al autor, a
   los citados y a los mencionados, y a `forum_avisar_suscritos` le pasa esos
-  mismos en `p_ya_avisados`, que se salta (el autor está suscrito solo). Un
-  camino nuevo que avise de una respuesta hace lo mismo. Y los push dejan
+  mismos en `p_ya_avisados`, que se salta (el autor está suscrito solo). **Desde la
+  1705 lo hace todo la base** (`foro_avisar`): un camino nuevo no avisa de nada. Y los push dejan
   rastro: `enviar-push` escribe `scrydex_estado.enviar_push` (en `PASADAS`) y
   /ajustes tiene «Enviarme un aviso de prueba» (`push-prueba`), que dice el
   motivo tal cual cuando no sale. En el móvil se INVITA a activarlos (994,

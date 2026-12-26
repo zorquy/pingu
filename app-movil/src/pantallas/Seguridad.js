@@ -22,7 +22,7 @@ const VERDE = '#0b8a60'
 const Mando = ({ puesto, poner, nombre }) => { const t = usarTema(); return <Switch accessibilityLabel={nombre} value={puesto} onValueChange={poner} trackColor={{ true: VERDE, false: t.cajaAlta }} thumbColor="#fff" /> }
 
 // ── De qué te avisa ──
-const ICONO = { mensajes: ['mail', '#f16da4'], foro: ['messageSquare', '#f16da4'], guias: ['bookOpen', '#34b67f'], gente: ['users', '#7cbae4'], torneos: ['trophy', '#9d7bf5'], cambios: ['arrowLeftRight', '#e4b44a'], pokedoc: ['sparkles', '#7cbae4'], otros: ['bell', '#8394a0'] }
+const ICONO = { mensajes: ['mail', '#f16da4'], foro: ['messageSquare', '#f16da4'], guias: ['bookOpen', '#34b67f'], gente: ['users', '#7cbae4'], torneos: ['trophy', '#9d7bf5'], tuyo: ['trendingUp', '#34b67f'], cambios: ['arrowLeftRight', '#e4b44a'], pokedoc: ['sparkles', '#7cbae4'], otros: ['bell', '#8394a0'] }
 const CANALES = [['avisos', 'En la app', 'bell', 'notification_prefs_disabled'], ['correo', 'Por correo', 'mail', 'notification_email_disabled']]
 export function QueAvisos({ navigation }) {
   const { perfil, releer, sinPerfil } = usarSesion(), yo = usarYo(), t = usarTema(), [canal, setCanal] = useState('avisos'), [abierta, setAbierta] = useState(null), [local, setLocal] = useState({})

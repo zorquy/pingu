@@ -170,3 +170,10 @@
 - **Un aviso se aparta ANTES de mandarlo** (tanda 1704): la base llama al guardar cada uno, así que dos pasadas pueden ir a la vez y las
   dos lo verían sin mandar. `apartar()` lo marca y se queda solo con las filas que ha cambiado esa llamada. Si «no llegan», lo primero
   es `select * from public.timbre_revision()`.
+- **Un aviso de lo que hace otra persona lo pone la BASE, con un disparador** (tanda 1705), nunca la pantalla: la app no lo hacía y
+  responder, reaccionar o seguir desde el móvil no avisaba a nadie. Pasa por `aviso_poner`, que mira lo apagado y los bloqueos. Un
+  navegador ya no puede poner esos tipos (`aviso_de_la_web`).
+- **De noche (23 a 9 de España) no suena nada que pueda esperar** (1705): `aviso_suena_ya` en la base y `avisos-horas.mjs` en Netlify, la
+  misma cuenta en los dos. Un tipo que no pueda esperar se añade en ambos y en `avisos-reglas.js` de la app.
+- **Los avisos «para volver» son uno al día entre TODOS** (1706, PINGU aprobó «uno al día y nunca de noche»): un motivo nuevo entra en
+  `aviso_para_volver`, no en una función aparte, y reserva su día en `avisos_volver`. Lleva siempre un dato tuyo; nada de «te echamos de menos».

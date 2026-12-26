@@ -7,6 +7,9 @@ import { esqueletoFilas } from './html.js'
 const llegada = typeof window === 'undefined' || !window.location ? null : { pathname: window.location.pathname, search: window.location.search, host: window.location.host }
 
 export const NOTIFICATION_TYPES = {
+  // 1705: no salen en la campana (los cuenta el sobre); aquí se apaga que suenen en el móvil o el navegador.
+  private_message: 'Mensajes privados',
+  forum_mention: 'Cuando te mencionan con @tunombre',
   guide_comment: 'Comentarios en tus guías',
   comment_reply: 'Respuestas a tus comentarios',
   guide_helpful: 'Cuando a alguien le sirve tu guía o le gusta tu noticia',
@@ -57,6 +60,13 @@ export const NOTIFICATION_TYPES = {
   tu_anio: 'Tu año en PokeDoc, en diciembre',
   // La víspera de un evento al que vas (1415): quién allí da lo que buscas.
   evento_vispera: 'La víspera de un evento al que vas: quién lleva lo que buscas',
+  // 1706: con algo tuyo, uno al día entre todos (`avisos_para_volver`).
+  carta_sube: 'Cuando sube mucho una carta tuya',
+  carta_baja: 'Cuando baja mucho una carta que quieres',
+  trade_redondo: 'Cambio redondo: da una que buscas y busca una que das',
+  set_casi: 'Cuando te faltan pocas para acabar una expansión',
+  reto_dia: 'Los retos de hoy y tu racha',
+  liga_cierra: 'Cuando va a cerrar la liga de la semana',
   invitado_premio: 'Cuando alguien que invitaste juega su primer reto',
 }
 

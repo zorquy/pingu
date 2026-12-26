@@ -54,10 +54,15 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
     })
 
   const ayer = diaUTC(-1, ahora)
-  const enPeligro = await rest(
+  const rachas = await rest(
     `user_profiles?current_streak=gt.0&last_active_date=eq.${ayer}&select=id,current_streak&limit=500`,
     clave
   )
+  // Uno al día por persona (1706): a quien hoy ya le ha llegado otro para volver, este no. Sin la migración, a todos, como antes.
+  const libres = rachas?.length
+    ? await rest('rpc/racha_reservar', clave, { method: 'POST', body: JSON.stringify({ p_ids: rachas.map((p) => p.id) }) }).catch((e) => { if (/PGRST202|42883|404/.test(String(e?.message))) return null; throw e })
+    : null
+  const enPeligro = Array.isArray(libres) ? rachas.filter((p) => libres.includes(p.id)) : rachas
   if (!enPeligro || enPeligro.length === 0) return { ok: true, enPeligro: 0, enviados: 0 }
 
   const subs = await rest(

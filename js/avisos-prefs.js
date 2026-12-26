@@ -1,5 +1,7 @@
 
 export const GRUPOS_CAMPANITA = [
+  { id: 'mensajes', titulo: 'Mensajes privados', tipos: ['private_message'] },
+  { id: 'menciones', titulo: 'Cuando te mencionan con @tunombre', tipos: ['forum_mention'] },
   { id: 'guias', titulo: 'Comentarios en tus guías, y cuando le sirven a alguien', tipos: ['guide_comment', 'guide_helpful'] },
   { id: 'correcciones', titulo: 'Correcciones que te sugieren, y cuando aceptan la tuya', tipos: ['guide_suggestion', 'guide_suggestion_accepted'] },
   { id: 'revision', titulo: 'Cuando tu guía se aprueba o necesita cambios', tipos: ['guide_approved', 'guide_rejected'] },
@@ -13,6 +15,9 @@ export const GRUPOS_CAMPANITA = [
   { id: 'torneo-juez', titulo: 'En un torneo tuyo: cuando llaman a un juez o no ha empezado a su hora', tipos: ['torneo_juez', 'torneo_sin_empezar'] },
   { id: 'cambios', titulo: 'Cuando alguien da una carta que buscas', tipos: ['trade_match', 'trade_match_seguido'] },
   { id: 'cambios-buscan', titulo: 'Cuando alguien busca una carta que das', tipos: ['trade_busca'] },
+  { id: 'redondo', titulo: 'Cambio redondo: da una que buscas y busca una que das', tipos: ['trade_redondo'] },
+  { id: 'tus-cartas', titulo: 'Tus cartas: suben, bajan las que quieres o te faltan pocas', tipos: ['carta_sube', 'carta_baja', 'set_casi'] },
+  { id: 'retos', titulo: 'Los retos de hoy, tu racha y la liga', tipos: ['reto_dia', 'liga_cierra'] },
   { id: 'tiendas', titulo: 'Cuando una tienda tiene una carta que buscas', tipos: ['tienda_la_tiene'] },
   { id: 'tiendas-seguidas', titulo: 'Novedades de las tiendas que sigues', tipos: ['tienda_novedad'] },
   { id: 'compras', titulo: 'Tus compras a tiendas: ofertas, respuestas y envíos', tipos: ['tienda_oferta', 'tienda_fotos'] },
@@ -83,9 +88,18 @@ export const SECCIONES_AVISOS = [
     { id: 'torneo-apertura', titulo: 'Torneos nuevos con inscripciones abiertas', tipos: ['torneo_apertura'] },
     { id: 'torneo-juez', titulo: 'En un torneo tuyo: cuando llaman a un juez o no ha empezado a su hora', tipos: ['torneo_juez', 'torneo_sin_empezar'] },
   ] },
+  // Lo tuyo (1706): de estos llega como mucho uno al día.
+  { id: 'tuyo', titulo: 'Tus cartas y tus retos', filas: [
+    { id: 'sube', titulo: 'Cuando sube mucho una carta tuya', tipos: ['carta_sube'] },
+    { id: 'baja', titulo: 'Cuando baja mucho una carta que quieres', tipos: ['carta_baja'] },
+    { id: 'casi', titulo: 'Cuando te faltan pocas para acabar una expansión', tipos: ['set_casi'] },
+    { id: 'reto', titulo: 'Los retos de hoy y tu racha', tipos: ['reto_dia'] },
+    { id: 'liga', titulo: 'Cuando va a cerrar la liga de la semana', tipos: ['liga_cierra'] },
+  ] },
   { id: 'cambios', titulo: 'Cambios y tiendas', filas: [
     { id: 'cambios', titulo: 'Cuando alguien da una carta que buscas', tipos: ['trade_match', 'trade_match_seguido'] },
     { id: 'cambios-buscan', titulo: 'Cuando alguien busca una carta que das', tipos: ['trade_busca'] },
+    { id: 'redondo', titulo: 'Cambio redondo: da una que buscas y busca una que das', tipos: ['trade_redondo'] },
     { id: 'tiendas', titulo: 'Cuando una tienda tiene una carta que buscas', tipos: ['tienda_la_tiene'] },
     { id: 'tiendas-seguidas', titulo: 'Novedades de las tiendas que sigues', tipos: ['tienda_novedad'] },
     { id: 'compras', titulo: 'Tus compras a tiendas: ofertas, respuestas y envíos', tipos: ['tienda_oferta', 'tienda_fotos'] },

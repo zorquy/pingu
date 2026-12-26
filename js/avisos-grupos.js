@@ -21,6 +21,7 @@ const TITULOS = {
   guide_helpful: (n, link) => (/^\/noticias\//.test(link || '') ? `A ${n} personas les ha gustado tu noticia` : `A ${n} personas les ha servido tu guía`),
   guide_suggestion: (n) => `${n} correcciones sugeridas en tu guía`,
   forum_reply: (n) => `${n} mensajes nuevos para ti en este tema`,
+  forum_mention: (n) => `Te han mencionado ${n} veces en este tema`,
   forum_reaction: (n) => `${n} reacciones a tu mensaje`,
   new_follower: (n) => `Te siguen ${n} personas nuevas`,
   trade_match: (n) => `${n} personas dan cartas que buscas`,

@@ -67,6 +67,25 @@ export async function procesar({ env = process.env, fetchImpl = fetch, ahora = n
       return String(e?.message || e).slice(0, 160)
     }
   }
+  // Los que te hacen volver (1706): con algo tuyo y uno al día. La base elige a quién le toca a esta hora, de cincuenta en cincuenta; se
+  // para cuando no queda nadie o a los quince segundos, y lo que falte sale en la pasada siguiente.
+  const losDeVolver = async () => {
+    const t = { mirados: 0, avisados: 0 }, fin = Date.now() + 15000
+    try {
+      for (let i = 0; i < 40 && Date.now() < fin; i++) {
+        const r = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/avisos_para_volver`, { method: 'POST', headers: cabeceras, body: '{}' })
+        const x = await r.text()
+        if (!r.ok) return /PGRST202|Could not find/.test(x) ? 'falta ejecutar supabase-migration-1706-avisos-para-volver.sql' : `Supabase ${r.status}: ${x.slice(0, 160)}`
+        const v = JSON.parse(x) || {}
+        t.mirados += Number(v.mirados) || 0; t.avisados += Number(v.avisados) || 0
+        if (v.fallos) { t.fallos = (t.fallos || 0) + v.fallos; t.error = v.error }
+        if (!((Number(v.mirados) || 0) >= 50)) break
+      }
+      return t
+    } catch (e) {
+      return String(e?.message || e).slice(0, 160)
+    }
+  }
   try {
     const res = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/avisos_al_dia`, { method: 'POST', headers: cabeceras, body: '{}' })
     const texto = await res.text()
@@ -85,8 +104,9 @@ export async function procesar({ env = process.env, fetchImpl = fetch, ahora = n
     const vispera = await laVispera()
     const planes = await losPlanes()
     const parados = await losParados()
-    await apuntar({ hecho: true, avisadas, vispera, planes, parados })
-    return { ok: true, avisadas, vispera, planes, parados }
+    const volver = await losDeVolver()
+    await apuntar({ hecho: true, avisadas, vispera, planes, parados, volver })
+    return { ok: true, avisadas, vispera, planes, parados, volver }
   } catch (e) {
     const error = String(e?.message || e)
     await apuntar({ ultimoError: { error, fecha: ahora.toISOString() } })
