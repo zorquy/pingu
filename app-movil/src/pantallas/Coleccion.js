@@ -24,7 +24,8 @@ import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
 import { haceCuanto } from '../../../js/foro-comun.js'
 import { Cifras, Cuadro, anchoDe, num, Entrada } from '../piezas/bloques'
-import { leerPreferencia, guardarPreferencia } from '../base/preferencias'
+import { TAPADO, usarOculto } from '../datos/oculto'
+import { Ojo } from '../piezas/Ojo'
 import { Vecinas, usarAbrir } from '../piezas/abrir'
 import Cartas, { CuadroDeSet, totalDe, usarPorSet } from './Cartas'
 import Cambios from './Cambios'
@@ -46,14 +47,12 @@ export function SinCuenta({ icono = 'cards', titulo, texto }) {
   const nav = useNavigation()
   return <Vacio icono={icono} titulo={titulo} texto={texto} boton="Entrar" onPress={() => nav.navigate('Entrar')} />
 }
-const OCULTO = 'valor-oculto'
-export function usarOculto() { const [o, setO] = useState(() => leerPreferencia(OCULTO) === '1'); return [o, () => { setO(!o); guardarPreferencia(OCULTO, o ? '0' : '1') }] }
 function Panel() {
   const p = usarParte('panel')
   const nav = useNavigation(); const yo = usarYo(); const t = usarTema(); const a = usarAcento()
   const { width } = useWindowDimensions()
   const v = usarValor()
-  const [oculto, ocultar] = usarOculto()
+  const [oculto] = usarOculto()
   const { data: mejores } = usarMejores(18)
   const [dias, setDias] = useState(30)
   const [leido, setLeido] = useState(null)
@@ -69,9 +68,9 @@ function Panel() {
     <View style={{ flex: 1 }}><ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={v.refetch} />}>
       <View style={{ paddingHorizontal: M, paddingTop: 6 }}>
         <Texto tipo="chico" color="medio">{leido ? `${fecha(leido.dia)}${v.sellado ? ' · solo las cartas' : ''}` : 'Lo que vale tu colección'}</Texto>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{v.total == null ? <Silueta alto={46} ancho={210} radio={10} /> : <Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1}>{oculto ? '••••• €' : euros(leido?.valor ?? v.total)}</Texto>}<Toque accessibilityLabel={oculto ? 'Enseñar lo que vale' : 'Ocultar lo que vale'} vibra="toque" onPress={ocultar} estilo={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={oculto ? 'eyeOff' : 'eye'} tamano={24} color="medio" /></Toque></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>{v.total == null ? <Silueta alto={46} ancho={210} radio={10} /> : <Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1} estilo={{ flex: 1 }}>{oculto ? TAPADO : euros(leido?.valor ?? v.total)}</Texto>}<Ojo /></View>
         {c && !leido && <Texto tipo="fuerte" color={c.euros >= 0 ? 'bien' : 'mal'}>{c.euros >= 0 ? '▲' : '▼'} {oculto ? '' : `${euros(Math.abs(c.euros))} · `}{c.pct != null ? `${Math.abs(c.pct).toLocaleString('es-ES', { maximumFractionDigits: 1 })} %` : ''}</Texto>}
-        {v.sellado > 0 && v.cartas > 0 && !leido && <View style={{ flexDirection: 'row', gap: 18, marginTop: 8 }}>{[['cards', 'Cartas', v.cartas], ['package', 'Sellado', v.sellado]].map(([i, n, x]) => <View key={n} accessible accessibilityLabel={`${n}: ${euros(x)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icono nombre={i} tamano={18} color="medio" /><Texto tipo="chico" color="medio">{oculto ? '•••' : euros(x)}</Texto></View>)}</View>}
+        {v.sellado > 0 && v.cartas > 0 && !leido && <View style={{ flexDirection: 'row', gap: 18, marginTop: 8 }}>{[['cards', 'Cartas', v.cartas], ['package', 'Sellado', v.sellado]].map(([i, n, x]) => <View key={n} accessible accessibilityLabel={`${n}: ${oculto ? 'oculto' : euros(x)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icono nombre={i} tamano={18} color="medio" /><Texto tipo="chico" color="medio">{oculto ? '•••' : euros(x)}</Texto></View>)}</View>}
       </View>
       <View style={{ marginTop: 10 }}><Grafica puntos={puntos} ancho={width} alto={170} color={!c || c.euros >= 0 ? t.bien : t.mal} alLeer={setLeido} /></View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: M, marginTop: 8 }}>

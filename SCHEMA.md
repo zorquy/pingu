@@ -108572,6 +108572,10 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1707 — App: una sola respuesta para el ojo
+
+`datos/oculto.js` (`usarOculto`, `estaOculto`, `TAPADO`) con `useSyncExternalStore`; guarda en la preferencia de siempre, `valor-oculto`.
+
 ## Tanda 1706 — seis avisos con algo tuyo, uno al día
 
 - `avisos_volver` (user_id, dia, tipo, clave): el libro. La clave primaria (persona, día) es lo que hace cumplir «uno al día», también

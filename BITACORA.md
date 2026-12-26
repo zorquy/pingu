@@ -4,6 +4,15 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-26 (943) — PINGU-Claude (1707 — App: tapar lo que vale tu colección vale en toda la app)
+
+PINGU: tapado con el ojo en Colección, en Inicio seguía saliendo el dinero; y al tapar, el ojo se movía hacia la izquierda.
+Cada pantalla leía la preferencia al abrirse y las secciones siguen vivas. Ahora hay una sola respuesta (`datos/oculto.js`) y el ojo es
+una pieza (`piezas/Ojo.js`) pegada al borde derecho, también en Inicio y en el Panel de tienda. Se tapan además el total de Movimientos,
+lo que pagaste en Estadísticas, tu 2026 y los widgets al momento. Tampoco lo lee VoiceOver. La web ya lo hacía bien (PC y móvil).
+
+`PAQUETE` 18, versionCode 120; la versión sigue siendo 1.0.1. Prueba: `test-tanda-1707.mjs`.
+
 ## 2026-12-26 (942) — PINGU-Claude (1705 y 1706 — los avisos los pone la base, y seis nuevos con algo tuyo)
 
 **1705.** Los avisos del foro (mención, cita, respuesta), de reacciones y de seguidores los ponía el navegador de quien escribía. La app

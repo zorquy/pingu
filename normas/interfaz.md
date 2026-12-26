@@ -961,3 +961,5 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   puede depender de él (borrar la cuenta dependía, y no dejaba).
 - **La app entra con Google por `pokedoc.es/entrar-google`** (1702): es una redirección de `netlify.toml` que no se puede quitar mientras haya
   apps instaladas que la usen. El iPhone enseña ese dominio al pedir permiso.
+- **Un total tuyo en euros se tapa con el ojo** (1707): `usarOculto()` de `datos/oculto.js` y `TAPADO`, también en su `accessibilityLabel`. Una
+  preferencia que miren dos pantallas no va en un `useState` de cada una: las secciones siguen vivas y la otra no se entera.

@@ -8,7 +8,8 @@ import { M, usarAcento, usarTema } from '../base/tema'
 import { usarSesion, usarYo } from '../base/sesion'
 import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
 import { supabase } from '../base/supabase'
-import { usarOculto } from '../pantallas/Coleccion'
+import { usarOculto } from '../datos/oculto'
+import { Ojo } from '../piezas/Ojo'
 import { Boton, Fallo, Siluetas, Vacio } from '../piezas/base'
 import { Cifras as FilaDeCifras, anchoDe, num as miles } from '../piezas/bloques'
 import { Deslizable } from '../piezas/Deslizable'
@@ -37,7 +38,7 @@ function Barras({ serie, paso, ancho }) {
     <View style={{ height: 106, flexDirection: 'row', alignItems: 'flex-end', gap: 5 }}>{S.map((s, i) => { const v = Number(s.importe) || 0, si = toca === i || (toca == null && v === mx && v > 0); return <Toque key={s.t} accessibilityLabel={`${rotulo(s)}: ${E(v)}`} onPress={() => { vibrar(); setToca(toca === i ? null : i) }} estilo={{ width: w, height: '100%', justifyContent: 'flex-end', alignItems: 'center', gap: 5 }}><LinearGradient colors={si ? [a.color, '#1e8f88'] : t.oscuro ? ['#24565c', '#1a3a42'] : ['#b9dcd9', '#d8ebe9']} style={{ width: '100%', height: Math.max(5, (v / mx) * 82), borderRadius: Math.min(7, w / 2) }} /><Texto tipo="nota" color="tenue" numberOfLines={1} maxFontSizeMultiplier={1} estilo={{ fontSize: 11, height: 16, width: 30, textAlign: 'center' }}>{i % cada === 0 ? rotulo(s) : ' '}</Texto></Toque> })}</View></View>
 }
 export function Hoy() {
-  const p = usarParte('hoy'); const nav = useNavigation(); const t = usarTema(); const { width } = useWindowDimensions(); const [oculto, ocultar] = usarOculto()
+  const p = usarParte('hoy'); const nav = useNavigation(); const t = usarTema(); const { width } = useWindowDimensions(); const [oculto] = usarOculto()
   const [per, setPer] = useState('hoy'); const q = usarHoy(per); const pend = usarPendientes(); const caja = usarCaja('hoy'); const plan = usarPlan().data; const prob = usarProblemas().data || []
   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
   const d = q.data, c = d && comparacion(d.actual.importe, d.anterior?.importe, q.p.frente); const X = oculto ? () => '••••' : E
@@ -49,7 +50,7 @@ export function Hoy() {
       <PrimerosPasos lineas={d.stock.lineas} />
       <View style={{ paddingHorizontal: M }}>
         <Texto tipo="chico" color="medio">{per === 'hoy' ? 'Vendido hoy' : per === 'semana' ? 'Vendido en 7 días' : per === 'mes' ? 'Vendido este mes' : 'Vendido este año'}</Texto>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1} estilo={{ flexShrink: 1 }}>{oculto ? '••••' : E(d.actual.importe)}</Texto><Toque accessibilityLabel={oculto ? 'Enseñar' : 'Ocultar'} vibra="toque" onPress={ocultar} estilo={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={oculto ? 'eyeOff' : 'eye'} tamano={21} color="medio" /></Toque></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1} estilo={{ flex: 1 }}>{oculto ? '••••' : E(d.actual.importe)}</Texto><Ojo /></View>
         <Texto tipo="chico" color={c?.sube === false ? 'mal' : c?.sube ? 'bien' : 'medio'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{[c ? `${c.sube ? '▲ ' : c.sube === false ? '▼ ' : ''}${c.texto.replace(/^[+−]/, '')}` : `${d.actual.ventas} ${d.actual.ventas === 1 ? 'venta' : 'ventas'}`, d.actual.beneficio != null && `${d.actual.beneficio < 0 ? 'pierdes' : 'ganas'} ${X(Math.abs(d.actual.beneficio))}`].filter(Boolean).join(' · ')}</Texto>
         <Barras serie={d.serie || []} paso={q.p.paso} ancho={width - 2 * M} />
         <Segmento opciones={PERIODOS} elegida={per} alElegir={setPer} estilo={{ marginTop: 12 }} />

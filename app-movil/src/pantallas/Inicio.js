@@ -24,6 +24,8 @@ import { Icono } from '../piezas/Icono'
 import { Grafica } from '../piezas/Grafica'
 import { Boton, Fallo, Ficha, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe , deLaWeb } from '../piezas/base'
 import { cambioDesde, usarValor } from '../datos/coleccion'
+import { TAPADO, usarOculto } from '../datos/oculto'
+import { Ojo } from '../piezas/Ojo'
 import { usarNoLeidos } from '../datos/avisos'
 import { abrirEnlace } from '../enlaces'
 import { euros } from '../../../js/cardmarket.js'
@@ -65,7 +67,7 @@ function Hoy() {
   const { sesion, lista } = usarSesion()
   const { width } = useWindowDimensions()
   const yo = usarYo()
-  const v = usarValor()
+  const v = usarValor(), [oculto] = usarOculto()
   const hoy = useQuery({ queryKey: ['hoy', yo], enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.rpc('portada_hoy')) })
   const noticias = usarNoticias()
   const foro = useQuery({ queryKey: ['foro-inicio'], queryFn: () => pedirForo() })
@@ -77,10 +79,13 @@ function Hoy() {
   return (
     <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={todo} />}>
       {lista && !sesion && <Bienvenida />}
-      {sesion && !v.vacia && <Toque hunde={0.99} onPress={() => nav.navigate('Colección', { parte: { id: 'panel', en: Date.now() } })} accessibilityLabel={`Tu colección vale ${euros(v.total)}`}>
-        <View style={{ paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio">Tu colección</Texto>{v.fallo ? <Texto tipo="titulo" color="medio">No ha llegado. Tira para probar.</Texto> : v.total == null ? <Silueta alto={46} ancho={200} radio={10} /> : <Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1}>{euros(v.total)}</Texto>}{c && <Texto tipo="fuerte" color={c.euros >= 0 ? 'bien' : 'mal'}>{c.euros >= 0 ? '▲' : '▼'} {euros(Math.abs(c.euros))} <Texto tipo="chico" color="medio">este mes</Texto></Texto>}</View>
+      {sesion && !v.vacia && <View><Toque hunde={0.99} onPress={() => nav.navigate('Colección', { parte: { id: 'panel', en: Date.now() } })} accessibilityLabel={oculto ? 'Tu colección. Lo que vale está oculto' : `Tu colección vale ${euros(v.total)}`}>
+        <View style={{ paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio">Tu colección</Texto>{v.fallo ? <Texto tipo="titulo" color="medio">No ha llegado. Tira para probar.</Texto> : v.total == null ? <Silueta alto={46} ancho={200} radio={10} /> : <Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1} estilo={{ marginRight: 44 }}>{oculto ? TAPADO : euros(v.total)}</Texto>}{c && <Texto tipo="fuerte" color={c.euros >= 0 ? 'bien' : 'mal'}>{c.euros >= 0 ? '▲' : '▼'} {!oculto ? euros(Math.abs(c.euros)) : c.pct != null ? `${Math.abs(c.pct).toLocaleString('es-ES', { maximumFractionDigits: 1 })} %` : ''} <Texto tipo="chico" color="medio">este mes</Texto></Texto>}</View>
         {!v.fallo && <Grafica puntos={v.puntos.slice(-31)} ancho={width} alto={96} color={!c || c.euros >= 0 ? t.bien : t.mal} />}
-      </Toque>}
+      </Toque>
+        {/* Fuera del botón de la tarjeta: dentro, VoiceOver no llega a él. */}
+        {!v.fallo && <View style={{ position: 'absolute', right: M, top: 24 }}><Ojo /></View>}
+      </View>}
       <MiAnio />
       <Tramo titulo="Para hoy" estilo={{ marginTop: 20 }} />
       <RetosDeHoy />

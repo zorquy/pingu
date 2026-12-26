@@ -17,7 +17,7 @@
       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
-    "android": { "package": "es.pokedoc.app", "versionCode": 119, "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
+    "android": { "package": "es.pokedoc.app", "versionCode": 120, "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
       "intentFilters": [{ "action": "VIEW", "autoVerify": true, "category": ["DEFAULT", "BROWSABLE"], "data": [
         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/carta/" },
         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/guia/" },
