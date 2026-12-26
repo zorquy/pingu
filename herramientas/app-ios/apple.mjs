@@ -3,6 +3,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 const { APPLE_KEY_ID, APPLE_ISSUER_ID, APPLE_KEY_FILE } = process.env
+const APPLE_TEAM_ID = (process.env.APPLE_TEAM_ID || '').trim()
 const b64 = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url')
 const ahora = Math.floor(Date.now() / 1000)
 const cuerpo = `${b64({ alg: 'ES256', kid: APPLE_KEY_ID, typ: 'JWT' })}.${b64({ iss: APPLE_ISSUER_ID, iat: ahora, exp: ahora + 900, aud: 'appstoreconnect-v1' })}`
@@ -32,6 +33,11 @@ for (const [id, nombre, permisos] of PIEZAS) {
   }
   console.log(`${permisos.every((p) => tiene.includes(p)) ? 'BIEN ' : 'FALTA'} ${id}: ${tiene.join(', ')}`)
 }
+// El equipo del secreto tiene que ser el de la cuenta: si no, Xcode dice «No Accounts with App Store Connect Access»
+// después de compilar un cuarto de hora. Solo se dice si cuadra: el valor no se escribe.
+const equipo = hay.find((b) => b.attributes.identifier === 'es.pokedoc.app')?.attributes.seedId
+const cuadra = /^[A-Z0-9]{10}$/.test(APPLE_TEAM_ID) && (!equipo || equipo === APPLE_TEAM_ID)
+console.log(cuadra ? `BIEN  equipo${equipo ? '' : ' (sin comprobar)'}` : `FALTA que APPLE_TEAM_ID sea el Team ID de la cuenta (${APPLE_TEAM_ID.length} letras)`)
 const app = (await api('apps?filter[bundleId]=es.pokedoc.app'))[0]
 console.log(app ? `BIEN  ficha «${app.attributes.name}» (${app.attributes.sku})` : 'FALTA la ficha de la app en App Store Connect')
-if (process.argv[2] === 'mirar' && !app) process.exit(3)
+if (process.argv[2] === 'mirar' && !(app && cuadra)) process.exit(3)

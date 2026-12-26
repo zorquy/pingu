@@ -28,8 +28,10 @@ jobs:
       - if: steps.q.outputs.que != 'compilar'
         env: { APPLE_KEY: '${{ secrets.APPLE_KEY }}', APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}' }
         run: |
+          # Los secretos se pegan a mano y pueden traer un salto de línea: con uno delante del equipo, Xcode no firma.
+          for s in APPLE_KEY_ID APPLE_ISSUER_ID APPLE_TEAM_ID; do export "$s=$(printf '%s' "${!s}" | tr -d '[:space:]')"; done
           for s in APPLE_KEY APPLE_KEY_ID APPLE_ISSUER_ID APPLE_TEAM_ID; do [ -n "${!s}" ] || { echo "FALTA el secreto $s"; exit 1; }; done
-          (umask 077; printf '%s\n' "$APPLE_KEY" > "$APPLE_KEY_FILE")
+          (umask 077; printf "%s\n" "$APPLE_KEY" | sed "/^[[:space:]]*$/d" > "$APPLE_KEY_FILE")
           node herramientas/app-ios/apple.mjs ${{ steps.q.outputs.que == 'identificadores' && 'identificadores' || 'mirar' }} && r=0 || r=$?; rm -f "$APPLE_KEY_FILE"; exit $r
   iphone:
     needs: que
@@ -86,11 +88,13 @@ jobs:
         if: needs.que.outputs.que == 'subir'
         env: { APPLE_KEY: '${{ secrets.APPLE_KEY }}', APPLE_KEY_ID: '${{ secrets.APPLE_KEY_ID }}', APPLE_ISSUER_ID: '${{ secrets.APPLE_ISSUER_ID }}', APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}' }
         run: |
-          K="$RUNNER_TEMP/clave.p8"; (umask 077; printf '%s\n' "$APPLE_KEY" > "$K"); trap 'rm -f "$K"' EXIT
+          # Los secretos se pegan a mano y pueden traer un salto de línea: con uno delante del equipo, Xcode no firma.
+          for s in APPLE_KEY_ID APPLE_ISSUER_ID APPLE_TEAM_ID; do export "$s=$(printf '%s' "${!s}" | tr -d '[:space:]')"; done
+          K="$RUNNER_TEMP/clave.p8"; (umask 077; printf "%s\n" "$APPLE_KEY" | sed "/^[[:space:]]*$/d" > "$K"); trap 'rm -f "$K"' EXIT
           cat > opciones.plist <<P
           <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$APPLE_TEAM_ID</string><key>manageAppVersionAndBuildNumber</key><false/><key>uploadSymbols</key><true/></dict></plist>
           P
-          xcodebuild -exportArchive -archivePath salida/PokeDoc.xcarchive -exportOptionsPlist opciones.plist -exportPath salida/ipa -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$APPLE_KEY_ID" -authenticationKeyIssuerID "$APPLE_ISSUER_ID" > salida/subir.log 2>&1 || { grep -iE "error|fail" salida/subir.log | sort -u | head -40; tail -20 salida/subir.log; exit 1; }
+          xcodebuild -exportArchive -archivePath salida/PokeDoc.xcarchive -exportOptionsPlist opciones.plist -exportPath salida/ipa -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$APPLE_KEY_ID" -authenticationKeyIssuerID "$APPLE_ISSUER_ID" > salida/subir.log 2>&1 || { grep -iE "error|fail" salida/subir.log | sort -u | head -40; tail -20 salida/subir.log; for r in "$TMPDIR"/*.xcdistributionlogs; do grep -hiE "error|denied|forbidden" "$r"/*.log | sort -u | cut -c1-400 | head -30; done; exit 1; }
           grep -E "EXPORT|Uploaded|upload" salida/subir.log | tail -5
       - uses: actions/upload-artifact@v4
         if: always()
