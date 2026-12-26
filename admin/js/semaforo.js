@@ -26,6 +26,8 @@ export const PASADAS = [
   // Las redes (902): lo que falla al publicar en X se apunta aquí.
   ['x_noticias', 'X (noticias)'],
   ['enviar_push', 'Avisos push'],
+  // Los que entrega Apple con la app cerrada (1703): cuántos y, si falla, su motivo.
+  ['avisos_iphone', 'Avisos al iPhone'],
   // Los silencios y baneos con fecha de fin (1121).
   ['moderacion_al_dia', 'Moderación caducada'],
   // La campanita de los avisos programados y el «se acaba pronto» (1260).

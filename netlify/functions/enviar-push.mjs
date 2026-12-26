@@ -75,8 +75,15 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
   }
 }
 
-// Lo que falle con Apple sale en el semáforo de /admin, como lo del navegador: guardado dentro de `iphone` no lo leía nadie.
-const falloDeApple = (ahora, ...R) => { const r = R.find((x) => x?.ultimoError || x?.saltado); return r ? { fecha: ahora.toISOString(), motivo: `iPhone: ${r.ultimoError || r.saltado}` } : null }
+// Lo del iPhone, en su propia clave (1703b) y solo si había algo que mandar: el estado de esta función se pisa cada cinco minutos y
+// no quedaba rastro de por qué no había llegado un aviso.
+export const CLAVE_IPHONE = 'avisos_iphone'
+async function apuntarIphone(rest, clave, ahora, ...R) {
+  const L = R.filter((r) => r && (r.enviados || r.caducados || r.fallidos || r.saltado)); if (!L.length) return
+  const suma = (k) => L.reduce((n, r) => n + (r[k] || 0), 0), mal = L.map((r) => r.ultimoError || r.saltado).find(Boolean), t = ahora.toISOString()
+  const valor = { hecho: true, enviados: suma('enviados'), caducados: suma('caducados'), fallidos: suma('fallidos'), ultimaPasada: t, ...(mal && { ultimoError: { fecha: t, motivo: mal } }) }
+  await rest('scrydex_estado', clave, { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ clave: CLAVE_IPHONE, valor, updated_at: t }]) }).catch(() => {})
+}
 
 async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, mensajes }) {
   const privada = env.PUSH_VAPID_PRIVATE
@@ -103,8 +110,8 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
     clave
   )
   if (!avisos || avisos.length === 0) {
-    const deApple = falloDeApple(ahora, mensajes)
-    await apuntar({ hecho: true, enviados: 0, revisados: 0, ...(mensajes && { iphoneMensajes: mensajes }), ...(deApple && { ultimoError: deApple }) })
+    await apuntarIphone(rest, clave, ahora, mensajes)
+    await apuntar({ hecho: true, enviados: 0, revisados: 0 })
     return { ok: true, enviados: 0, revisados: 0 }
   }
 
@@ -167,9 +174,9 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
     body: JSON.stringify({ pushed_at: new Date().toISOString() }),
   })
 
+  await apuntarIphone(rest, clave, ahora, mensajes, iphone)
   const suscripciones = (subs || []).length
-  ultimoError ||= falloDeApple(ahora, iphone, mensajes)
-  await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones, iphone, ...(mensajes && { iphoneMensajes: mensajes }), ...(ultimoError ? { ultimoError } : {}) })
+  await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones, ...(ultimoError ? { ultimoError } : {}) })
   return { ok: true, enviados, caducadas, fallidos, revisados: avisos.length }
 }
 
