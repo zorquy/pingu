@@ -9,6 +9,6 @@ const pase = `${cuerpo}.${crypto.sign('sha256', Buffer.from(cuerpo), { key: fs.r
 export async function api(ruta, datos, metodo = datos ? 'POST' : 'GET') {
   const r = await fetch(`https://api.appstoreconnect.apple.com/v1/${ruta}`, { method: metodo, headers: { authorization: `Bearer ${pase}`, 'content-type': 'application/json' }, body: datos && JSON.stringify({ data: datos }) })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(`${r.status} ${ruta.split('?')[0]}: ${(j.errors || []).map((e) => `${e.code} ${e.detail}`).join(' | ')}`)
+  if (!r.ok) throw new Error(`${r.status} ${ruta.split('?')[0]}: ${(j.errors || []).flatMap((e) => [e, ...Object.values(e.meta?.associatedErrors || {}).flat()]).map((e) => `${e.code} ${e.detail}`).join(' | ')}`)
   return j.data
 }
