@@ -18,7 +18,11 @@ web no cambia nada que se vea.
 Ficheros: `app-movil/src/{base/sesion,base/version,puentes/app,piezas/Estrenar,piezas/TuCuenta,pantallas/Cuenta,App}.js`,
 `app-movil/app.json`, `js/gamification.js`, `normas/interfaz.md`. Prueba: `test-tanda-1699.mjs`.
 
-**Pendiente**: en Supabase, Authentication › «Allow manual linking» (sin eso, unir Apple no deja). La ficha de la App Store.
+También `privacidad.html`: dice lo de entrar con Apple. Y la ficha de la App Store va rellena en borrador (textos, capturas, categoría
+y edad 13+) con `herramientas/app-ios/ficha.mjs`, en la rama `pruebas`: nunca la envía a revisión.
+
+**Pendiente**: en Supabase, Authentication › «Allow manual linking» (sin eso, unir Apple no deja). Subir la web (privacidad). En la
+ficha: privacidad, comerciante, precio, países y la cuenta de prueba, que las pone PINGU.
 
 ## 2026-12-25 (935) — PINGU-Claude (1698 — Lo que pagaste, solo para ti, y lo que piden las tiendas de apps)
 
