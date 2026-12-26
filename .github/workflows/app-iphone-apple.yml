@@ -32,7 +32,7 @@ jobs:
           for s in APPLE_KEY_ID APPLE_ISSUER_ID APPLE_TEAM_ID; do export "$s=$(printf '%s' "${!s}" | tr -d '[:space:]')"; done
           for s in APPLE_KEY APPLE_KEY_ID APPLE_ISSUER_ID APPLE_TEAM_ID; do [ -n "${!s}" ] || { echo "FALTA el secreto $s"; exit 1; }; done
           (umask 077; printf "%s\n" "$APPLE_KEY" | sed "/^[[:space:]]*$/d" > "$APPLE_KEY_FILE")
-          node herramientas/app-ios/apple.mjs ${{ steps.q.outputs.que == 'identificadores' && 'identificadores' || 'mirar' }} && r=0 || r=$?; rm -f "$APPLE_KEY_FILE"; exit $r
+          node herramientas/app-ios/apple.mjs ${{ steps.q.outputs.que == 'identificadores' && 'identificadores' || 'mirar' }} && r=0 || r=$?; if [ '${{ steps.q.outputs.que }}' = ficha ]; then node herramientas/app-ios/ficha.mjs || r=$?; fi; rm -f "$APPLE_KEY_FILE"; exit $r
   iphone:
     needs: que
     if: needs.que.outputs.que == 'compilar' || needs.que.outputs.que == 'subir'

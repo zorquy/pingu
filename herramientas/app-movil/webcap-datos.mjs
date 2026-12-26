@@ -16,7 +16,7 @@ const partidas = Array.from({ length: 34 }, (_, i) => ({ id: `p${i}`, user_id: y
 const conv = ['c1', 'c2', 'c3', 'c4']
 const msj = [['c1', 0, '¡Hola! ¿Sigues dando el Charizard?', 3], ['c1', 1, 'Sí, está en Near Mint', 2.6], ['c1', 0, 'Genial. Te lo cambio por el Umbreon y 12 €, ¿te cuadra?', 2.4], ['c1', 1, 'Me cuadra. ¿Quedamos en el card show?', 1], ['c1', 0, 'Perfecto, allí nos vemos', 0.2], ['c2', 0, 'Ya te lo he enviado, te paso el seguimiento', 5], ['c3', 1, 'Gracias por la guía, me ha venido genial', 28], ['c4', 0, '¿Tienes alguna de Aura Seeker?', 52]].map(([c, m, body, h], i) => ({ id: `m${i}`, conversation_id: c, sender_id: m ? yo : G[conv.indexOf(c)].id, body, adjuntos: [], created_at: hace(h), deleted_at: null, reply_to_id: null }))
 export const PRIVADO = {
-  user_profiles: (u) => (deId(u, 'id') === `eq.${yo}` ? [perfil] : null),
+  user_profiles: (u) => (deId(u, 'id') === `eq.${yo}` ? [process.env.NUEVA ? { ...perfil, username: null, display_name: null, onboarding_completed: false } : perfil] : null), // NUEVA=1: una cuenta recién creada (1699)
   user_collection: () => C, user_collection_value: () => val,
   user_wants: (u) => deId(u, 'user_id').includes(yo) ? L.filter((_, i) => i % 21 === 2).slice(0, 12).map((c, i) => ({ id: `w${i}`, user_id: yo, card_id: c.card_id, idioma: null, prioridad: 0, notas: null, created_at: hace(i) })) : null,
   user_progress: () => [], course_attempts: () => [], retos_resultados: () => [{ juego: 'silueta', xp: 30, aciertos: 1, total: 1 }, { juego: 'caro', xp: 24, aciertos: 4, total: 5 }],
@@ -43,3 +43,6 @@ export const RPC = { retos_mis_numeros: () => ({ racha: 12, hoy: {} }) }
 PRIVADO.forum_threads = (u) => (/eq\.mio-tema/.test(u.search) ? [{ id: 'mio-tema', title: '¿Fundas dobles o simples?', author_id: yo, board_id: 'b', is_pinned: false, is_locked: false, post_count: 2 }] : null)
 PRIVADO.forum_posts = (u) => (/eq\.mio-tema/.test(u.search) ? [{ id: 'fp1', author_id: yo, body_html: '<p>Yo uso dobles &amp; no fallan.<br>¿Y tú?</p>', created_at: hace(5) }, { id: 'fp2', author_id: G[1].id, body_html: '<p>Simples, y al álbum.</p>', created_at: hace(3) }] : null)
 if (process.env.CREADOR) Object.assign(perfil, { is_creator: true, is_admin: true })
+
+// VACIA=1: una cuenta sin una sola carta (para «Ya tenía cuenta», que solo quita una vacía).
+if (process.env.VACIA) for (const t of ['user_collection', 'user_wants']) PRIVADO[t] = () => []
