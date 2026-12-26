@@ -108551,3 +108551,15 @@ saltos al final, pero no esto.
 Prueba: `test-tanda-1259-pantalla.mjs` (con el toque de verdad por CDP: en la
 conversación ni bola ni recarga; en una caja con scroll a media altura,
 tampoco; fuera, desde arriba, el tirón recarga).
+
+## Tanda 1699 — la cuenta que se crea sola al entrar en la app
+
+`handle_new_user` crea la fila de `user_profiles` sin `username` ni `display_name`. En la web los pone onboarding.html; en la app no los
+ponía nadie. `Estrenar` sale cuando la ficha LLEGADA DEL SERVIDOR (`fresco` en `usarSesion`, no la guardada en el móvil) no tiene
+`username`. Si dices que ya tenías otra, `quitarVacia` comprueba que no haya filas en `user_collection` ni `user_wants` y llama a
+`cuenta_borrar_ya`: mientras esa cuenta exista, su Apple no se puede unir a la buena (`identity_already_exists`).
+Unir Apple es `auth.linkIdentity({ provider, token, nonce })` y necesita «Allow manual linking» en Supabase.
+
+En `checkAchievements`, si el `update` de los logros falla se para: `addXP` vuelve a llamarla y se repetía sin fin, sumando XP cada vez.
+
+Prueba: `test-tanda-1699.mjs`.

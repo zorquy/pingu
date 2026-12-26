@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-26 (936) — PINGU-Claude (1699 — App: una cuenta nueva tiene nombre, y Apple no deja a nadie en una vacía)
+
+PINGU probó la 1.0 (104) en su iPhone desde TestFlight: va fina. Al entrar con Apple se le creó otra cuenta. Solo app; en la
+web no cambia nada que se vea.
+
+- **Cuenta recién creada en la app** (`piezas/Estrenar.js`): entrar con Apple o Google crea la cuenta sola y nadie pedía el nombre
+  (la web lo hace en onboarding). Se quedaba en «Alguien», sin enlace y sin poder borrarse. Ahora pregunta si ya tenías otra
+  (quita la vacía y te lleva a entrar) y, si no, tu nombre y que tienes 14 años.
+- **Ajustes › Entrar con Apple** (iPhone): une Apple a la cuenta en la que estás. Borrar la cuenta ya no exige usuario.
+- Una cuenta cerrada por el equipo ya no entra en la app. Un logro que no se guarda ya no da XP en bucle (`gamification.js`).
+
+Ficheros: `app-movil/src/{base/sesion,base/version,puentes/app,piezas/Estrenar,piezas/TuCuenta,pantallas/Cuenta,App}.js`,
+`app-movil/app.json`, `js/gamification.js`, `normas/interfaz.md`. Prueba: `test-tanda-1699.mjs`.
+
+**Pendiente**: en Supabase, Authentication › «Allow manual linking» (sin eso, unir Apple no deja). La ficha de la App Store.
+
 ## 2026-12-25 (935) — PINGU-Claude (1698 — Lo que pagaste, solo para ti, y lo que piden las tiendas de apps)
 
 Repaso antes de las tiendas de apps (PINGU: «¿has mirado errores, seguridad, optimización…?»). En los tres sitios.

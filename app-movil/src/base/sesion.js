@@ -6,6 +6,7 @@ import * as Crypto from 'expo-crypto'
 import * as WebBrowser from 'expo-web-browser'
 import { supabase } from './supabase'
 import { cliente } from './datos'
+import { avisar } from './avisar'
 import { reponer } from './pendientes'
 import { guardarPreferencia, leerPreferencia } from './preferencias'
 import { olvidarCuenta, recordarCuenta, tipoDe } from './cuentas'
@@ -29,12 +30,14 @@ export function Sesion({ children }) {
       if (sesion && de.current && de.current !== sesion.user.id) cliente.clear()
       if (sesion) de.current = sesion.user.id
       // Si es una tienda se sabe del disco: sin eso, al abrir salía un momento la app de una persona.
-      setE((a) => ({ lista: true, sesion, perfil: a.sesion?.user?.id === sesion?.user?.id ? a.perfil : perfilGuardado(sesion?.user?.id), sinPerfil: false, tipo: sesion ? tipoDe(sesion.user.id) : null }))
+      setE((a) => ({ lista: true, sesion, perfil: a.sesion?.user?.id === sesion?.user?.id ? a.perfil : perfilGuardado(sesion?.user?.id), sinPerfil: false, fresco: a.sesion?.user?.id === sesion?.user?.id && a.fresco, tipo: sesion ? tipoDe(sesion.user.id) : null }))
       if (!sesion) return
       recordarCuenta(sesion)
       reponer(sesion.user.id) // lo que esta cuenta dejó por enviar
       const { data } = await supabase.from('user_profiles').select('*').eq('id', sesion.user.id).maybeSingle()
-      if (vive && data) { setE((a) => ({ ...a, perfil: data, tipo: data.tipo || 'persona', sinPerfil: false })); recordarCuenta(sesion, data); guardarPreferencia(`perfil-${sesion.user.id}`, JSON.stringify(data)) } else if (vive) setE((a) => ({ ...a, sinPerfil: !a.perfil }))
+      // Una cuenta cerrada por el equipo no entra: como en la web.
+      if (vive && data?.is_banned) { await salir().catch(() => {}); return avisar('Esta cuenta está cerrada. Escríbenos a info@pokedoc.es', 'error') }
+      if (vive && data) { setE((a) => ({ ...a, perfil: data, tipo: data.tipo || 'persona', sinPerfil: false, fresco: true })); recordarCuenta(sesion, data); guardarPreferencia(`perfil-${sesion.user.id}`, JSON.stringify(data)) } else if (vive) setE((a) => ({ ...a, sinPerfil: !a.perfil }))
     }
     supabase.auth.getSession().then(({ data }) => poner(data.session)).catch(() => poner(null))
     const { data } = supabase.auth.onAuthStateChange((que, sesion) => { if (que === 'SIGNED_OUT') cliente.clear(); if (que !== 'INITIAL_SESSION') setTimeout(() => poner(sesion), 0) })
@@ -62,17 +65,42 @@ export async function entrarConGoogle() {
 // Con Apple (1674), solo en el iPhone y con su ventana de siempre. La app de Apple da el nombre
 // una vez, la primera: se guarda entonces. `nonce`: que la respuesta sea la de esta petición.
 export const APPLE = Platform.OS === 'ios'
-export async function entrarConApple() {
+async function fichaDeApple() {
   const nonce = Crypto.randomUUID()
-  let r
   try {
-    r = await Apple.signInAsync({ requestedScopes: [Apple.AppleAuthenticationScope.FULL_NAME, Apple.AppleAuthenticationScope.EMAIL], nonce: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce) })
-  } catch (e) { if (e.code === 'ERR_REQUEST_CANCELED') return false; throw new Error('No se ha podido entrar con Apple') }
-  const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: r.identityToken, nonce })
+    const r = await Apple.signInAsync({ requestedScopes: [Apple.AppleAuthenticationScope.FULL_NAME, Apple.AppleAuthenticationScope.EMAIL], nonce: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce) })
+    return { provider: 'apple', token: r.identityToken, nonce, nombre: [r.fullName?.givenName, r.fullName?.familyName].filter(Boolean).join(' ') }
+  } catch (e) { if (e.code === 'ERR_REQUEST_CANCELED') return null; throw new Error('No se ha podido entrar con Apple') }
+}
+export async function entrarConApple() {
+  const f = await fichaDeApple()
+  if (!f) return false
+  const { nombre, ...ficha } = f
+  const { error } = await supabase.auth.signInWithIdToken(ficha)
   if (error) throw error
-  const nombre = [r.fullName?.givenName, r.fullName?.familyName].filter(Boolean).join(' ')
   if (nombre) await supabase.auth.updateUser({ data: { full_name: nombre } }).catch(() => {})
   return true
+}
+// «Ya tenía cuenta» (1699): fuera la que se acaba de crear vacía. Si se quedara, ese Apple o ese Google seguiría siendo suyo
+// y no se podría unir a la de siempre. Se mira antes que de verdad no tenga nada.
+export async function quitarVacia(yo) {
+  const cuantas = async (tabla) => { const { count, error } = await supabase.from(tabla).select('id', { count: 'exact', head: true }).eq('user_id', yo); if (error) throw new Error('No hay conexión. Prueba otra vez'); return count }
+  if ((await cuantas('user_collection')) || (await cuantas('user_wants'))) throw Object.assign(new Error('Esta cuenta ya tiene cartas: no la borramos'), { conCartas: true })
+  const { error } = await supabase.rpc('cuenta_borrar_ya', { p_motivo: 'Se creó sola al entrar en la app: ya tenía otra' })
+  if (error) throw new Error('No se ha podido quitar. Prueba otra vez')
+  await salir()
+}
+// Unir Apple a la cuenta en la que estás. En Supabase tiene que estar puesto «Allow manual linking».
+export const tieneApple = async () => { const { data, error } = await supabase.auth.getUserIdentities(); if (error) throw error; return data.identities.some((x) => x.provider === 'apple') }
+export async function unirApple() {
+  const f = await fichaDeApple()
+  if (!f) return false
+  const { nombre, ...ficha } = f
+  const { error } = await supabase.auth.linkIdentity(ficha)
+  if (!error) return true
+  if (error.code === 'identity_already_exists' || /already (linked|exists)/i.test(error.message)) throw new Error('Tu Apple ya abre otra cuenta de PokeDoc. Entra en ella, bórrala en Ajustes y prueba otra vez')
+  if (error.code === 'manual_linking_disabled' || /manual linking/i.test(error.message)) throw new Error('Todavía no se puede unir. Prueba más tarde')
+  throw error
 }
 export const entrarConCorreo = async (email, password) => { const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); if (error) throw error }
 // Solo de este móvil: en los demás sigue abierta.

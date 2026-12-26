@@ -489,10 +489,12 @@ export async function checkAchievements(userId, extra = null) {
   }
 
   if (newlyUnlocked.length > 0) {
-    await supabase
+    // Si no se ha guardado, ni XP ni fiesta: `addXP` vuelve a mirar los logros y daría vueltas sin parar (1699).
+    const { error } = await supabase
       .from('user_profiles')
       .update({ achievements: [...unlocked, ...newlyUnlocked.map((a) => a.id)] })
       .eq('id', userId)
+    if (error) return []
 
     const bonusXp = newlyUnlocked.reduce((sum, a) => sum + (a.xp_reward || 0), 0)
     if (bonusXp > 0) await addXP(userId, bonusXp)

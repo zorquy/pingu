@@ -956,3 +956,6 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Una ruta nueva que la app abra** (1696) va en `pantallaDe`, en `intentFilters` de app.json y en el manifiesto de Android.
   Para abrir algo de la web desde la app, `fuera(url)`, nunca `openBrowserAsync` a secas.
 - **Pedir los avisos del móvil**: `ofrecerAvisos('…')` (base/ofrecer.js) al hacer algo que tendrá respuesta.
+- **Una cuenta creada en la app no tiene nombre hasta que se le pregunta** (1699, `piezas/Estrenar.js`): Apple y Google la crean solas y la
+  web lo pide en onboarding. Lo que se añada allí al darse de alta, aquí también. Y `perfil.username` puede ser `null`: ninguna pantalla
+  puede depender de él (borrar la cuenta dependía, y no dejaba).

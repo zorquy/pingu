@@ -66,6 +66,7 @@ import FotoCompartida from './pantallas/FotoCompartida'
 import { BuscadorDelIphone } from './datos/buscador-iphone'
 import { LoCompartido } from './piezas/LoCompartido'
 import { PideCodigo, QueAvisos, Seguridad } from './pantallas/Seguridad'
+import { Estrenar } from './piezas/Estrenar'
 import Tablero from './pantallas/Tablero'
 import EnPersona from './pantallas/EnPersona'
 import Historia from './pantallas/Historia'
@@ -220,6 +221,7 @@ function Todo() {
       <OfrecerAvisos />
       <LoCompartido nav={nav} ir={irAvisado} />
       <PideCodigo />
+      <Estrenar nav={nav} />
       {!tienda && <Bienvenida />}
       <VersionNueva />
       <Escena />
