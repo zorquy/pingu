@@ -1,7 +1,7 @@
 From 7bb5373a1d5eea9007d66703285d0c24b507f106 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 15:31:36 +0000
-Subject: [PATCH] 1703b: Un fallo de Apple con los avisos sale en /admin
+Subject: [PATCH 1/2] 1703b: Un fallo de Apple con los avisos sale en /admin
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -54,6 +54,99 @@ index 67578129..d42eda24 100644
    await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones, iphone, ...(mensajes && { iphoneMensajes: mensajes }), ...(ultimoError ? { ultimoError } : {}) })
    return { ok: true, enviados, caducadas, fallidos, revisados: avisos.length }
  }
+-- 
+2.43.0
+
+
+From bd4452d075b8a0344b84b81c47f556dd2bf8372b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 16:26:26 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?1703b:=20Lo=20=C3=BAltimo=20que=20pasa=20co?=
+ =?UTF-8?q?n=20los=20avisos=20del=20iPhone=20queda=20apuntado=20y=20sale?=
+ =?UTF-8?q?=20en=20/admin?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                       |  2 +-
+ admin/js/semaforo.js              |  2 ++
+ netlify/functions/enviar-push.mjs | 19 +++++++++++++------
+ 3 files changed, 16 insertions(+), 7 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 9fe1f902..12a7ec39 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -15,7 +15,7 @@ falta Firebase); en la web, en PC y móvil, no cambia nada.
+   nuevas: `APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`. Sin ellas o sin la migración, todo sigue como antes.
+ - **App**: se apunta al dar permiso y al abrirse, y se quita al salir de la cuenta. `VERSION` 1.0.1.
+ - `privacidad.html`: lo cuenta.
+-- 1703b: un fallo de Apple sale en el semáforo de /admin (Avisos push).
++- 1703b: lo último que ha pasado con Apple queda en `scrydex_estado` (`avisos_iphone`) y en el semáforo de /admin.
+ 
+ Prueba: `test-tanda-1703.mjs` (un Apple de mentira por HTTP/2 que comprueba la firma).
+ 
+diff --git a/admin/js/semaforo.js b/admin/js/semaforo.js
+index 334e4e04..a89c4a77 100644
+--- a/admin/js/semaforo.js
++++ b/admin/js/semaforo.js
+@@ -26,6 +26,8 @@ export const PASADAS = [
+   // Las redes (902): lo que falla al publicar en X se apunta aquí.
+   ['x_noticias', 'X (noticias)'],
+   ['enviar_push', 'Avisos push'],
++  // Los que entrega Apple con la app cerrada (1703): cuántos y, si falla, su motivo.
++  ['avisos_iphone', 'Avisos al iPhone'],
+   // Los silencios y baneos con fecha de fin (1121).
+   ['moderacion_al_dia', 'Moderación caducada'],
+   // La campanita de los avisos programados y el «se acaba pronto» (1260).
+diff --git a/netlify/functions/enviar-push.mjs b/netlify/functions/enviar-push.mjs
+index d42eda24..20903c3a 100644
+--- a/netlify/functions/enviar-push.mjs
++++ b/netlify/functions/enviar-push.mjs
+@@ -75,8 +75,15 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
+   }
+ }
+ 
+-// Lo que falle con Apple sale en el semáforo de /admin, como lo del navegador: guardado dentro de `iphone` no lo leía nadie.
+-const falloDeApple = (ahora, ...R) => { const r = R.find((x) => x?.ultimoError || x?.saltado); return r ? { fecha: ahora.toISOString(), motivo: `iPhone: ${r.ultimoError || r.saltado}` } : null }
++// Lo del iPhone, en su propia clave (1703b) y solo si había algo que mandar: el estado de esta función se pisa cada cinco minutos y
++// no quedaba rastro de por qué no había llegado un aviso.
++export const CLAVE_IPHONE = 'avisos_iphone'
++async function apuntarIphone(rest, clave, ahora, ...R) {
++  const L = R.filter((r) => r && (r.enviados || r.caducados || r.fallidos || r.saltado)); if (!L.length) return
++  const suma = (k) => L.reduce((n, r) => n + (r[k] || 0), 0), mal = L.map((r) => r.ultimoError || r.saltado).find(Boolean), t = ahora.toISOString()
++  const valor = { hecho: true, enviados: suma('enviados'), caducados: suma('caducados'), fallidos: suma('fallidos'), ultimaPasada: t, ...(mal && { ultimoError: { fecha: t, motivo: mal } }) }
++  await rest('scrydex_estado', clave, { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ clave: CLAVE_IPHONE, valor, updated_at: t }]) }).catch(() => {})
++}
+ 
+ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, mensajes }) {
+   const privada = env.PUSH_VAPID_PRIVATE
+@@ -103,8 +110,8 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
+     clave
+   )
+   if (!avisos || avisos.length === 0) {
+-    const deApple = falloDeApple(ahora, mensajes)
+-    await apuntar({ hecho: true, enviados: 0, revisados: 0, ...(mensajes && { iphoneMensajes: mensajes }), ...(deApple && { ultimoError: deApple }) })
++    await apuntarIphone(rest, clave, ahora, mensajes)
++    await apuntar({ hecho: true, enviados: 0, revisados: 0 })
+     return { ok: true, enviados: 0, revisados: 0 }
+   }
+ 
+@@ -167,9 +174,9 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
+     body: JSON.stringify({ pushed_at: new Date().toISOString() }),
+   })
+ 
++  await apuntarIphone(rest, clave, ahora, mensajes, iphone)
+   const suscripciones = (subs || []).length
+-  ultimoError ||= falloDeApple(ahora, iphone, mensajes)
+-  await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones, iphone, ...(mensajes && { iphoneMensajes: mensajes }), ...(ultimoError ? { ultimoError } : {}) })
++  await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones, ...(ultimoError ? { ultimoError } : {}) })
+   return { ok: true, enviados, caducadas, fallidos, revisados: avisos.length }
+ }
+ 
 -- 
 2.43.0
 

@@ -83,19 +83,20 @@ const correr = async ({ cola = [], avisos = [], participantes = [], env: e = env
     if (ruta.startsWith('site_settings')) return [{ value: { clave: 'pub' } }]
     if (ruta.startsWith('user_notifications')) return o.method ? null : avisos
     if (ruta.startsWith('push_subscriptions')) return [{ endpoint: 'https://nav', user_id: 'u1', p256dh: 'a', auth: 'b' }]
-    if (ruta.startsWith('scrydex_estado')) { hecho.estado = JSON.parse(o.body)[0].valor; return null }
+    if (ruta.startsWith('scrydex_estado')) { const e1 = JSON.parse(o.body)[0]; if (e1.clave === 'avisos_iphone') hecho.iphone = e1.valor; else hecho.estado = e1.valor; return null }
     throw new Error('ruta ' + ruta)
   }
   let nav = 0; const res = await procesar({ env: e, rest: rr, enviar: async () => { nav++ }, abrirApple: abrir }); return { res, hecho, nav, recibidos: [...recibidos] }
 }
 let c = await correr({ avisos: [{ id: 'n1', recipient_id: 'u1', type: 'trade_offer', title: 'Te proponen un cambio', body: 'Bea', link: '/mi-coleccion', created_at: hace(1) }] })
-check('un aviso va al navegador y al iPhone, y se marca', c.nav === 1 && c.recibidos.length === 1 && c.hecho.includes('PATCH user_notifications') && c.hecho.estado.iphone.enviados === 1, c)
+check('un aviso va al navegador y al iPhone, y se marca', c.nav === 1 && c.recibidos.length === 1 && c.hecho.includes('PATCH user_notifications') && c.hecho.iphone.enviados === 1 && !c.hecho.iphone.ultimoError, c)
 const m = (id, min, sala = 'S1') => ({ id, user_id: 'u1', conversation_id: sala, titulo: 'Ane', texto: `texto ${id}`, created_at: hace(min) })
 c = await correr({ cola: [m('a', 3), m('b', 2), m('c', 2, 'S2'), m('d', 2, 'S3')], participantes: [{ conversation_id: 'S2', user_id: 'u1', last_read_at: hace(0) }, { conversation_id: 'S1', user_id: 'u1', last_read_at: hace(60) }] })
 check('mensajes: uno por conversación, y ninguno de la ya leída', c.recibidos.map((y) => y.cuerpo.aps.alert.body).sort().join('|') === '2 mensajes nuevos|texto d' && c.recibidos.every((y) => /^\/mensajes\?c=/.test(y.cuerpo.body.link)), c.recibidos.map((y) => y.cuerpo))
 check('la cola se vacía antes de mandar', c.hecho.indexOf('DELETE iphone_cola') < c.hecho.indexOf('GET iphone_avisos') && c.hecho.includes('DELETE iphone_cola'))
 c = await correr({ cola: [m('a', 3)], env: { ...env, APNS_KEY: '' } }); check('sin la clave de Apple también se vacía: el timbre no llama para siempre', c.hecho.includes('DELETE iphone_cola') && !c.recibidos.length)
-check('y el semáforo de /admin lo dice', /^iPhone: faltan APNS_KEY/.test(c.hecho.estado.ultimoError?.motivo), c.hecho.estado)
+check('y el semáforo de /admin lo dice', /^faltan APNS_KEY/.test(c.hecho.iphone.ultimoError?.motivo) && /avisos_iphone/.test(readFileSync(`${RAIZ}/admin/js/semaforo.js`, 'utf8')), c.hecho.iphone)
+c = await correr({ avisos: [{ id: 'n1', recipient_id: 'u9', type: 'x', title: 'Hola', created_at: hace(1) }] }); check('si a nadie le tocaba en el iPhone, no pisa lo último', !c.hecho.iphone, c.hecho.iphone)
 c = await correr({ sinTabla: true, avisos: [{ id: 'n1', recipient_id: 'u1', type: 'x', title: 'Hola', created_at: hace(1) }] }); check('sin la migración, el navegador sigue igual', c.res.ok && c.nav === 1 && c.hecho.includes('PATCH user_notifications'), c)
 const racha = await import(`${RAIZ}/netlify/functions/racha-push.mjs`)
 recibidos.length = 0; r = await racha.procesar({ env, enviar: async () => {}, abrirApple: abrir, rest: async (ruta) => (ruta.startsWith('site_settings') ? [{ value: { clave: 'p' } }] : ruta.startsWith('user_profiles') ? [{ id: 'u1', current_streak: 5 }] : ruta.startsWith('iphone_avisos') ? [{ token: 'uno', user_id: 'u1' }] : []) })
