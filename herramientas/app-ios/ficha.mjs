@@ -26,11 +26,13 @@ await paso('la publicas tú al aprobarla', () => cambia('appStoreVersions', v.id
 await paso('edad', async () => {
   const d = await api(`appInfos/${info.id}/ageRatingDeclaration`), hay = Object.keys(d.attributes)
   // Lo que PokeDoc tiene de verdad: la gente escribe (foro, comentarios) y se manda mensajes, y hay retos con clasificación y torneos.
-  const SI = { userGeneratedContent: true, messagingAndChat: true, contests: 'FREQUENT' }
+  const SI = { userGeneratedContent: true, messagingAndChat: true, contests: 'FREQUENT', socialMedia: true }
   const NO = { advertising: false, gambling: false, lootBox: false, unrestrictedWebAccess: false, healthOrWellnessTopics: false, parentalControls: false, ageAssurance: false,
     alcoholTobaccoOrDrugUseOrReferences: 'NONE', gamblingSimulated: 'NONE', gunsOrOtherWeapons: 'NONE', medicalOrTreatmentInformation: 'NONE', profanityOrCrudeHumor: 'NONE', sexualContentGraphicAndNudity: 'NONE', sexualContentOrNudity: 'NONE',
     horrorOrFearThemes: 'NONE', matureOrSuggestiveThemes: 'NONE', violenceCartoonOrFantasy: 'NONE', violenceRealistic: 'NONE', violenceRealisticProlongedGraphicOrSadistic: 'NONE' }
   const pon = Object.fromEntries(Object.entries({ ...NO, ...SI }).filter(([k]) => hay.includes(k)))
+  // La norma de Apple cambia y añade preguntas: las nuevas se dicen aquí, no se contestan a ciegas.
+  for (const k of hay) if (!(k in pon) && d.attributes[k] == null) console.log(`      pregunta sin respuesta preparada: ${k}`)
   await cambia('ageRatingDeclarations', d.id, pon)
   const x = (await api(`appInfos/${info.id}/ageRatingDeclaration`)).attributes
   return `sin contestar: ${Object.keys(x).filter((k) => x[k] == null).join(', ') || 'nada'} · edad ${(await api(`appInfos/${info.id}`)).attributes.appStoreAgeRating}`
