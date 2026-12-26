@@ -51,4 +51,8 @@ if (app) {
     const [gente, vs] = await Promise.all([api(`betaGroups/${g.id}/betaTesters?limit=200`), api(`betaGroups/${g.id}/builds?limit=5`)].map((p) => p.catch(() => [])))
     console.log(`BIEN  grupo «${g.attributes.name}» ${g.attributes.isInternalGroup ? 'interno' : 'externo'}: ${gente.length} personas (${gente.map((t) => t.attributes.state).join(', ')}) · todas las versiones: ${g.attributes.hasAccessToAllBuilds} · ${vs.map((v) => v.attributes.version).join(', ')}`)
   }
+  // Quién puede entrar en la cuenta: sin nombres ni correos, que estos registros los ve cualquiera.
+  const [gente, espera, fichas] = await Promise.all([api('users?limit=50'), api('userInvitations?limit=50'), api(`apps/${app.id}/appStoreVersions`)].map((p) => p.catch((e) => { console.log('FALTA', e.message); return [] })))
+  console.log(`BIEN  en la cuenta: ${gente.map((u) => u.attributes.roles.join('+')).join(' | ')} · sin aceptar: ${espera.map((u) => `${u.attributes.roles.join('+')} caduca ${u.attributes.expirationDate}`).join(' | ') || 'nadie'}`)
+  for (const v of fichas) console.log(`BIEN  ficha ${v.attributes.versionString}: ${v.attributes.appVersionState || v.attributes.appStoreState}`)
 }
