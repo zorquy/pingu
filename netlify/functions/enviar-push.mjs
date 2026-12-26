@@ -1,5 +1,5 @@
 import webpush from 'web-push'
-import { aIphones, mensajesAIphones } from '../lib/apns.mjs'
+import { aIphones, apartar, mensajesAIphones } from '../lib/apns.mjs'
 
 // Empuja a los navegadores suscritos los avisos NUEVOS de
 // user_notifications (los mismos de la campanita). Corre sola cada 5
@@ -104,12 +104,15 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
   // Los avisos sin empujar. Solo los recientes: un aviso de hace días ya
   // se vio en la campanita, y empujarlo tarde molesta más que ayuda.
   const desde = new Date(Date.now() - 24 * 3600e3).toISOString()
-  const avisos = await rest(
+  const nuevos = await rest(
     `user_notifications?pushed_at=is.null&created_at=gte.${encodeURIComponent(desde)}` +
       `&select=id,recipient_id,type,title,body,link,created_at&order=created_at.asc&limit=${POR_PASADA}`,
     clave
   )
-  if (!avisos || avisos.length === 0) {
+  // Se APUNTAN antes de mandar (1704, la regla de la 665). Desde que el timbre suena al guardar cada aviso, dos pasadas
+  // pueden ir a la vez: solo manda la que consigue marcarlo, y nadie lo recibe dos veces.
+  const avisos = nuevos?.length ? await apartar(rest, clave, nuevos, 'user_notifications', '&pushed_at=is.null', { method: 'PATCH', body: JSON.stringify({ pushed_at: new Date().toISOString() }) }) : []
+  if (avisos.length === 0) {
     await apuntarIphone(rest, clave, ahora, mensajes)
     await apuntar({ hecho: true, enviados: 0, revisados: 0 })
     return { ok: true, enviados: 0, revisados: 0 }
@@ -165,14 +168,6 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
 
   // Y a los iPhone de esa misma gente (1703), por Apple.
   const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios: avisos.filter((a) => a.recipient_id).map((a) => ({ user_id: a.recipient_id, titulo: a.title, texto: a.body, link: a.link, tipo: a.type, hilo: a.type, junta: a.id, fecha: a.created_at })) })
-
-  // TODOS los revisados quedan marcados, tuvieran o no suscripciones:
-  // si no, los avisos de quien nunca activó push se re-escanearían en
-  // cada pasada para siempre.
-  await rest(`user_notifications?id=in.(${avisos.map((a) => a.id).join(',')})`, clave, {
-    method: 'PATCH',
-    body: JSON.stringify({ pushed_at: new Date().toISOString() }),
-  })
 
   await apuntarIphone(rest, clave, ahora, mensajes, iphone)
   const suscripciones = (subs || []).length

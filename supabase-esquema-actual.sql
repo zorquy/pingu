@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 357 migraciones en el orden en que
+-- (rama pruebas), aplicando las 358 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -12596,6 +12596,79 @@ begin
 end $$;
 
 --
+-- Name: timbre_revision(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.timbre_revision() RETURNS TABLE(paso text, va text, detalle text)
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $_$
+declare
+  v_n int;
+  v_t text;
+  v_f timestamptz;
+  v_bien boolean;
+begin
+  paso := '1. La clave en Supabase';
+  begin
+    select count(*), max(length(decrypted_secret)), bool_or(decrypted_secret <> btrim(decrypted_secret, E' \n\r\t'))
+      into v_n, v_t, v_bien from vault.decrypted_secrets where name = 'timbre_secreto';
+    va := case when v_n = 1 and not v_bien then 'SI' else 'NO' end;
+    detalle := case when v_n = 0 then 'No hay ninguna que se llame timbre_secreto.'
+                    when v_n > 1 then 'Hay ' || v_n || ' con el mismo nombre: deja una.'
+                    when v_bien then 'Lleva un espacio o un salto de línea al principio o al final.'
+                    else 'Está, y tiene ' || v_t || ' letras.' end;
+  exception when others then
+    va := 'NO'; detalle := sqlerrm;
+  end;
+  return next;
+
+  paso := '2. El reloj de cada minuto';
+  begin
+    execute 'select count(*) from cron.job where jobname = $1 and active' into v_n using 'pokedoc-timbre';
+    execute 'select max(start_time) from cron.job_run_details d join cron.job j using (jobid) where j.jobname = $1' into v_f using 'pokedoc-timbre';
+    va := case when v_n = 1 and v_f > now() - interval '3 minutes' then 'SI' else 'NO' end;
+    detalle := case when v_n = 0 then 'No está programado.' when v_f is null then 'Está programado pero aún no ha corrido: espera un minuto y vuelve a mirar.'
+                    else 'Última vez hace ' || greatest(0, extract(epoch from now() - v_f))::int || ' segundos.' end;
+  exception when others then
+    va := 'NO'; detalle := 'Falta pg_cron: ' || sqlerrm;
+  end;
+  return next;
+
+  paso := '3. Lo que contesta la web';
+  begin
+    execute 'select count(*) from net._http_response where created > now() - interval ''1 hour''' into v_n;
+    execute 'select coalesce(status_code::text, ''sin respuesta'') || '' '' || coalesce(left(error_msg, 120), left(content, 120), ''''), created, status_code = 200
+      from net._http_response order by created desc limit 1' into v_t, v_f, v_bien;
+    va := case when v_bien then 'SI' else 'NO' end;
+    detalle := case when v_f is null then 'Todavía no se ha llamado: espera unos segundos y vuelve a mirar.'
+                    when v_t like '401%' then 'La web no reconoce la clave: no es la misma que TIMBRE_SECRETO en Netlify.'
+                    else 'Última respuesta hace ' || greatest(0, extract(epoch from now() - v_f))::int || ' segundos (' || v_n || ' en la última hora): ' || v_t end;
+  exception when others then
+    va := 'NO'; detalle := 'Falta pg_net: ' || sqlerrm;
+  end;
+  return next;
+
+  paso := '4. Los iPhone apuntados';
+  select count(*) into v_n from public.iphone_avisos;
+  va := case when v_n > 0 then 'SI' else 'NO' end;
+  detalle := v_n || case when v_n = 1 then ' móvil.' else ' móviles.' end;
+  return next;
+
+  paso := '5. Lo que dijo Apple';
+  select valor -> 'ultimoError' ->> 'motivo', updated_at into v_t, v_f from public.scrydex_estado where clave = 'avisos_iphone';
+  va := case when v_f is not null and v_t is null then 'SI' else 'NO' end;
+  detalle := case when v_f is null then 'Aún no se le ha mandado nada.' else coalesce('Falló: ' || v_t, 'Último envío bien') || ', hace ' || greatest(0, extract(epoch from now() - v_f) / 60)::int || ' minutos.' end;
+  return next;
+
+  paso := '6. Avisos sin salir';
+  select (select count(*) from public.iphone_cola) + (select count(*) from public.user_notifications where pushed_at is null and created_at > now() - interval '24 hours') into v_n;
+  va := case when v_n < 20 then 'SI' else 'NO' end;
+  detalle := v_n || ' esperando.';
+  return next;
+end $_$;
+
+--
 -- Name: timbre_tocar(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -12646,6 +12719,61 @@ begin
                           else (select count(*) from jsonb_object_keys(v_llamadas)) end,
       'dia', to_char(now(), 'YYYY-MM-DD')),
     updated_at = now();
+end $$;
+
+--
+-- Name: timbre_ya(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.timbre_ya(p_que text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $_$
+declare
+  v_secreto text;
+  v_esperando boolean := false;
+begin
+  if p_que not in ('torneos', 'correos', 'push') then
+    return;
+  end if;
+  select decrypted_secret into v_secreto from vault.decrypted_secrets where name = 'timbre_secreto' limit 1;
+  if v_secreto is null or v_secreto = '' then
+    return;
+  end if;
+  -- Si ya hay una llamada igual sin salir, esa recoge también lo de ahora.
+  begin
+    execute 'select exists (select 1 from net.http_request_queue where url like $1)' into v_esperando using '%timbre?que=' || p_que;
+  exception when others then
+    v_esperando := false;
+  end;
+  if v_esperando then
+    return;
+  end if;
+  perform net.http_post(
+    url := 'https://pokedoc.es/.netlify/functions/timbre?que=' || p_que,
+    headers := jsonb_build_object('x-timbre', v_secreto, 'content-type', 'application/json'),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 25000
+  );
+exception when others then
+  raise warning 'timbre_ya: %', sqlerrm;
+end $_$;
+
+--
+-- Name: timbre_ya_push(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.timbre_ya_push() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+begin
+  -- Un mensaje a quien no tiene iPhone no apunta ninguna fila, pero la sentencia dispara igual.
+  if tg_table_name = 'iphone_cola' and not exists (select 1 from public.iphone_cola) then
+    return null;
+  end if;
+  perform public.timbre_ya('push');
+  return null;
 end $$;
 
 --
@@ -20595,6 +20723,12 @@ CREATE TRIGGER guides_tambien_en BEFORE INSERT OR UPDATE ON public.guides FOR EA
 CREATE TRIGGER intercambios_avisar AFTER INSERT OR UPDATE OF cambio ON public.user_collection FOR EACH ROW EXECUTE FUNCTION public.intercambios_avisar();
 
 --
+-- Name: iphone_cola iphone_cola_timbre; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER iphone_cola_timbre AFTER INSERT ON public.iphone_cola FOR EACH STATEMENT EXECUTE FUNCTION public.timbre_ya_push();
+
+--
 -- Name: match_log_ajustes match_log_ajustes_mazo_propio; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -21019,6 +21153,12 @@ CREATE TRIGGER user_decks_tocar BEFORE UPDATE ON public.user_decks FOR EACH ROW 
 --
 
 CREATE TRIGGER user_decks_tope BEFORE INSERT ON public.user_decks FOR EACH ROW EXECUTE FUNCTION public.user_decks_tope();
+
+--
+-- Name: user_notifications user_notifications_timbre; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER user_notifications_timbre AFTER INSERT ON public.user_notifications FOR EACH STATEMENT EXECUTE FUNCTION public.timbre_ya_push();
 
 --
 -- Name: user_wants user_wants_tope; Type: TRIGGER; Schema: public; Owner: -
@@ -27687,10 +27827,28 @@ GRANT ALL ON FUNCTION public.tiendas_recien(p_cuantas integer) TO authenticated;
 REVOKE ALL ON FUNCTION public.timbre_hay_trabajo(p_que text) FROM PUBLIC;
 
 --
+-- Name: FUNCTION timbre_revision(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.timbre_revision() FROM PUBLIC;
+
+--
 -- Name: FUNCTION timbre_tocar(); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.timbre_tocar() FROM PUBLIC;
+
+--
+-- Name: FUNCTION timbre_ya(p_que text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.timbre_ya(p_que text) FROM PUBLIC;
+
+--
+-- Name: FUNCTION timbre_ya_push(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.timbre_ya_push() FROM PUBLIC;
 
 --
 -- Name: FUNCTION torneo_ciclo(p_torneo uuid); Type: ACL; Schema: public; Owner: -

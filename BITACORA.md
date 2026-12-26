@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-26 (941) — PINGU-Claude (1704 — los avisos salen al momento, y «¡sale hoy!» llega al iPhone)
+
+PINGU: «el aviso sigue tardando, más de un minuto». Había dos esperas: el reloj de cada minuto y, si la clave no casa, el de cada cinco.
+
+- **Base** (`supabase-migration-1704-timbre-al-momento.sql`): al guardarse un aviso o un mensaje para un iPhone se llama ya
+  (`timbre_ya`), sin esperar al minuto. `select * from timbre_revision()` dice paso a paso qué falla (la clave, el reloj, lo que
+  contesta la web, los iPhone apuntados, lo que dijo Apple). Solo desde el SQL Editor.
+- **Netlify**: `enviar-push` aparta cada aviso ANTES de mandarlo (`apartar`): con dos pasadas a la vez, cada uno sale una vez.
+  `lanzamiento-push` («¡sale hoy!») también va a los iPhone: hasta aquí solo iba a los navegadores.
+
+Prueba: `test-tanda-1704.mjs`.
+
+**Pendiente**: PINGU ejecuta la 1704, mira la revisión y dice «sube». Propuesta de avisos nuevos, esperando su respuesta.
+
 ## 2026-12-26 (940) — PINGU-Claude (1703 — iPhone: los avisos llegan con la app cerrada; versión 1.0.1)
 
 Hasta ahora el iPhone los buscaba cada cuarto de hora, cuando quería. Desde la 1.0.1 los entrega Apple. En Android sigue igual (haría

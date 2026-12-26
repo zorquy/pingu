@@ -96,12 +96,21 @@ export async function aIphones({ rest, clave, env = process.env, envios, abrir =
   return r
 }
 
+// Quedarse con unas filas antes de mandarlas: la base devuelve solo las que ha cambiado ESTA llamada, así que de dos pasadas
+// a la vez cada fila es de una.
+export async function apartar(rest, clave, filas, tabla, filtro, opciones) {
+  const mias = await rest(`${tabla}?id=in.(${filas.map((x) => x.id).join(',')})${filtro}&select=id`, clave, { ...opciones, headers: { prefer: 'return=representation' } })
+  const ids = new Set((mias || []).map((x) => x.id))
+  return filas.filter((x) => ids.has(x.id))
+}
+
 // Los mensajes privados que esperan en `iphone_cola`: uno por conversación, y ninguno si ya lo has leído en otro sitio.
 export async function mensajesAIphones({ rest, clave, env = process.env, abrir = abrirApns }) {
-  const cola = (await rest('iphone_cola?select=id,user_id,conversation_id,titulo,texto,created_at&order=created_at.asc&limit=200', clave)) || []
-  if (!cola.length) return null
+  const esperan = (await rest('iphone_cola?select=id,user_id,conversation_id,titulo,texto,created_at&order=created_at.asc&limit=200', clave)) || []
+  if (!esperan.length) return null
   // Se borran antes de mandarlos, y también sin la clave de Apple: si se quedaran, el timbre llamaría cada minuto.
-  await rest(`iphone_cola?id=in.(${cola.map((x) => x.id).join(',')})`, clave, { method: 'DELETE', headers: { prefer: 'return=minimal' } })
+  const cola = await apartar(rest, clave, esperan, 'iphone_cola', '', { method: 'DELETE' })
+  if (!cola.length) return null
   const salas = [...new Set(cola.map((x) => x.conversation_id))]
   const P = (await rest(`conversation_participants?conversation_id=in.(${salas.join(',')})&select=conversation_id,user_id,last_read_at`, clave)) || []
   const leido = new Map(P.map((x) => [`${x.conversation_id}|${x.user_id}`, Date.parse(x.last_read_at) || 0]))

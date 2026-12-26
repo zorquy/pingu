@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1704 — los avisos, al momento
+
+`supabase-migration-1704-timbre-al-momento.sql`. `timbre_ya(que)` pide la llamada a Netlify con `pg_net` en la misma transacción que
+guarda el aviso; dos disparadores por sentencia (`iphone_cola_timbre`, `user_notifications_timbre`) la usan. Si ya hay una llamada igual
+en `net.http_request_queue`, no pide otra. Nunca lanza: sin Vault, `pg_net` o clave, el aviso se guarda y sale en la pasada de cada
+cinco minutos. `timbre_revision()` devuelve seis filas (`paso`, `va`, `detalle`) y no enseña la clave. Las dos, sin permiso para nadie
+de fuera. En `netlify/lib/apns.mjs`, `apartar()` marca o borra con `return=representation` y se queda con lo que ha cambiado esa llamada.
+
 ## Tanda 1703 — los avisos del iPhone, por Apple
 
 - `iphone_avisos(token pk, user_id)`: sin políticas; se escribe por `iphone_avisos_apuntar` (el móvil pasa a ser de quien entra; diez por

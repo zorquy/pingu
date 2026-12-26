@@ -167,3 +167,6 @@
 - **Un aviso al móvil sale por dos sitios a la vez** (tanda 1703): el navegador (`web-push`) y el iPhone (`netlify/lib/apns.mjs`). Una función
   nueva que avise llama también a `aIphones`, que nunca lanza. Los mensajes privados no están en `user_notifications`: van por
   `iphone_cola`, y se borran ANTES de mandarlos y aunque falte la clave, que si no el timbre llamaría cada minuto para siempre.
+- **Un aviso se aparta ANTES de mandarlo** (tanda 1704): la base llama al guardar cada uno, así que dos pasadas pueden ir a la vez y las
+  dos lo verían sin mandar. `apartar()` lo marca y se queda solo con las filas que ha cambiado esa llamada. Si «no llegan», lo primero
+  es `select * from public.timbre_revision()`.
