@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-26 (938) — PINGU-Claude (1701 — Lo que pide Google para enseñar «PokeDoc» al entrar)
+
+Al entrar con Google sale la dirección de Supabase porque la marca no está verificada. Google la rechazó: la web no está a nombre de
+PINGU en Search Console, y dice que la portada no explica qué es la app ni coincide el nombre. Web en PC y móvil; en las apps, nada.
+
+- `index.html`: la frase de la portada sin cuenta empieza por «PokeDoc es la web gratis en español para…».
+- `privacidad.html`: qué nos da Google, para qué y cómo quitarlo.
+
+**Pendiente**: PINGU verifica pokedoc.es en Search Console, espera 24 h y repite «Verificar marca».
+
 ## 2026-12-26 (937) — PINGU-Claude (1700 — App: tras quitar la cuenta vacía, se ofrece unir Apple ahí mismo)
 
 PINGU probó la 110: quitó la vacía, entró con Google y, al volver con Apple, otra cuenta vacía. Unir Apple estaba solo en Ajustes y

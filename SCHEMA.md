@@ -108566,3 +108566,8 @@ Prueba: `test-tanda-1699.mjs`.
 
 **1700**: `quitarVacia` solo libera ese Apple; unirlo es otro paso. Si la vacía era de Apple se guarda `unir-apple` en el móvil y, al llegar
 del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una vez.
+
+## Tanda 1701 — la verificación de marca de Google
+
+En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
