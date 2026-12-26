@@ -1,0 +1,97 @@
+# La app de iPhone para un móvil de verdad y para Apple. Arranca al cambiar herramientas/app-ios/apple.txt en esta rama;
+# manda la primera palabra de su última línea:
+#   compilar          compila para iPhone, sin la cuenta de Apple (solo comprueba que entra)
+#   identificadores   da de alta en Apple las tres piezas de la app
+#   subir             firma y sube a TestFlight
+# La clave de Apple vive en los secretos de GitHub (APPLE_KEY, APPLE_KEY_ID, APPLE_ISSUER_ID, APPLE_TEAM_ID).
+name: iPhone para Apple
+on:
+  push:
+    branches: [pruebas]
+    paths: ['herramientas/app-ios/apple.txt']
+permissions:
+  contents: read
+concurrency:
+  group: app-iphone-apple
+  cancel-in-progress: false
+jobs:
+  que:
+    runs-on: ubuntu-latest
+    outputs: { que: '${{ steps.q.outputs.que }}' }
+    env: { APPLE_KEY_ID: '${{ secrets.APPLE_KEY_ID }}', APPLE_ISSUER_ID: '${{ secrets.APPLE_ISSUER_ID }}', APPLE_KEY_FILE: /tmp/clave.p8 }
+    steps:
+      - uses: actions/checkout@v4
+      - id: q
+        run: q=$(tail -1 herramientas/app-ios/apple.txt | cut -d' ' -f1); echo "que=$q" >> "$GITHUB_OUTPUT"; echo "$q"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: steps.q.outputs.que != 'compilar'
+        env: { APPLE_KEY: '${{ secrets.APPLE_KEY }}', APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}' }
+        run: |
+          for s in APPLE_KEY APPLE_KEY_ID APPLE_ISSUER_ID APPLE_TEAM_ID; do [ -n "${!s}" ] || { echo "FALTA el secreto $s"; exit 1; }; done
+          (umask 077; printf '%s\n' "$APPLE_KEY" > "$APPLE_KEY_FILE")
+          node herramientas/app-ios/apple.mjs ${{ steps.q.outputs.que == 'identificadores' && 'identificadores' || 'mirar' }} && r=0 || r=$?; rm -f "$APPLE_KEY_FILE"; exit $r
+  iphone:
+    needs: que
+    if: needs.que.outputs.que != 'identificadores'
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: pruebas }
+      - uses: actions/checkout@v4
+        with: { path: web, ref: claude/react-native-web-migration-wl51z5 }
+      - name: Lo que aún no se ha subido
+        working-directory: web
+        run: |
+          git config user.name x; git config user.email x@x
+          [ -s ../pruebas/pendiente/tandas-sin-subir.patch ] && git am -q ../pruebas/pendiente/tandas-sin-subir.patch
+          if [ -d ../pruebas/pendiente/huellas ]; then cp ../pruebas/pendiente/huellas/* app-movil/modules/lector/ios/recursos/huellas/; fi
+          git log --oneline -1
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/app-movil/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+        working-directory: web/app-movil
+      - name: Preparar
+        working-directory: web/app-movil
+        env: { CI: 1, EXPO_NO_TELEMETRY: 1 }
+        run: |
+          N=$((100 + ${{ github.run_number }}))
+          node -e "const f='app.json',fs=require('fs'),j=JSON.parse(fs.readFileSync(f));j.expo.ios.buildNumber='$N';fs.writeFileSync(f,JSON.stringify(j,null,2))"
+          npx expo prebuild -p ios --no-install
+          # Las piezas de dentro llevan el mismo número que la app: si no, Apple la devuelve.
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $N;/" ios/PokeDoc.xcodeproj/project.pbxproj
+          V=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' ios/PokeDoc/Info.plist)
+          sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $V;/" ios/PokeDoc.xcodeproj/project.pbxproj
+          echo "versión $V ($N)"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            web/app-movil/ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ hashFiles('web/app-movil/package-lock.json') }}
+      - run: pod install
+        working-directory: web/app-movil/ios
+      # Firmada a medias (sin cuenta) para que lleve dentro sus permisos; la firma de verdad la pone el paso de subir.
+      - name: Compilar para iPhone
+        working-directory: web/app-movil/ios
+        run: |
+          mkdir -p ../../../salida
+          xcodebuild -workspace PokeDoc.xcworkspace -scheme PokeDoc -configuration Release -destination 'generic/platform=iOS' -archivePath ../../../salida/PokeDoc.xcarchive CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO PROVISIONING_PROFILE_SPECIFIER= DEVELOPMENT_TEAM= COMPILER_INDEX_STORE_ENABLE=NO archive > ../../../salida/xcode.log 2>&1 || { grep -E "error:|\*\* ARCHIVE" ../../../salida/xcode.log | sort -u | head -60; tail -30 ../../../salida/xcode.log; exit 1; }
+          A=../../../salida/PokeDoc.xcarchive/Products/Applications/PokeDoc.app
+          du -sh "$A"; ls "$A/PlugIns"
+          for x in "$A" "$A"/PlugIns/*.appex; do echo "PIEZA $(basename "$x") $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$x/Info.plist") $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$x/Info.plist") ($(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$x/Info.plist"))"; codesign -d --entitlements - --xml "$x" 2>/dev/null | plutil -convert json -o - - ; echo; done
+          find "$A" -name PrivacyInfo.xcprivacy | wc -l
+      - name: Firmar y subir a TestFlight
+        if: needs.que.outputs.que == 'subir'
+        env: { APPLE_KEY: '${{ secrets.APPLE_KEY }}', APPLE_KEY_ID: '${{ secrets.APPLE_KEY_ID }}', APPLE_ISSUER_ID: '${{ secrets.APPLE_ISSUER_ID }}', APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}' }
+        run: |
+          K="$RUNNER_TEMP/clave.p8"; (umask 077; printf '%s\n' "$APPLE_KEY" > "$K"); trap 'rm -f "$K"' EXIT
+          cat > opciones.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>teamID</key><string>$APPLE_TEAM_ID</string><key>manageAppVersionAndBuildNumber</key><false/><key>uploadSymbols</key><true/></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath salida/PokeDoc.xcarchive -exportOptionsPlist opciones.plist -exportPath salida/ipa -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$APPLE_KEY_ID" -authenticationKeyIssuerID "$APPLE_ISSUER_ID" > salida/subir.log 2>&1 || { grep -iE "error|fail" salida/subir.log | sort -u | head -40; tail -20 salida/subir.log; exit 1; }
+          grep -E "EXPORT|Uploaded|upload" salida/subir.log | tail -5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: registro, path: 'salida/*.log', if-no-files-found: ignore }
