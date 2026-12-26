@@ -1,0 +1,25 @@
+# La ficha de la App Store sin esperar al Mac: cambia herramientas/app-ios/ficha.txt en `pruebas` y se pone lo que diga
+# la carpeta `tienda`. Va aparte de «iPhone para Apple» porque aquella espera en cola a que haya un Mac libre.
+name: Ficha de la App Store
+on:
+  push:
+    branches: [pruebas]
+    paths: ['herramientas/app-ios/ficha.txt']
+permissions:
+  contents: read
+concurrency:
+  group: ficha-apple
+  cancel-in-progress: false
+jobs:
+  que:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { APPLE_KEY: '${{ secrets.APPLE_KEY }}', APPLE_KEY_ID: '${{ secrets.APPLE_KEY_ID }}', APPLE_ISSUER_ID: '${{ secrets.APPLE_ISSUER_ID }}', APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}', APPLE_KEY_FILE: /tmp/clave.p8 }
+        run: |
+          for s in APPLE_KEY_ID APPLE_ISSUER_ID APPLE_TEAM_ID; do export "$s=$(printf '%s' "${!s}" | tr -d '[:space:]')"; done
+          (umask 077; printf "%s\n" "$APPLE_KEY" | sed "/^[[:space:]]*$/d" > "$APPLE_KEY_FILE"); trap 'rm -f "$APPLE_KEY_FILE"' EXIT
+          node herramientas/app-ios/apple.mjs mirar && node herramientas/app-ios/ficha.mjs

@@ -21,7 +21,7 @@ await paso('categorías', () => cambia('appInfos', info.id, undefined, { primary
 // Las cartas y sus dibujos no son nuestros: se declara.
 await paso('contenido de otros', () => cambia('apps', app.id, { contentRightsDeclaration: 'USES_THIRD_PARTY_CONTENT' }))
 let loc
-await paso('descripción', async () => { loc = enEs(await api(`appStoreVersions/${v.id}/appStoreVersionLocalizations`)); await cambia('appStoreVersionLocalizations', loc.id, { description: T.descripcion, keywords: T.claves, supportUrl: 'https://pokedoc.es/sobre', marketingUrl: 'https://pokedoc.es' }) })
+await paso('descripción', async () => { loc = enEs(await api(`appStoreVersions/${v.id}/appStoreVersionLocalizations`)); await cambia('appStoreVersionLocalizations', loc.id, { description: T.descripcion, promotionalText: T.promocion, keywords: T.claves, supportUrl: 'https://pokedoc.es/sobre', marketingUrl: 'https://pokedoc.es' }) })
 await paso('la publicas tú al aprobarla', () => cambia('appStoreVersions', v.id, { releaseType: 'MANUAL', copyright: '2026 PokeDoc' }))
 await paso('la última versión subida', async () => {
   const b = (await api(`builds?filter[app]=${app.id}&sort=-uploadedDate&limit=1`))[0]
@@ -55,6 +55,7 @@ await paso('capturas', async () => {
     for (const o of s.attributes.uploadOperations) { const r = await fetch(o.url, { method: o.method, headers: Object.fromEntries(o.requestHeaders.map((h) => [h.name, h.value])), body: b.subarray(o.offset, o.offset + o.length) }); if (!r.ok) throw new Error(`${f}: ${r.status}`) }
     await cambia('appScreenshots', s.id, { uploaded: true, sourceFileChecksum: suma(b) }); ids.push(s.id)
   }
+  for (const x of estan) if (!ids.includes(x.id)) await api(`appScreenshots/${x.id}`, undefined, 'DELETE') // las que ya no están en la carpeta
   await api(`appScreenshotSets/${set.id}/relationships/appScreenshots`, ids.map((id) => ({ type: 'appScreenshots', id })), 'PATCH')
   let L; for (let i = 0; i < 10; i++) { L = await api(`appScreenshotSets/${set.id}/appScreenshots`); if (L.every((x) => /COMPLETE|FAILED/.test(x.attributes.assetDeliveryState?.state))) break; await new Promise((r) => setTimeout(r, 5000)) }
   return L.map((x) => `${x.attributes.fileName} ${x.attributes.assetDeliveryState?.state}${(x.attributes.assetDeliveryState?.errors || []).map((e) => ` ${e.code}`).join('')}`).join(' · ')
