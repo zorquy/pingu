@@ -22,7 +22,12 @@ await paso('categorías', () => cambia('appInfos', info.id, undefined, { primary
 await paso('contenido de otros', () => cambia('apps', app.id, { contentRightsDeclaration: 'USES_THIRD_PARTY_CONTENT' }))
 let loc
 await paso('descripción', async () => { loc = enEs(await api(`appStoreVersions/${v.id}/appStoreVersionLocalizations`)); await cambia('appStoreVersionLocalizations', loc.id, { description: T.descripcion, keywords: T.claves, supportUrl: 'https://pokedoc.es/sobre', marketingUrl: 'https://pokedoc.es' }) })
-await paso('la publicas tú al aprobarla', () => cambia('appStoreVersions', v.id, { releaseType: 'MANUAL' }))
+await paso('la publicas tú al aprobarla', () => cambia('appStoreVersions', v.id, { releaseType: 'MANUAL', copyright: '2026 PokeDoc' }))
+await paso('la última versión subida', async () => {
+  const b = (await api(`builds?filter[app]=${app.id}&sort=-uploadedDate&limit=1`))[0]
+  if (b.attributes.processingState !== 'VALID') throw new Error(`la ${b.attributes.version} aún se procesa`)
+  await api(`appStoreVersions/${v.id}/relationships/build`, { type: 'builds', id: b.id }, 'PATCH'); return b.attributes.version
+})
 await paso('edad', async () => {
   const d = await api(`appInfos/${info.id}/ageRatingDeclaration`), hay = Object.keys(d.attributes)
   // Lo que PokeDoc tiene de verdad: la gente escribe (foro, comentarios) y se manda mensajes, y hay retos con clasificación y torneos.
@@ -54,4 +59,7 @@ await paso('capturas', async () => {
   let L; for (let i = 0; i < 10; i++) { L = await api(`appScreenshotSets/${set.id}/appScreenshots`); if (L.every((x) => /COMPLETE|FAILED/.test(x.attributes.assetDeliveryState?.state))) break; await new Promise((r) => setTimeout(r, 5000)) }
   return L.map((x) => `${x.attributes.fileName} ${x.attributes.assetDeliveryState?.state}${(x.attributes.assetDeliveryState?.errors || []).map((e) => ` ${e.code}`).join('')}`).join(' · ')
 })
+// Lo que pone PINGU a mano: solo si está o no, nunca lo que dice (este registro es público).
+await paso('datos para quien la revisa', async () => { const d = await api(`appStoreVersions/${v.id}/appStoreReviewDetail`); const a = d?.attributes || {}; return `contacto ${Boolean(a.contactPhone && a.contactEmail)} · cuenta ${Boolean(a.demoAccountName && a.demoAccountPassword)} · notas ${Boolean(a.notes)}` })
+await paso('precio', async () => { const P = await api(`apps/${app.id}/appPriceSchedule`); return P ? 'puesto' : 'sin poner' })
 process.exit(mal ? 5 : 0)
