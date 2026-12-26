@@ -27,7 +27,8 @@ await paso('edad', async () => {
   const d = await api(`appInfos/${info.id}/ageRatingDeclaration`), hay = Object.keys(d.attributes)
   // Lo que PokeDoc tiene de verdad: la gente escribe (foro, comentarios) y se manda mensajes, y hay retos con clasificación y torneos.
   const SI = { userGeneratedContent: true, messagingAndChat: true, contests: 'FREQUENT', socialMedia: true }
-  const NO = { advertising: false, gambling: false, lootBox: false, unrestrictedWebAccess: false, healthOrWellnessTopics: false, parentalControls: false, ageAssurance: false,
+  // Los perfiles públicos los ve cualquiera de 13 años o más: no hay un modo sin red social para menores.
+  const NO = { datingAndRelationships: false, sharedLocation: false, socialMediaAgeRestricted: false, advertising: false, gambling: false, lootBox: false, unrestrictedWebAccess: false, healthOrWellnessTopics: false, parentalControls: false, ageAssurance: false,
     alcoholTobaccoOrDrugUseOrReferences: 'NONE', gamblingSimulated: 'NONE', gunsOrOtherWeapons: 'NONE', medicalOrTreatmentInformation: 'NONE', profanityOrCrudeHumor: 'NONE', sexualContentGraphicAndNudity: 'NONE', sexualContentOrNudity: 'NONE',
     horrorOrFearThemes: 'NONE', matureOrSuggestiveThemes: 'NONE', violenceCartoonOrFantasy: 'NONE', violenceRealistic: 'NONE', violenceRealisticProlongedGraphicOrSadistic: 'NONE' }
   const pon = Object.fromEntries(Object.entries({ ...NO, ...SI }).filter(([k]) => hay.includes(k)))
