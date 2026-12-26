@@ -1,0 +1,545 @@
+From 94d789cbad9367c17e98fea2796ada4a680043ab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 16:50:19 +0000
+Subject: [PATCH] =?UTF-8?q?1704:=20los=20avisos=20salen=20al=20guardarse,?=
+ =?UTF-8?q?=20nadie=20los=20recibe=20dos=20veces=20y=20=C2=AB=C2=A1sale=20?=
+ =?UTF-8?q?hoy!=C2=BB=20llega=20al=20iPhone?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |  14 ++
+ SCHEMA.md                                     |   8 +
+ netlify/functions/enviar-push.mjs             |  17 +-
+ netlify/functions/lanzamiento-push.mjs        |   8 +-
+ netlify/lib/apns.mjs                          |  15 +-
+ normas/servidor.md                            |   3 +
+ supabase-esquema-actual.sql                   | 160 +++++++++++++++++-
+ supabase-migration-1704-timbre-al-momento.sql | 141 +++++++++++++++
+ 8 files changed, 349 insertions(+), 17 deletions(-)
+ create mode 100644 supabase-migration-1704-timbre-al-momento.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 12a7ec39..18af39ba 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-26 (941) — PINGU-Claude (1704 — los avisos salen al momento, y «¡sale hoy!» llega al iPhone)
++
++PINGU: «el aviso sigue tardando, más de un minuto». Había dos esperas: el reloj de cada minuto y, si la clave no casa, el de cada cinco.
++
++- **Base** (`supabase-migration-1704-timbre-al-momento.sql`): al guardarse un aviso o un mensaje para un iPhone se llama ya
++  (`timbre_ya`), sin esperar al minuto. `select * from timbre_revision()` dice paso a paso qué falla (la clave, el reloj, lo que
++  contesta la web, los iPhone apuntados, lo que dijo Apple). Solo desde el SQL Editor.
++- **Netlify**: `enviar-push` aparta cada aviso ANTES de mandarlo (`apartar`): con dos pasadas a la vez, cada uno sale una vez.
++  `lanzamiento-push` («¡sale hoy!») también va a los iPhone: hasta aquí solo iba a los navegadores.
++
++Prueba: `test-tanda-1704.mjs`.
++
++**Pendiente**: PINGU ejecuta la 1704, mira la revisión y dice «sube». Propuesta de avisos nuevos, esperando su respuesta.
++
+ ## 2026-12-26 (940) — PINGU-Claude (1703 — iPhone: los avisos llegan con la app cerrada; versión 1.0.1)
+ 
+ Hasta ahora el iPhone los buscaba cada cuarto de hora, cuando quería. Desde la 1.0.1 los entrega Apple. En Android sigue igual (haría
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 459ab728..4a4131b6 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1704 — los avisos, al momento
++
++`supabase-migration-1704-timbre-al-momento.sql`. `timbre_ya(que)` pide la llamada a Netlify con `pg_net` en la misma transacción que
++guarda el aviso; dos disparadores por sentencia (`iphone_cola_timbre`, `user_notifications_timbre`) la usan. Si ya hay una llamada igual
++en `net.http_request_queue`, no pide otra. Nunca lanza: sin Vault, `pg_net` o clave, el aviso se guarda y sale en la pasada de cada
++cinco minutos. `timbre_revision()` devuelve seis filas (`paso`, `va`, `detalle`) y no enseña la clave. Las dos, sin permiso para nadie
++de fuera. En `netlify/lib/apns.mjs`, `apartar()` marca o borra con `return=representation` y se queda con lo que ha cambiado esa llamada.
++
+ ## Tanda 1703 — los avisos del iPhone, por Apple
+ 
+ - `iphone_avisos(token pk, user_id)`: sin políticas; se escribe por `iphone_avisos_apuntar` (el móvil pasa a ser de quien entra; diez por
+diff --git a/netlify/functions/enviar-push.mjs b/netlify/functions/enviar-push.mjs
+index 20903c3a..8003b457 100644
+--- a/netlify/functions/enviar-push.mjs
++++ b/netlify/functions/enviar-push.mjs
+@@ -1,5 +1,5 @@
+ import webpush from 'web-push'
+-import { aIphones, mensajesAIphones } from '../lib/apns.mjs'
++import { aIphones, apartar, mensajesAIphones } from '../lib/apns.mjs'
+ 
+ // Empuja a los navegadores suscritos los avisos NUEVOS de
+ // user_notifications (los mismos de la campanita). Corre sola cada 5
+@@ -104,12 +104,15 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
+   // Los avisos sin empujar. Solo los recientes: un aviso de hace días ya
+   // se vio en la campanita, y empujarlo tarde molesta más que ayuda.
+   const desde = new Date(Date.now() - 24 * 3600e3).toISOString()
+-  const avisos = await rest(
++  const nuevos = await rest(
+     `user_notifications?pushed_at=is.null&created_at=gte.${encodeURIComponent(desde)}` +
+       `&select=id,recipient_id,type,title,body,link,created_at&order=created_at.asc&limit=${POR_PASADA}`,
+     clave
+   )
+-  if (!avisos || avisos.length === 0) {
++  // Se APUNTAN antes de mandar (1704, la regla de la 665). Desde que el timbre suena al guardar cada aviso, dos pasadas
++  // pueden ir a la vez: solo manda la que consigue marcarlo, y nadie lo recibe dos veces.
++  const avisos = nuevos?.length ? await apartar(rest, clave, nuevos, 'user_notifications', '&pushed_at=is.null', { method: 'PATCH', body: JSON.stringify({ pushed_at: new Date().toISOString() }) }) : []
++  if (avisos.length === 0) {
+     await apuntarIphone(rest, clave, ahora, mensajes)
+     await apuntar({ hecho: true, enviados: 0, revisados: 0 })
+     return { ok: true, enviados: 0, revisados: 0 }
+@@ -166,14 +169,6 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
+   // Y a los iPhone de esa misma gente (1703), por Apple.
+   const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios: avisos.filter((a) => a.recipient_id).map((a) => ({ user_id: a.recipient_id, titulo: a.title, texto: a.body, link: a.link, tipo: a.type, hilo: a.type, junta: a.id, fecha: a.created_at })) })
+ 
+-  // TODOS los revisados quedan marcados, tuvieran o no suscripciones:
+-  // si no, los avisos de quien nunca activó push se re-escanearían en
+-  // cada pasada para siempre.
+-  await rest(`user_notifications?id=in.(${avisos.map((a) => a.id).join(',')})`, clave, {
+-    method: 'PATCH',
+-    body: JSON.stringify({ pushed_at: new Date().toISOString() }),
+-  })
+-
+   await apuntarIphone(rest, clave, ahora, mensajes, iphone)
+   const suscripciones = (subs || []).length
+   await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones, ...(ultimoError ? { ultimoError } : {}) })
+diff --git a/netlify/functions/lanzamiento-push.mjs b/netlify/functions/lanzamiento-push.mjs
+index ffac7e39..79bd0160 100644
+--- a/netlify/functions/lanzamiento-push.mjs
++++ b/netlify/functions/lanzamiento-push.mjs
+@@ -1,4 +1,5 @@
+ import webpush from 'web-push'
++import { aIphones } from '../lib/apns.mjs'
+ 
+ // El aviso de «¡sale hoy!»: por la mañana mira el calendario de
+ // lanzamientos (site_settings, clave `lanzamientos`) y, si algún set
+@@ -53,7 +54,7 @@ export function setsDeHoy({ lista = [], catalogo = [], hoy, avisados = new Set()
+   return salida.filter((s) => !avisados.has(claveDeSet(s)))
+ }
+ 
+-export async function procesar({ env = process.env, rest = restReal, enviar = null, ahora = new Date() } = {}) {
++export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, ahora = new Date() } = {}) {
+   const clave = env.SUPABASE_SERVICE_ROLE_KEY
+   const privada = env.PUSH_VAPID_PRIVATE
+   if (!clave) return { ok: true, saltado: 'sin SUPABASE_SERVICE_ROLE_KEY: no se envía nada' }
+@@ -121,7 +122,10 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
+     }
+   }
+ 
+-  return { ok: true, sets: deHoy.length, enviados, caducadas }
++  // Y a todos los iPhone (1704): hasta aquí este aviso solo llegaba a los navegadores.
++  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios: deHoy.map((set, i) => ({ titulo: `¡${set.nombre} ya está aquí!`, texto: 'El set sale hoy. Mira qué trae.', link: '/lanzamientos', tipo: 'lanzamiento', junta: `sale-${set.fecha}-${i}` })) })
++
++  return { ok: true, sets: deHoy.length, enviados, caducadas, iphone }
+ }
+ 
+ export default async function handler() {
+diff --git a/netlify/lib/apns.mjs b/netlify/lib/apns.mjs
+index d48e6bec..da19552a 100644
+--- a/netlify/lib/apns.mjs
++++ b/netlify/lib/apns.mjs
+@@ -96,12 +96,21 @@ export async function aIphones({ rest, clave, env = process.env, envios, abrir =
+   return r
+ }
+ 
++// Quedarse con unas filas antes de mandarlas: la base devuelve solo las que ha cambiado ESTA llamada, así que de dos pasadas
++// a la vez cada fila es de una.
++export async function apartar(rest, clave, filas, tabla, filtro, opciones) {
++  const mias = await rest(`${tabla}?id=in.(${filas.map((x) => x.id).join(',')})${filtro}&select=id`, clave, { ...opciones, headers: { prefer: 'return=representation' } })
++  const ids = new Set((mias || []).map((x) => x.id))
++  return filas.filter((x) => ids.has(x.id))
++}
++
+ // Los mensajes privados que esperan en `iphone_cola`: uno por conversación, y ninguno si ya lo has leído en otro sitio.
+ export async function mensajesAIphones({ rest, clave, env = process.env, abrir = abrirApns }) {
+-  const cola = (await rest('iphone_cola?select=id,user_id,conversation_id,titulo,texto,created_at&order=created_at.asc&limit=200', clave)) || []
+-  if (!cola.length) return null
++  const esperan = (await rest('iphone_cola?select=id,user_id,conversation_id,titulo,texto,created_at&order=created_at.asc&limit=200', clave)) || []
++  if (!esperan.length) return null
+   // Se borran antes de mandarlos, y también sin la clave de Apple: si se quedaran, el timbre llamaría cada minuto.
+-  await rest(`iphone_cola?id=in.(${cola.map((x) => x.id).join(',')})`, clave, { method: 'DELETE', headers: { prefer: 'return=minimal' } })
++  const cola = await apartar(rest, clave, esperan, 'iphone_cola', '', { method: 'DELETE' })
++  if (!cola.length) return null
+   const salas = [...new Set(cola.map((x) => x.conversation_id))]
+   const P = (await rest(`conversation_participants?conversation_id=in.(${salas.join(',')})&select=conversation_id,user_id,last_read_at`, clave)) || []
+   const leido = new Map(P.map((x) => [`${x.conversation_id}|${x.user_id}`, Date.parse(x.last_read_at) || 0]))
+diff --git a/normas/servidor.md b/normas/servidor.md
+index 000dfdb9..77b206e6 100644
+--- a/normas/servidor.md
++++ b/normas/servidor.md
+@@ -167,3 +167,6 @@
+ - **Un aviso al móvil sale por dos sitios a la vez** (tanda 1703): el navegador (`web-push`) y el iPhone (`netlify/lib/apns.mjs`). Una función
+   nueva que avise llama también a `aIphones`, que nunca lanza. Los mensajes privados no están en `user_notifications`: van por
+   `iphone_cola`, y se borran ANTES de mandarlos y aunque falte la clave, que si no el timbre llamaría cada minuto para siempre.
++- **Un aviso se aparta ANTES de mandarlo** (tanda 1704): la base llama al guardar cada uno, así que dos pasadas pueden ir a la vez y las
++  dos lo verían sin mandar. `apartar()` lo marca y se queda solo con las filas que ha cambiado esa llamada. Si «no llegan», lo primero
++  es `select * from public.timbre_revision()`.
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index 2afa3340..4e5d8834 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 357 migraciones en el orden en que
++-- (rama pruebas), aplicando las 358 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -12595,6 +12595,79 @@ begin
+   return false;
+ end $$;
+ 
++--
++-- Name: timbre_revision(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.timbre_revision() RETURNS TABLE(paso text, va text, detalle text)
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $_$
++declare
++  v_n int;
++  v_t text;
++  v_f timestamptz;
++  v_bien boolean;
++begin
++  paso := '1. La clave en Supabase';
++  begin
++    select count(*), max(length(decrypted_secret)), bool_or(decrypted_secret <> btrim(decrypted_secret, E' \n\r\t'))
++      into v_n, v_t, v_bien from vault.decrypted_secrets where name = 'timbre_secreto';
++    va := case when v_n = 1 and not v_bien then 'SI' else 'NO' end;
++    detalle := case when v_n = 0 then 'No hay ninguna que se llame timbre_secreto.'
++                    when v_n > 1 then 'Hay ' || v_n || ' con el mismo nombre: deja una.'
++                    when v_bien then 'Lleva un espacio o un salto de línea al principio o al final.'
++                    else 'Está, y tiene ' || v_t || ' letras.' end;
++  exception when others then
++    va := 'NO'; detalle := sqlerrm;
++  end;
++  return next;
++
++  paso := '2. El reloj de cada minuto';
++  begin
++    execute 'select count(*) from cron.job where jobname = $1 and active' into v_n using 'pokedoc-timbre';
++    execute 'select max(start_time) from cron.job_run_details d join cron.job j using (jobid) where j.jobname = $1' into v_f using 'pokedoc-timbre';
++    va := case when v_n = 1 and v_f > now() - interval '3 minutes' then 'SI' else 'NO' end;
++    detalle := case when v_n = 0 then 'No está programado.' when v_f is null then 'Está programado pero aún no ha corrido: espera un minuto y vuelve a mirar.'
++                    else 'Última vez hace ' || greatest(0, extract(epoch from now() - v_f))::int || ' segundos.' end;
++  exception when others then
++    va := 'NO'; detalle := 'Falta pg_cron: ' || sqlerrm;
++  end;
++  return next;
++
++  paso := '3. Lo que contesta la web';
++  begin
++    execute 'select count(*) from net._http_response where created > now() - interval ''1 hour''' into v_n;
++    execute 'select coalesce(status_code::text, ''sin respuesta'') || '' '' || coalesce(left(error_msg, 120), left(content, 120), ''''), created, status_code = 200
++      from net._http_response order by created desc limit 1' into v_t, v_f, v_bien;
++    va := case when v_bien then 'SI' else 'NO' end;
++    detalle := case when v_f is null then 'Todavía no se ha llamado: espera unos segundos y vuelve a mirar.'
++                    when v_t like '401%' then 'La web no reconoce la clave: no es la misma que TIMBRE_SECRETO en Netlify.'
++                    else 'Última respuesta hace ' || greatest(0, extract(epoch from now() - v_f))::int || ' segundos (' || v_n || ' en la última hora): ' || v_t end;
++  exception when others then
++    va := 'NO'; detalle := 'Falta pg_net: ' || sqlerrm;
++  end;
++  return next;
++
++  paso := '4. Los iPhone apuntados';
++  select count(*) into v_n from public.iphone_avisos;
++  va := case when v_n > 0 then 'SI' else 'NO' end;
++  detalle := v_n || case when v_n = 1 then ' móvil.' else ' móviles.' end;
++  return next;
++
++  paso := '5. Lo que dijo Apple';
++  select valor -> 'ultimoError' ->> 'motivo', updated_at into v_t, v_f from public.scrydex_estado where clave = 'avisos_iphone';
++  va := case when v_f is not null and v_t is null then 'SI' else 'NO' end;
++  detalle := case when v_f is null then 'Aún no se le ha mandado nada.' else coalesce('Falló: ' || v_t, 'Último envío bien') || ', hace ' || greatest(0, extract(epoch from now() - v_f) / 60)::int || ' minutos.' end;
++  return next;
++
++  paso := '6. Avisos sin salir';
++  select (select count(*) from public.iphone_cola) + (select count(*) from public.user_notifications where pushed_at is null and created_at > now() - interval '24 hours') into v_n;
++  va := case when v_n < 20 then 'SI' else 'NO' end;
++  detalle := v_n || ' esperando.';
++  return next;
++end $_$;
++
+ --
+ -- Name: timbre_tocar(); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -12648,6 +12721,61 @@ begin
+     updated_at = now();
+ end $$;
+ 
++--
++-- Name: timbre_ya(text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.timbre_ya(p_que text) RETURNS void
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $_$
++declare
++  v_secreto text;
++  v_esperando boolean := false;
++begin
++  if p_que not in ('torneos', 'correos', 'push') then
++    return;
++  end if;
++  select decrypted_secret into v_secreto from vault.decrypted_secrets where name = 'timbre_secreto' limit 1;
++  if v_secreto is null or v_secreto = '' then
++    return;
++  end if;
++  -- Si ya hay una llamada igual sin salir, esa recoge también lo de ahora.
++  begin
++    execute 'select exists (select 1 from net.http_request_queue where url like $1)' into v_esperando using '%timbre?que=' || p_que;
++  exception when others then
++    v_esperando := false;
++  end;
++  if v_esperando then
++    return;
++  end if;
++  perform net.http_post(
++    url := 'https://pokedoc.es/.netlify/functions/timbre?que=' || p_que,
++    headers := jsonb_build_object('x-timbre', v_secreto, 'content-type', 'application/json'),
++    body := '{}'::jsonb,
++    timeout_milliseconds := 25000
++  );
++exception when others then
++  raise warning 'timbre_ya: %', sqlerrm;
++end $_$;
++
++--
++-- Name: timbre_ya_push(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.timbre_ya_push() RETURNS trigger
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $$
++begin
++  -- Un mensaje a quien no tiene iPhone no apunta ninguna fila, pero la sentencia dispara igual.
++  if tg_table_name = 'iphone_cola' and not exists (select 1 from public.iphone_cola) then
++    return null;
++  end if;
++  perform public.timbre_ya('push');
++  return null;
++end $$;
++
+ --
+ -- Name: torneo_ciclo(uuid); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -20594,6 +20722,12 @@ CREATE TRIGGER guides_tambien_en BEFORE INSERT OR UPDATE ON public.guides FOR EA
+ 
+ CREATE TRIGGER intercambios_avisar AFTER INSERT OR UPDATE OF cambio ON public.user_collection FOR EACH ROW EXECUTE FUNCTION public.intercambios_avisar();
+ 
++--
++-- Name: iphone_cola iphone_cola_timbre; Type: TRIGGER; Schema: public; Owner: -
++--
++
++CREATE TRIGGER iphone_cola_timbre AFTER INSERT ON public.iphone_cola FOR EACH STATEMENT EXECUTE FUNCTION public.timbre_ya_push();
++
+ --
+ -- Name: match_log_ajustes match_log_ajustes_mazo_propio; Type: TRIGGER; Schema: public; Owner: -
+ --
+@@ -21020,6 +21154,12 @@ CREATE TRIGGER user_decks_tocar BEFORE UPDATE ON public.user_decks FOR EACH ROW
+ 
+ CREATE TRIGGER user_decks_tope BEFORE INSERT ON public.user_decks FOR EACH ROW EXECUTE FUNCTION public.user_decks_tope();
+ 
++--
++-- Name: user_notifications user_notifications_timbre; Type: TRIGGER; Schema: public; Owner: -
++--
++
++CREATE TRIGGER user_notifications_timbre AFTER INSERT ON public.user_notifications FOR EACH STATEMENT EXECUTE FUNCTION public.timbre_ya_push();
++
+ --
+ -- Name: user_wants user_wants_tope; Type: TRIGGER; Schema: public; Owner: -
+ --
+@@ -27686,12 +27826,30 @@ GRANT ALL ON FUNCTION public.tiendas_recien(p_cuantas integer) TO authenticated;
+ 
+ REVOKE ALL ON FUNCTION public.timbre_hay_trabajo(p_que text) FROM PUBLIC;
+ 
++--
++-- Name: FUNCTION timbre_revision(); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.timbre_revision() FROM PUBLIC;
++
+ --
+ -- Name: FUNCTION timbre_tocar(); Type: ACL; Schema: public; Owner: -
+ --
+ 
+ REVOKE ALL ON FUNCTION public.timbre_tocar() FROM PUBLIC;
+ 
++--
++-- Name: FUNCTION timbre_ya(p_que text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.timbre_ya(p_que text) FROM PUBLIC;
++
++--
++-- Name: FUNCTION timbre_ya_push(); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.timbre_ya_push() FROM PUBLIC;
++
+ --
+ -- Name: FUNCTION torneo_ciclo(p_torneo uuid); Type: ACL; Schema: public; Owner: -
+ --
+diff --git a/supabase-migration-1704-timbre-al-momento.sql b/supabase-migration-1704-timbre-al-momento.sql
+new file mode 100644
+index 00000000..54823831
+--- /dev/null
++++ b/supabase-migration-1704-timbre-al-momento.sql
+@@ -0,0 +1,141 @@
++-- Tanda 1704: los avisos salen al momento, y se puede mirar por qué no. Se puede ejecutar dos veces.
++-- El timbre (1310) miraba una vez por minuto, así que un mensaje esperaba hasta un minuto antes de salir. Ahora la base
++-- toca el timbre en cuanto se guarda. La pasada de cada minuto se queda, para lo que se escape.
++
++-- 1. Tocar ya. Nunca lanza: si algo falla aquí, el mensaje o el aviso se guardan igual.
++create or replace function public.timbre_ya(p_que text)
++returns void
++language plpgsql
++security definer
++set search_path = public, pg_catalog
++as $$
++declare
++  v_secreto text;
++  v_esperando boolean := false;
++begin
++  if p_que not in ('torneos', 'correos', 'push') then
++    return;
++  end if;
++  select decrypted_secret into v_secreto from vault.decrypted_secrets where name = 'timbre_secreto' limit 1;
++  if v_secreto is null or v_secreto = '' then
++    return;
++  end if;
++  -- Si ya hay una llamada igual sin salir, esa recoge también lo de ahora.
++  begin
++    execute 'select exists (select 1 from net.http_request_queue where url like $1)' into v_esperando using '%timbre?que=' || p_que;
++  exception when others then
++    v_esperando := false;
++  end;
++  if v_esperando then
++    return;
++  end if;
++  perform net.http_post(
++    url := 'https://pokedoc.es/.netlify/functions/timbre?que=' || p_que,
++    headers := jsonb_build_object('x-timbre', v_secreto, 'content-type', 'application/json'),
++    body := '{}'::jsonb,
++    timeout_milliseconds := 25000
++  );
++exception when others then
++  raise warning 'timbre_ya: %', sqlerrm;
++end $$;
++revoke all on function public.timbre_ya(text) from public, anon, authenticated;
++
++-- 2. Al guardar. Por sentencia y no por fila: avisar a mil personas a la vez es una sola llamada.
++create or replace function public.timbre_ya_push()
++returns trigger
++language plpgsql
++security definer
++set search_path = public, pg_catalog
++as $$
++begin
++  -- Un mensaje a quien no tiene iPhone no apunta ninguna fila, pero la sentencia dispara igual.
++  if tg_table_name = 'iphone_cola' and not exists (select 1 from public.iphone_cola) then
++    return null;
++  end if;
++  perform public.timbre_ya('push');
++  return null;
++end $$;
++revoke all on function public.timbre_ya_push() from public, anon, authenticated;
++
++drop trigger if exists iphone_cola_timbre on public.iphone_cola;
++create trigger iphone_cola_timbre after insert on public.iphone_cola
++  for each statement execute function public.timbre_ya_push();
++drop trigger if exists user_notifications_timbre on public.user_notifications;
++create trigger user_notifications_timbre after insert on public.user_notifications
++  for each statement execute function public.timbre_ya_push();
++
++-- 3. La revisión: cada paso, si va y qué hacer si no. Solo desde el SQL Editor. No enseña la clave.
++create or replace function public.timbre_revision()
++returns table (paso text, va text, detalle text)
++language plpgsql
++security definer
++set search_path = public, pg_catalog
++as $$
++declare
++  v_n int;
++  v_t text;
++  v_f timestamptz;
++  v_bien boolean;
++begin
++  paso := '1. La clave en Supabase';
++  begin
++    select count(*), max(length(decrypted_secret)), bool_or(decrypted_secret <> btrim(decrypted_secret, E' \n\r\t'))
++      into v_n, v_t, v_bien from vault.decrypted_secrets where name = 'timbre_secreto';
++    va := case when v_n = 1 and not v_bien then 'SI' else 'NO' end;
++    detalle := case when v_n = 0 then 'No hay ninguna que se llame timbre_secreto.'
++                    when v_n > 1 then 'Hay ' || v_n || ' con el mismo nombre: deja una.'
++                    when v_bien then 'Lleva un espacio o un salto de línea al principio o al final.'
++                    else 'Está, y tiene ' || v_t || ' letras.' end;
++  exception when others then
++    va := 'NO'; detalle := sqlerrm;
++  end;
++  return next;
++
++  paso := '2. El reloj de cada minuto';
++  begin
++    execute 'select count(*) from cron.job where jobname = $1 and active' into v_n using 'pokedoc-timbre';
++    execute 'select max(start_time) from cron.job_run_details d join cron.job j using (jobid) where j.jobname = $1' into v_f using 'pokedoc-timbre';
++    va := case when v_n = 1 and v_f > now() - interval '3 minutes' then 'SI' else 'NO' end;
++    detalle := case when v_n = 0 then 'No está programado.' when v_f is null then 'Está programado pero aún no ha corrido: espera un minuto y vuelve a mirar.'
++                    else 'Última vez hace ' || greatest(0, extract(epoch from now() - v_f))::int || ' segundos.' end;
++  exception when others then
++    va := 'NO'; detalle := 'Falta pg_cron: ' || sqlerrm;
++  end;
++  return next;
++
++  paso := '3. Lo que contesta la web';
++  begin
++    execute 'select count(*) from net._http_response where created > now() - interval ''1 hour''' into v_n;
++    execute 'select coalesce(status_code::text, ''sin respuesta'') || '' '' || coalesce(left(error_msg, 120), left(content, 120), ''''), created, status_code = 200
++      from net._http_response order by created desc limit 1' into v_t, v_f, v_bien;
++    va := case when v_bien then 'SI' else 'NO' end;
++    detalle := case when v_f is null then 'Todavía no se ha llamado: espera unos segundos y vuelve a mirar.'
++                    when v_t like '401%' then 'La web no reconoce la clave: no es la misma que TIMBRE_SECRETO en Netlify.'
++                    else 'Última respuesta hace ' || greatest(0, extract(epoch from now() - v_f))::int || ' segundos (' || v_n || ' en la última hora): ' || v_t end;
++  exception when others then
++    va := 'NO'; detalle := 'Falta pg_net: ' || sqlerrm;
++  end;
++  return next;
++
++  paso := '4. Los iPhone apuntados';
++  select count(*) into v_n from public.iphone_avisos;
++  va := case when v_n > 0 then 'SI' else 'NO' end;
++  detalle := v_n || case when v_n = 1 then ' móvil.' else ' móviles.' end;
++  return next;
++
++  paso := '5. Lo que dijo Apple';
++  select valor -> 'ultimoError' ->> 'motivo', updated_at into v_t, v_f from public.scrydex_estado where clave = 'avisos_iphone';
++  va := case when v_f is not null and v_t is null then 'SI' else 'NO' end;
++  detalle := case when v_f is null then 'Aún no se le ha mandado nada.' else coalesce('Falló: ' || v_t, 'Último envío bien') || ', hace ' || greatest(0, extract(epoch from now() - v_f) / 60)::int || ' minutos.' end;
++  return next;
++
++  paso := '6. Avisos sin salir';
++  select (select count(*) from public.iphone_cola) + (select count(*) from public.user_notifications where pushed_at is null and created_at > now() - interval '24 hours') into v_n;
++  va := case when v_n < 20 then 'SI' else 'NO' end;
++  detalle := v_n || ' esperando.';
++  return next;
++end $$;
++revoke all on function public.timbre_revision() from public, anon, authenticated;
++
++-- 4. Una llamada de prueba, para que el paso 3 tenga algo que enseñar.
++select public.timbre_ya('push');
+-- 
+2.43.0
+

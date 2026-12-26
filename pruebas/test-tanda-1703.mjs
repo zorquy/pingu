@@ -77,11 +77,11 @@ const correr = async ({ cola = [], avisos = [], participantes = [], env: e = env
   recibidos.length = 0; const hecho = []
   const rr = async (ruta, _c, o = {}) => {
     hecho.push(`${o.method || 'GET'} ${ruta.split('?')[0]}`)
-    if (ruta.startsWith('iphone_cola')) { if (sinTabla) throw new Error('Supabase 404: {"code":"PGRST205"}'); return o.method ? null : cola }
+    if (ruta.startsWith('iphone_cola')) { if (sinTabla) throw new Error('Supabase 404: {"code":"PGRST205"}'); return o.method ? cola.map((x) => ({ id: x.id })) : cola }
     if (ruta.startsWith('conversation_participants')) return participantes
     if (ruta.startsWith('iphone_avisos')) { if (sinTabla) throw new Error('Supabase 404: PGRST205'); return [{ token: 'uno', user_id: 'u1' }] }
     if (ruta.startsWith('site_settings')) return [{ value: { clave: 'pub' } }]
-    if (ruta.startsWith('user_notifications')) return o.method ? null : avisos
+    if (ruta.startsWith('user_notifications')) return o.method ? avisos.map((x) => ({ id: x.id })) : avisos
     if (ruta.startsWith('push_subscriptions')) return [{ endpoint: 'https://nav', user_id: 'u1', p256dh: 'a', auth: 'b' }]
     if (ruta.startsWith('scrydex_estado')) { const e1 = JSON.parse(o.body)[0]; if (e1.clave === 'avisos_iphone') hecho.iphone = e1.valor; else hecho.estado = e1.valor; return null }
     throw new Error('ruta ' + ruta)
