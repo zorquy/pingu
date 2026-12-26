@@ -14,6 +14,10 @@ nadie lo iba a encontrar. Solo app (se ve en el iPhone; en Android no hay Apple)
 
 Ficheros: `app-movil/src/{App,base/version,piezas/Estrenar,piezas/TuCuenta}.js`, `app-movil/app.json`. Prueba: `test-tanda-1699.mjs`.
 
+**La 1.0 (110) está enviada a revisión de la App Store** (26-12), con publicación MANUAL: al aprobarla la publica PINGU. Lo de la 1700 no va
+en ella: sale en la 1.0.1 (hay que subir `VERSION`, `version` y `PAQUETE`). La 110 está también en TestFlight, grupo «Amigos». Las
+herramientas, en la rama `pruebas`: `herramientas/app-ios/{ficha,externo,enviar}.mjs`, que se lanzan con `ficha.txt`.
+
 ## 2026-12-26 (936) — PINGU-Claude (1699 — App: una cuenta nueva tiene nombre, y Apple no deja a nadie en una vacía)
 
 PINGU probó la 1.0 (104) en su iPhone desde TestFlight: va fina. Al entrar con Apple se le creó otra cuenta. Solo app; en la
