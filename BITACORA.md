@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-26 (940) — PINGU-Claude (1703 — iPhone: los avisos llegan con la app cerrada; versión 1.0.1)
+
+Hasta ahora el iPhone los buscaba cada cuarto de hora, cuando quería. Desde la 1.0.1 los entrega Apple. En Android sigue igual (haría
+falta Firebase); en la web, en PC y móvil, no cambia nada.
+
+- **Base** (`supabase-migration-1703-avisos-iphone.sql`): `iphone_avisos` (de quién es cada móvil), `iphone_cola` (los mensajes privados
+  por mandar, que no pasan por `user_notifications`), el timbre los cuenta y `cuenta_borrar` los borra.
+- **Netlify** (`netlify/lib/apns.mjs`): `enviar-push` manda a la vez al navegador y al iPhone; `racha-push`, también. Variables
+  nuevas: `APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID`. Sin ellas o sin la migración, todo sigue como antes.
+- **App**: se apunta al dar permiso y al abrirse, y se quita al salir de la cuenta. `VERSION` 1.0.1.
+- `privacidad.html`: lo cuenta.
+
+Prueba: `test-tanda-1703.mjs` (un Apple de mentira por HTTP/2 que comprueba la firma).
+
+**Pendiente**: PINGU crea la clave de avisos en Apple, la pone en Netlify, ejecuta la SQL 1703 y dice «sube». Probarlo en su iPhone.
+
 ## 2026-12-26 (939) — PINGU-Claude (1702 — App: al entrar con Google, el iPhone dice «pokedoc.es» y no la dirección de Supabase)
 
 La marca ya está verificada: la pantalla de Google dice «Ir a PokeDoc». Quedaba el aviso del iPhone, que enseña el dominio de la primera

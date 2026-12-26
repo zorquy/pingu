@@ -108571,3 +108571,12 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+
+## Tanda 1703 — los avisos del iPhone, por Apple
+
+- `iphone_avisos(token pk, user_id)`: sin políticas; se escribe por `iphone_avisos_apuntar` (el móvil pasa a ser de quien entra; diez por
+  cuenta) y `iphone_avisos_quitar`. `iphone_cola`: un mensaje privado por fila, solo si quien lo recibe tiene iPhone.
+- `enviar-push` → `mensajesAIphones` (uno por conversación, ninguno si `last_read_at` ya lo pasó) y `aIphones` para los avisos. Una
+  conexión HTTP/2 por pasada, firma ES256 guardada 40 minutos, y los móviles muertos (410, `BadDeviceToken`…) se borran.
+- El cuerpo lleva `body: { link, type, title, body, created_at }`: es donde lo lee expo-notifications al tocarlo (`abrirAviso`).
+- En la app, `iphone-apuntado` guarda la seña: con ella, la tarea de cada cuarto de hora solo apunta lo visto, sin sonar.

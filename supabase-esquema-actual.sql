@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 356 migraciones en el orden en que
+-- (rama pruebas), aplicando las 357 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -3523,7 +3523,7 @@ declare
     array['user_products', 'user_id'], array['user_albums', 'user_id'], array['user_decks', 'user_id'],
     array['user_direcciones', 'user_id'], array['user_cobros', 'user_id'], array['user_cumple', 'user_id'],
     array['user_privado', 'user_id'], array['user_follows', 'follower_id'], array['user_follows', 'following_id'],
-    array['push_subscriptions', 'user_id'], array['user_price_alerts', 'user_id'], array['user_release_alerts', 'user_id'],
+    array['push_subscriptions', 'user_id'], array['iphone_avisos', 'user_id'], array['iphone_cola', 'user_id'], array['user_price_alerts', 'user_id'], array['user_release_alerts', 'user_id'],
     array['user_showcase', 'user_id'], array['user_play_pokemon', 'user_id'],
     array['match_log', 'user_id'], array['match_log_ajustes', 'user_id'], array['match_log_torneos', 'user_id'],
     array['user_notifications', 'recipient_id'], array['forum_subscriptions', 'user_id'], array['forum_thread_reads', 'user_id'],
@@ -5636,6 +5636,72 @@ CREATE FUNCTION public.intercambios_quien_tiene(p_limite integer DEFAULT 200) RE
   order by reciproco desc, w.prioridad desc, c.cambio desc, p.username
   limit greatest(1, least(coalesce(p_limite, 200), 500));
 $$;
+
+--
+-- Name: iphone_avisos_apuntar(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.iphone_avisos_apuntar(p_token text) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $_$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then
+    raise exception 'Hace falta entrar.' using errcode = '42501';
+  end if;
+  if p_token is null or p_token !~ '^[0-9a-f]{64,200}$' then
+    raise exception 'Esa seña no es de un iPhone.' using errcode = '22023';
+  end if;
+  insert into public.iphone_avisos (token, user_id) values (p_token, v_uid)
+  on conflict (token) do update set user_id = excluded.user_id, updated_at = now();
+  -- Como mucho diez móviles por cuenta: los más viejos, fuera.
+  delete from public.iphone_avisos a where a.user_id = v_uid and a.token in (
+    select b.token from public.iphone_avisos b where b.user_id = v_uid order by b.updated_at desc offset 10);
+  return true;
+end $_$;
+
+--
+-- Name: iphone_avisos_quitar(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.iphone_avisos_quitar(p_token text) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+begin
+  delete from public.iphone_avisos where token = p_token and user_id = auth.uid();
+  return found;
+end $$;
+
+--
+-- Name: iphone_cola_mensaje(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.iphone_cola_mensaje() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+declare
+  v_nombre text;
+begin
+  begin
+    v_nombre := (select left(regexp_replace(coalesce(nullif(btrim(p.display_name), ''), p.username, 'Alguien'), '\s+', ' ', 'g'), 60)
+      from public.user_profiles p where p.id = new.sender_id);
+    insert into public.iphone_cola (id, user_id, conversation_id, titulo, texto)
+    select new.id, cp.user_id, new.conversation_id, coalesce(v_nombre, 'Alguien'),
+           coalesce(nullif(left(btrim(regexp_replace(new.body, '\s+', ' ', 'g')), 140), ''), 'Te ha mandado una foto')
+      from public.conversation_participants cp
+     where cp.conversation_id = new.conversation_id and cp.user_id <> new.sender_id
+       and exists (select 1 from public.iphone_avisos a where a.user_id = cp.user_id)
+     limit 1
+    on conflict (id) do nothing;
+  exception when others then
+    raise warning 'iphone_cola_mensaje: %', sqlerrm;
+  end;
+  return null;
+end $$;
 
 --
 -- Name: is_admin(); Type: FUNCTION; Schema: public; Owner: -
@@ -12523,7 +12589,8 @@ begin
     return exists (select 1 from public.email_outbox where status = 'pending')
       or exists (select 1 from public.email_outbox where status = 'sending' and claimed_at < now() - interval '10 minutes');
   elsif p_que = 'push' then
-    return exists (select 1 from public.user_notifications where pushed_at is null and created_at > now() - interval '24 hours');
+    return exists (select 1 from public.user_notifications where pushed_at is null and created_at > now() - interval '24 hours')
+      or exists (select 1 from public.iphone_cola);
   end if;
   return false;
 end $$;
@@ -15535,6 +15602,30 @@ CREATE TABLE public.home_config (
 );
 
 --
+-- Name: iphone_avisos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.iphone_avisos (
+    token text NOT NULL,
+    user_id uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
+-- Name: iphone_cola; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.iphone_cola (
+    id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    conversation_id uuid NOT NULL,
+    titulo text NOT NULL,
+    texto text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
 -- Name: judge_applications; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -18250,6 +18341,20 @@ ALTER TABLE ONLY public.home_config
     ADD CONSTRAINT home_config_pkey PRIMARY KEY (id);
 
 --
+-- Name: iphone_avisos iphone_avisos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.iphone_avisos
+    ADD CONSTRAINT iphone_avisos_pkey PRIMARY KEY (token);
+
+--
+-- Name: iphone_cola iphone_cola_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.iphone_cola
+    ADD CONSTRAINT iphone_cola_pkey PRIMARY KEY (id);
+
+--
 -- Name: judge_applications judge_applications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -19554,6 +19659,12 @@ CREATE INDEX guides_x_pendientes_idx ON public.guides USING btree (published_at)
 CREATE INDEX inscripciones_torneo_estado ON public.tournament_registrations USING btree (tournament_id, status);
 
 --
+-- Name: iphone_avisos_user; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX iphone_avisos_user ON public.iphone_avisos USING btree (user_id);
+
+--
 -- Name: llamadas_torneo_estado; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -20520,6 +20631,12 @@ CREATE TRIGGER new_follower_email AFTER INSERT ON public.user_follows FOR EACH R
 CREATE TRIGGER private_message_email AFTER INSERT ON public.private_messages FOR EACH ROW EXECUTE FUNCTION public.on_private_message_email();
 
 --
+-- Name: private_messages private_message_iphone; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER private_message_iphone AFTER INSERT ON public.private_messages FOR EACH ROW EXECUTE FUNCTION public.iphone_cola_mensaje();
+
+--
 -- Name: replays replays_tocar; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -21468,6 +21585,20 @@ ALTER TABLE ONLY public.guides
 
 ALTER TABLE ONLY public.guides
     ADD CONSTRAINT guides_forum_thread_id_fkey FOREIGN KEY (forum_thread_id) REFERENCES public.forum_threads(id) ON DELETE SET NULL;
+
+--
+-- Name: iphone_avisos iphone_avisos_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.iphone_avisos
+    ADD CONSTRAINT iphone_avisos_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
+-- Name: iphone_cola iphone_cola_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.iphone_cola
+    ADD CONSTRAINT iphone_cola_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 --
 -- Name: judge_applications judge_applications_decided_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -23685,6 +23816,18 @@ CREATE POLICY inscripciones_leer ON public.tournament_registrations FOR SELECT U
 CREATE POLICY inscripciones_salir ON public.tournament_registrations FOR DELETE USING (((user_id = auth.uid()) AND (EXISTS ( SELECT 1
    FROM public.tournaments t
   WHERE ((t.id = tournament_registrations.tournament_id) AND (t.status = ANY (ARRAY['draft'::text, 'registration_open'::text, 'registration_closed'::text])))))));
+
+--
+-- Name: iphone_avisos; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.iphone_avisos ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: iphone_cola; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.iphone_cola ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: tournament_matchday_closures jornadas_cerradas_leer; Type: POLICY; Schema: public; Owner: -
@@ -26487,6 +26630,26 @@ GRANT ALL ON FUNCTION public.intercambios_quien_busca(p_limite integer) TO authe
 GRANT ALL ON FUNCTION public.intercambios_quien_tiene(p_limite integer) TO authenticated;
 
 --
+-- Name: FUNCTION iphone_avisos_apuntar(p_token text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.iphone_avisos_apuntar(p_token text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.iphone_avisos_apuntar(p_token text) TO authenticated;
+
+--
+-- Name: FUNCTION iphone_avisos_quitar(p_token text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.iphone_avisos_quitar(p_token text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.iphone_avisos_quitar(p_token text) TO authenticated;
+
+--
+-- Name: FUNCTION iphone_cola_mensaje(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.iphone_cola_mensaje() FROM PUBLIC;
+
+--
 -- Name: FUNCTION is_admin(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -27872,6 +28035,18 @@ GRANT INSERT ON TABLE public.escaner_fallos TO authenticated;
 --
 
 GRANT SELECT ON TABLE public.evento_asistentes TO authenticated;
+
+--
+-- Name: TABLE iphone_avisos; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.iphone_avisos TO service_role;
+
+--
+-- Name: TABLE iphone_cola; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.iphone_cola TO service_role;
 
 --
 -- Name: TABLE logros_a_mano; Type: ACL; Schema: public; Owner: -

@@ -50,9 +50,20 @@ export async function mirarAvisos({ callado = false } = {}) {
 // La tarea se declara al cargar el fichero: el móvil puede despertar la app solo para ella, sin pantalla.
 if (HAY_AVISOS) {
   Tareas.defineTask(TAREA, async () => {
-    try { if (AppState.currentState !== 'active') await mirarAvisos(); return Fondo.BackgroundTaskResult.Success } catch { return Fondo.BackgroundTaskResult.Failed }
+    // Si este iPhone ya los recibe de Apple, aquí solo se apuntan: si no, sonarían dos veces.
+    try { if (AppState.currentState !== 'active') await mirarAvisos({ callado: Boolean(leerPreferencia('iphone-apuntado')) }); return Fondo.BackgroundTaskResult.Success } catch { return Fondo.BackgroundTaskResult.Failed }
   })
-  N.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) })
+  // Los de Apple llegan también con la app abierta: ahí no se tapa la pantalla, que ya lo estás viendo.
+  N.setNotificationHandler({ handleNotification: async (n) => ({ shouldShowBanner: n.request?.trigger?.type !== 'push', shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) })
+}
+// ── El iPhone, por Apple (1703) ──
+// La app deja la seña de este móvil y los avisos llegan solos, también con ella cerrada. Se pide cada vez que se abre: Apple la
+// cambia cuando quiere. Si la base aún no lo admite, se queda como estaba, mirando cada cuarto de hora.
+async function apuntarIphone() {
+  if (Platform.OS !== 'ios') return
+  const { data } = await N.getDevicePushTokenAsync(); if (typeof data !== 'string') return
+  const { error } = await supabase.rpc('iphone_avisos_apuntar', { p_token: data.toLowerCase() })
+  guardarPreferencia('iphone-apuntado', error ? '' : data.toLowerCase()); if (error) throw error
 }
 const preparar = async () => {
   if (Platform.OS === 'android') for (const [id, name] of CANALES) await N.setNotificationChannelAsync(id, { name, importance: id === 'general' ? N.AndroidImportance.DEFAULT : N.AndroidImportance.HIGH, lightColor: AZUL })
@@ -63,7 +74,7 @@ export async function comoEstanLosAvisos() { if (!HAY_AVISOS) return 'no'; const
 export async function pedirAvisos() {
   if (!HAY_AVISOS) return false
   if (Platform.OS === 'android') await preparar() // sin un canal, Android 13 ni pregunta
-  const p = await N.requestPermissionsAsync(); if (p.granted) { await preparar(); await mirarAvisos({ callado: true }).catch(() => {}) }
+  const p = await N.requestPermissionsAsync(); if (p.granted) { await preparar(); await mirarAvisos({ callado: true }).catch(() => {}); apuntarIphone().catch(() => {}) }
   return p.granted
 }
 export const apagarAvisos = async () => { if (await Tareas.isTaskRegisteredAsync(TAREA)) await Fondo.unregisterTaskAsync(TAREA) }
@@ -80,7 +91,7 @@ export function AvisosDelMovil({ ir }) {
   useEffect(() => {
     if (!HAY_AVISOS) return
     if (!yo) { apagarAvisos().catch(() => {}); N.setBadgeCountAsync(0).catch(() => {}); return }
-    comoEstanLosAvisos().then((x) => x === 'si' && preparar()).catch(() => {})
+    comoEstanLosAvisos().then((x) => x === 'si' && Promise.all([preparar(), apuntarIphone()])).catch(() => {})
     const mirar = () => mirarAvisos({ callado: true }).catch(() => {}), k = setTimeout(mirar, 4000)
     const s = AppState.addEventListener('change', (e) => { if (e === 'background' || e === 'active') mirar() })
     return () => { clearTimeout(k); s.remove() }

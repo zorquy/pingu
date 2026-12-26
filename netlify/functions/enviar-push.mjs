@@ -1,4 +1,5 @@
 import webpush from 'web-push'
+import { aIphones, mensajesAIphones } from '../lib/apns.mjs'
 
 // Empuja a los navegadores suscritos los avisos NUEVOS de
 // user_notifications (los mismos de la campanita). Corre sola cada 5
@@ -47,7 +48,7 @@ async function restReal(ruta, clave, opciones = {}) {
 // fallaba por otra cosa que 404/410 se tragaba entero.
 export const CLAVE_ESTADO = 'enviar_push'
 
-export async function procesar({ env = process.env, rest = restReal, enviar = null, ahora = new Date() } = {}) {
+export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, ahora = new Date() } = {}) {
   const clave = env.SUPABASE_SERVICE_ROLE_KEY
   if (!clave) return { ok: true, saltado: 'sin SUPABASE_SERVICE_ROLE_KEY: no se envía nada' }
   const apuntar = (valor) =>
@@ -63,7 +64,10 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
   // Lo que falle de aquí abajo (la base, una columna que no existe) también
   // va al estado: si se escapara, volvería solo en la respuesta (la 655).
   try {
-    return await pasada({ env, rest, enviar, ahora, clave, apuntar, saltar })
+    // Los mensajes privados al iPhone (1703), antes y aparte: no dependen de las claves del navegador. Sin la migración
+    // 1703 la tabla no existe y se sigue como siempre.
+    const mensajes = await mensajesAIphones({ rest, clave, env, abrir: abrirApple }).catch((e) => (/42P01|PGRST205|iphone_cola/.test(String(e?.message)) ? null : { fallidos: 1, ultimoError: String(e?.message || e).slice(0, 200) }))
+    return await pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, mensajes })
   } catch (e) {
     const motivo = String(e?.message || e).slice(0, 200)
     await apuntar({ ultimoError: { fecha: ahora.toISOString(), motivo } })
@@ -71,7 +75,7 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
   }
 }
 
-async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar }) {
+async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, mensajes }) {
   const privada = env.PUSH_VAPID_PRIVATE
   if (!privada) return saltar('falta PUSH_VAPID_PRIVATE en Netlify: no se envía nada')
 
@@ -92,11 +96,11 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar }) {
   const desde = new Date(Date.now() - 24 * 3600e3).toISOString()
   const avisos = await rest(
     `user_notifications?pushed_at=is.null&created_at=gte.${encodeURIComponent(desde)}` +
-      `&select=id,recipient_id,type,title,body,link&order=created_at.asc&limit=${POR_PASADA}`,
+      `&select=id,recipient_id,type,title,body,link,created_at&order=created_at.asc&limit=${POR_PASADA}`,
     clave
   )
   if (!avisos || avisos.length === 0) {
-    await apuntar({ hecho: true, enviados: 0, revisados: 0 })
+    await apuntar({ hecho: true, enviados: 0, revisados: 0, ...(mensajes && { iphoneMensajes: mensajes }) })
     return { ok: true, enviados: 0, revisados: 0 }
   }
 
@@ -148,6 +152,9 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar }) {
     }
   }
 
+  // Y a los iPhone de esa misma gente (1703), por Apple.
+  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios: avisos.filter((a) => a.recipient_id).map((a) => ({ user_id: a.recipient_id, titulo: a.title, texto: a.body, link: a.link, tipo: a.type, hilo: a.type, junta: a.id, fecha: a.created_at })) })
+
   // TODOS los revisados quedan marcados, tuvieran o no suscripciones:
   // si no, los avisos de quien nunca activó push se re-escanearían en
   // cada pasada para siempre.
@@ -157,7 +164,7 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar }) {
   })
 
   const suscripciones = (subs || []).length
-  await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones, ...(ultimoError ? { ultimoError } : {}) })
+  await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones, iphone, ...(mensajes && { iphoneMensajes: mensajes }), ...(ultimoError ? { ultimoError } : {}) })
   return { ok: true, enviados, caducadas, fallidos, revisados: avisos.length }
 }
 

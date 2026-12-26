@@ -2,4 +2,4 @@
 // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
 // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
 export const PAQUETE = 17
-export const VERSION = '1.0'
+export const VERSION = '1.0.1'

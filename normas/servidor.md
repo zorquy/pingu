@@ -164,3 +164,6 @@
   desde Ajustes, el equipo con `admin_borrar_cuenta` desde /admin, el cron con
   `cuentas_borrar_vencidas`. Una tabla nueva con datos de la persona entra en la lista de
   `cuenta_borrar`, no en un borrado aparte. Nunca se borra a mano en Supabase.
+- **Un aviso al móvil sale por dos sitios a la vez** (tanda 1703): el navegador (`web-push`) y el iPhone (`netlify/lib/apns.mjs`). Una función
+  nueva que avise llama también a `aIphones`, que nunca lanza. Los mensajes privados no están en `user_notifications`: van por
+  `iphone_cola`, y se borran ANTES de mandarlos y aunque falte la clave, que si no el timbre llamaría cada minuto para siempre.

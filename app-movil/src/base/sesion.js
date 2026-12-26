@@ -111,4 +111,6 @@ export async function unirApple() {
 }
 export const entrarConCorreo = async (email, password) => { const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); if (error) throw error }
 // Solo de este móvil: en los demás sigue abierta.
-export const salir = async () => { const { data } = await supabase.auth.getSession(); await olvidarCuenta(data.session?.user?.id); return supabase.auth.signOut({ scope: 'local' }) }
+// Al salir, este iPhone deja de recibir los avisos de esta cuenta (1703). Sin red no se espera: quien entre después se queda la seña.
+const soltarIphone = async () => { const s = leerPreferencia('iphone-apuntado'); if (!s) return; guardarPreferencia('iphone-apuntado', ''); await Promise.race([supabase.rpc('iphone_avisos_quitar', { p_token: s }).then(() => {}, () => {}), new Promise((r) => setTimeout(r, 1500))]) }
+export const salir = async () => { const { data } = await supabase.auth.getSession(); await soltarIphone(); await olvidarCuenta(data.session?.user?.id); return supabase.auth.signOut({ scope: 'local' }) }
