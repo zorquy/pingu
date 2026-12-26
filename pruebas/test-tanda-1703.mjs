@@ -104,8 +104,8 @@ check('la racha en peligro llega al iPhone', r.iphone?.enviados === 1 && /5 día
 
 console.log('── La app ──')
 const mov = readFileSync(`${RAIZ}/app-movil/src/datos/avisos-movil.js`, 'utf8'), ses = readFileSync(`${RAIZ}/app-movil/src/base/sesion.js`, 'utf8')
-check('se apunta solo en el iPhone y solo con permiso', /if \(Platform\.OS !== 'ios'\) return/.test(mov) && /x === 'si' && Promise\.all\(\[preparar\(\), apuntarIphone\(\)\]\)/.test(mov))
-check('apuntado, no suena dos veces', /callado: Boolean\(leerPreferencia\('iphone-apuntado'\)\)/.test(mov))
-check('al salir de la cuenta se quita, sin esperar más de segundo y medio', /await soltarIphone\(\); await olvidarCuenta/.test(ses) && /1500/.test(ses))
+check('se apunta solo con permiso', /x === 'si' && Promise\.all\(\[preparar\(\), apuntarMovil\(\)\]\)/.test(mov))
+check('apuntado, no suena dos veces', /callado: Boolean\(leerPreferencia\(`\$\{SENA\}-apuntado`\)\)/.test(mov))
+check('al salir de la cuenta se quita, sin esperar más de segundo y medio', /await soltarMovil\(\); await olvidarCuenta/.test(ses) && /1500/.test(ses))
 apple.close(); q(`drop database if exists ${BD}`, 'postgres')
 console.log(fails ? `\n❌ ${fails} FALLAN` : '\n✅ TODO BIEN'); process.exit(fails ? 1 : 0)

@@ -1,0 +1,761 @@
+From 39ae82e1c494763fde2c2db5647f13acfbcc7014 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 18:02:51 +0000
+Subject: [PATCH] 1708: Android: los avisos llegan al momento, por Firebase
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                |  16 +++
+ SCHEMA.md                                  |   7 ++
+ admin/js/semaforo.js                       |   1 +
+ app-movil/src/base/sesion.js               |   4 +-
+ app-movil/src/datos/avisos-movil.js        |  30 ++---
+ netlify/functions/enviar-push.mjs          |  17 ++-
+ netlify/functions/lanzamiento-push.mjs     |   8 +-
+ netlify/functions/racha-push.mjs           |   8 +-
+ netlify/lib/fcm.mjs                        |  74 ++++++++++++
+ normas/servidor.md                         |   5 +-
+ privacidad.html                            |   2 +-
+ supabase-esquema-actual.sql                | 125 ++++++++++++++++++--
+ supabase-migration-1708-avisos-android.sql | 126 +++++++++++++++++++++
+ 13 files changed, 384 insertions(+), 39 deletions(-)
+ create mode 100644 netlify/lib/fcm.mjs
+ create mode 100644 supabase-migration-1708-avisos-android.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 33f22e48..9ef62b60 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-26 (944) — PINGU-Claude (1708 — Android: los avisos llegan al momento, por Firebase)
++
++La app de Android los iba a buscar cada cuarto de hora. Ahora hace como el iPhone: deja la seña de su móvil y se los manda Google.
++
++- **Base** (`supabase-migration-1708-avisos-android.sql`): `android_avisos` y sus dos funciones; `tiene_donde_avisar` junta en un sitio
++  quién puede recibir un aviso (iPhone, Android o navegador).
++- **Netlify** (`netlify/lib/fcm.mjs`): `enviar-push`, `racha-push` y `lanzamiento-push` mandan también a Android. Variable nueva:
++  `FIREBASE_CUENTA`. Sin ella, sin la migración o sin móviles, todo sigue igual. Se ve en el semáforo de /admin.
++- **App**: se apunta y se quita igual que el iPhone. Con esto llegan también a Android la racha y «¡sale hoy!».
++- `privacidad.html`: lo cuenta.
++
++Prueba: `test-tanda-1708.mjs`.
++
++**Pendiente**: PINGU crea el proyecto de Firebase, pone `FIREBASE_CUENTA` en Netlify y me pasa `google-services.json` (no es secreto): va en
++`app-movil/` con `googleServicesFile` en app.json. Después, APK nuevo, ejecutar la 1708 y «sube».
++
+ ## 2026-12-26 (943) — PINGU-Claude (1707 — App: tapar lo que vale tu colección vale en toda la app)
+ 
+ PINGU: tapado con el ojo en Colección, en Inicio seguía saliendo el dinero; y al tapar, el ojo se movía hacia la izquierda.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 48fb0016..173a7fbc 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,13 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1708 — Android por Firebase
++
++`android_avisos` (token, user_id) y `android_avisos_apuntar/quitar`, como las del iPhone. `netlify/lib/fcm.mjs` pide el pase a Google con
++la cuenta de servicio (JWT RS256, se guarda 50 minutos) y manda un mensaje por móvil a la API v1. Va SOLO con `data`: es lo que
++expo-notifications pinta con la app cerrada, con `title`, `message`, `channelId`, `tag` y `body` (JSON con el enlace, lo que recibe la app
++al tocarlo). Una seña se borra solo si Google dice `UNREGISTERED`: un aviso mal hecho también da 400 y se llevaría a todo el mundo.
++
+ ## Tanda 1707 — App: una sola respuesta para el ojo
+ 
+ `datos/oculto.js` (`usarOculto`, `estaOculto`, `TAPADO`) con `useSyncExternalStore`; guarda en la preferencia de siempre, `valor-oculto`.
+diff --git a/admin/js/semaforo.js b/admin/js/semaforo.js
+index a89c4a77..3f7e9fd3 100644
+--- a/admin/js/semaforo.js
++++ b/admin/js/semaforo.js
+@@ -28,6 +28,7 @@ export const PASADAS = [
+   ['enviar_push', 'Avisos push'],
+   // Los que entrega Apple con la app cerrada (1703): cuántos y, si falla, su motivo.
+   ['avisos_iphone', 'Avisos al iPhone'],
++  ['avisos_android', 'Avisos a Android'],
+   // Los silencios y baneos con fecha de fin (1121).
+   ['moderacion_al_dia', 'Moderación caducada'],
+   // La campanita de los avisos programados y el «se acaba pronto» (1260).
+diff --git a/app-movil/src/base/sesion.js b/app-movil/src/base/sesion.js
+index 3cc47e1e..c395f4e7 100644
+--- a/app-movil/src/base/sesion.js
++++ b/app-movil/src/base/sesion.js
+@@ -112,5 +112,5 @@ export async function unirApple() {
+ export const entrarConCorreo = async (email, password) => { const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); if (error) throw error }
+ // Solo de este móvil: en los demás sigue abierta.
+ // Al salir, este iPhone deja de recibir los avisos de esta cuenta (1703). Sin red no se espera: quien entre después se queda la seña.
+-const soltarIphone = async () => { const s = leerPreferencia('iphone-apuntado'); if (!s) return; guardarPreferencia('iphone-apuntado', ''); await Promise.race([supabase.rpc('iphone_avisos_quitar', { p_token: s }).then(() => {}, () => {}), new Promise((r) => setTimeout(r, 1500))]) }
+-export const salir = async () => { const { data } = await supabase.auth.getSession(); await soltarIphone(); await olvidarCuenta(data.session?.user?.id); return supabase.auth.signOut({ scope: 'local' }) }
++const soltarMovil = async () => { const q = Platform.OS === 'ios' ? 'iphone' : 'android', s = leerPreferencia(`${q}-apuntado`); if (!s) return; guardarPreferencia(`${q}-apuntado`, ''); await Promise.race([supabase.rpc(`${q}_avisos_quitar`, { p_token: s }).then(() => {}, () => {}), new Promise((r) => setTimeout(r, 1500))]) }
++export const salir = async () => { const { data } = await supabase.auth.getSession(); await soltarMovil(); await olvidarCuenta(data.session?.user?.id); return supabase.auth.signOut({ scope: 'local' }) }
+diff --git a/app-movil/src/datos/avisos-movil.js b/app-movil/src/datos/avisos-movil.js
+index e7b2791a..2c464673 100644
+--- a/app-movil/src/datos/avisos-movil.js
++++ b/app-movil/src/datos/avisos-movil.js
+@@ -1,5 +1,5 @@
+-// LOS AVISOS DEL MÓVIL (tanda 1682). La web los manda por el navegador; aquí los trae la app: cada cuarto de hora, más o
+-// menos, el móvil la despierta un momento y ella mira si hay algo nuevo tuyo. No hace falta la cuenta de nadie, pero
++// LOS AVISOS DEL MÓVIL (tanda 1682). Llegan de fuera al momento (1703 y 1708, abajo). De respaldo, cada cuarto de hora, más o
++// menos, el móvil despierta la app un momento y ella mira si hay algo nuevo tuyo; ahí
+ // quien manda es el móvil: con la batería baja espera, y si cierras la app a la fuerza en el iPhone no la despierta. El
+ // torneo no puede esperar, y en Android tiene lo suyo (`ronda-viva.js`).
+ import { useEffect } from 'react'
+@@ -14,6 +14,7 @@ import { canalDe, esDeNoche, paraSonar, quitar } from './avisos-reglas'
+ import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
+ 
+ export const HAY_AVISOS = Platform.OS !== 'web'
++export const SENA = Platform.OS === 'ios' ? 'iphone' : 'android'
+ const TAREA = 'pokedoc-avisos', AZUL = '#1e5175', CADA = 15
+ 
+ // Uno por línea en los ajustes de Android: se apagan sueltos desde allí.
+@@ -50,20 +51,21 @@ export async function mirarAvisos({ callado = false } = {}) {
+ // La tarea se declara al cargar el fichero: el móvil puede despertar la app solo para ella, sin pantalla.
+ if (HAY_AVISOS) {
+   Tareas.defineTask(TAREA, async () => {
+-    // Si este iPhone ya los recibe de Apple, aquí solo se apuntan: si no, sonarían dos veces.
+-    try { if (AppState.currentState !== 'active') await mirarAvisos({ callado: Boolean(leerPreferencia('iphone-apuntado')) }); return Fondo.BackgroundTaskResult.Success } catch { return Fondo.BackgroundTaskResult.Failed }
++    // Si este móvil ya los recibe de Apple o de Firebase, aquí solo se apuntan: si no, sonarían dos veces.
++    try { if (AppState.currentState !== 'active') await mirarAvisos({ callado: Boolean(leerPreferencia(`${SENA}-apuntado`)) }); return Fondo.BackgroundTaskResult.Success } catch { return Fondo.BackgroundTaskResult.Failed }
+   })
+-  // Los de Apple llegan también con la app abierta: ahí no se tapa la pantalla, que ya lo estás viendo.
++  // Los de fuera llegan también con la app abierta: ahí no se tapa la pantalla, que ya lo estás viendo.
+   N.setNotificationHandler({ handleNotification: async (n) => ({ shouldShowBanner: n.request?.trigger?.type !== 'push', shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) })
+ }
+-// ── El iPhone, por Apple (1703) ──
+-// La app deja la seña de este móvil y los avisos llegan solos, también con ella cerrada. Se pide cada vez que se abre: Apple la
+-// cambia cuando quiere. Si la base aún no lo admite, se queda como estaba, mirando cada cuarto de hora.
+-async function apuntarIphone() {
+-  if (Platform.OS !== 'ios') return
++// ── Al momento: el iPhone por Apple (1703) y Android por Firebase (1708) ──
++// La app deja la seña de este móvil y los avisos llegan solos, también con ella cerrada. Se pide cada vez que se abre: cambia cuando
++// quieren. Si la base aún no lo admite, o es un Android sin los servicios de Google, se queda como estaba, mirando cada cuarto de hora.
++async function apuntarMovil() {
++  if (!HAY_AVISOS) return
+   const { data } = await N.getDevicePushTokenAsync(); if (typeof data !== 'string') return
+-  const { error } = await supabase.rpc('iphone_avisos_apuntar', { p_token: data.toLowerCase() })
+-  guardarPreferencia('iphone-apuntado', error ? '' : data.toLowerCase()); if (error) throw error
++  const sena = SENA === 'iphone' ? data.toLowerCase() : data
++  const { error } = await supabase.rpc(`${SENA}_avisos_apuntar`, { p_token: sena })
++  guardarPreferencia(`${SENA}-apuntado`, error ? '' : sena); if (error) throw error
+ }
+ const preparar = async () => {
+   if (Platform.OS === 'android') for (const [id, name] of CANALES) await N.setNotificationChannelAsync(id, { name, importance: id === 'general' ? N.AndroidImportance.DEFAULT : N.AndroidImportance.HIGH, lightColor: AZUL })
+@@ -74,7 +76,7 @@ export async function comoEstanLosAvisos() { if (!HAY_AVISOS) return 'no'; const
+ export async function pedirAvisos() {
+   if (!HAY_AVISOS) return false
+   if (Platform.OS === 'android') await preparar() // sin un canal, Android 13 ni pregunta
+-  const p = await N.requestPermissionsAsync(); if (p.granted) { await preparar(); await mirarAvisos({ callado: true }).catch(() => {}); apuntarIphone().catch(() => {}) }
++  const p = await N.requestPermissionsAsync(); if (p.granted) { await preparar(); await mirarAvisos({ callado: true }).catch(() => {}); apuntarMovil().catch(() => {}) }
+   return p.granted
+ }
+ export const apagarAvisos = async () => { if (await Tareas.isTaskRegisteredAsync(TAREA)) await Fondo.unregisterTaskAsync(TAREA) }
+@@ -91,7 +93,7 @@ export function AvisosDelMovil({ ir }) {
+   useEffect(() => {
+     if (!HAY_AVISOS) return
+     if (!yo) { apagarAvisos().catch(() => {}); N.setBadgeCountAsync(0).catch(() => {}); return }
+-    comoEstanLosAvisos().then((x) => x === 'si' && Promise.all([preparar(), apuntarIphone()])).catch(() => {})
++    comoEstanLosAvisos().then((x) => x === 'si' && Promise.all([preparar(), apuntarMovil()])).catch(() => {})
+     const mirar = () => mirarAvisos({ callado: true }).catch(() => {}), k = setTimeout(mirar, 4000)
+     const s = AppState.addEventListener('change', (e) => { if (e === 'background' || e === 'active') mirar() })
+     return () => { clearTimeout(k); s.remove() }
+diff --git a/netlify/functions/enviar-push.mjs b/netlify/functions/enviar-push.mjs
+index 01a5fccf..4e3d26b3 100644
+--- a/netlify/functions/enviar-push.mjs
++++ b/netlify/functions/enviar-push.mjs
+@@ -1,5 +1,6 @@
+ import webpush from 'web-push'
+ import { aIphones, apartar, mensajesAIphones } from '../lib/apns.mjs'
++import { aAndroids } from '../lib/fcm.mjs'
+ import { aNavegadores } from '../lib/navegadores.mjs'
+ import { FILTRO_DE_NOCHE, esDeNoche, juntarLosDeLaNoche } from '../lib/avisos-horas.mjs'
+ import { urlDeImagen } from '../../js/carta-ruta.js'
+@@ -51,7 +52,7 @@ async function restReal(ruta, clave, opciones = {}) {
+ // fallaba por otra cosa que 404/410 se tragaba entero.
+ export const CLAVE_ESTADO = 'enviar_push'
+ 
+-export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, ahora = new Date() } = {}) {
++export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, pedir = fetch, ahora = new Date() } = {}) {
+   const clave = env.SUPABASE_SERVICE_ROLE_KEY
+   if (!clave) return { ok: true, saltado: 'sin SUPABASE_SERVICE_ROLE_KEY: no se envía nada' }
+   const apuntar = (valor) =>
+@@ -70,7 +71,9 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
+     // Los mensajes privados al iPhone (1703), antes y aparte: no dependen de las claves del navegador. Sin la migración
+     // 1703 la tabla no existe y se sigue como siempre.
+     const mensajes = await mensajesAIphones({ rest, clave, env, abrir: abrirApple }).catch((e) => (/42P01|PGRST205|iphone_cola/.test(String(e?.message)) ? null : { fallidos: 1, ultimoError: String(e?.message || e).slice(0, 200) }))
+-    return await pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, mensajes })
++    // Y a los Android (1708), los mismos.
++    const android = await aAndroids({ rest, clave, env, pedir, envios: mensajes?.envios })
++    return await pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, pedir, mensajes, android })
+   } catch (e) {
+     const motivo = String(e?.message || e).slice(0, 200)
+     await apuntar({ ultimoError: { fecha: ahora.toISOString(), motivo } })
+@@ -81,14 +84,15 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
+ // Lo del iPhone, en su propia clave (1703b) y solo si había algo que mandar: el estado de esta función se pisa cada cinco minutos y
+ // no quedaba rastro de por qué no había llegado un aviso.
+ export const CLAVE_IPHONE = 'avisos_iphone'
+-async function apuntarIphone(rest, clave, ahora, ...R) {
++export const CLAVE_ANDROID = 'avisos_android'
++async function apuntarMovil(rest, clave, ahora, cual, ...R) {
+   const L = R.filter((r) => r && (r.enviados || r.caducados || r.fallidos || r.saltado)); if (!L.length) return
+   const suma = (k) => L.reduce((n, r) => n + (r[k] || 0), 0), mal = L.map((r) => r.ultimoError || r.saltado).find(Boolean), t = ahora.toISOString()
+   const valor = { hecho: true, enviados: suma('enviados'), caducados: suma('caducados'), fallidos: suma('fallidos'), ultimaPasada: t, ...(mal && { ultimoError: { fecha: t, motivo: mal } }) }
+-  await rest('scrydex_estado', clave, { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ clave: CLAVE_IPHONE, valor, updated_at: t }]) }).catch(() => {})
++  await rest('scrydex_estado', clave, { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ clave: cual, valor, updated_at: t }]) }).catch(() => {})
+ }
+ 
+-async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, mensajes }) {
++async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirApple, pedir, mensajes, android }) {
+   const privada = env.PUSH_VAPID_PRIVATE
+   if (!privada) return saltar('falta PUSH_VAPID_PRIVATE en Netlify: no se envía nada')
+ 
+@@ -128,7 +132,8 @@ async function pasada({ env, rest, enviar, ahora, clave, apuntar, saltar, abrirA
+   // Y a los iPhone de esa misma gente (1703), por Apple.
+   const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios })
+ 
+-  await apuntarIphone(rest, clave, ahora, mensajes, iphone)
++  await apuntarMovil(rest, clave, ahora, CLAVE_IPHONE, mensajes, iphone)
++  await apuntarMovil(rest, clave, ahora, CLAVE_ANDROID, android, await aAndroids({ rest, clave, env, pedir, envios }))
+   const suma = (k) => nm[k] + n[k], enviados = suma('enviados'), caducadas = suma('caducadas'), fallidos = suma('fallidos'), ultimoError = n.ultimoError || nm.ultimoError
+   await apuntar({ hecho: true, enviados, caducadas, fallidos, revisados: avisos.length, suscripciones: suma('suscripciones'), ...(ultimoError ? { ultimoError } : {}) })
+   return { ok: true, enviados, caducadas, fallidos, revisados: avisos.length }
+diff --git a/netlify/functions/lanzamiento-push.mjs b/netlify/functions/lanzamiento-push.mjs
+index 79bd0160..18358f12 100644
+--- a/netlify/functions/lanzamiento-push.mjs
++++ b/netlify/functions/lanzamiento-push.mjs
+@@ -1,5 +1,6 @@
+ import webpush from 'web-push'
+ import { aIphones } from '../lib/apns.mjs'
++import { aAndroids } from '../lib/fcm.mjs'
+ 
+ // El aviso de «¡sale hoy!»: por la mañana mira el calendario de
+ // lanzamientos (site_settings, clave `lanzamientos`) y, si algún set
+@@ -54,7 +55,7 @@ export function setsDeHoy({ lista = [], catalogo = [], hoy, avisados = new Set()
+   return salida.filter((s) => !avisados.has(claveDeSet(s)))
+ }
+ 
+-export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, ahora = new Date() } = {}) {
++export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, pedir = fetch, ahora = new Date() } = {}) {
+   const clave = env.SUPABASE_SERVICE_ROLE_KEY
+   const privada = env.PUSH_VAPID_PRIVATE
+   if (!clave) return { ok: true, saltado: 'sin SUPABASE_SERVICE_ROLE_KEY: no se envía nada' }
+@@ -123,9 +124,10 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
+   }
+ 
+   // Y a todos los iPhone (1704): hasta aquí este aviso solo llegaba a los navegadores.
+-  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios: deHoy.map((set, i) => ({ titulo: `¡${set.nombre} ya está aquí!`, texto: 'El set sale hoy. Mira qué trae.', link: '/lanzamientos', tipo: 'lanzamiento', junta: `sale-${set.fecha}-${i}` })) })
++  const envios = deHoy.map((set, i) => ({ titulo: `¡${set.nombre} ya está aquí!`, texto: 'El set sale hoy. Mira qué trae.', link: '/lanzamientos', tipo: 'lanzamiento', junta: `sale-${set.fecha}-${i}` }))
++  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios }), android = await aAndroids({ rest, clave, env, pedir, envios })
+ 
+-  return { ok: true, sets: deHoy.length, enviados, caducadas, iphone }
++  return { ok: true, sets: deHoy.length, enviados, caducadas, iphone, android }
+ }
+ 
+ export default async function handler() {
+diff --git a/netlify/functions/racha-push.mjs b/netlify/functions/racha-push.mjs
+index 5f98bdc0..bdbb4141 100644
+--- a/netlify/functions/racha-push.mjs
++++ b/netlify/functions/racha-push.mjs
+@@ -1,5 +1,6 @@
+ import webpush from 'web-push'
+ import { aIphones } from '../lib/apns.mjs'
++import { aAndroids } from '../lib/fcm.mjs'
+ 
+ // El rescate de la racha: por la tarde, a quien tiene la racha VIVA
+ // (jugó ayer) pero hoy todavía no ha jugado, un push recordándole que
+@@ -35,7 +36,7 @@ export function diaUTC(desplaza = 0, ahora = new Date()) {
+   return new Date(ahora.getTime() + desplaza * 86400_000).toISOString().slice(0, 10)
+ }
+ 
+-export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, ahora = new Date() } = {}) {
++export async function procesar({ env = process.env, rest = restReal, enviar = null, abrirApple = undefined, pedir = fetch, ahora = new Date() } = {}) {
+   const clave = env.SUPABASE_SERVICE_ROLE_KEY
+   const privada = env.PUSH_VAPID_PRIVATE
+   if (!clave) return { ok: true, saltado: 'sin SUPABASE_SERVICE_ROLE_KEY: no se envía nada' }
+@@ -101,9 +102,10 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
+     }
+   }
+ 
+-  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios: enPeligro.map((p) => ({ user_id: p.id, titulo: 'Tu racha está en peligro', texto: `Llevas ${p.current_streak} ${p.current_streak === 1 ? 'día seguido' : 'días seguidos'}. Juega el reto de hoy y no la pierdas.`, link: '/retos', tipo: 'racha', junta: 'racha' })) })
++  const envios = enPeligro.map((p) => ({ user_id: p.id, titulo: 'Tu racha está en peligro', texto: `Llevas ${p.current_streak} ${p.current_streak === 1 ? 'día seguido' : 'días seguidos'}. Juega el reto de hoy y no la pierdas.`, link: '/retos', tipo: 'racha', junta: 'racha' }))
++  const iphone = await aIphones({ rest, clave, env, abrir: abrirApple, envios }), android = await aAndroids({ rest, clave, env, pedir, envios })
+ 
+-  return { ok: true, enPeligro: enPeligro.length, enviados, caducadas, iphone }
++  return { ok: true, enPeligro: enPeligro.length, enviados, caducadas, iphone, android }
+ }
+ 
+ export default async function handler() {
+diff --git a/netlify/lib/fcm.mjs b/netlify/lib/fcm.mjs
+new file mode 100644
+index 00000000..d7f9ef2d
+--- /dev/null
++++ b/netlify/lib/fcm.mjs
+@@ -0,0 +1,74 @@
++// LOS AVISOS DE ANDROID (tanda 1708): se los damos a Firebase y llegan aunque la app esté cerrada. Los mismos `envios` que `aIphones`.
++//
++// VARIABLE DE ENTORNO (Netlify): FIREBASE_CUENTA, el fichero JSON entero de la cuenta de servicio (Firebase → Configuración del
++// proyecto → Cuentas de servicio). Sin ella no se manda nada, y se dice.
++import crypto from 'node:crypto'
++
++const b64 = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url')
++const quitar = (s) => String(s || '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/\s+/g, ' ').trim()
++// El canal de cada aviso: los mismos tres que crea la app (`avisos-movil.js`).
++export const canalDe = (tipo) => (tipo === 'mensaje' ? 'mensajes' : /^torneo/.test(tipo || '') ? 'torneos' : 'general')
++
++export function cuentaDe(env = process.env) {
++  const t = String(env.FIREBASE_CUENTA || '').trim()
++  if (!t) return { falta: 'falta FIREBASE_CUENTA en Netlify' }
++  try {
++    const c = JSON.parse(t)
++    if (c.project_id && c.client_email && c.private_key) return { ...c, private_key: c.private_key.replace(/\\n/g, '\n') }
++    return { falta: 'FIREBASE_CUENTA no es la de una cuenta de servicio (¿es el google-services.json?)' }
++  } catch { return { falta: 'FIREBASE_CUENTA no está entera: tiene que ir desde la primera { hasta la última }' } }
++}
++
++// El pase vale una hora: se guarda entre llamadas.
++let pase = null
++async function paseDe(c, pedir, ahora) {
++  const t = Math.floor(ahora / 1000)
++  if (pase?.de === c.client_email && t < pase.hasta) return pase.v
++  const cuerpo = `${b64({ alg: 'RS256', typ: 'JWT', kid: c.private_key_id })}.${b64({ iss: c.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: t, exp: t + 3600 })}`
++  const firma = crypto.sign('sha256', Buffer.from(cuerpo), c.private_key).toString('base64url')
++  const r = await pedir('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: `grant_type=${encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer')}&assertion=${cuerpo}.${firma}`, signal: AbortSignal.timeout(6000) })
++  const d = await r.json().catch(() => ({}))
++  if (!d.access_token) throw new Error(`Google no da el pase: ${r.status} ${d.error_description || d.error || ''}`.trim())
++  pase = { de: c.client_email, v: d.access_token, hasta: t + Math.min(3000, (d.expires_in || 3600) - 300) }
++  return pase.v
++}
++
++// Solo datos, sin `notification`: así lo pinta expo-notifications con su canal, y al tocarlo la app recibe `body` con el enlace.
++// `tag`: el de una conversación se cambia por el siguiente en vez de amontonarse.
++export function avisoDeAndroid(token, { titulo, texto, link, tipo, hilo, junta, fecha }) {
++  const title = quitar(titulo) || 'PokeDoc', message = quitar(texto).slice(0, 180)
++  const body = JSON.stringify({ title, body: message, ...(link && { link }), ...(tipo && { type: tipo }), ...(fecha && { created_at: fecha }) })
++  return { message: { token, android: { priority: 'HIGH', ttl: '86400s' }, data: { title, message, body, channelId: canalDe(tipo), color: '#1e5175', tag: String((tipo === 'mensaje' ? hilo : junta) || hilo || 'pokedoc') } } }
++}
++
++// `envios` sin `user_id`: a todos. Nunca lanza: un fallo de Google no puede parar los demás.
++export async function aAndroids({ rest, clave, env = process.env, envios, pedir = fetch, ahora = Date.now() }) {
++  const r = { enviados: 0, caducados: 0, fallidos: 0 }
++  if (!envios?.length) return r
++  try {
++    const todos = envios.some((x) => !x.user_id), ids = [...new Set(envios.map((x) => x.user_id).filter(Boolean))]
++    // Sin la migración 1708 no hay tabla, y no es un fallo: todavía no.
++    const moviles = await rest(`android_avisos?select=token,user_id${todos ? '' : `&user_id=in.(${ids.join(',')})`}&limit=2000`, clave).catch((e) => { if (/42P01|PGRST205/.test(String(e?.message))) return []; throw e })
++    const pares = envios.flatMap((x) => (moviles || []).filter((m) => !x.user_id || m.user_id === x.user_id).map((m) => [m.token, x]))
++    if (!pares.length) return r
++    const c = cuentaDe(env)
++    if (c.falta) return { ...r, saltado: c.falta }
++    const p = await paseDe(c, pedir, ahora), muertos = new Set()
++    for (let i = 0; i < pares.length; i += 40) {
++      await Promise.all(pares.slice(i, i + 40).map(async ([token, x]) => {
++        try {
++          const res = await pedir(`https://fcm.googleapis.com/v1/projects/${c.project_id}/messages:send`, { method: 'POST', headers: { authorization: `Bearer ${p}`, 'content-type': 'application/json' }, body: JSON.stringify(avisoDeAndroid(token, x)), signal: AbortSignal.timeout(6000) })
++          if (res.ok) return void r.enviados++
++          const t = await res.text()
++          // Solo se borra si dice que ESA seña ya no vale: un aviso mal hecho también da 400, y se llevaría a todo el mundo.
++          if (/UNREGISTERED|not a valid FCM registration token/.test(t)) return void muertos.add(token)
++          if (res.status === 401) pase = null
++          r.fallidos++; r.ultimoError = `Android ${res.status} ${(t.match(/"message":\s*"([^"]*)"/)?.[1] || t).slice(0, 160)}`
++        } catch (e) { r.fallidos++; r.ultimoError = `Android ${String(e?.message || e).slice(0, 160)}` }
++      }))
++    }
++    r.caducados = muertos.size
++    if (muertos.size) await rest(`android_avisos?token=in.(${[...muertos].map((t) => `"${t}"`).join(',')})`, clave, { method: 'DELETE', headers: { prefer: 'return=minimal' } }).catch(() => {})
++  } catch (e) { r.fallidos++; r.ultimoError = `Android: ${String(e?.message || e).slice(0, 180)}` }
++  return r
++}
+diff --git a/normas/servidor.md b/normas/servidor.md
+index 45d9eeda..5761612f 100644
+--- a/normas/servidor.md
++++ b/normas/servidor.md
+@@ -164,8 +164,9 @@
+   desde Ajustes, el equipo con `admin_borrar_cuenta` desde /admin, el cron con
+   `cuentas_borrar_vencidas`. Una tabla nueva con datos de la persona entra en la lista de
+   `cuenta_borrar`, no en un borrado aparte. Nunca se borra a mano en Supabase.
+-- **Un aviso al móvil sale por dos sitios a la vez** (tanda 1703): el navegador (`web-push`) y el iPhone (`netlify/lib/apns.mjs`). Una función
+-  nueva que avise llama también a `aIphones`, que nunca lanza. Los mensajes privados no están en `user_notifications`: van por
++- **Un aviso al móvil sale por TRES sitios a la vez** (tandas 1703 y 1708): el navegador (`navegadores.mjs`), el iPhone (`apns.mjs`) y Android
++  (`fcm.mjs`). Una función nueva que avise pasa los mismos `envios` a los tres, que nunca lanzan; si puede, deja la fila en
++  `user_notifications` y ya está. Quién tiene dónde recibirlo lo dice `tiene_donde_avisar`. Los mensajes privados no están en `user_notifications`: van por
+   `iphone_cola`, y se borran ANTES de mandarlos y aunque falte la clave, que si no el timbre llamaría cada minuto para siempre.
+ - **Un aviso se aparta ANTES de mandarlo** (tanda 1704): la base llama al guardar cada uno, así que dos pasadas pueden ir a la vez y las
+   dos lo verían sin mandar. `apartar()` lo marca y se queda solo con las filas que ha cambiado esa llamada. Si «no llegan», lo primero
+diff --git a/privacidad.html b/privacidad.html
+index e66cef16..8cbc729c 100644
+--- a/privacidad.html
++++ b/privacidad.html
+@@ -204,7 +204,7 @@
+       <li><strong>Si tienes una tienda:</strong> sus datos de escaparate (nombre, horario, web, Instagram), su stock con lo que te costó cada carta, sus ventas y compras, sus reservas y ofertas, y cómo cobra. Lo que pagaste y tu beneficio no lo ve nadie más; la gente ve el escaparate y el precio que tú decidas enseñar.</li>
+       <li><strong>Mensajes con fotos:</strong> las fotos que mandas por mensaje privado van en un almacén privado; solo las abre quien está en la conversación, con un enlace que caduca.</li>
+       <li><strong>El escáner de la app:</strong> reconoce las cartas dentro de tu móvil y no manda lo que ve la cámara. Solo si pulsas «Enviar la foto» en «No era esta» nos llega esa foto, para que aprenda: va en un almacén privado, con un nombre al azar que no dice de quién es.</li>
+-      <li><strong>Los avisos en el iPhone:</strong> si los activas en la app, guardamos una seña de tu móvil que nos da Apple para poder mandártelos. Apple los entrega y recibe el texto del aviso. Se borra al cerrar sesión o al borrar tu cuenta.</li>
++      <li><strong>Los avisos en el móvil:</strong> si los activas en la app, guardamos una seña de tu móvil que nos da Apple (en un iPhone) o Google (en un Android, con Firebase) para poder mandártelos. Ellos los entregan y reciben el texto del aviso. Se borra al cerrar sesión o al borrar tu cuenta.</li>
+       <li><strong>Seguridad de tu cuenta:</strong> si activas el doble factor, la app de códigos que uses (nosotros no vemos la clave), y la lista de dónde tienes la sesión abierta (navegador y fecha, sin tu IP).</li>
+     </ul>
+ 
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index 043f205d..94969548 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 360 migraciones en el orden en que
++-- (rama pruebas), aplicando las 361 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -743,6 +743,43 @@ begin
+   return new;
+ end $$;
+ 
++--
++-- Name: android_avisos_apuntar(text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.android_avisos_apuntar(p_token text) RETURNS boolean
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $_$
++declare
++  v_uid uuid := auth.uid();
++begin
++  if v_uid is null then
++    raise exception 'Hace falta entrar.' using errcode = '42501';
++  end if;
++  if p_token is null or length(p_token) not between 60 and 500 or p_token !~ '^[0-9A-Za-z_:-]+$' then
++    raise exception 'Esa seña no es de un Android.' using errcode = '22023';
++  end if;
++  insert into public.android_avisos (token, user_id) values (p_token, v_uid)
++  on conflict (token) do update set user_id = excluded.user_id, updated_at = now();
++  delete from public.android_avisos a where a.user_id = v_uid and a.token in (
++    select b.token from public.android_avisos b where b.user_id = v_uid order by b.updated_at desc offset 10);
++  return true;
++end $_$;
++
++--
++-- Name: android_avisos_quitar(text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.android_avisos_quitar(p_token text) RETURNS boolean
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $$
++begin
++  delete from public.android_avisos where token = p_token and user_id = auth.uid();
++  return found;
++end $$;
++
+ --
+ -- Name: aviso_apuntarme(uuid); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -3833,7 +3870,7 @@ declare
+     array['user_products', 'user_id'], array['user_albums', 'user_id'], array['user_decks', 'user_id'],
+     array['user_direcciones', 'user_id'], array['user_cobros', 'user_id'], array['user_cumple', 'user_id'],
+     array['user_privado', 'user_id'], array['user_follows', 'follower_id'], array['user_follows', 'following_id'],
+-    array['push_subscriptions', 'user_id'], array['avisos_volver', 'user_id'], array['iphone_avisos', 'user_id'], array['iphone_cola', 'user_id'], array['user_price_alerts', 'user_id'], array['user_release_alerts', 'user_id'],
++    array['push_subscriptions', 'user_id'], array['android_avisos', 'user_id'], array['avisos_volver', 'user_id'], array['iphone_avisos', 'user_id'], array['iphone_cola', 'user_id'], array['user_price_alerts', 'user_id'], array['user_release_alerts', 'user_id'],
+     array['user_showcase', 'user_id'], array['user_play_pokemon', 'user_id'],
+     array['match_log', 'user_id'], array['match_log_ajustes', 'user_id'], array['match_log_torneos', 'user_id'],
+     array['user_notifications', 'recipient_id'], array['forum_subscriptions', 'user_id'], array['forum_thread_reads', 'user_id'],
+@@ -6081,9 +6118,7 @@ begin
+     select new.id, cp.user_id, new.conversation_id, coalesce(v_nombre, 'Alguien'),
+            coalesce(nullif(left(btrim(regexp_replace(new.body, '\s+', ' ', 'g')), 140), ''), 'Te ha mandado una foto')
+       from public.conversation_participants cp
+-     where cp.conversation_id = new.conversation_id and cp.user_id <> new.sender_id
+-       and (exists (select 1 from public.iphone_avisos a where a.user_id = cp.user_id)
+-         or exists (select 1 from public.push_subscriptions s where s.user_id = cp.user_id))
++     where cp.conversation_id = new.conversation_id and cp.user_id <> new.sender_id and public.tiene_donde_avisar(cp.user_id)
+        and not exists (select 1 from public.user_profiles u where u.id = cp.user_id and 'private_message' = any (u.notification_prefs_disabled))
+      limit 1
+     on conflict (id) do nothing;
+@@ -8151,9 +8186,7 @@ CREATE FUNCTION public.racha_reservar(p_ids uuid[]) RETURNS SETOF uuid
+     AS $$
+   insert into public.avisos_volver (user_id, dia, tipo)
+   select u.id, (now() at time zone 'Europe/Madrid')::date, 'racha' from public.user_profiles u
+-   where u.id = any (p_ids) and not ('reto_dia' = any (coalesce(u.notification_prefs_disabled, '{}')))
+-     -- Solo quien tiene dónde recibirlo: si no, le gastaría el aviso del día sin que lo vea.
+-     and (exists (select 1 from public.iphone_avisos m where m.user_id = u.id) or exists (select 1 from public.push_subscriptions s where s.user_id = u.id))
++   where u.id = any (p_ids) and not ('reto_dia' = any (coalesce(u.notification_prefs_disabled, '{}'))) and public.tiene_donde_avisar(u.id)
+   on conflict (user_id, dia) do update set tipo = 'racha' where public.avisos_volver.tipo = 'nada'
+   returning user_id
+ $$;
+@@ -13090,6 +13123,19 @@ CREATE FUNCTION public.tiendas_recien(p_cuantas integer DEFAULT 8) RETURNS jsonb
+   ) r;
+ $$;
+ 
++--
++-- Name: tiene_donde_avisar(uuid); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.tiene_donde_avisar(p_user uuid) RETURNS boolean
++    LANGUAGE sql STABLE SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $$
++  select exists (select 1 from public.iphone_avisos a where a.user_id = p_user)
++      or exists (select 1 from public.android_avisos a where a.user_id = p_user)
++      or exists (select 1 from public.push_subscriptions s where s.user_id = p_user)
++$$;
++
+ --
+ -- Name: timbre_hay_trabajo(text); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -15407,6 +15453,17 @@ CREATE TABLE public.adviento_casillas (
+     CONSTRAINT adviento_casillas_dia_check CHECK (((dia >= 1) AND (dia <= 24)))
+ );
+ 
++--
++-- Name: android_avisos; Type: TABLE; Schema: public; Owner: -
++--
++
++CREATE TABLE public.android_avisos (
++    token text NOT NULL,
++    user_id uuid NOT NULL,
++    created_at timestamp with time zone DEFAULT now() NOT NULL,
++    updated_at timestamp with time zone DEFAULT now() NOT NULL
++);
++
+ --
+ -- Name: app_feedback; Type: TABLE; Schema: public; Owner: -
+ --
+@@ -18568,6 +18625,13 @@ ALTER TABLE ONLY public.achievement_definitions
+ ALTER TABLE ONLY public.adviento_casillas
+     ADD CONSTRAINT adviento_casillas_pkey PRIMARY KEY (user_id, anio, dia);
+ 
++--
++-- Name: android_avisos android_avisos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
++--
++
++ALTER TABLE ONLY public.android_avisos
++    ADD CONSTRAINT android_avisos_pkey PRIMARY KEY (token);
++
+ --
+ -- Name: app_feedback app_feedback_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+ --
+@@ -19989,6 +20053,12 @@ ALTER TABLE ONLY public.xp_diario
+ ALTER TABLE ONLY public.xp_mes
+     ADD CONSTRAINT xp_mes_pkey PRIMARY KEY (user_id, mes);
+ 
++--
++-- Name: android_avisos_user; Type: INDEX; Schema: public; Owner: -
++--
++
++CREATE INDEX android_avisos_user ON public.android_avisos USING btree (user_id);
++
+ --
+ -- Name: arquetipos_activos; Type: INDEX; Schema: public; Owner: -
+ --
+@@ -21743,6 +21813,13 @@ ALTER TABLE ONLY public.account_deletion_requests
+ ALTER TABLE ONLY public.adviento_casillas
+     ADD CONSTRAINT adviento_casillas_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.user_profiles(id) ON DELETE CASCADE;
+ 
++--
++-- Name: android_avisos android_avisos_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
++--
++
++ALTER TABLE ONLY public.android_avisos
++    ADD CONSTRAINT android_avisos_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
++
+ --
+ -- Name: app_feedback app_feedback_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+ --
+@@ -23503,6 +23580,12 @@ CREATE POLICY ajustes_partidas_crear ON public.match_log_ajustes FOR INSERT TO a
+ 
+ CREATE POLICY ajustes_partidas_ver ON public.match_log_ajustes FOR SELECT TO authenticated USING ((user_id = auth.uid()));
+ 
++--
++-- Name: android_avisos; Type: ROW SECURITY; Schema: public; Owner: -
++--
++
++ALTER TABLE public.android_avisos ENABLE ROW LEVEL SECURITY;
++
+ --
+ -- Name: app_feedback; Type: ROW SECURITY; Schema: public; Owner: -
+ --
+@@ -26552,6 +26635,20 @@ GRANT ALL ON FUNCTION public.adviento_abrir(p_dia integer) TO service_role;
+ 
+ REVOKE ALL ON FUNCTION public.al_bloquear() FROM PUBLIC;
+ 
++--
++-- Name: FUNCTION android_avisos_apuntar(p_token text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.android_avisos_apuntar(p_token text) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.android_avisos_apuntar(p_token text) TO authenticated;
++
++--
++-- Name: FUNCTION android_avisos_quitar(p_token text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.android_avisos_quitar(p_token text) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.android_avisos_quitar(p_token text) TO authenticated;
++
+ --
+ -- Name: FUNCTION aviso_apuntarme(p_aviso uuid); Type: ACL; Schema: public; Owner: -
+ --
+@@ -28484,6 +28581,12 @@ REVOKE ALL ON FUNCTION public.tiendas_recien(p_cuantas integer) FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.tiendas_recien(p_cuantas integer) TO anon;
+ GRANT ALL ON FUNCTION public.tiendas_recien(p_cuantas integer) TO authenticated;
+ 
++--
++-- Name: FUNCTION tiene_donde_avisar(p_user uuid); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.tiene_donde_avisar(p_user uuid) FROM PUBLIC;
++
+ --
+ -- Name: FUNCTION timbre_hay_trabajo(p_que text); Type: ACL; Schema: public; Owner: -
+ --
+@@ -28788,6 +28891,12 @@ GRANT ALL ON FUNCTION public.xp_sumar(p_cuanto integer) TO service_role;
+ 
+ GRANT SELECT ON TABLE public.adviento_casillas TO authenticated;
+ 
++--
++-- Name: TABLE android_avisos; Type: ACL; Schema: public; Owner: -
++--
++
++GRANT ALL ON TABLE public.android_avisos TO service_role;
++
+ --
+ -- Name: TABLE aviso_cifras; Type: ACL; Schema: public; Owner: -
+ --
+diff --git a/supabase-migration-1708-avisos-android.sql b/supabase-migration-1708-avisos-android.sql
+new file mode 100644
+index 00000000..f22f6066
+--- /dev/null
++++ b/supabase-migration-1708-avisos-android.sql
+@@ -0,0 +1,126 @@
++-- Tanda 1708: los avisos de Android al momento, por Firebase. Se puede ejecutar dos veces.
++-- Hasta aquí la app los iba a buscar cada cuarto de hora, cuando el móvil la dejaba.
++
++-- 1. Qué móvil es de quién, como `iphone_avisos`. Sin políticas: se escribe solo por las dos funciones de abajo.
++create table if not exists public.android_avisos (
++  token text primary key,
++  user_id uuid not null references auth.users(id) on delete cascade,
++  created_at timestamptz not null default now(),
++  updated_at timestamptz not null default now()
++);
++create index if not exists android_avisos_user on public.android_avisos (user_id);
++alter table public.android_avisos enable row level security;
++revoke all on public.android_avisos from anon, authenticated;
++grant all on public.android_avisos to service_role;
++
++create or replace function public.android_avisos_apuntar(p_token text)
++returns boolean
++language plpgsql
++security definer
++set search_path = public, pg_catalog
++as $$
++declare
++  v_uid uuid := auth.uid();
++begin
++  if v_uid is null then
++    raise exception 'Hace falta entrar.' using errcode = '42501';
++  end if;
++  if p_token is null or length(p_token) not between 60 and 500 or p_token !~ '^[0-9A-Za-z_:-]+$' then
++    raise exception 'Esa seña no es de un Android.' using errcode = '22023';
++  end if;
++  insert into public.android_avisos (token, user_id) values (p_token, v_uid)
++  on conflict (token) do update set user_id = excluded.user_id, updated_at = now();
++  delete from public.android_avisos a where a.user_id = v_uid and a.token in (
++    select b.token from public.android_avisos b where b.user_id = v_uid order by b.updated_at desc offset 10);
++  return true;
++end $$;
++
++create or replace function public.android_avisos_quitar(p_token text)
++returns boolean
++language plpgsql
++security definer
++set search_path = public, pg_catalog
++as $$
++begin
++  delete from public.android_avisos where token = p_token and user_id = auth.uid();
++  return found;
++end $$;
++revoke all on function public.android_avisos_apuntar(text) from public, anon;
++revoke all on function public.android_avisos_quitar(text) from public, anon;
++grant execute on function public.android_avisos_apuntar(text) to authenticated;
++grant execute on function public.android_avisos_quitar(text) to authenticated;
++
++-- 2. Quién tiene dónde recibir un aviso con PokeDoc cerrado. En un solo sitio: lo miran los mensajes y la racha.
++create or replace function public.tiene_donde_avisar(p_user uuid)
++returns boolean
++language sql
++stable
++security definer
++set search_path = public, pg_catalog
++as $$
++  select exists (select 1 from public.iphone_avisos a where a.user_id = p_user)
++      or exists (select 1 from public.android_avisos a where a.user_id = p_user)
++      or exists (select 1 from public.push_subscriptions s where s.user_id = p_user)
++$$;
++revoke all on function public.tiene_donde_avisar(uuid) from public, anon, authenticated;
++
++create or replace function public.iphone_cola_mensaje()
++returns trigger
++language plpgsql
++security definer
++set search_path = public, pg_catalog
++as $$
++declare
++  v_nombre text;
++begin
++  begin
++    v_nombre := (select left(regexp_replace(coalesce(nullif(btrim(p.display_name), ''), p.username, 'Alguien'), '\s+', ' ', 'g'), 60)
++      from public.user_profiles p where p.id = new.sender_id);
++    insert into public.iphone_cola (id, user_id, conversation_id, titulo, texto)
++    select new.id, cp.user_id, new.conversation_id, coalesce(v_nombre, 'Alguien'),
++           coalesce(nullif(left(btrim(regexp_replace(new.body, '\s+', ' ', 'g')), 140), ''), 'Te ha mandado una foto')
++      from public.conversation_participants cp
++     where cp.conversation_id = new.conversation_id and cp.user_id <> new.sender_id and public.tiene_donde_avisar(cp.user_id)
++       and not exists (select 1 from public.user_profiles u where u.id = cp.user_id and 'private_message' = any (u.notification_prefs_disabled))
++     limit 1
++    on conflict (id) do nothing;
++  exception when others then
++    raise warning 'iphone_cola_mensaje: %', sqlerrm;
++  end;
++  return null;
++end $$;
++revoke all on function public.iphone_cola_mensaje() from public, anon, authenticated;
++
++create or replace function public.racha_reservar(p_ids uuid[])
++returns setof uuid
++language sql
++security definer
++set search_path = public, pg_catalog
++as $$
++  insert into public.avisos_volver (user_id, dia, tipo)
++  select u.id, (now() at time zone 'Europe/Madrid')::date, 'racha' from public.user_profiles u
++   where u.id = any (p_ids) and not ('reto_dia' = any (coalesce(u.notification_prefs_disabled, '{}'))) and public.tiene_donde_avisar(u.id)
++  on conflict (user_id, dia) do update set tipo = 'racha' where public.avisos_volver.tipo = 'nada'
++  returning user_id
++$$;
++revoke all on function public.racha_reservar(uuid[]) from public, anon, authenticated;
++grant execute on function public.racha_reservar(uuid[]) to service_role;
++
++-- 3. Al borrar una cuenta, también esto.
++do $$
++declare
++  v_def text := pg_get_functiondef('public.cuenta_borrar(uuid)'::regprocedure);
++  v_ya constant text := 'array[''push_subscriptions'', ''user_id''],';
++begin
++  if position('android_avisos' in v_def) = 0 then
++    if position(v_ya in v_def) = 0 then
++      raise exception 'cuenta_borrar no es la que se esperaba: avisa a Claude';
++    end if;
++    execute replace(v_def, v_ya, v_ya || ' array[''android_avisos'', ''user_id''],');
++  end if;
++end $$;
++
++notify pgrst, 'reload schema';
++
++-- Comprobación: tiene que dar dos veces true.
++select to_regclass('public.android_avisos') is not null as moviles, to_regprocedure('public.tiene_donde_avisar(uuid)') is not null as funcion;
+-- 
+2.43.0
+
