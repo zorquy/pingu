@@ -1,8 +1,8 @@
 From 0e8267a09b0f1b59e57d23eb68ece5f821383565 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 12:45:09 +0000
-Subject: [PATCH] =?UTF-8?q?1699:=20App:=20una=20cuenta=20nueva=20tiene=20n?=
- =?UTF-8?q?ombre,=20y=20Apple=20no=20deja=20a=20nadie=20en=20una=20vac?=
+Subject: [PATCH 1/2] =?UTF-8?q?1699:=20App:=20una=20cuenta=20nueva=20tiene?=
+ =?UTF-8?q?=20nombre,=20y=20Apple=20no=20deja=20a=20nadie=20en=20una=20vac?=
  =?UTF-8?q?=C3=ADa?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -396,6 +396,61 @@ index 5931cea7..3bb087bd 100644
 +- **Una cuenta creada en la app no tiene nombre hasta que se le pregunta** (1699, `piezas/Estrenar.js`): Apple y Google la crean solas y la
 +  web lo pide en onboarding. Lo que se añada allí al darse de alta, aquí también. Y `perfil.username` puede ser `null`: ninguna pantalla
 +  puede depender de él (borrar la cuenta dependía, y no dejaba).
+-- 
+2.43.0
+
+
+From 2df045d6b2dd2037f02b0568f5176fb03f4d4953 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 12:50:22 +0000
+Subject: [PATCH 2/2] 1699b: La privacidad dice lo de entrar con Apple
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md     | 6 +++++-
+ privacidad.html | 4 ++--
+ 2 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 61f7c23d..34adbe2a 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -18,7 +18,11 @@ web no cambia nada que se vea.
+ Ficheros: `app-movil/src/{base/sesion,base/version,puentes/app,piezas/Estrenar,piezas/TuCuenta,pantallas/Cuenta,App}.js`,
+ `app-movil/app.json`, `js/gamification.js`, `normas/interfaz.md`. Prueba: `test-tanda-1699.mjs`.
+ 
+-**Pendiente**: en Supabase, Authentication › «Allow manual linking» (sin eso, unir Apple no deja). La ficha de la App Store.
++También `privacidad.html`: dice lo de entrar con Apple. Y la ficha de la App Store va rellena en borrador (textos, capturas, categoría
++y edad 13+) con `herramientas/app-ios/ficha.mjs`, en la rama `pruebas`: nunca la envía a revisión.
++
++**Pendiente**: en Supabase, Authentication › «Allow manual linking» (sin eso, unir Apple no deja). Subir la web (privacidad). En la
++ficha: privacidad, comerciante, precio, países y la cuenta de prueba, que las pone PINGU.
+ 
+ ## 2026-12-25 (935) — PINGU-Claude (1698 — Lo que pagaste, solo para ti, y lo que piden las tiendas de apps)
+ 
+diff --git a/privacidad.html b/privacidad.html
+index 996da450..0212b0ed 100644
+--- a/privacidad.html
++++ b/privacidad.html
+@@ -192,7 +192,7 @@
+ 
+     <h2>2. Qué datos guardamos</h2>
+     <ul>
+-      <li><strong>De tu cuenta:</strong> email, y si te registras con Google, el nombre y la foto que compartas desde ahí.</li>
++      <li><strong>De tu cuenta:</strong> email, y si entras con Google o con Apple, el nombre y la foto que compartas desde ahí. Con Apple puedes ocultar tu correo: entonces guardamos el que nos da Apple en su lugar.</li>
+       <li><strong>De tu perfil:</strong> nombre de usuario, nombre para mostrar, biografía, avatar y color de portada — todo lo que rellenes tú mismo, es opcional salvo el nombre de usuario.</li>
+       <li><strong>Para la decklist oficial (opcional):</strong> si los guardas, tu Player ID de Play! Pokémon, tu nombre y apellidos y tu fecha de nacimiento. No forman parte de tu perfil público: <strong>solo los ves tú</strong>, y sirven para que la decklist del constructor salga rellena. La hoja en PDF se hace en tu navegador, sin mandarnos nada. Puedes borrarlos dejando los campos vacíos en «Editar perfil».</li>
+       <li><strong>De tu actividad:</strong> las guías, comentarios, reseñas y mensajes privados que escribas; tus valoraciones, seguidores/seguidos, XP y logros conseguidos.</li>
+@@ -227,7 +227,7 @@
+     <p>Mientras tengas la cuenta activa. Si borras tu cuenta, borramos en ese momento tus datos privados (colección, deseos, mazos, partidas, direcciones, cobros, avisos…), vaciamos tus mensajes privados y tu perfil pasa a «Usuario borrado», sin foto ni datos; tu cuenta deja de poder entrar y su email se sustituye. Lo que publicaste en zonas comunes (temas y respuestas del foro, tratos cerrados) se queda firmado como «Usuario borrado» para no romper las conversaciones de otros. Las direcciones y los Bizum de un trato se borran 30 días después de cerrarlo. Los registros de visitas y de errores técnicos se conservan como mucho <strong>12 meses</strong>, y las copias de seguridad, 30 días.</p>
+ 
+     <h2>6. Con quién los compartimos</h2>
+-    <p>PokeDoc funciona sobre <strong>Supabase</strong> (base de datos, autenticación y almacenamiento de imágenes) y se aloja en <strong>Netlify</strong>. La copia de seguridad diaria se guarda <strong>cifrada</strong> 30 días en <strong>GitHub</strong> (sin la clave, que solo tiene el responsable, no se puede leer). Al entrar o crear una cuenta puede aparecer la comprobación «soy una persona» de <strong>Cloudflare Turnstile</strong>, que recibe tu IP y datos de tu navegador para distinguir personas de bots, sin cookies de seguimiento. Si te registras con Google, Google procesa la autenticación según sus propias condiciones. Para enviarte los avisos por correo usamos un <strong>proveedor de correo transaccional</strong>, que recibe tu dirección y el contenido de ese aviso, y nada más. No compartimos tus datos con nadie más.</p>
++    <p>PokeDoc funciona sobre <strong>Supabase</strong> (base de datos, autenticación y almacenamiento de imágenes) y se aloja en <strong>Netlify</strong>. La copia de seguridad diaria se guarda <strong>cifrada</strong> 30 días en <strong>GitHub</strong> (sin la clave, que solo tiene el responsable, no se puede leer). Al entrar o crear una cuenta puede aparecer la comprobación «soy una persona» de <strong>Cloudflare Turnstile</strong>, que recibe tu IP y datos de tu navegador para distinguir personas de bots, sin cookies de seguimiento. Si entras con Google o con Apple (en la app del iPhone), son ellos quienes comprueban quién eres, según sus propias condiciones. Para enviarte los avisos por correo usamos un <strong>proveedor de correo transaccional</strong>, que recibe tu dirección y el contenido de ese aviso, y nada más. No compartimos tus datos con nadie más.</p>
+     <p>Estos proveedores actúan como encargados del tratamiento y algunos pueden alojar o procesar datos <strong>fuera del Espacio Económico Europeo</strong>. En esos casos la transferencia se ampara en las cláusulas contractuales tipo aprobadas por la Comisión Europea o en una decisión de adecuación.</p>
+     <p><strong>Vídeos de YouTube.</strong> Las guías y los mensajes del foro pueden llevar un vídeo insertado. <strong>Mientras no lo reproduzcas, tu navegador no habla con YouTube en ningún momento</strong>: la imagen de portada que ves te la servimos nosotros desde pokedoc.es — la descarga nuestro servidor una sola vez por vídeo, no tu navegador, así que Google no recibe ni tu dirección IP ni desde qué página la miras. Solo al pulsar «Ver el vídeo» se carga el reproductor, y entonces YouTube (Google) recibe tu dirección IP y los datos que recoja según su propia política de privacidad. Usamos el dominio <code>youtube-nocookie.com</code>, que reduce el seguimiento. Si no quieres nada de eso, no pulses: al lado tienes el enlace para abrirlo en YouTube cuando tú decidas.</p>
+ 
 -- 
 2.43.0
 
