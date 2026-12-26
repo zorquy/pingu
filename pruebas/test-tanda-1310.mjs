@@ -99,7 +99,7 @@ check('sin clave, no', (await pedir('POST', 'push')).status === 401)
 check('con otra clave, no', (await pedir('POST', 'push', 'otra')).status === 401)
 check('un trabajo que no existe, no', (await pedir('POST', 'borrarlo-todo', 'clave-de-prueba')).status === 404)
 delete process.env.TIMBRE_SECRETO
-check('sin TIMBRE_SECRETO en Netlify, nadie despierta nada', (await pedir('POST', 'push', '')).status === 401)
+check('sin TIMBRE_SECRETO en Netlify, nadie despierta nada', (await pedir('POST', 'push', '')).status === 503)
 check('el timbre no se programa a sí mismo', !/export const config/.test(readFileSync(`${REPO}/netlify/functions/timbre.mjs`, 'utf8')))
 
 console.log('── C1: las programadas, espaciadas ──')
