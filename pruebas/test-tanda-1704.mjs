@@ -61,7 +61,7 @@ const rest = async (ruta, _c, o = {}) => {
 }
 const pasada = () => procesar({ env, rest, enviar: async (_s, x) => { nav.push(JSON.parse(x).title) }, abrirApple: () => ({ mandar: async (_t, a) => { mandados.push(a.titulo); return { estado: 200 } }, cerrar() {} }) })
 const rr = await Promise.all([pasada(), pasada(), pasada()])
-check('cada aviso y cada mensaje, una sola vez', mandados.sort().join() === 'Ane,n1,n2' && nav.sort().join() === 'n1,n2' && rr.every((x) => x.ok), { mandados, nav, rr })
+check('cada aviso y cada mensaje, una sola vez', mandados.sort().join() === 'Ane,n1,n2' && nav.sort().join() === 'Ane,n1,n2' && rr.every((x) => x.ok), { mandados, nav, rr })
 
 console.log('── La clave ──')
 const { default: timbre } = await import(`${RAIZ}/netlify/functions/timbre.mjs`), llama = async (dada, buena) => { if (buena == null) delete process.env.TIMBRE_SECRETO; else process.env.TIMBRE_SECRETO = buena; return (await timbre(new Request('https://x.es/t?que=nada', { method: 'POST', headers: dada ? { 'x-timbre': dada } : {} }))).status }

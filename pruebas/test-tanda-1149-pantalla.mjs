@@ -48,7 +48,7 @@ console.log('── 2. Avisos en el PC: la tabla ──')
   check('  …sin las pestañas de canal', !(await page.locator('.aj-canales').isVisible()))
   check('  …y con su «—» donde un aviso no llega por ese canal', (await page.locator('.aj-tabla .aj-sin').count()) > 3)
   const mensajes = await page.$$eval('.aj-tabla [data-interruptor="mensajes"]', (is) => is.map((i) => i.dataset.canalDe))
-  check('«Mensajes privados» solo tiene correo', mensajes.join() === 'correo', mensajes.join())
+  check('«Mensajes privados» se apaga en el móvil y por correo (1705)', mensajes.join() === 'campanita,correo', mensajes.join())
   // Apagar una sección en la campanita apaga sus filas, y el perfil lo guarda.
   await page.click('.aj-tabla [data-seccion="torneos"][data-canal-de="campanita"]')
   await page.waitForTimeout(600)

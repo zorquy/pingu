@@ -99,7 +99,7 @@ check('y el semáforo de /admin lo dice', /^faltan APNS_KEY/.test(c.hecho.iphone
 c = await correr({ avisos: [{ id: 'n1', recipient_id: 'u9', type: 'x', title: 'Hola', created_at: hace(1) }] }); check('si a nadie le tocaba en el iPhone, no pisa lo último', !c.hecho.iphone, c.hecho.iphone)
 c = await correr({ sinTabla: true, avisos: [{ id: 'n1', recipient_id: 'u1', type: 'x', title: 'Hola', created_at: hace(1) }] }); check('sin la migración, el navegador sigue igual', c.res.ok && c.nav === 1 && c.hecho.includes('PATCH user_notifications'), c)
 const racha = await import(`${RAIZ}/netlify/functions/racha-push.mjs`)
-recibidos.length = 0; r = await racha.procesar({ env, enviar: async () => {}, abrirApple: abrir, rest: async (ruta) => (ruta.startsWith('site_settings') ? [{ value: { clave: 'p' } }] : ruta.startsWith('user_profiles') ? [{ id: 'u1', current_streak: 5 }] : ruta.startsWith('iphone_avisos') ? [{ token: 'uno', user_id: 'u1' }] : []) })
+recibidos.length = 0; r = await racha.procesar({ env, enviar: async () => {}, abrirApple: abrir, rest: async (ruta) => (ruta.startsWith('rpc/racha') ? ['u1'] : ruta.startsWith('site_settings') ? [{ value: { clave: 'p' } }] : ruta.startsWith('user_profiles') ? [{ id: 'u1', current_streak: 5 }] : ruta.startsWith('iphone_avisos') ? [{ token: 'uno', user_id: 'u1' }] : []) })
 check('la racha en peligro llega al iPhone', r.iphone?.enviados === 1 && /5 días/.test(recibidos[0]?.cuerpo.aps.alert.body), r)
 
 console.log('── La app ──')

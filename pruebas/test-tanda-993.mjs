@@ -79,10 +79,8 @@ if (psql(['-c', 'select 1']).status !== 0) {
 // ── 2. La web le pasa a quién ya avisó ──────────────────────────────────
 console.log('· La web')
 const tema = leer('js/tema.js')
-check('tema.js le pasa los destinatarios a avisarSuscritos', /avisarSuscritos\(tema\.id, mio\.id, tema\.title, destinatarios\)/.test(tema))
+check('tema.js ya no los pone: lo hace la base desde la 1705', !/avisarSuscritos|Te han mencionado/.test(tema))
 const lecturas = leer('js/foro-lecturas.js')
-check('avisarSuscritos manda p_ya_avisados', /p_ya_avisados: \[\.\.\.yaAvisados\]/.test(lecturas))
-check('…y si la base aún no tiene la 993, llama con la firma vieja', /PGRST202[\s\S]{0,200}rpc\('forum_avisar_suscritos', base\)/.test(lecturas))
 check('el semáforo de /admin tiene «Avisos push»', /\['enviar_push', 'Avisos push'\]/.test(leer('admin/js/semaforo.js')))
 const ajustes = leer('js/ajustes.js')
 check('/ajustes tiene «Enviarme un aviso de prueba»', /id="ajPushProbar"[^>]*>Enviarme un aviso de prueba</.test(ajustes))
@@ -103,6 +101,7 @@ const doble = (tablas = {}) => {
     if (tablas.falla && ruta.startsWith(tablas.falla)) throw new Error('Supabase 400: column user_notifications.pushed_at does not exist')
     if (ruta.startsWith('site_settings')) return tablas.publica ? [{ value: { clave: tablas.publica } }] : []
     if (ruta.startsWith('user_notifications?pushed_at')) return tablas.avisos || []
+    if (ruta.startsWith('user_notifications?id=in.')) return ruta.match(/in\.\(([^)]*)/)[1].split(',').map((id) => ({ id: Number(id) }))
     if (ruta.startsWith('push_subscriptions?user_id')) return tablas.subs || []
     return null
   }
@@ -141,7 +140,7 @@ check('…cuenta como fallida', res.fallidos === 1, JSON.stringify(res))
 const v = d.estado.at(-1)?.valor || {}
 check('…y su motivo queda en el estado (ultimoError) con la fecha', /403/.test(v.ultimoError?.motivo || '') && /VAPID/.test(v.ultimoError?.motivo || '') && v.ultimoError?.fecha === ahora.toISOString(), JSON.stringify(v))
 check('el estado cuenta enviados, fallidos, revisados y suscripciones', v.enviados === 1 && v.fallidos === 1 && v.revisados === 2 && v.suscripciones === 3, JSON.stringify(v))
-check('los dos avisos quedan marcados como revisados', d.llamadas.some((l) => l.metodo === 'PATCH' && l.ruta === 'user_notifications?id=in.(1,2)'))
+check('los dos avisos quedan marcados como revisados', d.llamadas.some((l) => l.metodo === 'PATCH' && l.ruta.startsWith('user_notifications?id=in.(1,2)')))
 
 d = doble({ publica: 'pub', falla: 'user_notifications?pushed_at' })
 res = await procesar({ env: ENV, rest: d.rest, enviar, ahora })
