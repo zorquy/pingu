@@ -4,6 +4,13 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-27 (952) — PINGU-Claude (1717 — App: temas)
+
+- **Ajustes › Tema**: PokeDoc, Fuego, Agua, Planta, Rayo, Psíquico, Siniestro, Dragón y Navidad. Gratis, y cada uno en claro y en oscuro.
+- **Navidad** sale del 22 de diciembre al 6 de enero; quien la tenga puesta vuelve sola al de siempre.
+
+Prueba: `test-tanda-1717.mjs`, que mide que todo se lea en los nueve. **Llega** con el próximo APK y TestFlight. La web no cambia.
+
 ## 2026-12-27 (951) — PINGU-Claude (1716 — App: el escáner no se confunde, y la hoja de álbum torcida se recoloca)
 
 PINGU: un libro rojo salía como energía Fuego, una carta de Digimon también colaba, y la hoja de álbum fallaba si no estaba bien puesta.

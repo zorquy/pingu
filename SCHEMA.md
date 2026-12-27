@@ -108572,6 +108572,12 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1717 — Los temas de la app
+
+`TEMAS` (`base/tema.js`): cada tema cambia el fondo, las cajas, la raya, la barra y el color que manda (`acento`, que gana al de la sección). Los colores
+de aviso no cambian. En claro, el gris de los textos pequeños va un punto más oscuro para leerse sobre las cajas teñidas. Se guarda en el móvil
+(`pd-tema`), no en la cuenta.
+
 ## Tanda 1716 — El listón del escáner y la hoja torcida
 
 `noEsCarta(j)` (`base/escaner-decidir.js`) es el listón común de la cámara y las fotos: 0,75, o el número, el total y el nombre a la vez. En la hoja

@@ -8,7 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import * as WebBrowser from 'expo-web-browser'
 import { BotonDeCabecera } from '../navegacion'
-import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+import { LETRA, M, Seccion, enNavidad, temasDeHoy, usarAcento, usarTema } from '../base/tema'
+import { Deslizable } from '../piezas/Deslizable'
+import { Pokemon } from '../piezas/Pokemon'
 import { CambiarDeCuenta } from '../tienda/Cuentas'
 import { APPLE, entrarConApple, entrarConCorreo, entrarConGoogle, salir, usarSesion, usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
@@ -85,6 +87,19 @@ export function Entrar({ navigation, route }) {
   </KeyboardAvoidingView>
 }
 const WIDGETS = [['coleccion', 'Tu colección', 'barChart', '#203444', '#fff'], ['retos', 'Los retos de hoy', 'target', '#1f8f60', '#fff'], ['proximo', 'El próximo set', 'calendar', '#7d5bd0', '#fff'], ['escaner', 'Escanear', 'scan', '#e4b44a', '#1a1204']]
+// El tema de la app: se ve cómo queda antes de elegirlo.
+function Temas() {
+  const t = usarTema(); const { tema, ponerTema } = usarPreferencias(); const lado = t.oscuro ? 'oscuro' : 'claro'
+  return <><Tramo titulo="Tema" /><Deslizable contentContainerStyle={{ gap: 11, paddingHorizontal: M }}>{temasDeHoy().map(([k, x]) => { const c = x[lado] || (t.oscuro ? { fondo: '#0b1219', caja: '#1a2733', cajaAlta: '#223342', acento: ['#7cbae4'] } : { fondo: '#f6f8fa', caja: '#fff', cajaAlta: '#eef3f6', acento: ['#1e5175'] }); const si = (tema === 'navidad' && !enNavidad() ? 'clasico' : tema) === k
+    return <Toque key={k} vibra="toque" hunde={0.96} accessibilityLabel={`Tema ${x.nombre}`} accessibilityState={{ selected: si }} onPress={() => ponerTema(k)} estilo={{ gap: 7, alignItems: 'center' }}>
+      <View style={{ width: 104, height: 148, borderRadius: 22, overflow: 'hidden', borderWidth: 3, borderColor: si ? c.acento[0] : t.raya, backgroundColor: c.fondo }}>
+        <Pokemon dex={x.dex} tamano={92} estilo={{ position: 'absolute', right: -16, top: 10 }} />
+        <View style={{ position: 'absolute', left: 9, top: 11, width: 26, height: 7, borderRadius: 4, backgroundColor: c.acento[0] }} />
+        <View style={{ position: 'absolute', left: 9, right: 9, bottom: 32, height: 26, borderRadius: 9, backgroundColor: c.caja }} />
+        <View style={{ position: 'absolute', left: 9, right: 9, bottom: 9, height: 16, borderRadius: 8, backgroundColor: c.caja, justifyContent: 'center', paddingLeft: 4 }}><View style={{ width: 22, height: 9, borderRadius: 5, backgroundColor: c.acento[0] }} /></View>
+        {si && <View style={{ position: 'absolute', left: 8, top: 26, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.acento[0] }}><Icono nombre="check" tamano={15} color={c.acento[1] || c.fondo} /></View>}
+      </View><Texto tipo="nota" color={si ? 'texto' : 'medio'}>{x.nombre}</Texto></Toque> })}</Deslizable></>
+}
 export function Ajustes({ navigation }) {
   const { width } = useWindowDimensions()
   const t = usarTema(); const { sesion, tipo } = usarSesion(); const { modo, ponerModo } = usarPreferencias()
@@ -93,6 +108,7 @@ export function Ajustes({ navigation }) {
   const web = (r) => WebBrowser.openBrowserAsync(`${WEB}${r}`)
   return <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
     <Tramo titulo="Aspecto" estilo={{ marginTop: 10 }} /><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{[['sistema', 'Como el móvil', 'smartphone'], ['claro', 'Claro', 'sun'], ['oscuro', 'Oscuro', 'moon']].map(([k, x, i]) => <Toque key={k} vibra="toque" accessibilityState={{ selected: modo === k }} onPress={() => ponerModo(k)} estilo={{ flex: 1, height: 96, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: t.caja, borderWidth: 2.5, borderColor: modo === k ? t.texto : 'transparent' }}><Icono nombre={i} tamano={26} /><Texto tipo="nota">{x}</Texto></Toque>)}</View>
+    <Temas />
     <Tramo titulo="PokeDoc" estilo={{ marginBottom: 0 }} />
     {sesion && tipo !== 'tienda' && <Fila titulo="Cerrar mi colección" debajo="Con tu huella, tu cara o tu código" izquierda={<Icono nombre="lock" color="medio" />} derecha={<Switch accessibilityLabel="Cerrar mi colección" value={cerrojo.puesto} onValueChange={async (v) => { const x = await cambiarCerrojo(v); if (x) avisar(x, 'error') }} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" />} />}
     {HAY_CASA && tipo !== 'tienda' && <Fila titulo="Widgets" debajo="En la pantalla de inicio del móvil" onPress={() => setWidgets(true)} izquierda={<Icono nombre="layoutGrid" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />}

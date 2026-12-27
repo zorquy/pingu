@@ -253,7 +253,7 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><KeyboardProvider>
       <PersistQueryClientProvider client={cliente} persistOptions={persistir}>
-        <Preferencias>{(modo) => <Tema modo={modo}><Sesion><Guarda nombre="todo"><Todo /></Guarda></Sesion></Tema>}</Preferencias>
+        <Preferencias>{(modo, tema) => <Tema modo={modo} tema={tema}><Sesion><Guarda nombre="todo"><Todo /></Guarda></Sesion></Tema>}</Preferencias>
       </PersistQueryClientProvider>
     </KeyboardProvider></SafeAreaProvider></GestureHandlerRootView>
   )

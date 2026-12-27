@@ -972,3 +972,5 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   (`piezas/CualVersion.js`). Nada de `variantesDeCarta(carta)[0]` ni de `variante: 'normal'` a mano: la carta de una lista no trae sus
   ediciones, y parece que solo hay una.
 - **El listón del escáner es `noEsCarta`** (1716), uno para la cámara y las fotos. No se baja sin medir: con 0,5 un libro rojo era una energía.
+- **Un color de la app sale del tema** (`usarTema`, `usarAcento`; 1717), también en una pantalla nueva: con uno fijo, los temas se rompen ahí.
+  Un tema nuevo entra en `TEMAS`, y `test-tanda-1717.mjs` dice si se lee.
