@@ -13,6 +13,7 @@ ok('el arranque: solo una vez, se salta tocando y no se queda puesto si algo fal
 ok('el logo del móvil se quita cuando el nuestro ya está puesto, no antes', !/hideAsync/.test(app) && /hideAsync/.test(arr))
 ok('tirar para refrescar es la misma pieza en todas las listas', !todos.some(([n, s]) => n !== path.join('piezas', 'Tirar.js') && /<RefreshControl/.test(s)))
 const rutas = new Set([...app.matchAll(/<Pila\.Screen (?:key=\{n\} )?name="([A-Za-z]+)"/g)].map((m) => m[1])); for (const m of app.matchAll(/\{\[([^\]]+)\]\.map\(\(n\) => <Pila\.Screen/g)) m[1].match(/[A-Za-z]+/g).forEach((x) => rutas.add(x))
+for (const m of (app.match(/const SUELTAS_DE_TIENDA = \[(.*)\]/) || ['', ''])[1].matchAll(/\['([A-Za-z]+)'/g)) rutas.add(m[1])
 const pide = todos.flatMap(([n, s]) => [...s.matchAll(/(?:navigate|replace|push|ir)\('([A-Z][A-Za-z]+)'/g)].map((m) => [n, m[1]])).filter(([, x]) => !rutas.has(x) && !['Inicio', 'Aprender', 'Colección', 'Comunidad', 'Jugar'].includes(x))
 ok('todo lo que se abre tiene su pantalla', !pide.length, pide.map((x) => x.join(' → ')).join(', '))
 ok('ningún botón sin hacer nada', !todos.some(([, s]) => /onPress=\{\(\) => \{\}\}/.test(s)))

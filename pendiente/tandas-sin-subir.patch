@@ -1,8 +1,8 @@
-From 940c5d7f929e59f20c29e934b09cf147bb504d20 Mon Sep 17 00:00:00 2001
+From 4a45b222a7c6516195c3cb792d06505d49be8c78 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 01:38:31 +0000
-Subject: [PATCH] =?UTF-8?q?1713:=20App:=20el=20modo=20tienda,=20m=C3=A1s?=
- =?UTF-8?q?=20claro?=
+Subject: [PATCH 1/2] =?UTF-8?q?1713:=20App:=20el=20modo=20tienda,=20m?=
+ =?UTF-8?q?=C3=A1s=20claro?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -811,6 +811,573 @@ index 202075bb..9a9fa6cb 100644
 +  pantalla que se llaman igual («Tienda») no se distinguen al navegar desde dentro; hay que subir con `nav.getParent()`.
 +- **El modo tienda se prueba contra la base de verdad en local** (1713): con respuestas inventadas todo parecía ir. Lo que se compra, se
 +  vende o se ofrece tiene que pasar por su función.
+-- 
+2.43.0
+
+
+From 8251e3364b339337b915ff0aeeacd060cd823863 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:36:32 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?1714:=20App:=20=C2=AB=C2=BFCu=C3=A1l=20tien?=
+ =?UTF-8?q?es=3F=C2=BB=20al=20a=C3=B1adir=20una=20carta=20con=20varias=20v?=
+ =?UTF-8?q?ersiones?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                               | 14 +++++++++
+ SCHEMA.md                                 |  8 +++++
+ app-movil/src/datos/versiones.js          | 28 ++++++++++++++++-
+ app-movil/src/pantallas/Carta.js          | 30 ++++++++++++------
+ app-movil/src/pantallas/Escaner.js        | 26 ++++++++++------
+ app-movil/src/pantallas/FotoCompartida.js |  7 ++++-
+ app-movil/src/pantallas/HojaDeAlbum.js    | 23 +++++++++-----
+ app-movil/src/pantallas/MenuDeCarta.js    | 24 +++++++++++----
+ app-movil/src/pantallas/Vistas.js         |  8 ++++-
+ app-movil/src/piezas/Copia.js             | 10 +++---
+ app-movil/src/piezas/CualVersion.js       | 37 +++++++++++++++++++++++
+ normas/interfaz.md                        |  3 ++
+ 12 files changed, 178 insertions(+), 40 deletions(-)
+ create mode 100644 app-movil/src/piezas/CualVersion.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 15cab6c2..d659bca4 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-27 (949) — PINGU-Claude (1714 — App: «¿Cuál tienes?» al añadir una carta)
++
++PINGU: una carta con 1.ª edición y normal se añadía sin preguntar. La web ya lo preguntaba; la app, en ningún sitio.
++
++- **Se pregunta en todos los caminos**: la ficha (y «La doy» sin tenerla), al mantener pulsada, el escáner, la hoja de álbum, una foto
++  compartida y el modo evento. Con una sola versión, todo sigue igual de rápido.
++- **La que tocas en «Separar» llega elegida**: se perdía al terminar de cargar la ficha.
++- **Por qué fallaba**: las cartas de la app no traían sus ediciones, así que solo se veía una. Ahora se piden
++  (`usarVersiones`/`mirarVersiones`, `datos/versiones.js`), y también salen al editar una copia.
++- En el escáner se pregunta al añadir, no al leer: carta a carta, o todas «en su versión corriente». «Añadir solas» mete la corriente y lo dice.
++- La corriente ya no es la primera de la lista, que en las antiguas era la 1.ª edición. Lo usa también el mostrador de las tiendas.
++
++Prueba: `test-tanda-1714.mjs`; al día, 1668 y 1710. **Llega** con el próximo APK y la próxima versión de TestFlight. La web no cambia.
++
+ ## 2026-12-27 (948) — PINGU-Claude (1713 — App: el modo tienda, más claro)
+ 
+ La otra mitad de «Modo tienda, repaso». Probado como una tienda contra las funciones de verdad de la base, en una copia local.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 419474aa..07f1349a 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1714 — App: la versión al añadir
++
++`usarVersiones(carta)` (consulta `versiones-carta`, 12 h; si vino vacía, se vuelve a pedir) junta `tcg_card_versions`, las reglas por
++idioma (`reglasDeVersiones`) y, si la carta viene del buscador, sus `variants`. Guarda listas `{ id, nombre }` por idioma, sin mapas, para
++que quepan en el almacén del móvil. A los cuatro segundos sin respuesta se pregunta con lo que ya se sabe. `versionCorriente` es
++normal, unlimited, holo o la primera. `__variante` nunca se guarda en la consulta `carta`: se quita de la vista previa y se vuelve a poner.
++En el escáner, cada ficha lleva `V` (sus versiones) y `versionDicha`; `faltaVersion` da las que hay que preguntar.
++
+ ## Tanda 1713 — App: el modo tienda
+ 
+ `medias` (`app-movil/src/tienda/medias.js`) guarda `{ V, C }` por modo: `V`, lo que sale de tu stock; `C`, lo que entra. El Mostrador
+diff --git a/app-movil/src/datos/versiones.js b/app-movil/src/datos/versiones.js
+index ed8de466..c446ada6 100644
+--- a/app-movil/src/datos/versiones.js
++++ b/app-movil/src/datos/versiones.js
+@@ -1,6 +1,9 @@
+ // Las versiones de una expansión, cada una en su casilla (1710): las mismas cuentas que «Separar» en la web.
+ import { useQuery } from '@tanstack/react-query'
+-import { claveDeCarta, versionesDeSets } from '../../../js/mi-coleccion/datos.js'
++import { cliente } from '../base/datos'
++import { cartasPorIds, claveDeCarta, versionesDeCartas, versionesDeSets } from '../../../js/mi-coleccion/datos.js'
++import { IDIOMAS, versionesDelIdioma } from '../../../js/cardmarket.js'
++import { reglasDeVersiones } from '../../../js/idiomas-de-set.js'
+ import { corregirVersionesImposibles, nombreDeVariante, pegarVersiones, variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
+ import { idsDeColeccion } from '../../../js/catalogo-series.js'
+ 
+@@ -15,3 +18,26 @@ export function separarVersiones(cartas, filas, lineas) {
+   const casillas = new Map([...de].map(([clave, c]) => { const V = variantesDeCarta(c); return [clave, [...V, ...[...(tuyas.get(clave) || [])].filter((v) => !V.some((x) => x.nuestro === v)).map((v) => ({ nuestro: v, nombre: nombreDeVariante(v) }))].map((v) => ({ ...c, __variante: v.nuestro, __nombre: v.nombre }))] }))
+   return { casillas, tengo: (c) => cuantas.get(`${claveDeCarta(c.id, c.market)}|${c.__variante}`) || 0 }
+ }
++
++// ── Las de UNA carta, para preguntar cuál tienes al añadirla (1714) ──
++// Las cartas de las listas no traen sus versiones (1.ª edición, Poké Ball…) y las del buscador ni siquiera sus
++// `variants`: hay que pedirlas, o parece que solo existe la normal.
++const deCarta = (c) => variantesDeCarta(c || {}).map((v) => ({ id: v.nuestro, nombre: v.nombre }))
++async function pedirVersiones(carta) {
++  const market = carta.market || 'WEST'
++  const [filas, llena] = await Promise.all([versionesDeCartas([carta.id]), carta.variants && carta.rarity !== undefined ? carta : cartasPorIds([carta.id], market).then((m) => m.get(carta.id) || carta)])
++  const c = { ...llena }; pegarVersiones([c], filas)
++  const todas = deCarta(c), reglas = await reglasDeVersiones(c.set_id, market)
++  // Sin mapas dentro: esto se guarda en el móvil como texto.
++  return { hay: filas.length > 0, todas, por: Object.fromEntries(IDIOMAS.map((i) => [i.id, versionesDelIdioma(todas, reglas, i.id, c.id).versiones.map(({ id, nombre }) => ({ id, nombre }))])) }
++}
++// Con mala señal no se espera sin fin: a los cuatro segundos se pregunta con lo que ya se sabe.
++const consulta = (carta) => ({ queryKey: ['versiones-carta', carta?.market || 'WEST', carta?.id], retry: false, staleTime: (q) => (q.state?.data?.hay ? 12 * 36e5 : 0), queryFn: () => Promise.race([pedirVersiones(carta), new Promise((_, mal) => setTimeout(() => mal(new Error('tarda')), 4000))]) })
++export const versionesEn = (V, idioma, carta) => V?.por?.[idioma] || V?.todas || deCarta(carta)
++export const mirarVersiones = (carta) => cliente.fetchQuery({ ...consulta(carta), staleTime: 12 * 36e5 }).catch(() => null)
++export function usarVersiones(carta, hace = true) {
++  const q = useQuery({ ...consulta(carta), enabled: Boolean(hace && carta?.id) })
++  return { de: (idioma) => versionesEn(q.data, idioma, carta), mirando: q.isPending && q.fetchStatus === 'fetching' }
++}
++// La que se pone si nadie dice nada: la corriente, nunca la 1.ª edición (en las antiguas va la primera de la lista).
++export const versionCorriente = (L) => ['normal', 'unlimited', 'holo'].find((id) => L.some((v) => v.id === id)) || L[0]?.id || 'normal'
+diff --git a/app-movil/src/pantallas/Carta.js b/app-movil/src/pantallas/Carta.js
+index f242ac37..10216a1c 100644
+--- a/app-movil/src/pantallas/Carta.js
++++ b/app-movil/src/pantallas/Carta.js
+@@ -40,7 +40,9 @@ import { candidatosDeRuta, elegirCartaDeRuta, rutaDeCarta, slugDeIlustrador } fr
+ import { cartasPorIds } from '../../../js/mi-coleccion/datos.js'
+ import { quienDaEsta } from '../../../js/mi-coleccion/cambios.js'
+ import { seriesDisponibles, serieDe, valorDeFila } from '../../../js/carta-historial.js'
+-import { nombreDeVariante, variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
++import { nombreDeVariante, versionPosible } from '../../../js/mi-coleccion/variantes.js'
++import { CualVersion } from '../piezas/CualVersion'
++import { usarVersiones } from '../datos/versiones'
+ 
+ const COLOR_TIPO = { Fire: '#c2410c', Water: '#1d6fb8', Grass: '#2f8f4a', Lightning: '#b98a06', Psychic: '#7c3aed', Fighting: '#9a4a1f', Darkness: '#2c3e50', Metal: '#64748b', Fairy: '#c0478a', Dragon: '#8a6d1d', Colorless: '#6b7785' }
+ // El catálogo trae unos tipos en inglés y otros en español.
+@@ -78,12 +80,14 @@ export default function Carta({ route, navigation }) {
+   const [{ L, i: i0 }] = useState(() => vecinasDe({ id: route.params.id, market: route.params.market, ...route.params.carta }))
+   const [i, setI] = useState(i0)
+   const id = L[i].id, market = L[i].market || 'WEST'
+-  const previa = L[i].name || L[i].name_es || L[i].name_en ? L[i] : undefined
++  // La versión tocada (separadas por versiones) no es de la carta sino de por dónde se ha entrado: se quita de lo que se
++  // guarda y se vuelve a poner aquí. Si no, al llegar la ficha entera se perdía y se añadía la normal (1714).
++  const { __variante, __nombre, ...llana } = L[i], previa = llana.name || llana.name_es || llana.name_en ? llana : undefined
+   const pide = useQuery({ queryKey: ['carta', market, id || ruta], initialData: previa, initialDataUpdatedAt: 0, staleTime: 864e5, queryFn: async () => {
+     if (id) return (await cartasPorIds([id], market)).get(id) || null
+     const c = candidatosDeRuta(`/carta/${ruta}`)
+     return elegirCartaDeRuta([...(await cartasPorIds(c)).values()]) || null
+-  } }), carta = pide.data
++  } }), carta = useMemo(() => (pide.data && __variante ? { ...pide.data, __variante, __nombre } : pide.data), [pide.data, __variante, __nombre])
+   const W = Math.min(width * 0.7, (height * 0.46) * PROPORCION), H = W / PROPORCION
+   const X = (width - W) / 2, Y = s.top + 58, paso = width * 0.86
+   const p = useSharedValue(0) // 0 en su miniatura, 1 aquí
+@@ -219,7 +223,7 @@ function Pie({ carta, market, estilo, donde }) {
+   const { data: deseos } = usarDeseos()
+   const deseo = (deseos || []).find((d) => d.card_id === carta.id)
+   const quiero = usarQuiero(); const cambiar = usarCambiarLinea(); const anadirYa = usarAnadir()
+-  const { data: lineas } = usarLineas(); const suyas = (lineas || []).filter((l) => l.card_id === carta.id && (l.market || 'WEST') === market); const mia = suyas.find((l) => l.cambio > 0) || suyas[0]; const doy = suyas.some((l) => l.cambio > 0)
++  const { data: lineas } = usarLineas(); const todas = (lineas || []).filter((l) => l.card_id === carta.id && (l.market || 'WEST') === market), suyas = carta.__variante ? todas.filter((l) => versionPosible(l.variante, carta) === carta.__variante) : todas; const versiones = usarVersiones(carta, Boolean(yo)); const mia = suyas.find((l) => l.cambio > 0) || suyas[0]; const doy = suyas.some((l) => l.cambio > 0)
+   const gira = useSharedValue(1); const vuelta = useAnimatedStyle(() => ({ transform: [{ rotate: `${gira.value * 180}deg` }] }))
+   const [anadir, setAnadir] = useState(false)
+   const con = (fn) => () => (yo ? fn() : nav.navigate('Entrar'))
+@@ -230,16 +234,22 @@ function Pie({ carta, market, estilo, donde }) {
+       <LinearGradient colors={[`${t.fondo}00`, t.fondo]} style={{ height: 26 }} />
+       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 12, backgroundColor: t.fondo }}>
+         <Toque accessibilityLabel={deseo ? 'Quitar de Quiero' : 'La quiero'} accessibilityState={{ selected: Boolean(deseo) }} vibra="golpe" onPress={con(() => { late.value = 0.6; late.value = withSpring(1, { damping: 7, stiffness: 320 }); quiero.mutate({ carta, deseo }) })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: deseo ? '#f472b62e' : t.caja }}><Animated.View style={corazon}><Icono nombre="heart" tamano={24} color={deseo ? '#f472b6' : 'texto'} /></Animated.View></Toque>
+-        <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = withSpring(1, { damping: 12, stiffness: 160 }); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
++        <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = withSpring(1, { damping: 12, stiffness: 160 }); const V = versiones.de(idiomaGuardado(market)); if (!mia && !carta.__variante && (versiones.mirando || V.length > 1)) return setAnadir('darla'); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: carta.__variante || V[0]?.id || 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
+         <Boton texto={mia ? 'Añadir otra' : 'La tengo'} icono="plus" vibra="golpe" onPress={con(() => setAnadir(true))} estilo={{ flex: 1, minHeight: 54, borderRadius: 27 }} />
+       </View>
+-      <Anadir abierta={anadir} alCerrar={() => setAnadir(false)} carta={carta} market={market} donde={donde} />
++      <Anadir abierta={Boolean(anadir)} darla={anadir === 'darla'} alCerrar={() => setAnadir(false)} versiones={versiones} suyas={todas} {...{ carta, market, donde }} />
+     </Animated.View>
+   )
+ }
+-function Anadir({ abierta, alCerrar, carta, market, donde }) {
++function Anadir({ abierta, alCerrar, carta, market, donde, versiones, suyas, darla }) {
+   const anadir = usarAnadirVolando()
+-  const [v, setV] = useState({ idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: 'normal', cantidad: 1 })
+-  useEffect(() => { if (abierta) setV((x) => ({ ...x, cantidad: 1, cambio: 0, gradeo: null, notas: '', valor_manual: null, precio_compra: null, variante: carta.__variante || (() => { const L = variantesDeCarta(carta); const a = L[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' })() })) }, [abierta])
+-  return <Hoja abierta={abierta} alCerrar={alCerrar} titulo={`Añadir ${nombreDeCarta(carta)}`} pie={<Boton ancho texto="Añadir" vibra={null} onPress={() => { alCerrar(); setTimeout(() => anadir({ carta, card_id: carta.id, ...deCopia(v) }, donde), 230) }} />}><Copia corta v={v} carta={carta} poner={(c) => setV((x) => ({ ...x, ...c }))} /></Hoja>
++  const [v, setV] = useState({ idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: null, cantidad: 1 })
++  useEffect(() => { if (abierta) setV((x) => ({ ...x, cantidad: 1, cambio: darla ? 1 : 0, gradeo: null, notas: '', valor_manual: null, precio_compra: null, variante: carta.__variante || null })) }, [abierta])
++  // Con varias versiones no se da ninguna por buena: hasta que no digas cuál, no se añade (1714).
++  const L = versiones.de(v.idioma), T = carta.__variante && !L.some((x) => x.id === carta.__variante) ? [...L, { id: carta.__variante, nombre: carta.__nombre || nombreDeVariante(carta.__variante) }] : L
++  const cual = T.length < 2 ? T[0]?.id || 'normal' : T.some((x) => x.id === v.variante) ? v.variante : null
++  const tienes = (id) => suyas.filter((l) => versionPosible(l.variante, carta) === id).reduce((n, l) => n + (Number(l.cantidad) || 1), 0)
++  return <Hoja abierta={abierta} alCerrar={alCerrar} titulo={`Añadir ${nombreDeCarta(carta)}`} pie={<Boton ancho desactivado={versiones.mirando || !cual} texto={versiones.mirando ? 'Un momento…' : cual ? 'Añadir' : 'Elige cuál tienes'} vibra={null} onPress={() => { alCerrar(); setTimeout(() => anadir({ carta, card_id: carta.id, ...deCopia({ ...v, variante: cual }) }, donde), 230) }} />}>
++    {T.length > 1 && <View style={{ gap: 10, marginBottom: 20 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>¿Cuál tienes?</Texto><CualVersion versiones={T} puesta={cual} tienes={tienes} elegir={(variante) => setV((x) => ({ ...x, variante }))} /></View>}
++    <Copia corta v={v} carta={carta} poner={(c) => setV((x) => ({ ...x, ...c }))} /></Hoja>
+ }
+diff --git a/app-movil/src/pantallas/Escaner.js b/app-movil/src/pantallas/Escaner.js
+index 6a11a7d8..89a41a4d 100644
+--- a/app-movil/src/pantallas/Escaner.js
++++ b/app-movil/src/pantallas/Escaner.js
+@@ -25,13 +25,18 @@ import { usarElOrdenador } from '../datos/al-ordenador'
+ import { IDIOMAS, ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
+ import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
+ import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+-import { variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
++import { PreguntarVersiones } from '../piezas/CualVersion'
++import { mirarVersiones, versionCorriente, versionesEn } from '../datos/versiones'
+ 
+ const CLAVE_SOLAS = 'pd-escaner-solas', CLAVE_IDIOMA = 'pd-escaner-idioma'
+ const PANEL = 252
+ const guardado = (k) => globalThis.localStorage?.getItem(k) || ''
+ const guardar = (k, v) => globalThis.localStorage?.setItem(k, v)
+-export const versionDe = (c) => { const a = variantesDeCarta(c)[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' }
++export const versionDe = (c) => versionCorriente(versionesEn(null, null, c))
++// Las versiones de una carta leída (1714): llegan al momento; mientras, lo que ya se sabe. `faltaVersion` son las que
++// tienen varias y nadie ha dicho cuál: se preguntan al añadir, no al leerlas, para no cortar la pasada.
++export const alMirar = (carta, cambiar) => mirarVersiones(carta).then((V) => V && cambiar((f) => (f.carta?.id !== carta.id ? {} : { V, ...(!f.versionDicha && !f.hecha && { variante: versionCorriente(versionesEn(V, f.idioma, carta)) }) })))
++export const faltaVersion = (L) => L.filter((f) => !f.versionDicha).map((f) => ({ id: f.id, carta: f.carta, versiones: versionesEn(f.V, f.idioma, f.carta) })).filter((f) => f.versiones.length > 1)
+ const numeroDe = (c) => `${c.local_id}${c.tcg_sets?.card_count_official ? `/${c.tcg_sets.card_count_official}` : ''}`
+ 
+ export default function Escaner({ navigation, route }) {
+@@ -44,9 +49,10 @@ export default function Escaner({ navigation, route }) {
+   const hueco = height - s.top - 74 - PANEL - s.bottom - 14
+   const mw = Math.min(width * 0.8, hueco * PROPORCION), mh = mw / PROPORCION, mx = (width - mw) / 2, my = s.top + 66 + (hueco - mh) / 2
+ 
+-  const cambiar = (id, c) => setL((x) => x.map((y) => (y.id === id ? { ...y, ...c } : y)))
++  const [pregunta, setPregunta] = useState(null)
++  const cambiar = (id, c) => setL((x) => x.map((y) => (y.id === id ? { ...y, ...(typeof c === 'function' ? c(y) : c) } : y)))
+   const meter = (f) => { anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: f.variante, cantidad: f.cantidad }); cambiar(f.id, { hecha: true }) }
+-  const pedirPrecio = (id, carta) => preciosGuardados([carta.id]).then((P) => cambiar(id, { P }), () => {})
++  const pedirPrecio = (id, carta) => { alMirar(carta, (c) => cambiar(id, c)); preciosGuardados([carta.id]).then((P) => cambiar(id, { P }), () => {}) }
+   const alCarta = (x) => {
+     const f = { ...x, idioma: x.idioma || ((x.carta.market || 'WEST') === 'JP' ? 'ja' : ultimo.current), estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 }
+     if (x.idiomaSeguro) ultimo.current = f.idioma
+@@ -73,13 +79,14 @@ export default function Escaner({ navigation, route }) {
+   }
+   const valor = (f) => (f.P ? valorDeCopia({ card_id: f.carta.id, market: f.carta.market, idioma: f.idioma, variante: f.variante, cantidad: 1 }, f.P) : null)
+   const n = L.reduce((x, f) => x + f.cantidad, 0), total = L.reduce((x, f) => x + (valor(f) || 0) * f.cantidad, 0), quedan = L.filter((f) => !f.hecha)
+-  const todas = () => { if (pc) return; if (!yo) return navigation.navigate('Entrar'); vibrar('bien'); quedan.forEach(meter); setTodasAbierta(false); avisar(quedan.length === 1 ? 'Añadida' : `${quedan.length} añadidas`) }
++  const todas = () => { if (pc) return; if (!yo) return navigation.navigate('Entrar'); const sin = faltaVersion(quedan); if (sin.length) { setTodasAbierta(false); return setPregunta(sin) } entrar({}) }
++  const entrar = (d) => { setPregunta(null); vibrar('bien'); quedan.forEach((f) => meter(d[f.id] ? { ...f, variante: d[f.id] } : f)); setTodasAbierta(false); avisar(quedan.length === 1 ? 'Añadida' : `${quedan.length} añadidas`) }
+   const buscar = () => navigation.navigate('Buscar')
+   const volando = useAnimatedStyle(() => { const v = vuelo.value, e = 1 - v * (1 - 66 / mw); return { opacity: v > 0.96 ? 0 : 1, transform: [{ translateX: mx + (M + 33 - (mx + mw / 2)) * v }, { translateY: my + (height - s.bottom - PANEL + 62 - (my + mh / 2)) * v - Math.sin(v * Math.PI) * 50 }, { scale: e }] } })
+   const tocada = L.find((f) => f.id === toca)
+   if (!HAY_LECTOR) return <Vacio icono="camera" titulo="Aquí no hay escáner" texto="Funciona en la app del móvil. Mientras, puedes buscarla." boton="Buscar una carta" onPress={() => navigation.replace('Buscar')} />
+   return <Seccion value="Colección"><View style={{ flex: 1, backgroundColor: '#05090d' }}>
+-    <Camara marco={[mx, my, mw, mh]} idioma={idioma} leyendo={!toca && !ajustes && !todasAbierta && !mal} luz={luz?.puesta} alLuz={(hay) => setLuz(hay ? { puesta: false } : null)} decir={setDice} alCarta={alCarta} alIdioma={alIdioma} alDuda={(T, elegir) => setDuda(T && { T, elegir })} />
++    <Camara marco={[mx, my, mw, mh]} idioma={idioma} leyendo={!toca && !ajustes && !pregunta && !todasAbierta && !mal} luz={luz?.puesta} alLuz={(hay) => setLuz(hay ? { puesta: false } : null)} decir={setDice} alCarta={alCarta} alIdioma={alIdioma} alDuda={(T, elegir) => setDuda(T && { T, elegir })} />
+     <View style={{ position: 'absolute', left: 8, right: 8, top: s.top + 6, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+       <Redondo icono="x" nombre="Cerrar" onPress={navigation.goBack} />
+       <View accessibilityLiveRegion="polite" style={{ flex: 1, minHeight: 46, borderRadius: 23, paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: dice.bien ? 'rgba(11,138,96,.94)' : dice.mal ? 'rgba(180,40,40,.94)' : dice.duda ? 'rgba(154,98,6,.96)' : 'rgba(0,0,0,.5)' }}>{(dice.bien || dice.duda) && <Icono nombre={dice.bien ? 'check' : 'helpCircle'} tamano={18} color="#fff" />}<Texto tipo="fuerte" color="#fff" centro numberOfLines={2} estilo={{ flexShrink: 1 }}>{dice.t}</Texto></View>
+@@ -92,7 +99,7 @@ export default function Escaner({ navigation, route }) {
+     <Panel {...{ s, L, n, total, valor, quedan, todas, duda, buscar, idiomaFijo: idioma, yo, pc }} poner={(id, c) => { if (c.idioma) { ultimo.current = c.idioma; c.tocado = true; c.idiomaSeguro = true } cambiar(id, c) }} alTocar={setToca} abrirTodas={() => setTodasAbierta(true)} elegir={(c) => { const d = duda; setDuda(null); d.elegir(c) }} />
+     {vuela && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: mw, height: mh }, volando]}><Carta carta={vuela} ancho={mw} calidad="low" /></Animated.View>}
+     <Hoja abierta={ajustes} alCerrar={() => setAjustes(false)} titulo="Escáner"><View>
+-      <Fila titulo="Añadir solas" debajo="Cada carta entra en tu colección al reconocerla" izquierda={<Icono nombre="zap" tamano={26} color="medio" />} derecha={<Switch accessibilityLabel="Añadir solas" value={solas} onValueChange={(v) => { setSolas(v); guardar(CLAVE_SOLAS, v ? '1' : '0') }} trackColor={{ true: '#0b8a60', false: '#33424f' }} thumbColor="#fff" />} />
++      <Fila titulo="Añadir solas" debajo="Cada carta entra al reconocerla, en su versión corriente" izquierda={<Icono nombre="zap" tamano={26} color="medio" />} derecha={<Switch accessibilityLabel="Añadir solas" value={solas} onValueChange={(v) => { setSolas(v); guardar(CLAVE_SOLAS, v ? '1' : '0') }} trackColor={{ true: '#0b8a60', false: '#33424f' }} thumbColor="#fff" />} />
+       <Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M, marginTop: 16, marginBottom: 4 }}>Todas en este idioma</Texto>
+       {[{ id: '', nombre: 'El que ponga la carta' }, ...IDIOMAS.filter((i) => ['es', 'en', 'ja', 'fr', 'de', 'it', 'pt'].includes(i.id))].map((i) => <Fila key={i.id} titulo={i.nombre} izquierda={i.id ? <Bandera idioma={i.id} ancho={34} /> : <Icono nombre="sparkles" tamano={26} color="medio" />} derecha={i.id === idioma && <Icono nombre="check" color="bien" />} onPress={() => { setIdioma(i.id); guardar(CLAVE_IDIOMA, i.id); setAjustes(false); vibrar() }} />)}
+     </View></Hoja>
+@@ -101,6 +108,7 @@ export default function Escaner({ navigation, route }) {
+     </Hoja>
+     <Ajustar f={tocada} cerrar={() => setToca(null)} cambiar={(c) => cambiar(toca, c)} pedirPrecio={(c) => pedirPrecio(toca, c)} noEra={() => { setMal(tocada); setToca(null) }} quitar={() => { setL((x) => x.filter((y) => y.id !== toca)); setToca(null) }} ver={(c) => { setToca(null); navigation.navigate('Carta', { id: c.id, market: c.market, carta: c }) }} />
+     <NoEraEsta f={mal} alCerrar={() => setMal(null)} buscar={buscar} />
++    <PreguntarVersiones fichas={pregunta} alCerrar={() => setPregunta(null)} alAcabar={entrar} />
+   </View></Seccion>
+ }
+ 
+@@ -139,8 +147,8 @@ export function Ajustar({ f, cerrar, cambiar, quitar, ver, pedirPrecio, noEra })
+   const [u, setU] = useState(f); useEffect(() => { if (f) setU(f) }, [f]); const v = f || u
+   return <Hoja abierta={Boolean(f)} alCerrar={cerrar} titulo={v ? nombreDeCarta(v.carta) : ' '} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Quitar" icono="trash" onPress={quitar} estilo={{ flex: 1 }} /><Boton texto="Listo" onPress={cerrar} estilo={{ flex: 1 }} /></View>}>{v && <View style={{ gap: 16 }}>
+     {v.hecha ? <View style={{ paddingHorizontal: M, gap: 12, alignItems: 'center' }}><Carta carta={v.carta} ancho={150} /><Texto color="medio">Ya está en tu colección</Texto><Boton suave texto="Ver la carta" onPress={() => ver(v.carta)} /></View> : <>
+-      {v.otras?.length > 0 && <View style={{ gap: 9 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>O una de estas</Texto><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{[v.carta, ...v.otras].map((c, i) => <Toque key={`${c.id}${i}`} vibra="toque" accessibilityLabel={nombreDeCarta(c)} onPress={() => { if (!i) return; cambiar({ carta: c, otras: [v.carta, ...v.otras.filter((o) => o !== c)], variante: versionDe(c), P: null }); pedirPrecio(c) }} estilo={{ borderRadius: 9, borderWidth: 3, borderColor: i ? 'transparent' : '#e4b44a' }}><Carta carta={c} ancho={88} /></Toque>)}</Deslizable></View>}
+-      <Copia v={v} carta={v.carta} poner={(c) => cambiar(c.idioma ? { ...c, tocado: true, idiomaSeguro: true } : c)} />
++      {v.otras?.length > 0 && <View style={{ gap: 9 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>O una de estas</Texto><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{[v.carta, ...v.otras].map((c, i) => <Toque key={`${c.id}${i}`} vibra="toque" accessibilityLabel={nombreDeCarta(c)} onPress={() => { if (!i) return; cambiar({ carta: c, otras: [v.carta, ...v.otras.filter((o) => o !== c)], variante: versionDe(c), versionDicha: false, V: null, P: null }); pedirPrecio(c) }} estilo={{ borderRadius: 9, borderWidth: 3, borderColor: i ? 'transparent' : '#e4b44a' }}><Carta carta={c} ancho={88} /></Toque>)}</Deslizable></View>}
++      <Copia v={v} carta={v.carta} poner={(c) => cambiar(c.idioma ? { ...c, tocado: true, idiomaSeguro: true } : c.variante ? { ...c, versionDicha: true } : c)} />
+       <Toque vibra="toque" onPress={noEra} estilo={{ flexDirection: 'row', gap: 9, minHeight: 46, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="flag" tamano={18} color="medio" /><Texto tipo="fuerte" color="medio">No era esta</Texto></Toque></>}
+   </View>}</Hoja>
+ }
+diff --git a/app-movil/src/pantallas/FotoCompartida.js b/app-movil/src/pantallas/FotoCompartida.js
+index 2a1629d8..5aa760a9 100644
+--- a/app-movil/src/pantallas/FotoCompartida.js
++++ b/app-movil/src/pantallas/FotoCompartida.js
+@@ -23,6 +23,8 @@ import { usarYo } from '../base/sesion'
+ import { usarHayRed } from '../base/conexion'
+ import { idiomaGuardado } from './Carta'
+ import { versionDe } from './Escaner'
++import { PreguntarVersiones } from '../piezas/CualVersion'
++import { usarVersiones } from '../datos/versiones'
+ import { ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
+ import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
+ import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+@@ -38,6 +40,8 @@ export default function FotoCompartida({ route, navigation }) {
+   useLayoutEffect(() => navigation.setOptions({ title: x || sinRed ? '' : 'Mirando la foto…' }), [x, sinRed])
+   useEffect(() => { if (!listo || !HAY_LECTOR) return; let v = true; setX(null); cartaDeUri(foto, pistas, '').then((j) => { if (!v) return; vibrar(j.carta ? 'bien' : 'mal'); setX(j); setCual(j.segura ? j.carta : null); if (j.idiomaSeguro) setIdioma(j.idioma) }, () => v && setX({ carta: null })); return () => { v = false } }, [foto, listo])
+   const c = cual, mercado = c?.market || 'WEST', L = c ? idiomasDe(mercado) : [], i = L.includes(idioma) ? idioma : c ? idiomaGuardado(mercado) : 'es'
++  const versiones = usarVersiones(c, Boolean(yo)), [pregunta, setPregunta] = useState(null)
++  const meter = (variante) => { setPregunta(null); anadir({ carta: c, card_id: c.id, idioma: i, estado: ESTADO_POR_DEFECTO, variante, cantidad: 1, precio_compra: leerPrecio(pide) || undefined }); navigation.goBack() }
+   const p = useQuery({ queryKey: ['precio-de-foto', c?.id], enabled: Boolean(c), queryFn: () => preciosGuardados([c.id]) })
+   const vale = (id) => (p.data && c ? valorDeCopia({ card_id: c.id, market: c.market, idioma: id, variante: versionDe(c), cantidad: 1 }, p.data) : null)
+   const j = juicioDe(leerPrecio(pide), vale(i)), deseo = (deseos || []).find((d) => d.card_id === c?.id)
+@@ -60,6 +64,7 @@ export default function FotoCompartida({ route, navigation }) {
+     <PreciosPorIdioma L={L.map((id) => [id, vale(id), enCardmarket(c, p.data, id)])} puesta={i} />
+   </ScrollView>
+     <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingTop: 10, paddingBottom: s.bottom + 12 }}><Boton suave icono={deseo ? 'heartLleno' : 'heart'} texto={deseo ? 'La quieres' : 'La quiero'} estilo={{ flex: 1 }} onPress={() => (yo ? quiero.mutate({ carta: c, deseo }) : navigation.navigate('Entrar'))} />
+-      <Boton icono="plus" texto="La tengo" estilo={{ flex: 1 }} onPress={() => { if (!yo) return navigation.navigate('Entrar'); anadir({ carta: c, card_id: c.id, idioma: i, estado: ESTADO_POR_DEFECTO, variante: versionDe(c), cantidad: 1, precio_compra: leerPrecio(pide) || undefined }); navigation.goBack() }} /></View>
++      <Boton icono="plus" texto="La tengo" desactivado={versiones.mirando} estilo={{ flex: 1 }} onPress={() => { if (!yo) return navigation.navigate('Entrar'); const V = versiones.de(i); if (V.length > 1) setPregunta([{ id: c.id, carta: c, versiones: V }]); else meter(V[0]?.id || 'normal') }} />
++      <PreguntarVersiones fichas={pregunta} alCerrar={() => setPregunta(null)} alAcabar={(d) => meter(d[c.id])} /></View>
+   </KeyboardAvoidingView></Seccion>
+ }
+diff --git a/app-movil/src/pantallas/HojaDeAlbum.js b/app-movil/src/pantallas/HojaDeAlbum.js
+index 7970d665..83c70cbb 100644
+--- a/app-movil/src/pantallas/HojaDeAlbum.js
++++ b/app-movil/src/pantallas/HojaDeAlbum.js
+@@ -27,7 +27,8 @@ import { Boton, Siluetas, Vacio } from '../piezas/base'
+ import { usarAnadir, valorDeCopia } from '../datos/coleccion'
+ import { AlbumNuevo, ElegirCarta, Tapa, usarAlbumes } from './Album'
+ import { Redondo } from './Carta'
+-import { Ajustar, versionDe } from './Escaner'
++import { Ajustar, alMirar, faltaVersion, versionDe } from './Escaner'
++import { PreguntarVersiones } from '../piezas/CualVersion'
+ import { NoEraEsta } from './NoEraEsta'
+ import { ESTADO_POR_DEFECTO, euros } from '../../../js/cardmarket.js'
+ import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
+@@ -47,8 +48,9 @@ export default function HojaDeAlbum({ route, navigation }) {
+   // La cámara y la foto son de 3 a 4: lo que cae en un hueco de la pantalla cae en el mismo de la foto.
+   const w = Math.floor(Math.min(width, (height - s.top - s.bottom - 66 - 190) * 0.75)), h = Math.round(w / 0.75), R = rejilla(forma, w, h), lado = (width - w) / 2
+   useEffect(() => () => { vuelta.current = -1; soltarFoto() }, [])
+-  const cambiar = (i, c) => setH((x) => x.map((y, k) => (k === i ? { ...y, ...c } : y)))
+-  const precio = (i, id) => preciosGuardados([id]).then((P) => cambiar(i, { P }), () => {})
++  const cambiar = (i, c) => setH((x) => x.map((y, k) => (k === i ? { ...y, ...(typeof c === 'function' ? c(y) : c) } : y)))
++  const [pregunta, setPregunta] = useState(null)
++  const precio = (i, c) => { alMirar(c, (x) => cambiar(i, x)); preciosGuardados([c.id]).then((P) => cambiar(i, { P }), () => {}) }
+   const ficha = (x, i) => ({ ...x, id: `h${i}`, mercado: x.carta.market || 'WEST', estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 })
+ 
+   const leer = async (uri) => {
+@@ -57,7 +59,7 @@ export default function HojaDeAlbum({ route, navigation }) {
+     for (let i = 0; i < R.length; i++) {
+       let x; try { x = await cartaDeHueco(uri, enPartes(R[i], w, h), pistas, '') } catch { x = { carta: null } }
+       if (vuelta.current !== v) return
+-      if (x.carta) { vistas++; vibrar('toque'); cambiar(i, { ...ficha(x, i), espera: false }); precio(i, x.carta.id) } else cambiar(i, x.vacio ? { espera: false, vacio: true } : { espera: false, nada: true })
++      if (x.carta) { vistas++; vibrar('toque'); cambiar(i, { ...ficha(x, i), espera: false }); precio(i, x.carta) } else cambiar(i, x.vacio ? { espera: false, vacio: true } : { espera: false, nada: true })
+     }
+     soltarFoto(); vibrar(vistas ? 'bien' : 'mal')
+     // Las que no traen idioma, el de las demás de la hoja.
+@@ -75,7 +77,11 @@ export default function HojaDeAlbum({ route, navigation }) {
+   const anadirTodas = () => {
+     if (!yo) return navigation.navigate('Entrar')
+     if (dudas) return setDuda(H.findIndex((f) => f.carta && !f.segura && !f.dicha))
+-    vibrar('bien'); for (const f of C) anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: f.variante, gradeo: f.gradeo, precio_compra: f.precio_compra, cantidad: f.cantidad }); setHecha(true)
++    const sin = faltaVersion(C); if (sin.length) return setPregunta(sin); entrar({})
++  }
++  const entrar = (d) => {
++    setPregunta(null)
++    vibrar('bien'); for (const f of C) anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: d[f.id] || f.variante, gradeo: f.gradeo, precio_compra: f.precio_compra, cantidad: f.cantidad }); setHecha(true)
+     if (album) meter(album); else avisar(C.length === 1 ? 'Añadida a tu colección' : `${C.length} añadidas a tu colección`)
+   }
+   const meter = async (x) => {
+@@ -87,8 +93,8 @@ export default function HojaDeAlbum({ route, navigation }) {
+     qc.setQueryData(['album', x.id], (z) => z && { ...z, cartas: r.cartas, paginas }); qc.invalidateQueries({ queryKey: ['albumes'] }); vibrar('bien'); avisar(r.fuera ? `En ${x.nombre}, menos ${r.fuera}: está lleno` : `En ${x.nombre}, página ${r.pagina + 1}`)
+     if (album) navigation.goBack()
+   }
+-  const elegir = (i, c) => { cambiar(i, { carta: c, otras: [H[i].carta, ...(H[i].otras || [])].filter((o) => o && o !== c), variante: versionDe(c), dicha: true, P: null, vacio: false, nada: false }); precio(i, c.id); const n = H.findIndex((f, k) => k !== i && f.carta && !f.segura && !f.dicha); setDuda(n < 0 ? null : n); vibrar('bien') }
+-  const poner = (i, c) => { cambiar(i, { ...ficha({ carta: c, otras: [], idioma: (c.market || 'WEST') === 'JP' ? 'ja' : idiomaDeLaHoja(H) }, i), dicha: true, vacio: false, nada: false }); precio(i, c.id); setBusca(null) }
++  const elegir = (i, c) => { cambiar(i, { carta: c, otras: [H[i].carta, ...(H[i].otras || [])].filter((o) => o && o !== c), variante: versionDe(c), versionDicha: false, V: null, dicha: true, P: null, vacio: false, nada: false }); precio(i, c); const n = H.findIndex((f, k) => k !== i && f.carta && !f.segura && !f.dicha); setDuda(n < 0 ? null : n); vibrar('bien') }
++  const poner = (i, c) => { cambiar(i, { ...ficha({ carta: c, otras: [], idioma: (c.market || 'WEST') === 'JP' ? 'ja' : idiomaDeLaHoja(H) }, i), dicha: true, vacio: false, nada: false }); precio(i, c); setBusca(null) }
+ 
+   if (!HAY_HOJAS) return <Vacio icono="camera" titulo="Aquí no hay escáner" texto="Funciona en la app del móvil." boton="Volver" onPress={navigation.goBack} />
+   const f0 = duda != null ? H[duda] : null
+@@ -118,9 +124,10 @@ export default function HojaDeAlbum({ route, navigation }) {
+       <View style={{ flexDirection: 'row', gap: 10 }}>{[f0.carta, ...(f0.otras || [])].slice(0, 3).map((c) => <Toque key={`${c.market}${c.id}`} onPress={() => elegir(duda, c)} accessibilityLabel={`${nombreDeCarta(c)}, ${nombreDeSet(c.tcg_sets || {})}`} estilo={{ flex: 1, alignItems: 'center', gap: 5, padding: 9, borderRadius: 18, backgroundColor: t.caja }}><Carta carta={c} ancho={(width - 2 * M - 20) / 3 - 18} /><Texto tipo="nota" numberOfLines={1}>{nombreDeSet(c.tcg_sets || {})}</Texto><Texto tipo="nota" color="medio">{c.local_id}</Texto></Toque>)}</View>
+       <View style={{ flexDirection: 'row', gap: 10 }}><Boton suave icono="search" texto="Buscarla" onPress={() => { setBusca(duda); setDuda(null) }} estilo={{ flex: 1 }} /><Boton suave texto="No la metas" onPress={() => { const i = duda; cambiar(i, { carta: null, vacio: true }); const n = H.findIndex((f, k) => k !== i && f.carta && !f.segura && !f.dicha); setDuda(n < 0 ? null : n) }} estilo={{ flex: 1 }} /></View>
+     </View>}</Hoja>
+-    <Ajustar f={toca != null ? H[toca] : null} cerrar={() => setToca(null)} cambiar={(c) => cambiar(toca, c)} pedirPrecio={(c) => precio(toca, c.id)} noEra={() => { setMal(H[toca]); setToca(null) }} quitar={() => { cambiar(toca, { carta: null, vacio: true }); setToca(null) }} ver={() => {}} />
++    <Ajustar f={toca != null ? H[toca] : null} cerrar={() => setToca(null)} cambiar={(c) => cambiar(toca, c)} pedirPrecio={(c) => precio(toca, c)} noEra={() => { setMal(H[toca]); setToca(null) }} quitar={() => { cambiar(toca, { carta: null, vacio: true }); setToca(null) }} ver={() => {}} />
+     <NoEraEsta f={mal} alCerrar={() => setMal(null)} buscar={() => { const i = H.findIndex((f) => f.id === mal?.id); setMal(null); if (i >= 0) setBusca(i) }} />
+     <ElegirCarta abierta={busca != null} cerrar={() => setBusca(null)} titulo="¿Qué carta es?" desde="todas" elegir={(c) => poner(busca, c)} />
++    <PreguntarVersiones fichas={pregunta} alCerrar={() => setPregunta(null)} alAcabar={entrar} />
+     <EnQueAlbum abierta={aAlbum} cerrar={() => setAAlbum(false)} elegir={meter} />
+   </View></Seccion>
+ }
+diff --git a/app-movil/src/pantallas/MenuDeCarta.js b/app-movil/src/pantallas/MenuDeCarta.js
+index c2d51aae..73b041c4 100644
+--- a/app-movil/src/pantallas/MenuDeCarta.js
++++ b/app-movil/src/pantallas/MenuDeCarta.js
+@@ -21,7 +21,9 @@ import { usarAnadirVolando, usarCambiarLinea, usarDeseos, usarLineas, usarQuiero
+ import { ESTADO_POR_DEFECTO } from '../../../js/cardmarket.js'
+ import { nombreDeCarta } from '../../../js/catalogo-series.js'
+ import { rutaDeCarta } from '../../../js/carta-ruta.js'
+-import { variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
++import { versionPosible } from '../../../js/mi-coleccion/variantes.js'
++import { DibujoDeVersion } from '../piezas/CualVersion'
++import { usarVersiones } from '../datos/versiones'
+ import { meterEnAlbum } from '../datos/meterEnAlbum'
+ import { TAPA, usarAlbumes } from './Album'
+ import { idiomaGuardado } from './Carta'
+@@ -30,23 +32,25 @@ const ALTO = 54
+ export function MenuDeCarta({ nav }) {
+   const [x, setX] = useState(null)
+   useEffect(() => alPedirMenu(setX), [])
+-  return x && <Menu key={x.carta.id} {...x} nav={nav} cerrar={() => setX(null)} />
++  return x && <Menu key={`${x.carta.id}|${x.carta.__variante || ''}`} {...x} nav={nav} cerrar={() => setX(null)} />
+ }
+ function Menu({ carta, desde, nav, cerrar }) {
+   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const yo = usarYo()
+   const market = carta.market || 'WEST'
+   const { data: deseos } = usarDeseos(); const { data: lineas } = usarLineas(); const quiero = usarQuiero(); const anadir = usarAnadirVolando(); const cambiar = usarCambiarLinea()
+-  const [albumes, setAlbumes] = useState(false)
++  const [albumes, setAlbumes] = useState(false); const [cual, setCual] = useState(false); const versiones = usarVersiones(carta, Boolean(yo) && !carta.__variante), V = versiones.de(idiomaGuardado(market))
+   const deseo = (deseos || []).find((d) => d.card_id === carta.id)
+-  const mia = (lineas || []).find((l) => l.card_id === carta.id && (l.market || 'WEST') === market)
++  const mia = (lineas || []).find((l) => l.card_id === carta.id && (l.market || 'WEST') === market && (!carta.__variante || versionPosible(l.variante, carta) === carta.__variante))
+   const p = useSharedValue(0)
+   useEffect(() => { p.value = withSpring(1, { damping: 19, stiffness: 260 }) }, [])
+   const fuera = (luego) => { p.value = withTiming(0, { duration: 170 }, () => { scheduleOnRN(cerrar); if (luego) scheduleOnRN(luego) }) }
+   const con = (fn) => () => { if (!yo) return fuera(() => nav.navigate('Entrar')); fn(); fuera() }
+   const abre = () => fuera(() => nav.navigate('Carta', { id: carta.id, market, carta, desde }))
+-  const primera = () => { const a = variantesDeCarta(carta)[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' }
++  const meter = (variante) => fuera(() => anadir({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante, cantidad: 1 }, o))
++  // Si tiene varias, se pregunta aquí mismo (1714); la que ya se ha tocado separada, esa.
++  const pedir = () => (carta.__variante ? meter(carta.__variante) : versiones.mirando || V.length > 1 ? setCual(true) : meter(V[0]?.id || 'normal'))
+   const O = [
+-    ['plus', mia ? 'Añadir otra' : 'A mi colección', () => (yo ? fuera(() => anadir({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: primera(), cantidad: 1 }, o)) : fuera(() => nav.navigate('Entrar')))],
++    ['plus', mia ? 'Añadir otra' : 'A mi colección', () => (yo ? pedir() : fuera(() => nav.navigate('Entrar')))],
+     [deseo ? 'heartLleno' : 'heart', deseo ? 'Ya no la quiero' : 'La quiero', con(() => quiero.mutate({ carta, deseo })), deseo && '#f472b6'],
+     mia && ['gift', mia.cambio > 0 ? 'Ya no la doy' : 'La doy para cambiar', con(() => { cambiar.mutate({ id: mia.id, cambio: mia.cambio > 0 ? 0 : 1 }); avisar(mia.cambio > 0 ? 'Ya no la das' : 'En lo que das') })],
+     ['book', 'A un álbum', () => (yo ? setAlbumes(true) : fuera(() => nav.navigate('Entrar')))],
+@@ -65,10 +69,18 @@ function Menu({ carta, desde, nav, cerrar }) {
+     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: W, height: H, borderRadius: W * 0.045, boxShadow: '0 18px 40px rgba(0,0,0,.5)' }, foto]}><Toque onPress={abre} accessibilityLabel={`Abrir ${nombreDeCarta(carta)}`}><Carta carta={carta} ancho={W} calidad="high" prioridad="high" /></Toque></Animated.View>
+     <Animated.View style={[{ position: 'absolute', left: mx, top: Y + H + 14, width: mw, borderRadius: 22, paddingVertical: 6, overflow: 'hidden', transformOrigin: 'top', backgroundColor: t.oscuro ? t.cajaAlta : t.caja }, caja]}>
+       {albumes ? <ElegirAlbum carta={carta} alto={mh - 12} listo={() => fuera()} volver={() => setAlbumes(false)} />
++        : cual ? <ElegirVersion V={V} mirando={versiones.mirando} alto={mh - 12} volver={() => setCual(false)} elegir={meter} />
+         : O.map(([icono, texto, hacer, color], i) => <Toque key={texto} hunde={0.98} vibra="toque" onPress={hacer} estilo={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, borderTopWidth: i ? 1 : 0, borderColor: t.raya }}><Icono nombre={icono} tamano={22} color={color || 'texto'} /><Texto tipo="fuerte" estilo={{ flex: 1 }}>{texto}</Texto></Toque>)}
+     </Animated.View>
+   </View></Capa>
+ }
++// La lista espera a saberlas todas: si salieran dos y luego tres, se tocaría la que no era.
++function ElegirVersion({ V, mirando, alto, volver, elegir }) {
++  return <Animated.View entering={FadeIn.duration(140)} style={{ height: alto }}><ScrollView>
++    <Toque onPress={volver} estilo={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 }}><Icono nombre="arrowLeft" tamano={20} color="medio" /><Texto tipo="fuerte" color="medio">¿Cuál tienes?</Texto></Toque>
++    {mirando ? <Texto color="medio" centro estilo={{ padding: 20 }}>Un momento…</Texto> : V.map((v) => <Toque key={v.id} hunde={0.98} vibra="golpe" accessibilityLabel={v.nombre} onPress={() => elegir(v.id)} estilo={{ minHeight: ALTO, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 16 }}><DibujoDeVersion id={v.id} /><Texto tipo="fuerte" numberOfLines={2} estilo={{ flex: 1 }}>{v.nombre}</Texto></Toque>)}
++  </ScrollView></Animated.View>
++}
+ // Va al primer hueco libre del álbum que se elija.
+ function ElegirAlbum({ carta, alto, listo, volver }) {
+   const t = usarTema(); const qc = useQueryClient(); const { data } = usarAlbumes(); const L = data || []
+diff --git a/app-movil/src/pantallas/Vistas.js b/app-movil/src/pantallas/Vistas.js
+index 57b22edf..abb2e7a3 100644
+--- a/app-movil/src/pantallas/Vistas.js
++++ b/app-movil/src/pantallas/Vistas.js
+@@ -31,6 +31,8 @@ import { CATALOGOS } from './Cartas'
+ import { CartaConPrecio, SinCuenta } from './Coleccion'
+ import { TAPADO, usarOculto } from '../datos/oculto'
+ import { Vecinas } from '../piezas/abrir'
++import { PreguntarVersiones } from '../piezas/CualVersion'
++import { mirarVersiones, versionesEn } from '../datos/versiones'
+ import { nombreSet, usarAnadir, usarCuantas, usarDeseos, usarLineas, usarMejores, usarSets, usarValor, valorDeCopia } from '../datos/coleccion'
+ import { precioRealDe } from '../datos/precio'
+ import * as D from '../../../js/mi-coleccion/datos.js'
+@@ -157,16 +159,20 @@ export function Especie({ route, navigation }) {
+ export function ModoEvento({ navigation }) {
+   const yo = usarYo(); const t = usarTema(); const a = usarAcento('Colección'); const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const deseos = usarDeseos(); const { data: lineas } = usarLineas(); const anadir = usarAnadir(); const qc = useQueryClient()
+   const [ver, setVer] = useState('quiero'); const [toca, setToca] = useState(null); const [pago, setPago] = useState(''); const [compras, setCompras] = useState([])
++  const [pregunta, setPregunta] = useState(null)
+   titulo(navigation, 'Modo evento')
+   const F = ver === 'quiero' ? deseos.data || [] : (lineas || []).filter((l) => l.cambio > 0)
+   const q = useQuery({ queryKey: ['evento-lista', ver, F.map((x) => x.id).join()], enabled: F.length > 0, queryFn: async () => { const [C, P] = await Promise.all([D.cartasPorClaves(F), D.preciosGuardados(F.map((x) => x.card_id))]); return { C, P } } })
+   if (!yo) return <SinCuenta icono="mapPin" titulo="Para el card show" texto="Entra y tendrás a mano lo que buscas y lo que das." />
+   const L = q.data ? F.map((f) => { const carta = q.data.C.get(D.claveDeLineaEnMercado(f)); return carta && { f, carta, v: precioRealDe(q.data.P, carta, f.idioma) } }).filter(Boolean) : []
+   const eur = Number(pago.replace(',', '.')) || 0
+-  const comprar = async () => { const { f, carta } = toca; vibrar('bien'); setCompras((c) => [...c, { n: nombreDeCarta(carta), eur }]); setToca(null); setPago(''); anadir.mutate({ carta, card_id: carta.id, idioma: f.idioma || 'es', estado: 'NM', variante: 'normal', cantidad: 1, precio_compra: eur || null }); await borrarDeseo(f.id).catch(() => {}); qc.invalidateQueries({ queryKey: ['deseos'] }) }
++  // Si buscabas una versión en concreto, esa; si no, y hay varias, se pregunta cuál te llevas (1714).
++  const comprar = async () => { const { f, carta } = toca; if (f.variante) return llevarse(f.variante); const V = versionesEn(await mirarVersiones(carta), f.idioma || 'es', carta); return V.length > 1 ? setPregunta([{ id: carta.id, carta, versiones: V }]) : llevarse(V[0]?.id || 'normal') }
++  const llevarse = async (variante) => { const { f, carta } = toca; setPregunta(null); vibrar('bien'); setCompras((c) => [...c, { n: nombreDeCarta(carta), eur }]); setToca(null); setPago(''); anadir.mutate({ carta, card_id: carta.id, idioma: f.idioma || 'es', estado: 'NM', variante, cantidad: 1, precio_compra: eur || null }); await borrarDeseo(f.id).catch(() => {}); qc.invalidateQueries({ queryKey: ['deseos'] }) }
+   return <Seccion value="Colección"><View style={{ flex: 1 }}><PestanasArriba elegida={ver} alElegir={(v) => { setVer(v); setToca(null) }} opciones={[{ id: 'quiero', texto: 'Busco', icono: 'heart' }, { id: 'doy', texto: 'Doy', icono: 'gift' }]} />
+     {compras.length > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, margin: M, marginBottom: 0, padding: 14, borderRadius: 22, backgroundColor: `${t.bien}22` }}><Icono nombre="wallet" tamano={26} color="bien" /><Texto tipo="titulo" estilo={{ flex: 1 }}>{euros(compras.reduce((n, c) => n + c.eur, 0))}</Texto><Texto color="medio">{compras.length} {compras.length === 1 ? 'carta' : 'cartas'}</Texto></View>}
+     <FlashList data={L} numColumns={3} keyExtractor={(x) => String(x.f.id)} contentContainerStyle={{ padding: M, paddingRight: M - 10, paddingBottom: 140 }} ListEmptyComponent={F.length && q.isPending ? <Siluetas n={4} alto={140} /> : <Vacio icono={ver === 'quiero' ? 'heart' : 'gift'} titulo={ver === 'quiero' ? 'No buscas ninguna' : 'No das ninguna'} />} renderItem={({ item: x }) => <Toque onPress={() => (ver === 'quiero' ? (setToca(x), setPago('')) : navigation.navigate('Carta', { id: x.carta.id, market: x.carta.market, carta: x.carta }))} accessibilityLabel={nombreDeCarta(x.carta)} estilo={{ paddingRight: 10, paddingBottom: 14, gap: 5 }}><Carta carta={x.carta} ancho={w} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{x.f.idioma && <Bandera idioma={x.f.idioma} ancho={20} />}<Texto tipo="fuerte">{x.v ? euros(x.v) : ''}</Texto></View></Toque>} />
++    <PreguntarVersiones fichas={pregunta} alCerrar={() => setPregunta(null)} alAcabar={(d) => llevarse(Object.values(d)[0])} />
+     {toca && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: M, paddingBottom: 30, gap: 12, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: t.caja }}><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}><Carta carta={toca.carta} ancho={64} /><View style={{ flex: 1 }}><Texto tipo="titulo" numberOfLines={1}>{nombreDeCarta(toca.carta)}</Texto><Texto color="medio">{toca.v ? `Vale ${euros(toca.v)}` : 'Sin precio'}</Texto></View><Toque accessibilityLabel="Cerrar" onPress={() => setToca(null)} estilo={{ padding: 10 }}><Icono nombre="x" tamano={22} color="medio" /></Toque></View><View style={{ flexDirection: 'row', gap: 10 }}><TextInput value={pago} onChangeText={setPago} keyboardType="decimal-pad" placeholder="Pagas" placeholderTextColor={t.medio} style={{ width: 120, height: 52, borderRadius: 26, paddingHorizontal: 18, fontSize: 20, fontFamily: LETRA.titulo, color: t.texto, backgroundColor: t.cajaAlta }} /><Boton texto="¡La tengo!" icono="check" color="#0b8a60" tinta="#fff" onPress={comprar} estilo={{ flex: 1 }} /></View></View>}
+   </View></Seccion>
+ }
+diff --git a/app-movil/src/piezas/Copia.js b/app-movil/src/piezas/Copia.js
+index b98ec4d5..a65fa028 100644
+--- a/app-movil/src/piezas/Copia.js
++++ b/app-movil/src/piezas/Copia.js
+@@ -1,6 +1,6 @@
+ // UNA COPIA TUYA: idioma, si está suelta o gradeada, versión, cuántas, lo que pagaste, lo que vale para ti
+ // y una nota. Lo mismo que en la web, tocando. Vale para añadir y para editar.
+-import { useEffect, useMemo, useState } from 'react'
++import { useEffect, useState } from 'react'
+ import { TextInput, View } from 'react-native'
+ import { LETRA, M, usarTema } from '../base/tema'
+ import { Bandera, idiomasDe } from './Bandera'
+@@ -14,7 +14,8 @@ import { Boton, Ficha } from './base'
+ import { avisar } from '../base/avisar'
+ import { usarCambiarLinea, usarPrecioDeCarta, usarSepararLinea, valorDeUna } from '../datos/coleccion'
+ import { ESTADOS, ESTADO_POR_DEFECTO, IDIOMAS, estadoDe } from '../../../js/cardmarket.js'
+-import { nombreDeVariante, variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
++import { nombreDeVariante } from '../../../js/mi-coleccion/variantes.js'
++import { usarVersiones } from '../datos/versiones'
+ import { CASAS, OTRA, escribirGradeo, leerGradeo, notasDeCasa } from '../../../js/mi-coleccion/gradeo.js'
+ 
+ const Paso = ({ icono, nombre, onPress, apagado }) => <Toque accessibilityLabel={nombre} vibra="toque" hunde={0.85} disabled={apagado} onPress={onPress} estilo={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center', opacity: apagado ? 0.35 : 1 }}><Icono nombre={icono} tamano={19} color="medio" /></Toque>
+@@ -36,14 +37,15 @@ function Gradeo({ v, poner }) {
+   </>
+ }
+ 
++// `corta` es la hoja de añadir, que ya ha preguntado la versión arriba.
+ export function Copia({ v, poner, carta, sinCantidad, vale, corta }) {
+-  const t = usarTema(); const versiones = useMemo(() => variantesDeCarta(carta || {}), [carta]); const gradeada = v.gradeo != null; const [masDatos, setMasDatos] = useState(!corta); const conNota = masDatos || Boolean(v.notas)
++  const t = usarTema(); const suyas = usarVersiones(carta, !corta).de(v.idioma), puesta = v.variante || 'normal', versiones = suyas.some((x) => x.id === puesta) ? suyas : [...suyas, { id: puesta, nombre: nombreDeVariante(puesta) }]; const gradeada = v.gradeo != null; const [masDatos, setMasDatos] = useState(!corta); const conNota = masDatos || Boolean(v.notas)
+   return (
+     <View>
+       <Grupo titulo="Idioma">{IDIOMAS.filter((i) => idiomasDe(carta?.market || v.market).includes(i.id)).map((i) => <Elegible key={i.id} ancho={58} nombre={i.nombre} si={v.idioma === i.id} onPress={() => poner({ idioma: i.id })}><Bandera idioma={i.id} ancho={32} /></Elegible>)}</Grupo>
+       <Segmento opciones={[['no', 'Suelta'], ['si', 'Gradeada']]} elegida={gradeada ? 'si' : 'no'} alElegir={(x) => poner(x === 'si' ? { gradeo: v.gradeo || 'PSA 10' } : { gradeo: null })} estilo={{ marginHorizontal: M, marginBottom: 16 }} />
+       {gradeada ? <Gradeo v={v} poner={poner} /> : <Grupo titulo={`Estado · ${estadoDe(v.estado)?.que || estadoDe(v.estado)?.nombre || ''}`}>{ESTADOS.map((e) => <Elegible key={e.id} ancho={58} nombre={e.nombre} si={v.estado === e.id} onPress={() => poner({ estado: e.id })}><Chapa estado={e.id} /></Elegible>)}</Grupo>}
+-      {versiones.length > 1 && <Grupo titulo="Versión">{versiones.map((x) => { const id = typeof x === 'string' ? x : x.id || x.nuestro; return <Ficha key={id} texto={nombreDeVariante(id)} puesta={(v.variante || 'normal') === id} onPress={() => poner({ variante: id })} /> })}</Grupo>}
++      {!corta && versiones.length > 1 && <Grupo titulo="Versión">{versiones.map((x) => <Ficha key={x.id} texto={x.nombre} puesta={puesta === x.id} onPress={() => poner({ variante: x.id })} />)}</Grupo>}
+       {!sinCantidad && <Cuantas nombre="Tienes" icono="cards" n={v.cantidad || 1} min={1} poner={(n) => poner({ cantidad: n, cambio: Math.min(v.cambio || 0, n) })} />}
+       {!sinCantidad && <Cuantas nombre="Das para cambiar" icono="arrowLeftRight" n={v.cambio || 0} max={v.cantidad || 1} poner={(n) => poner({ cambio: n })} />}
+       {!sinCantidad && !masDatos && <Toque vibra="toque" onPress={() => setMasDatos(true)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, paddingHorizontal: M }}><Icono nombre="edit" tamano={20} color="medio" /><Texto color="medio">Lo que pagaste, tu valor o una nota</Texto></Toque>}
+diff --git a/app-movil/src/piezas/CualVersion.js b/app-movil/src/piezas/CualVersion.js
+new file mode 100644
+index 00000000..ac0f578f
+--- /dev/null
++++ b/app-movil/src/piezas/CualVersion.js
+@@ -0,0 +1,37 @@
++// ¿CUÁL TIENES? Si una carta existe en varias versiones se pregunta siempre, como en la web (1714): antes entraba la
++// primera de la lista sin decir nada, y en las antiguas esa es la 1.ª edición.
++import { useEffect, useState } from 'react'
++import { View } from 'react-native'
++import { Image } from 'expo-image'
++import { SvgXml } from 'react-native-svg'
++import { M, usarTema } from '../base/tema'
++import { deLaWeb, Boton } from './base'
++import { Carta } from './Carta'
++import { Hoja } from './Hoja'
++import { Icono } from './Icono'
++import { Texto } from './Texto'
++import { Toque } from './Toque'
++import { versionCorriente } from '../datos/versiones'
++import { dibujoDeVersion, iconoDeVersion } from '../../../js/mi-coleccion/iconos-version.js'
++import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
++
++export function DibujoDeVersion({ id, tamano = 24 }) {
++  const t = usarTema(), d = dibujoDeVersion(id)
++  return d?.tipo === 'bola' ? <Image source={deLaWeb(`/assets/versiones/${d.clave}.png`)} style={{ width: tamano, height: tamano }} contentFit="contain" cachePolicy="memory-disk" /> : <SvgXml xml={iconoDeVersion(id, tamano)} width={tamano} height={tamano} color={t.texto} />
++}
++export function CualVersion({ versiones, puesta, tienes, elegir }) {
++  const t = usarTema()
++  return <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M }}>{versiones.map((v) => { const si = puesta === v.id, n = tienes?.(v.id) || 0; return <Toque key={v.id} vibra="toque" accessibilityRole="radio" accessibilityLabel={`${v.nombre}${n ? `, tienes ${n}` : ''}`} accessibilityState={{ checked: si }} onPress={() => elegir(v.id)} estilo={{ flexGrow: 1, flexBasis: '46%', minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 19, backgroundColor: t.caja, borderWidth: 2, borderColor: si ? '#e4b44a' : 'transparent' }}>
++    <DibujoDeVersion id={v.id} /><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={2}>{v.nombre}</Texto>{n > 0 && <Texto tipo="nota" color="medio">Tienes {n}</Texto>}</View>{si && <Icono nombre="check" tamano={18} color="#e4b44a" />}</Toque> })}</View>
++}
++// De una en una, las que quedan por decir: `fichas` = [{ id, carta, versiones }]. Al acabar, un mapa id → versión.
++export function PreguntarVersiones({ fichas, alAcabar, alCerrar, tienes }) {
++  const [dichas, setDichas] = useState({}); const [u, setU] = useState(fichas)
++  useEffect(() => { if (fichas) { setU(fichas); setDichas({}) } }, [fichas])
++  const L = fichas || u || [], quedan = L.filter((f) => !dichas[f.id]), f = quedan[0] || L[L.length - 1]
++  const decir = (d) => (L.every((x) => d[x.id]) ? alAcabar(d) : setDichas(d))
++  return <Hoja abierta={Boolean(fichas?.length)} alCerrar={alCerrar} titulo="¿Cuál tienes?" pie={quedan.length > 1 ? <Boton suave ancho texto={`Las ${quedan.length}, en su versión corriente`} onPress={() => decir({ ...dichas, ...Object.fromEntries(quedan.map((x) => [x.id, versionCorriente(x.versiones)])) })} /> : null}>{f && <View style={{ gap: 18, paddingBottom: 6 }}>
++    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: M }}><Carta carta={f.carta} ancho={74} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="titulo" numberOfLines={2}>{nombreDeCarta(f.carta)}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{nombreDeSet(f.carta.tcg_sets || {})} · {f.carta.local_id}</Texto>{L.length > 1 && <Texto tipo="chico" color="medio">{L.length - quedan.length + 1} de {L.length}</Texto>}</View></View>
++    <CualVersion versiones={f.versiones} tienes={tienes && ((v) => tienes(f.carta, v))} elegir={(v) => decir({ ...dichas, [f.id]: v })} />
++  </View>}</Hoja>
++}
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 9a9fa6cb..93d51fec 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -968,3 +968,6 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   pantalla que se llaman igual («Tienda») no se distinguen al navegar desde dentro; hay que subir con `nav.getParent()`.
+ - **El modo tienda se prueba contra la base de verdad en local** (1713): con respuestas inventadas todo parecía ir. Lo que se compra, se
+   vende o se ofrece tiene que pasar por su función.
++- **Todo lo que añade una carta pregunta su versión** (1714), con `usarVersiones` + `CualVersion` o `PreguntarVersiones`
++  (`piezas/CualVersion.js`). Nada de `variantesDeCarta(carta)[0]` ni de `variante: 'normal'` a mano: la carta de una lista no trae sus
++  ediciones, y parece que solo hay una.
 -- 
 2.43.0
 
