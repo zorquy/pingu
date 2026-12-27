@@ -12,7 +12,7 @@ import { useIsFocused } from '@react-navigation/native'
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
 import { Lector, conNumero, leerFoto, leerHueco } from '../../modules/lector'
 import { avisar } from '../base/avisar'
-import { mirador } from '../base/escaner-decidir'
+import { mirador, noEsCarta } from '../base/escaner-decidir'
 import { huecoVacio } from '../base/hoja-de-album'
 import { usarSets } from '../datos/coleccion'
 import { Boton } from './base'
@@ -88,7 +88,7 @@ export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, luz, a
     }
     if (j.segura && (m.vistas >= 3 || j.casa) && (!rara || m.edad > DUDA)) return dar(j)
     if (m.edad > DUDA) {
-      if (j.fuerza < 0.42) return di({ t: 'No la reconozco. Quita los reflejos o búscala', mal: true })
+      if (noEsCarta(j)) { if (e.duda) { e.duda = ''; alDuda(null) } return di({ t: 'No parece una carta de Pokémon', mal: true }) }
       const T = [j.carta, ...j.otras].slice(0, 3), k = T.map((x) => x.id).join()
       if (k !== e.duda) { e.duda = k; vibrar('toque'); e.dicho = '¿Cuál de estas es?'; decir({ t: e.dicho, duda: true }); traer(T).catch(() => T).then((F) => { if (c.current.duda === k) alDuda(F, (x) => dar({ ...j, carta: x, otras: F.filter((y) => y !== x), idioma: j.idioma }, true)) }) }
     }
@@ -132,11 +132,12 @@ export async function cartaDeFoto(pistas, idioma) {
 }
 export const cartaDeUri = async (u, pistas, idioma) => deLoVisto(await leerFoto(u, idioma || ''), u, pistas, idioma)
 // La de un hueco de una hoja de álbum. `vacio`: ahí no hay carta.
-export async function cartaDeHueco(u, caja, pistas, idioma) { const x = await leerHueco(u, caja, idioma || ''); return huecoVacio(x) ? { vacio: true } : deLoVisto(x, u, pistas, idioma) }
-async function deLoVisto(x, u, pistas, idioma) {
+export async function cartaDeHueco(u, caja, pistas, idioma) { const x = await leerHueco(u, caja, idioma || ''); return huecoVacio(x) ? { vacio: true } : { ...await deLoVisto(x, u, pistas, idioma, (j) => !j.carta || (j.fuerza < 0.6 && !j.casa)), esquinas: x.esquinas } }
+// En una hoja se es menos exigente: lo dudoso sale en ámbar en su hueco y se confirma tocándolo.
+async function deLoVisto(x, u, pistas, idioma, nada = noEsCarta) {
   const m = mirador({ ...pistas, idioma })
   m.visto({ serie: 0, hay: true, vistas: 1, parecidas: x.parecidas }); m.leido({ serie: 0, lineas: x.lineas, toda: false }); const n = m.numero; if (n) m.sumar(0, await conNumero(n.formas, n.total))
-  const j = m.juzgar(); if (!j.carta || j.fuerza < 0.42) return { carta: null, foto: x.foto || u }
+  const j = m.juzgar(); if (nada(j)) return { carta: null, foto: x.foto || u }
   const [carta, ...otras] = await traer([j.carta, ...j.otras]).catch(() => [j.carta, ...j.otras])
   return { ...j, foto: x.foto || u, id: `e${Date.now()}`, carta, otras, idioma: idioma || j.idioma, idiomaSeguro: Boolean(idioma || j.idiomaSeguro) }
 }

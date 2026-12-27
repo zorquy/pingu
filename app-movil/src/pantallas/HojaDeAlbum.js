@@ -10,7 +10,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { FadeIn, FadeInDown, FlipInYLeft, ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
 import { HAY_HOJAS, soltarFoto } from '../../modules/lector'
-import { FORMAS, enPartes, idiomaDeLaHoja, ponerHoja, rejilla } from '../base/hoja-de-album'
+import { FIRME, FORMAS, encajar, enPartes, idiomaDeLaHoja, ponerHoja, rejilla, repetidas } from '../base/hoja-de-album'
 import { M, Seccion, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { avisar } from '../base/avisar'
@@ -50,17 +50,31 @@ export default function HojaDeAlbum({ route, navigation }) {
   useEffect(() => () => { vuelta.current = -1; soltarFoto() }, [])
   const cambiar = (i, c) => setH((x) => x.map((y, k) => (k === i ? { ...y, ...(typeof c === 'function' ? c(y) : c) } : y)))
   const [pregunta, setPregunta] = useState(null)
+  // `cajas`: los huecos recolocados, si la foto salió torcida.
+  const [cajas, setCajas] = useState(null), [repasa, setRepasa] = useState(false)
   const precio = (i, c) => { alMirar(c, (x) => cambiar(i, x)); preciosGuardados([c.id]).then((P) => cambiar(i, { P }), () => {}) }
   const ficha = (x, i) => ({ ...x, id: `h${i}`, mercado: x.carta.market || 'WEST', estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 })
 
   const leer = async (uri) => {
-    const v = ++vuelta.current; setFoto(uri); setHecha(false); setH(R.map(() => ({ espera: true })))
-    let vistas = 0
-    for (let i = 0; i < R.length; i++) {
-      let x; try { x = await cartaDeHueco(uri, enPartes(R[i], w, h), pistas, '') } catch { x = { carta: null } }
-      if (vuelta.current !== v) return
-      if (x.carta) { vistas++; vibrar('toque'); cambiar(i, { ...ficha(x, i), espera: false }); precio(i, x.carta) } else cambiar(i, x.vacio ? { espera: false, vacio: true } : { espera: false, nada: true })
+    const v = ++vuelta.current; setFoto(uri); setHecha(false); setCajas(null); setRepasa(true); setH(R.map(() => ({ espera: true })))
+    // Tres vueltas como mucho: en las siguientes, con la rejilla recolocada, solo lo que falta o lo que no convence.
+    // Lo que tú ya has tocado, se respeta.
+    const pon = (i, c) => cambiar(i, (f) => (f.dicha ? {} : c))
+    let D = R; const L = R.map(() => null), puestas = new Map()
+    for (let k = 0; k < 3; k++) {
+      for (let i = 0; i < R.length; i++) {
+        if (L[i]?.p >= (k ? FIRME : 0.75)) continue
+        let x; try { x = await cartaDeHueco(uri, enPartes(D[i], w, h), pistas, '') } catch { x = { carta: null } }
+        if (vuelta.current !== v) return
+        if (x.carta && x.fuerza > (L[i]?.p || 0)) { L[i] = { p: x.fuerza, q: x.esquinas?.map((n, j) => n * (j % 2 ? h : w)) }; if (puestas.get(i) !== x.carta.id) { puestas.set(i, x.carta.id); vibrar('toque'); pon(i, { ...ficha(x, i), espera: false, vacio: false, nada: false }); precio(i, x.carta) } }
+        else if (!L[i]) pon(i, x.vacio ? { espera: false, vacio: true, nada: false } : { espera: false, nada: true, vacio: false })
+      }
+      for (const i of repetidas(L, D)) { L[i] = null; puestas.delete(i); pon(i, { carta: null, nada: true, vacio: false }) }
+      if (k === 2 || L.every((x) => x?.p >= FIRME)) break
+      const N = encajar(L, R, forma); if (!N) break
+      D = N; setCajas(N)
     }
+    const vistas = puestas.size; setRepasa(false)
     soltarFoto(); vibrar(vistas ? 'bien' : 'mal')
     // Las que no traen idioma, el de las demás de la hoja.
     setH((L) => { const id = idiomaDeLaHoja(L); return L.map((f) => (f.carta && !f.idiomaSeguro ? { ...f, idioma: f.mercado === 'JP' ? 'ja' : id } : f)) })
@@ -69,9 +83,9 @@ export default function HojaDeAlbum({ route, navigation }) {
   const deFotos = async () => { const r = await launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, allowsEditing: true, aspect: [3, 4] }); const u = r.assets?.[0]?.uri; if (u) leer(u) }
   // Una foto que llega ya hecha: compartida con PokeDoc desde otra app.
   useEffect(() => { if (deFuera && pistas.codigos.length) leer(deFuera) }, [deFuera, pistas.codigos.length > 0])
-  const otra = () => { vuelta.current++; setFoto(null); setH([]); setHecha(false) }
+  const otra = () => { vuelta.current++; setFoto(null); setCajas(null); setRepasa(false); setH([]); setHecha(false) }
 
-  const leyendo = H.some((f) => f.espera), C = H.filter((f) => f.carta), dudas = H.filter((f) => f.carta && !f.segura && !f.dicha).length
+  const leyendo = repasa || H.some((f) => f.espera), C = H.filter((f) => f.carta), dudas = H.filter((f) => f.carta && !f.segura && !f.dicha).length
   const valor = (f) => (f.P ? valorDeCopia({ card_id: f.carta.id, market: f.carta.market, idioma: f.idioma, variante: f.variante, cantidad: 1 }, f.P) : null)
   const total = C.reduce((n, f) => n + (valor(f) || 0) * f.cantidad, 0)
   const anadirTodas = () => {
@@ -108,7 +122,7 @@ export default function HojaDeAlbum({ route, navigation }) {
       {foto ? <Image source={foto} style={{ position: 'absolute', inset: 0, opacity: leyendo ? 0.75 : 0.28 }} contentFit="cover" />
         : permiso?.granted ? enfocada && <CameraView ref={cam} style={{ position: 'absolute', inset: 0 }} facing="back" ratio="4:3" enableTorch={luz} animateShutter={false} />
         : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 30 }}><Icono nombre="camera" tamano={46} color="#fff" /><Texto color="#fff" centro>Hace falta la cámara. La foto no sale de tu móvil.</Texto><Boton texto="Dejar usar la cámara" onPress={pedir} /></View>}
-      {(foto || permiso?.granted) && R.map((c, i) => <Hueco key={`${forma.id}${i}`} c={c} f={H[i]} i={i} foto={Boolean(foto)} valor={H[i]?.carta ? valor(H[i]) : null} hecha={hecha} onPress={() => { const f = H[i]; if (!f || f.espera || hecha) return; if (!f.carta) return setBusca(i); if (!f.segura && !f.dicha) return setDuda(i); setToca(i) }} />)}
+      {(foto || permiso?.granted) && (cajas || R).map((c, i) => <Hueco key={`${forma.id}${i}`} c={c} f={H[i]} i={i} foto={Boolean(foto)} valor={H[i]?.carta ? valor(H[i]) : null} hecha={hecha} onPress={() => { const f = H[i]; if (!f || f.espera || hecha) return; if (!f.carta) return setBusca(i); if (!f.segura && !f.dicha) return setDuda(i); setToca(i) }} />)}
     </View>
     <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: M, paddingBottom: s.bottom + 8, gap: 14 }}>
       {!foto ? <>

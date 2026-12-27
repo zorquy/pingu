@@ -971,3 +971,4 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Todo lo que añade una carta pregunta su versión** (1714), con `usarVersiones` + `CualVersion` o `PreguntarVersiones`
   (`piezas/CualVersion.js`). Nada de `variantesDeCarta(carta)[0]` ni de `variante: 'normal'` a mano: la carta de una lista no trae sus
   ediciones, y parece que solo hay una.
+- **El listón del escáner es `noEsCarta`** (1716), uno para la cámara y las fotos. No se baja sin medir: con 0,5 un libro rojo era una energía.

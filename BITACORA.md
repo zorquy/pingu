@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-27 (951) — PINGU-Claude (1716 — App: el escáner no se confunde, y la hoja de álbum torcida se recoloca)
+
+PINGU: un libro rojo salía como energía Fuego, una carta de Digimon también colaba, y la hoja de álbum fallaba si no estaba bien puesta.
+
+- **Lo que no es una carta no se añade**: hace falta un parecido de 0,75 (antes 0,5). Medido: pasan las 480 fotos de cartas y el 0,8 % de lo
+  que no lo es (antes, el 75 %). Un número igual al de una nuestra, sin que se le parezca, ya no basta.
+- **La hoja torcida**: las cartas reconocidas dicen dónde está la rejilla, y los demás huecos se vuelven a mirar ahí (`encajar`). En 222 cartas de
+  hojas torcidas, de 154 aciertos a 183, y de 2 errores a 0. Las bien puestas siguen igual.
+- El visor no cambia: PINGU prefiere el de ahora.
+
+Prueba: `test-tanda-1716.mjs`. Medidas: `herramientas/medir-hojas`, en `pruebas`. **Llega** con el próximo APK y TestFlight. La web no cambia.
+
 ## 2026-12-27 (950) — PINGU-Claude (1715 — El cambio, con todo dentro, y Correos con el número puesto)
 
 PINGU: en la app, a un trato a medias le faltaban datos y el número de seguimiento no se podía tocar.

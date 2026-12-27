@@ -13,7 +13,11 @@ export function cartaDeFila(fila) {
 
 // Lo que se necesita para darla por buena, medido con las fotos de prueba.
 export const SEPARA = 0.06
-const PARECE = 0.5
+// Todo se parece a algo: con 0,5, un libro rojo era una energía Fuego. Con 0,75 pasan todas las cartas de la prueba
+// (480 fotos difíciles) y se cuela el 0,8 % de lo que no lo es (1.060 imágenes); con 0,5 se colaba el 75 % (1716).
+export const PARECE = 0.75
+// Lo que hay delante no es una carta de Pokémon, o no se ve: ni se añade ni se propone.
+export const noEsCarta = (j) => !j.carta || (j.fuerza < PARECE && !j.casa)
 
 const mas = (m, k, n = 1) => { if (k) m.set(k, (m.get(k) || 0) + n) }
 const mejor = (m) => [...m].sort((a, b) => b[1] - a[1])[0] || [null, 0]
@@ -64,6 +68,8 @@ export function juzgar(e, idioma = '') {
     if (cod && c.tcg_sets?.tcg_online_code === cod) p += 0.08
     const nom = Math.max(0, ...e.nombres.map((n) => Math.max(...[c.name, c.name_es, c.name_en].map((x) => parecido(n, x)))))
     p += 0.1 * nom
+    // Un número también lo lleva una carta de otro juego: solo, sin que se le parezca nada, no vale.
+    if (casa && s < 0.5 && nom <= 0.6) casa = false
     // El número, el total y el nombre a la vez son casi su matrícula, aunque el brillo engañe al dibujo.
     if (casa && nom > 0.75) p += 0.2
     if (enJp !== null) p += (c.market === 'JP') === enJp ? 0.12 : 0

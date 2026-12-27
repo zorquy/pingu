@@ -108572,6 +108572,13 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1716 — El listón del escáner y la hoja torcida
+
+`noEsCarta(j)` (`base/escaner-decidir.js`) es el listón común de la cámara y las fotos: 0,75, o el número, el total y el nombre a la vez. En la hoja
+de álbum se admite desde 0,6, pero sale en ámbar para confirmarlo. `encajar(L, R, forma)` (`base/hoja-de-album.js`) saca la posición de los huecos
+por mínimos cuadrados con cuatro cartas o más, descartando las que no cuadran; se dan como mucho dos vueltas más y solo se repasa lo que falta o
+lo que está por debajo de 0,86. `repetidas` evita contar una carta dos veces. Lo que la persona ya ha dicho a mano no se toca.
+
 ## Tanda 1715 — El cambio en la app y el enlace de Correos
 
 `enviosDelTrato(o)` dice los envíos de un trato (uno o dos) con su tipo, su precio y su número; lo usan la web y la app. Con un solo envío vale
