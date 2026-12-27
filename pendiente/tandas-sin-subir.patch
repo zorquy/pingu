@@ -1,7 +1,7 @@
 From 39ae82e1c494763fde2c2db5647f13acfbcc7014 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 18:02:51 +0000
-Subject: [PATCH] 1708: Android: los avisos llegan al momento, por Firebase
+Subject: [PATCH 1/2] 1708: Android: los avisos llegan al momento, por Firebase
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -756,6 +756,305 @@ index 00000000..f22f6066
 +
 +-- Comprobación: tiene que dar dos veces true.
 +select to_regclass('public.android_avisos') is not null as moviles, to_regprocedure('public.tiene_donde_avisar(uuid)') is not null as funcion;
+-- 
+2.43.0
+
+
+From 56e08eaf8982babb72aab473c3e009c17449866b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 00:12:38 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?1709:=20=C2=ABTus=20colores=C2=BB=20abre=20?=
+ =?UTF-8?q?al=20momento=20y=20ya=20no=20congela=20la=20app?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                         | 12 ++++
+ SCHEMA.md                           |  8 +++
+ app-movil/src/pantallas/Vistas.js   | 20 ++++--
+ js/mi-coleccion/armonia.js          | 96 ++++++++++++++++++-----------
+ js/mi-coleccion/colores-servidor.js | 10 +--
+ js/mi-coleccion/tus-colores.js      | 12 ++--
+ normas/coleccion.md                 |  3 +
+ 7 files changed, 110 insertions(+), 51 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 9ef62b60..123721f6 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-27 (945) — PINGU-Claude (1709 — «Tus colores» congelaba la app)
++
++PINGU: tarda mucho en abrir y, al volver atrás, los demás cuadros del Panel no responden. Casar las nueve cartas de una hoja probaba los
++362.880 órdenes, hoja por hoja y de golpe; con 300 ilustraciones eran 9 s en este ordenador y bastante más en un móvil, y seguía al salir.
++
++- `armonia.js` → `ordenarPagina`: da el MISMO mejor orden descartando antes los que ya no pueden ganar. 300 cartas: de 9,3 s a 0,2.
++- App (`Vistas.js`, `Colores`): la pared sale ya por color y las hojas se casan una a una, cediendo el paso; al salir, se para.
++- `colores-servidor.js`: los tramos se piden a la vez. `Estadisticas`: el balance ya no recorre la colección por cada carta.
++- **Web, PC y móvil**: ganan lo mismo (es el mismo módulo), con el próximo «sube». **Apps**: con la próxima versión.
++
++Prueba: `test-tanda-1709.mjs`; mirado en la app con 278 ilustraciones, volviendo atrás y entrando en Estadísticas.
++
+ ## 2026-12-26 (944) — PINGU-Claude (1708 — Android: los avisos llegan al momento, por Firebase)
+ 
+ La app de Android los iba a buscar cada cuarto de hora. Ahora hace como el iPhone: deja la seña de su móvil y se los manda Google.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 173a7fbc..7d5f8106 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1709 — «Tus colores» sin congelar
++
++- `ordenarPagina(huellas, columnas)`: tablas de coste por parejas (derecha y abajo), 6 salidas con mejora local para tener un tope bueno y
++  después ramificar y podar. Exacto hasta 9 cartas (40 hojas al azar comparadas con la fuerza bruta: 0 diferencias). `permutaciones` se va.
++- `casarHoja(hoja, huellaDe, columnas)` (nuevo, `tus-colores.js`): una hoja. `paredDe` lo usa; la app lo llama hoja a hoja con un
++  `setTimeout 0` entre medias y una bandera que lo para al salir o al cambiar de color.
++- `huellasDelServidor`: los tramos de `tcg_card_colores`, en paralelo.
++
+ ## Tanda 1708 — Android por Firebase
+ 
+ `android_avisos` (token, user_id) y `android_avisos_apuntar/quitar`, como las del iPhone. `netlify/lib/fcm.mjs` pide el pase a Google con
+diff --git a/app-movil/src/pantallas/Vistas.js b/app-movil/src/pantallas/Vistas.js
+index 5081d595..57b22edf 100644
+--- a/app-movil/src/pantallas/Vistas.js
++++ b/app-movil/src/pantallas/Vistas.js
+@@ -1,6 +1,6 @@
+ // Lo que se abre desde el Panel y la Pokédex: movimientos, estadísticas, colores, ilustradores,
+ // un Pokémon, el modo evento, sacar y meter la colección. Las cuentas son las de la web.
+-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
+ import { FlashList } from '@shopify/flash-list'
+ import { LinearGradient } from 'expo-linear-gradient'
+@@ -38,7 +38,7 @@ import { frenteAFrente } from '../../../js/mi-coleccion/frente-a-frente.js'
+ import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
+ import { balanceDeCompra } from '../../../js/mi-coleccion/balance.js'
+ import { entraEnColores } from '../../../js/mi-coleccion/color-de-carta.js'
+-import { NOMBRE, fichaDe, gruposDe, paredDe } from '../../../js/mi-coleccion/tus-colores.js'
++import { NOMBRE, casarHoja, fichaDe, gruposDe, hojasDe } from '../../../js/mi-coleccion/tus-colores.js'
+ import { coloresDelEquipo, huellasDelServidor } from '../../../js/mi-coleccion/colores-servidor.js'
+ import { porIlustrador } from '../../../js/mi-coleccion/tus-ilustradores.js'
+ import { esDelIlustrador, ordenarPorFecha, patronDeSlug } from '../../../js/ilustrador.js'
+@@ -85,7 +85,8 @@ export function Estadisticas({ navigation }) {
+   titulo(navigation, 'Estadísticas')
+   const u = useMemo(() => [...new Map(d.L.map((x) => [D.claveDeLineaEnMercado(x.l), x])).values()], [d.L])
+   const S = useMemo(() => new Map([...sets, ...jp].map((s) => [`${s.id}|${s.market}`, s])), [sets, jp])
+-  const b = balanceDeCompra(d.L.map((x) => x.l), (l) => { const x = d.L.find((y) => y.l === l); return x ? x.v * (l.cantidad || 1) : 0 })
++  const vale = useMemo(() => new Map(d.L.map((x) => [x.l, x.v])), [d.L])
++  const b = balanceDeCompra(d.L.map((x) => x.l), (l) => (vale.get(l) || 0) * (l.cantidad || 1))
+   const caja = { marginHorizontal: M, padding: 18, borderRadius: 26, gap: 14, backgroundColor: t.caja }
+   const barras = (F, n = 6) => { const mx = F[0]?.[1] || 1; return F.slice(0, n).map(([k, v], i) => <View key={k} style={{ gap: 6 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Texto tipo="chico" numberOfLines={1} estilo={{ flex: 1 }}>{k}</Texto><Texto tipo="chico" color="medio">{num(v)}</Texto></View><View style={{ height: 10, borderRadius: 5, backgroundColor: t.cajaAlta }}><View style={{ width: `${Math.max(3, (v / mx) * 100)}%`, height: 10, borderRadius: 5, backgroundColor: COLOR[i % 10] }} /></View></View>) }
+   const rarezas = reparto(u, (x) => rarezaDeCarta(x.carta)), total = rarezas.reduce((n, x) => n + x[1], 0) || 1, R = 58, V = 2 * Math.PI * R; let ac = 0
+@@ -104,7 +105,18 @@ export function Colores({ navigation }) {
+   titulo(navigation, 'Tus colores')
+   const ilus = useMemo(() => d.cartas.filter(entraEnColores), [d.cartas])
+   const q = useQuery({ queryKey: ['colores', yo, ilus.length], enabled: ilus.length > 0, staleTime: 36e5, queryFn: async () => { const [H, E] = await Promise.all([huellasDelServidor(ilus), coloresDelEquipo(ilus)]); return { H, F: ilus.map((c) => fichaDe(c, H.get(c.id), E.get(c.id))).filter(Boolean).map(({ carta, color: k, hex }) => ({ carta, color: k, hex })) } } })
+-  const F = q.data?.F || [], G = gruposDe(F), pared = useMemo(() => paredDe(F.filter((f) => !color || f.color === color).map((f) => ({ ...f, colores: q.data.H.get(f.carta.id)?.colores })), (id) => q.data.H.get(id)).flat(), [q.data, color])
++  const F = q.data?.F || [], G = useMemo(() => gruposDe(F), [q.data])
++  // Casar las cartas de cada hoja es cuenta larga (1709): una hoja cada vez, dejando respirar a la app entre una y otra, y si te vas o
++  // cambias de color se deja. De golpe la congelaba, y seguía congelada al volver atrás. La primera pantalla sale con las dos primeras.
++  const [pared, setPared] = useState([])
++  useEffect(() => {
++    if (!q.data) return
++    let vive = true; const { H } = q.data
++    const H9 = hojasDe(F.filter((f) => !color || f.color === color).map((f) => ({ ...f, colores: H.get(f.carta.id)?.colores }))), de = (id) => H.get(id)
++    setPared(H9.flat())
++    ;(async () => { const L = [...H9]; for (let i = 0; i < L.length; i++) { await new Promise((x) => setTimeout(x, 0)); if (!vive) return; L[i] = casarHoja(L[i], de); if (i === 1 || i === L.length - 1) setPared(L.flat()) } })()
++    return () => { vive = false }
++  }, [q.data, color])
+   const album = async () => { setVa(true); try { const r = lanzar(await supabase.from('user_albums').insert({ nombre: color ? `Colores: ${NOMBRE[color]}` : 'Por colores', cartas: pared.map((f) => ({ id: f.carta.id, ...(f.carta.market === 'JP' ? { m: 'JP' } : {}) })), tipo: 'binder', rejilla: '3x3', paginas: Math.ceil(pared.length / 9), tapa: 'morado' }).select('*').single()); qc.invalidateQueries({ queryKey: ['albumes'] }); vibrar('bien'); navigation.navigate('Album', { id: r.id, album: r }) } catch (e) { avisar(e.message, 'error') } setVa(false) }
+   if (d.L.length && !ilus.length) return <Vacio icono="palette" titulo="Aún no hay ilustraciones" texto="Aquí salen tus cartas de arte completo, ordenadas por su color." />
+   return <Seccion value="Colección"><Marco d={d} icono="palette">{q.isPending ? <Siluetas n={5} alto={120} /> : q.isError && !q.data ? <Fallo reintentar={q.refetch} /> : <View style={{ flex: 1 }}><FlashList data={pared} numColumns={3} keyExtractor={(f) => D.claveDeCarta(f.carta.id, f.carta.market)} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 8, paddingBottom: 110 }}
+diff --git a/js/mi-coleccion/armonia.js b/js/mi-coleccion/armonia.js
+index 70a35953..3fb63aca 100644
+--- a/js/mi-coleccion/armonia.js
++++ b/js/mi-coleccion/armonia.js
+@@ -173,49 +173,71 @@ export function costeDePagina(huellas, columnas) {
+   }
+   return s
+ }
+-function* permutaciones(a, n = a.length) {
+-  if (n <= 1) { yield a; return }
+-  for (let i = 0; i < n; i++) {
+-    yield* permutaciones(a, n - 1)
+-    const j = n % 2 ? 0 : i
+-    ;[a[n - 1], a[j]] = [a[j], a[n - 1]]
+-  }
+-}
++// La mejor colocación de una página. Con nueve cartas o menos es la mejor de TODAS, pero sin mirarlas todas (1709): se coloca hueco a
++// hueco, empezando por la vecina que mejor casa, y un camino se deja en cuanto ya no puede ganar. Mirar las 362.880 eran 0,3 segundos por
++// página en un PC y más de uno en un móvil: «Tus colores» dejaba la app congelada hasta un minuto.
+ export function ordenarPagina(huellas, columnas) {
+-  const llenos = huellas.map((h, i) => (h ? i : -1)).filter((i) => i >= 0)
+-  const colocar = (perm) => {
+-    const r = huellas.map(() => null)
+-    const orden = huellas.map((_, i) => i)
+-    llenos.forEach((sitio, k) => { r[sitio] = huellas[perm[k]]; orden[sitio] = perm[k] })
+-    return { r, orden }
+-  }
+-  const coste = (perm) => costeDePagina(colocar(perm).r, columnas)
+-  let mejor = [...llenos], mc = coste(mejor)
++  const llenos = huellas.map((h, i) => (h ? i : -1)).filter((i) => i >= 0), n = llenos.length
++  // Lo que cuesta poner la carta `a` a la izquierda (o encima) de la `b`, una sola vez por pareja.
++  const DER = llenos.map((a) => llenos.map((b) => d3(huellas[a].bordes.der, huellas[b].bordes.izq)))
++  const ABA = llenos.map((a) => llenos.map((b) => d3(huellas[a].bordes.aba, huellas[b].bordes.arr)))
++  const hueco = new Map(llenos.map((sitio, k) => [sitio, k]))
++  // De cada sitio, qué sitio ya puesto tiene a la izquierda y cuál encima (-1: ninguno).
++  const izq = llenos.map((s) => (s % columnas ? hueco.get(s - 1) ?? -1 : -1)), arr = llenos.map((s) => hueco.get(s - columnas) ?? -1)
++  const poner = (perm, k, c) => (izq[k] >= 0 ? DER[perm[izq[k]]][c] : 0) + (arr[k] >= 0 ? ABA[perm[arr[k]]][c] : 0)
++  const coste = (perm) => { let s = 0; for (let k = 0; k < n; k++) s += poner(perm, k, perm[k]); return s }
++  let mejor = llenos.map((_, k) => k), mc = coste(mejor)
+   const antes = mc
+-  if (llenos.length <= 9) {
+-    for (const p of permutaciones([...llenos])) {
+-      const c = coste(p)
+-      if (c < mc - 1e-9) { mc = c; mejor = [...p] }
++  // De la que hay, cambiar dos de sitio mientras mejore. Da ya una muy buena, y cuanto mejor es, antes se descartan las demás.
++  const pulir = (p) => {
++    let c = coste(p), mejora = true
++    while (mejora) {
++      mejora = false
++      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
++        ;[p[i], p[j]] = [p[j], p[i]]
++        const cc = coste(p)
++        if (cc < c - 1e-9) { c = cc; mejora = true } else [p[i], p[j]] = [p[j], p[i]]
++      }
++    }
++    if (c < mc - 1e-9) { mc = c; mejor = [...p] }
++  }
++  let semilla = 7
++  const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647)
++  for (let salida = 0; salida < 6; salida++) {
++    const p = llenos.map((_, k) => k)
++    if (salida) for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [p[i], p[j]] = [p[j], p[i]] }
++    pulir(p)
++  }
++  if (n <= 9 && n > 1) {
++    const perm = new Array(n), usada = new Array(n).fill(false)
++    // Lo mínimo que costará lo que queda: cada carta sin poner, con la mejor vecina que podría tocarle.
++    const minIzq = llenos.map((_, c) => Math.min(...llenos.map((__, a) => (a === c ? Infinity : DER[a][c])))), minArr = llenos.map((_, c) => Math.min(...llenos.map((__, a) => (a === c ? Infinity : ABA[a][c]))))
++    const quedanIzq = new Array(n + 1).fill(0), quedanArr = new Array(n + 1).fill(0)
++    for (let k = n - 1; k >= 0; k--) { quedanIzq[k] = quedanIzq[k + 1] + (izq[k] >= 0 ? 1 : 0); quedanArr[k] = quedanArr[k + 1] + (arr[k] >= 0 ? 1 : 0) }
++    const orIzq = llenos.map((_, k) => k).sort((a, b) => minIzq[a] - minIzq[b]), orArr = llenos.map((_, k) => k).sort((a, b) => minArr[a] - minArr[b])
++    const suelo = (k) => {
++      let s = 0
++      for (let i = 0, q = quedanIzq[k]; q > 0 && i < n; i++) if (!usada[orIzq[i]]) { s += minIzq[orIzq[i]]; q-- }
++      for (let i = 0, q = quedanArr[k]; q > 0 && i < n; i++) if (!usada[orArr[i]]) { s += minArr[orArr[i]]; q-- }
++      return s
+     }
+-  } else {
+-    let semilla = 7
+-    const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647)
+-    for (let salida = 0; salida < 6; salida++) {
+-      const p = [...llenos]
+-      if (salida) for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [p[i], p[j]] = [p[j], p[i]] }
+-      let c = coste(p), mejora = true
+-      while (mejora) {
+-        mejora = false
+-        for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) {
+-          ;[p[i], p[j]] = [p[j], p[i]]
+-          const cc = coste(p)
+-          if (cc < c - 1e-9) { c = cc; mejora = true } else [p[i], p[j]] = [p[j], p[i]]
+-        }
++    const seguir = (k, c) => {
++      if (k === n) { if (c < mc - 1e-9) { mc = c; mejor = [...perm] } return }
++      const op = []
++      for (let x = 0; x < n; x++) if (!usada[x]) op.push([x, poner(perm, k, x)])
++      op.sort((a, b) => a[1] - b[1])
++      for (const [x, p] of op) {
++        if (c + p >= mc - 1e-9) break
++        perm[k] = x; usada[x] = true
++        if (c + p + suelo(k + 1) < mc - 1e-9) seguir(k + 1, c + p)
++        usada[x] = false
+       }
+-      if (c < mc) { mc = c; mejor = [...p] }
+     }
++    seguir(0, 0)
+   }
+-  return { orden: colocar(mejor).orden, antes, despues: mc }
++  const orden = huellas.map((_, i) => i)
++  llenos.forEach((sitio, k) => { orden[sitio] = llenos[mejor[k]] })
++  return { orden, antes, despues: mc }
+ }
+ 
+ // ── La foto y la caché (lo único que toca el navegador) ──
+diff --git a/js/mi-coleccion/colores-servidor.js b/js/mi-coleccion/colores-servidor.js
+index b9125af8..abc854a3 100644
+--- a/js/mi-coleccion/colores-servidor.js
++++ b/js/mi-coleccion/colores-servidor.js
+@@ -4,7 +4,7 @@ const TRAMO = 150
+ const clave = (c) => `${c.id}|${c.market || 'WEST'}`
+ 
+ async function pedir(cartas, columnas, filtro = null) {
+-  const out = []
++  const tramos = []
+   const porMercado = new Map()
+   for (const c of cartas) {
+     const m = c.market || 'WEST'
+@@ -15,12 +15,12 @@ async function pedir(cartas, columnas, filtro = null) {
+     for (let i = 0; i < ids.length; i += TRAMO) {
+       let q = supabase.from('tcg_card_colores').select(columnas).eq('market', market).in('card_id', ids.slice(i, i + TRAMO))
+       if (filtro) q = filtro(q)
+-      const { data, error } = await q
+-      if (error) return null
+-      out.push(...(data || []))
++      tramos.push(q)
+     }
+   }
+-  return out
++  // Todos a la vez (1709): de uno en uno, mil cartas eran catorce esperas seguidas.
++  const R = await Promise.all(tramos)
++  return R.some((r) => r.error) ? null : R.flatMap((r) => r.data || [])
+ }
+ 
+ // Las huellas ya calculadas: Map id → huella (las que no tienen, fuera).
+diff --git a/js/mi-coleccion/tus-colores.js b/js/mi-coleccion/tus-colores.js
+index 35de8ddc..91464660 100644
+--- a/js/mi-coleccion/tus-colores.js
++++ b/js/mi-coleccion/tus-colores.js
+@@ -24,12 +24,14 @@ export function fichaDe(carta, huella, corregido = null) {
+ }
+ 
+ export function paredDe(fichas, huellaDe = () => null, columnas = 3) {
+-  return hojasDe(fichas).map((hoja) => {
+-    const hs = hoja.map((f) => huellaDe(f.carta.id) || null)
+-    const r = hoja.length >= 3 && hs.every(Boolean) ? ordenarPagina(hs, columnas) : null
+-    return r ? r.orden.map((k) => hoja[k]) : hoja
+-  })
++  return hojasDe(fichas).map((hoja) => casarHoja(hoja, huellaDe, columnas))
+ }
++export function casarHoja(hoja, huellaDe, columnas = 3) {
++  const hs = hoja.map((f) => huellaDe(f.carta.id) || null)
++  const r = hoja.length >= 3 && hs.every(Boolean) ? ordenarPagina(hs, columnas) : null
++  return r ? r.orden.map((k) => hoja[k]) : hoja
++}
++export { hojasDe }
+ 
+ // Los grupos, en orden de rueda, con su muestra (el color mediano del grupo).
+ export function gruposDe(pared) {
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index ec9e15d3..6acfe84b 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -558,6 +558,9 @@
+   (1417b, la Lugia-EX de Plasma Storm de PINGU, «Rare Ultra»): el inglés tiene
+   varias formas para lo mismo y una lista de palabras inglesas se deja alguna.
+   Una regla nueva que dependa de la rareza pasa por `rarezaEs`, no por el texto crudo.
++- **Una cuenta larga no se hace de golpe en la app** (tanda 1709): «Tus colores» probaba los 362.880 órdenes de cada hoja dentro de un
++  `useMemo` y congelaba también la pantalla de detrás al volver. Lo que crece con la colección se parte en trozos con un `setTimeout 0`,
++  se para al salir, y se mide con 300 cartas: en el móvil va varias veces más lento que en el ordenador.
+ - **Un binder hecho desde otra vista es `crearBinderCon`** (albumes.js, tanda
+   1411; lo usan La quiero, Tus colores y Tus ilustradores): 3×3, en el orden
+   que le pasas, sin duplicados y con la tapa guardada. Desde fuera de la
 -- 
 2.43.0
 
