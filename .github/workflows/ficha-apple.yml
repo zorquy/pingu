@@ -24,5 +24,5 @@ jobs:
           (umask 077; printf "%s\n" "$APPLE_KEY" | sed "/^[[:space:]]*$/d" > "$APPLE_KEY_FILE"); trap 'rm -f "$APPLE_KEY_FILE"' EXIT
           read -r que cual _ < <(tail -1 herramientas/app-ios/ficha.txt)
           # «mirar» solo lee; «ficha» escribe los textos.
-          if [ "$que" = mirar ]; then node herramientas/app-ios/apple.mjs mirar; exit; fi
+          if [ "$que" = mirar ]; then node herramientas/app-ios/revision.mjs; exit; fi
           if [ "$que" = enviar ] || [ "$que" = externo ] || [ "$que" = version ]; then node "herramientas/app-ios/$que.mjs" "$cual"; else node herramientas/app-ios/apple.mjs mirar && node herramientas/app-ios/ficha.mjs; fi
