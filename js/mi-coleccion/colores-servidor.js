@@ -4,7 +4,7 @@ const TRAMO = 150
 const clave = (c) => `${c.id}|${c.market || 'WEST'}`
 
 async function pedir(cartas, columnas, filtro = null) {
-  const out = []
+  const tramos = []
   const porMercado = new Map()
   for (const c of cartas) {
     const m = c.market || 'WEST'
@@ -15,12 +15,12 @@ async function pedir(cartas, columnas, filtro = null) {
     for (let i = 0; i < ids.length; i += TRAMO) {
       let q = supabase.from('tcg_card_colores').select(columnas).eq('market', market).in('card_id', ids.slice(i, i + TRAMO))
       if (filtro) q = filtro(q)
-      const { data, error } = await q
-      if (error) return null
-      out.push(...(data || []))
+      tramos.push(q)
     }
   }
-  return out
+  // Todos a la vez (1709): de uno en uno, mil cartas eran catorce esperas seguidas.
+  const R = await Promise.all(tramos)
+  return R.some((r) => r.error) ? null : R.flatMap((r) => r.data || [])
 }
 
 // Las huellas ya calculadas: Map id → huella (las que no tienen, fuera).

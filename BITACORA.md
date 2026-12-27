@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-27 (945) — PINGU-Claude (1709 — «Tus colores» congelaba la app)
+
+PINGU: tarda mucho en abrir y, al volver atrás, los demás cuadros del Panel no responden. Casar las nueve cartas de una hoja probaba los
+362.880 órdenes, hoja por hoja y de golpe; con 300 ilustraciones eran 9 s en este ordenador y bastante más en un móvil, y seguía al salir.
+
+- `armonia.js` → `ordenarPagina`: da el MISMO mejor orden descartando antes los que ya no pueden ganar. 300 cartas: de 9,3 s a 0,2.
+- App (`Vistas.js`, `Colores`): la pared sale ya por color y las hojas se casan una a una, cediendo el paso; al salir, se para.
+- `colores-servidor.js`: los tramos se piden a la vez. `Estadisticas`: el balance ya no recorre la colección por cada carta.
+- **Web, PC y móvil**: ganan lo mismo (es el mismo módulo), con el próximo «sube». **Apps**: con la próxima versión.
+
+Prueba: `test-tanda-1709.mjs`; mirado en la app con 278 ilustraciones, volviendo atrás y entrando en Estadísticas.
+
 ## 2026-12-26 (944) — PINGU-Claude (1708 — Android: los avisos llegan al momento, por Firebase)
 
 La app de Android los iba a buscar cada cuarto de hora. Ahora hace como el iPhone: deja la seña de su móvil y se los manda Google.

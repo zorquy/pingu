@@ -173,49 +173,71 @@ export function costeDePagina(huellas, columnas) {
   }
   return s
 }
-function* permutaciones(a, n = a.length) {
-  if (n <= 1) { yield a; return }
-  for (let i = 0; i < n; i++) {
-    yield* permutaciones(a, n - 1)
-    const j = n % 2 ? 0 : i
-    ;[a[n - 1], a[j]] = [a[j], a[n - 1]]
-  }
-}
+// La mejor colocación de una página. Con nueve cartas o menos es la mejor de TODAS, pero sin mirarlas todas (1709): se coloca hueco a
+// hueco, empezando por la vecina que mejor casa, y un camino se deja en cuanto ya no puede ganar. Mirar las 362.880 eran 0,3 segundos por
+// página en un PC y más de uno en un móvil: «Tus colores» dejaba la app congelada hasta un minuto.
 export function ordenarPagina(huellas, columnas) {
-  const llenos = huellas.map((h, i) => (h ? i : -1)).filter((i) => i >= 0)
-  const colocar = (perm) => {
-    const r = huellas.map(() => null)
-    const orden = huellas.map((_, i) => i)
-    llenos.forEach((sitio, k) => { r[sitio] = huellas[perm[k]]; orden[sitio] = perm[k] })
-    return { r, orden }
-  }
-  const coste = (perm) => costeDePagina(colocar(perm).r, columnas)
-  let mejor = [...llenos], mc = coste(mejor)
+  const llenos = huellas.map((h, i) => (h ? i : -1)).filter((i) => i >= 0), n = llenos.length
+  // Lo que cuesta poner la carta `a` a la izquierda (o encima) de la `b`, una sola vez por pareja.
+  const DER = llenos.map((a) => llenos.map((b) => d3(huellas[a].bordes.der, huellas[b].bordes.izq)))
+  const ABA = llenos.map((a) => llenos.map((b) => d3(huellas[a].bordes.aba, huellas[b].bordes.arr)))
+  const hueco = new Map(llenos.map((sitio, k) => [sitio, k]))
+  // De cada sitio, qué sitio ya puesto tiene a la izquierda y cuál encima (-1: ninguno).
+  const izq = llenos.map((s) => (s % columnas ? hueco.get(s - 1) ?? -1 : -1)), arr = llenos.map((s) => hueco.get(s - columnas) ?? -1)
+  const poner = (perm, k, c) => (izq[k] >= 0 ? DER[perm[izq[k]]][c] : 0) + (arr[k] >= 0 ? ABA[perm[arr[k]]][c] : 0)
+  const coste = (perm) => { let s = 0; for (let k = 0; k < n; k++) s += poner(perm, k, perm[k]); return s }
+  let mejor = llenos.map((_, k) => k), mc = coste(mejor)
   const antes = mc
-  if (llenos.length <= 9) {
-    for (const p of permutaciones([...llenos])) {
-      const c = coste(p)
-      if (c < mc - 1e-9) { mc = c; mejor = [...p] }
-    }
-  } else {
-    let semilla = 7
-    const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647)
-    for (let salida = 0; salida < 6; salida++) {
-      const p = [...llenos]
-      if (salida) for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [p[i], p[j]] = [p[j], p[i]] }
-      let c = coste(p), mejora = true
-      while (mejora) {
-        mejora = false
-        for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) {
-          ;[p[i], p[j]] = [p[j], p[i]]
-          const cc = coste(p)
-          if (cc < c - 1e-9) { c = cc; mejora = true } else [p[i], p[j]] = [p[j], p[i]]
-        }
+  // De la que hay, cambiar dos de sitio mientras mejore. Da ya una muy buena, y cuanto mejor es, antes se descartan las demás.
+  const pulir = (p) => {
+    let c = coste(p), mejora = true
+    while (mejora) {
+      mejora = false
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        ;[p[i], p[j]] = [p[j], p[i]]
+        const cc = coste(p)
+        if (cc < c - 1e-9) { c = cc; mejora = true } else [p[i], p[j]] = [p[j], p[i]]
       }
-      if (c < mc) { mc = c; mejor = [...p] }
     }
+    if (c < mc - 1e-9) { mc = c; mejor = [...p] }
   }
-  return { orden: colocar(mejor).orden, antes, despues: mc }
+  let semilla = 7
+  const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647)
+  for (let salida = 0; salida < 6; salida++) {
+    const p = llenos.map((_, k) => k)
+    if (salida) for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [p[i], p[j]] = [p[j], p[i]] }
+    pulir(p)
+  }
+  if (n <= 9 && n > 1) {
+    const perm = new Array(n), usada = new Array(n).fill(false)
+    // Lo mínimo que costará lo que queda: cada carta sin poner, con la mejor vecina que podría tocarle.
+    const minIzq = llenos.map((_, c) => Math.min(...llenos.map((__, a) => (a === c ? Infinity : DER[a][c])))), minArr = llenos.map((_, c) => Math.min(...llenos.map((__, a) => (a === c ? Infinity : ABA[a][c]))))
+    const quedanIzq = new Array(n + 1).fill(0), quedanArr = new Array(n + 1).fill(0)
+    for (let k = n - 1; k >= 0; k--) { quedanIzq[k] = quedanIzq[k + 1] + (izq[k] >= 0 ? 1 : 0); quedanArr[k] = quedanArr[k + 1] + (arr[k] >= 0 ? 1 : 0) }
+    const orIzq = llenos.map((_, k) => k).sort((a, b) => minIzq[a] - minIzq[b]), orArr = llenos.map((_, k) => k).sort((a, b) => minArr[a] - minArr[b])
+    const suelo = (k) => {
+      let s = 0
+      for (let i = 0, q = quedanIzq[k]; q > 0 && i < n; i++) if (!usada[orIzq[i]]) { s += minIzq[orIzq[i]]; q-- }
+      for (let i = 0, q = quedanArr[k]; q > 0 && i < n; i++) if (!usada[orArr[i]]) { s += minArr[orArr[i]]; q-- }
+      return s
+    }
+    const seguir = (k, c) => {
+      if (k === n) { if (c < mc - 1e-9) { mc = c; mejor = [...perm] } return }
+      const op = []
+      for (let x = 0; x < n; x++) if (!usada[x]) op.push([x, poner(perm, k, x)])
+      op.sort((a, b) => a[1] - b[1])
+      for (const [x, p] of op) {
+        if (c + p >= mc - 1e-9) break
+        perm[k] = x; usada[x] = true
+        if (c + p + suelo(k + 1) < mc - 1e-9) seguir(k + 1, c + p)
+        usada[x] = false
+      }
+    }
+    seguir(0, 0)
+  }
+  const orden = huellas.map((_, i) => i)
+  llenos.forEach((sitio, k) => { orden[sitio] = llenos[mejor[k]] })
+  return { orden, antes, despues: mc }
 }
 
 // ── La foto y la caché (lo único que toca el navegador) ──

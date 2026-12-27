@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1709 — «Tus colores» sin congelar
+
+- `ordenarPagina(huellas, columnas)`: tablas de coste por parejas (derecha y abajo), 6 salidas con mejora local para tener un tope bueno y
+  después ramificar y podar. Exacto hasta 9 cartas (40 hojas al azar comparadas con la fuerza bruta: 0 diferencias). `permutaciones` se va.
+- `casarHoja(hoja, huellaDe, columnas)` (nuevo, `tus-colores.js`): una hoja. `paredDe` lo usa; la app lo llama hoja a hoja con un
+  `setTimeout 0` entre medias y una bandera que lo para al salir o al cambiar de color.
+- `huellasDelServidor`: los tramos de `tcg_card_colores`, en paralelo.
+
 ## Tanda 1708 — Android por Firebase
 
 `android_avisos` (token, user_id) y `android_avisos_apuntar/quitar`, como las del iPhone. `netlify/lib/fcm.mjs` pide el pase a Google con

@@ -24,12 +24,14 @@ export function fichaDe(carta, huella, corregido = null) {
 }
 
 export function paredDe(fichas, huellaDe = () => null, columnas = 3) {
-  return hojasDe(fichas).map((hoja) => {
-    const hs = hoja.map((f) => huellaDe(f.carta.id) || null)
-    const r = hoja.length >= 3 && hs.every(Boolean) ? ordenarPagina(hs, columnas) : null
-    return r ? r.orden.map((k) => hoja[k]) : hoja
-  })
+  return hojasDe(fichas).map((hoja) => casarHoja(hoja, huellaDe, columnas))
 }
+export function casarHoja(hoja, huellaDe, columnas = 3) {
+  const hs = hoja.map((f) => huellaDe(f.carta.id) || null)
+  const r = hoja.length >= 3 && hs.every(Boolean) ? ordenarPagina(hs, columnas) : null
+  return r ? r.orden.map((k) => hoja[k]) : hoja
+}
+export { hojasDe }
 
 // Los grupos, en orden de rueda, con su muestra (el color mediano del grupo).
 export function gruposDe(pared) {

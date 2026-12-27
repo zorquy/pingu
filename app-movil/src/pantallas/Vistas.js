@@ -1,6 +1,6 @@
 // Lo que se abre desde el Panel y la Pokédex: movimientos, estadísticas, colores, ilustradores,
 // un Pokémon, el modo evento, sacar y meter la colección. Las cuentas son las de la web.
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -38,7 +38,7 @@ import { frenteAFrente } from '../../../js/mi-coleccion/frente-a-frente.js'
 import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
 import { balanceDeCompra } from '../../../js/mi-coleccion/balance.js'
 import { entraEnColores } from '../../../js/mi-coleccion/color-de-carta.js'
-import { NOMBRE, fichaDe, gruposDe, paredDe } from '../../../js/mi-coleccion/tus-colores.js'
+import { NOMBRE, casarHoja, fichaDe, gruposDe, hojasDe } from '../../../js/mi-coleccion/tus-colores.js'
 import { coloresDelEquipo, huellasDelServidor } from '../../../js/mi-coleccion/colores-servidor.js'
 import { porIlustrador } from '../../../js/mi-coleccion/tus-ilustradores.js'
 import { esDelIlustrador, ordenarPorFecha, patronDeSlug } from '../../../js/ilustrador.js'
@@ -85,7 +85,8 @@ export function Estadisticas({ navigation }) {
   titulo(navigation, 'Estadísticas')
   const u = useMemo(() => [...new Map(d.L.map((x) => [D.claveDeLineaEnMercado(x.l), x])).values()], [d.L])
   const S = useMemo(() => new Map([...sets, ...jp].map((s) => [`${s.id}|${s.market}`, s])), [sets, jp])
-  const b = balanceDeCompra(d.L.map((x) => x.l), (l) => { const x = d.L.find((y) => y.l === l); return x ? x.v * (l.cantidad || 1) : 0 })
+  const vale = useMemo(() => new Map(d.L.map((x) => [x.l, x.v])), [d.L])
+  const b = balanceDeCompra(d.L.map((x) => x.l), (l) => (vale.get(l) || 0) * (l.cantidad || 1))
   const caja = { marginHorizontal: M, padding: 18, borderRadius: 26, gap: 14, backgroundColor: t.caja }
   const barras = (F, n = 6) => { const mx = F[0]?.[1] || 1; return F.slice(0, n).map(([k, v], i) => <View key={k} style={{ gap: 6 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Texto tipo="chico" numberOfLines={1} estilo={{ flex: 1 }}>{k}</Texto><Texto tipo="chico" color="medio">{num(v)}</Texto></View><View style={{ height: 10, borderRadius: 5, backgroundColor: t.cajaAlta }}><View style={{ width: `${Math.max(3, (v / mx) * 100)}%`, height: 10, borderRadius: 5, backgroundColor: COLOR[i % 10] }} /></View></View>) }
   const rarezas = reparto(u, (x) => rarezaDeCarta(x.carta)), total = rarezas.reduce((n, x) => n + x[1], 0) || 1, R = 58, V = 2 * Math.PI * R; let ac = 0
@@ -104,7 +105,18 @@ export function Colores({ navigation }) {
   titulo(navigation, 'Tus colores')
   const ilus = useMemo(() => d.cartas.filter(entraEnColores), [d.cartas])
   const q = useQuery({ queryKey: ['colores', yo, ilus.length], enabled: ilus.length > 0, staleTime: 36e5, queryFn: async () => { const [H, E] = await Promise.all([huellasDelServidor(ilus), coloresDelEquipo(ilus)]); return { H, F: ilus.map((c) => fichaDe(c, H.get(c.id), E.get(c.id))).filter(Boolean).map(({ carta, color: k, hex }) => ({ carta, color: k, hex })) } } })
-  const F = q.data?.F || [], G = gruposDe(F), pared = useMemo(() => paredDe(F.filter((f) => !color || f.color === color).map((f) => ({ ...f, colores: q.data.H.get(f.carta.id)?.colores })), (id) => q.data.H.get(id)).flat(), [q.data, color])
+  const F = q.data?.F || [], G = useMemo(() => gruposDe(F), [q.data])
+  // Casar las cartas de cada hoja es cuenta larga (1709): una hoja cada vez, dejando respirar a la app entre una y otra, y si te vas o
+  // cambias de color se deja. De golpe la congelaba, y seguía congelada al volver atrás. La primera pantalla sale con las dos primeras.
+  const [pared, setPared] = useState([])
+  useEffect(() => {
+    if (!q.data) return
+    let vive = true; const { H } = q.data
+    const H9 = hojasDe(F.filter((f) => !color || f.color === color).map((f) => ({ ...f, colores: H.get(f.carta.id)?.colores }))), de = (id) => H.get(id)
+    setPared(H9.flat())
+    ;(async () => { const L = [...H9]; for (let i = 0; i < L.length; i++) { await new Promise((x) => setTimeout(x, 0)); if (!vive) return; L[i] = casarHoja(L[i], de); if (i === 1 || i === L.length - 1) setPared(L.flat()) } })()
+    return () => { vive = false }
+  }, [q.data, color])
   const album = async () => { setVa(true); try { const r = lanzar(await supabase.from('user_albums').insert({ nombre: color ? `Colores: ${NOMBRE[color]}` : 'Por colores', cartas: pared.map((f) => ({ id: f.carta.id, ...(f.carta.market === 'JP' ? { m: 'JP' } : {}) })), tipo: 'binder', rejilla: '3x3', paginas: Math.ceil(pared.length / 9), tapa: 'morado' }).select('*').single()); qc.invalidateQueries({ queryKey: ['albumes'] }); vibrar('bien'); navigation.navigate('Album', { id: r.id, album: r }) } catch (e) { avisar(e.message, 'error') } setVa(false) }
   if (d.L.length && !ilus.length) return <Vacio icono="palette" titulo="Aún no hay ilustraciones" texto="Aquí salen tus cartas de arte completo, ordenadas por su color." />
   return <Seccion value="Colección"><Marco d={d} icono="palette">{q.isPending ? <Siluetas n={5} alto={120} /> : q.isError && !q.data ? <Fallo reintentar={q.refetch} /> : <View style={{ flex: 1 }}><FlashList data={pared} numColumns={3} keyExtractor={(f) => D.claveDeCarta(f.carta.id, f.carta.market)} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 8, paddingBottom: 110 }}
