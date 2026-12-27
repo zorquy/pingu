@@ -1,0 +1,29 @@
+ANSWERS TO GUIDELINE 2.1 (INFORMATION NEEDED)
+
+1. SCREEN RECORDING
+Attached to our reply in App Review. Recorded on a physical iPhone with build 1.0.1 (118).
+
+2. PURPOSE AND AUDIENCE
+PokeDoc is a free, unofficial companion app in Spanish for people who collect and play the Pokémon Trading Card Game with physical cards. It solves three problems: knowing which cards you own and what they are worth, finding people to trade with, and learning the game in Spanish. Users can keep their collection, scan cards with the camera, see reference prices, make wish lists, propose trades, read guides, do daily quizzes, join tournaments and use the forum. Users must be 14 or older.
+
+3. HOW TO ACCESS THE APP
+Much of the app can be browsed without an account. To sign in: profile button (top right) > Entrar > "Entrar con el correo".
+There are two account types:
+- Personal account (collector): the demo credentials are in this App Review Information section.
+- Shop account (card shops): the credentials are in our reply in App Review.
+Shop accounts are not created in the app: our team opens them on request. They use the same app with a different menu, to manage stock and record sales made in person.
+Reporting and blocking: tap "···" on a forum post or a profile > Reportar / Bloquear.
+Account deletion: profile button > Ajustes > Borrar mi cuenta.
+
+4. EXTERNAL SERVICES
+Supabase (database, authentication, storage), Netlify (website and server functions), Sign in with Apple, Google Sign-In, Apple Push Notification service, TCGdex and TCGGO (card data and images; reference prices from Cardmarket and TCGplayer), Limitless TCG (public tournament results), YouTube (videos inside some guides). Card scanning runs on the device. No external AI service, payment processor, advertising or third-party analytics.
+
+5. REGIONAL DIFFERENCES
+None. The app is in Spanish and shows prices in euros in all regions.
+
+6. REGULATED INDUSTRY AND THIRD-PARTY MATERIAL
+Not a regulated industry. No gambling and no financial advice.
+PokeDoc is an independent fan project. It is not affiliated with, sponsored or endorsed by Nintendo, Creatures Inc., GAME FREAK or The Pokémon Company, and we do not claim to be. This is stated in the app (bottom of Ajustes) and at https://pokedoc.es/terminos. Card names and images only identify the physical cards users own, look up or trade. Contact for rights holders: info@pokedoc.es.
+
+7. IN-APP PURCHASES
+None. Nothing can be bought or subscribed to in the app. Shop accounts currently have all their features for free; the date under "Tu plan" is the end of this launch period. Payments for trades of physical cards are arranged between users, outside the app.
