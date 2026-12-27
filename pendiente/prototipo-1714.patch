@@ -1,0 +1,432 @@
+diff --git a/app-movil/modules/lector/index.web.js b/app-movil/modules/lector/index.web.js
+index 10006c7c..58fda3ae 100644
+--- a/app-movil/modules/lector/index.web.js
++++ b/app-movil/modules/lector/index.web.js
+@@ -8,7 +8,7 @@ export const HAY_LECTOR = finge
+ export const Lector = finge ? function Finge({ onVisto, onLeido, onEstado, style }) {
+   const r = useRef({}); r.current = { onVisto, onLeido }
+   useEffect(() => { globalThis.__ve = (x) => r.current.onVisto({ nativeEvent: x }); globalThis.__lee = (x) => r.current.onLeido({ nativeEvent: x }); onEstado({ nativeEvent: { lista: true, luz: true } }) }, [])
+-  return <View style={[style, { backgroundColor: '#4a5a52' }]} />
++  return globalThis.__FONDO ? <img src={globalThis.__FONDO} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: 800, objectFit: 'cover' }} /> : <View style={[style, { backgroundColor: '#4a5a52' }]} />
+ } : null
+ export const leerFoto = () => Promise.resolve(globalThis.__FOTO?.() || { lineas: [], parecidas: [] })
+ export const versionDeHuellas = () => ''
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index d9d4bb8b..8c322413 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -253,7 +253,7 @@ export default function App() {
+   return (
+     <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><KeyboardProvider>
+       <PersistQueryClientProvider client={cliente} persistOptions={persistir}>
+-        <Preferencias>{(modo) => <Tema modo={modo}><Sesion><Guarda nombre="todo"><Todo /></Guarda></Sesion></Tema>}</Preferencias>
++        <Preferencias>{(modo, tema) => <Tema modo={modo} tema={tema}><Sesion><Guarda nombre="todo"><Todo /></Guarda></Sesion></Tema>}</Preferencias>
+       </PersistQueryClientProvider>
+     </KeyboardProvider></SafeAreaProvider></GestureHandlerRootView>
+   )
+diff --git a/app-movil/src/base/escaner-decidir.js b/app-movil/src/base/escaner-decidir.js
+index 26416887..57016398 100644
+--- a/app-movil/src/base/escaner-decidir.js
++++ b/app-movil/src/base/escaner-decidir.js
+@@ -13,7 +13,10 @@ export function cartaDeFila(fila) {
+ 
+ // Lo que se necesita para darla por buena, medido con las fotos de prueba.
+ export const SEPARA = 0.06
+-const PARECE = 0.5
++const PARECE = 0.75
++// Por debajo de esto, y sin haber leído su número, no es una carta de Pokémon: ni se propone (1714, medido con 1.060
++// cosas que no lo son y 480 fotos difíciles de cartas).
++export const ES_CARTA = 0.72
+ 
+ const mas = (m, k, n = 1) => { if (k) m.set(k, (m.get(k) || 0) + n) }
+ const mejor = (m) => [...m].sort((a, b) => b[1] - a[1])[0] || [null, 0]
+diff --git a/app-movil/src/base/preferencias.js b/app-movil/src/base/preferencias.js
+index d4d00aac..81960ebe 100644
+--- a/app-movil/src/base/preferencias.js
++++ b/app-movil/src/base/preferencias.js
+@@ -1,13 +1,15 @@
+ // Lo que eliges para este móvil (de momento, claro u oscuro).
+ import { createContext, useContext, useMemo, useState } from 'react'
+ import Almacen from 'expo-sqlite/kv-store'
+-const Contexto = createContext({ modo: 'sistema', ponerModo() {} })
++const Contexto = createContext({ modo: 'sistema', ponerModo() {}, tema: 'clasico', ponerTema() {} })
+ export const usarPreferencias = () => useContext(Contexto)
+ const leer = () => { try { return Almacen.getItemSync('pd-modo') || 'sistema' } catch { return 'sistema' } }
+ export function Preferencias({ children }) {
+   const [modo, setModo] = useState(leer)
+-  const v = useMemo(() => ({ modo, ponerModo: (m) => { setModo(m); Almacen.setItem('pd-modo', m).catch(() => {}) } }), [modo])
+-  return <Contexto.Provider value={v}>{children(modo)}</Contexto.Provider>
++  const [tema, setTema] = useState(() => leerPreferencia('tema') || 'clasico')
++  const v = useMemo(() => ({ tema, ponerTema: (m) => { setTema(m); guardarPreferencia('tema', m) }, modo, ponerModo: (m) => { setModo(m); Almacen.setItem('pd-modo', m).catch(() => {}) } }), [modo, tema])
++  return <Contexto.Provider value={v}>{children(modo, tema)}</Contexto.Provider>
+ }
+ export const leerPreferencia = (k) => { try { return Almacen.getItemSync(`pd-${k}`) } catch { return null } }
+ export const guardarPreferencia = (k, v) => { Almacen.setItem(`pd-${k}`, String(v)).catch(() => {}) }
++if (__DEV__) globalThis.__pref = { guardarPreferencia }
+diff --git a/app-movil/src/base/tema.js b/app-movil/src/base/tema.js
+index bd7e94d6..2483e5fa 100644
+--- a/app-movil/src/base/tema.js
++++ b/app-movil/src/base/tema.js
+@@ -17,11 +17,27 @@ const SECCION = {
+ export const LETRA = { normal: 'Inter_400Regular', media: 'Inter_500Medium', fuerte: 'Inter_600SemiBold', negrita: 'Inter_700Bold', titulo: 'Outfit_700Bold', tituloMedio: 'Outfit_600SemiBold' }
+ export const M = 16 // el margen de toda la app
+ 
++// LOS TEMAS (1714): cada uno tiñe el fondo, las cajas y el color que manda. El texto y los avisos no cambian: se
++// leen igual en todos.
++const T = (fondo, caja, cajaAlta, raya, barra, color, tinta) => ({ fondo, caja, cajaAlta, raya, barra, acento: [color, tinta] })
++export const TEMAS = {
++  clasico: { nombre: 'PokeDoc', dex: 393 },
++  fuego: { nombre: 'Fuego', letra: 'R', dex: 6, oscuro: T('#170b08', '#2a1611', '#38201a', '#38211a', '#20110d', '#ff8a4c', '#260c02'), claro: T('#fdf5f1', '#ffffff', '#fbe7de', '#f3ddd3', '#ffffff', '#c2410c', '#fff') },
++  agua: { nombre: 'Agua', letra: 'W', dex: 9, oscuro: T('#06131d', '#0f2434', '#173348', '#173044', '#0b1c2a', '#54b8f5', '#02131f'), claro: T('#f1f8fd', '#ffffff', '#dfeffa', '#d3e6f3', '#ffffff', '#0b6cad', '#fff') },
++  planta: { nombre: 'Planta', letra: 'G', dex: 3, oscuro: T('#08140d', '#13261a', '#1c3626', '#1b3324', '#0e1d14', '#5fcf86', '#04170b'), claro: T('#f3faf4', '#ffffff', '#e0f2e4', '#d3e8d8', '#ffffff', '#14793f', '#fff') },
++  rayo: { nombre: 'Rayo', letra: 'L', dex: 25, oscuro: T('#15120a', '#272112', '#362e18', '#352d19', '#1d190e', '#f8cf3e', '#1d1600'), claro: T('#fdfaef', '#ffffff', '#f9efcd', '#efe4bf', '#ffffff', '#8a6500', '#fff') },
++  psiquico: { nombre: 'Psíquico', letra: 'P', dex: 151, oscuro: T('#130b1b', '#241632', '#322045', '#312043', '#1a1025', '#cf94ff', '#1a0630'), claro: T('#faf5fd', '#ffffff', '#efe2f9', '#e6d6f2', '#ffffff', '#8437bd', '#fff') },
++  siniestro: { nombre: 'Siniestro', letra: 'D', dex: 197, oscuro: T('#000000', '#131313', '#202020', '#1f1f1f', '#0a0a0a', '#e8c25a', '#191200'), claro: T('#f4f4f3', '#ffffff', '#e6e6e4', '#dadad7', '#ffffff', '#2b2b2b', '#fff') },
++  dragon: { nombre: 'Dragón', letra: 'N', dex: 384, oscuro: T('#07130f', '#122823', '#1b3932', '#1a3630', '#0c1d18', '#e2b93f', '#1a1300'), claro: T('#f3f9f6', '#ffffff', '#dff0e9', '#d1e5dc', '#ffffff', '#806000', '#fff') },
++  navidad: { nombre: 'Navidad', dex: 225, oscuro: T('#160a0d', '#2b1418', '#3b1d22', '#3a1e23', '#1f0f12', '#f2d9a0', '#2a1a02'), claro: T('#fdf6f5', '#ffffff', '#f8e3e1', '#efd6d3', '#ffffff', '#b3202c', '#fff') },
++}
+ const Contexto = createContext(null)
+-export function Tema({ modo = 'sistema', children }) {
++export function Tema({ modo = 'sistema', tema = 'clasico', children }) {
+   const sistema = useColorScheme()
+   const o = modo === 'sistema' ? sistema !== 'light' : modo === 'oscuro'
+-  return <Contexto.Provider value={o ? oscuro : claro}>{children}</Contexto.Provider>
++  const base = o ? oscuro : claro, x = TEMAS[tema]?.[o ? 'oscuro' : 'claro']
++  const v = useMemo(() => (x ? { ...base, ...x, tema } : base), [base, x])
++  return <Contexto.Provider value={v}>{children}</Contexto.Provider>
+ }
+ export const usarTema = () => useContext(Contexto) || oscuro
+ const ContextoSeccion = createContext('Inicio')
+@@ -29,6 +45,6 @@ export const Seccion = ContextoSeccion.Provider
+ export function usarAcento(nombre) {
+   const t = usarTema()
+   const s = useContext(ContextoSeccion)
+-  const [color, tinta] = (SECCION[nombre || s] || SECCION.Inicio)[t.oscuro ? 1 : 0]
++  const [color, tinta] = t.acento || (SECCION[nombre || s] || SECCION.Inicio)[t.oscuro ? 1 : 0]
+   return useMemo(() => ({ color, tinta }), [color, tinta])
+ }
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index c1aa0163..8faf797a 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -8,7 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+ import * as WebBrowser from 'expo-web-browser'
+ import { BotonDeCabecera } from '../navegacion'
+-import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
++import { LETRA, M, Seccion, TEMAS, usarAcento, usarTema } from '../base/tema'
++import { Deslizable } from '../piezas/Deslizable'
++import { Pokemon } from '../piezas/Pokemon'
+ import { CambiarDeCuenta } from '../tienda/Cuentas'
+ import { APPLE, entrarConApple, entrarConCorreo, entrarConGoogle, salir, usarSesion, usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+@@ -85,6 +87,19 @@ export function Entrar({ navigation, route }) {
+   </KeyboardAvoidingView>
+ }
+ const WIDGETS = [['coleccion', 'Tu colección', 'barChart', '#203444', '#fff'], ['retos', 'Los retos de hoy', 'target', '#1f8f60', '#fff'], ['proximo', 'El próximo set', 'calendar', '#7d5bd0', '#fff'], ['escaner', 'Escanear', 'scan', '#e4b44a', '#1a1204']]
++// El tema de la app: se ve cómo queda antes de elegirlo.
++function Temas() {
++  const t = usarTema(); const { tema, ponerTema } = usarPreferencias(); const lado = t.oscuro ? 'oscuro' : 'claro'
++  return <><Tramo titulo="Tema" /><Deslizable contentContainerStyle={{ gap: 11, paddingHorizontal: M }}>{Object.entries(TEMAS).map(([k, x]) => { const c = x[lado] || (t.oscuro ? { fondo: '#0b1219', caja: '#1a2733', cajaAlta: '#223342', acento: ['#7cbae4'] } : { fondo: '#f6f8fa', caja: '#fff', cajaAlta: '#eef3f6', acento: ['#1e5175'] }); const si = tema === k
++    return <Toque key={k} vibra="toque" hunde={0.96} accessibilityLabel={`Tema ${x.nombre}`} accessibilityState={{ selected: si }} onPress={() => ponerTema(k)} estilo={{ gap: 7, alignItems: 'center' }}>
++      <View style={{ width: 104, height: 148, borderRadius: 22, overflow: 'hidden', borderWidth: 3, borderColor: si ? c.acento[0] : t.raya, backgroundColor: c.fondo }}>
++        <Pokemon dex={x.dex} tamano={92} estilo={{ position: 'absolute', right: -16, top: 10 }} />
++        <View style={{ position: 'absolute', left: 9, top: 11, width: 26, height: 7, borderRadius: 4, backgroundColor: c.acento[0] }} />
++        <View style={{ position: 'absolute', left: 9, right: 9, bottom: 32, height: 26, borderRadius: 9, backgroundColor: c.caja }} />
++        <View style={{ position: 'absolute', left: 9, right: 9, bottom: 9, height: 16, borderRadius: 8, backgroundColor: c.caja, justifyContent: 'center', paddingLeft: 4 }}><View style={{ width: 22, height: 9, borderRadius: 5, backgroundColor: c.acento[0] }} /></View>
++        {si && <View style={{ position: 'absolute', left: 8, top: 26, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.acento[0] }}><Icono nombre="check" tamano={15} color={c.acento[1] || c.fondo} /></View>}
++      </View><Texto tipo="nota" color={si ? 'texto' : 'medio'}>{x.nombre}</Texto></Toque> })}</Deslizable></>
++}
+ export function Ajustes({ navigation }) {
+   const { width } = useWindowDimensions()
+   const t = usarTema(); const { sesion, tipo } = usarSesion(); const { modo, ponerModo } = usarPreferencias()
+@@ -93,6 +108,7 @@ export function Ajustes({ navigation }) {
+   const web = (r) => WebBrowser.openBrowserAsync(`${WEB}${r}`)
+   return <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
+     <Tramo titulo="Aspecto" estilo={{ marginTop: 10 }} /><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{[['sistema', 'Como el móvil', 'smartphone'], ['claro', 'Claro', 'sun'], ['oscuro', 'Oscuro', 'moon']].map(([k, x, i]) => <Toque key={k} vibra="toque" accessibilityState={{ selected: modo === k }} onPress={() => ponerModo(k)} estilo={{ flex: 1, height: 96, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: t.caja, borderWidth: 2.5, borderColor: modo === k ? t.texto : 'transparent' }}><Icono nombre={i} tamano={26} /><Texto tipo="nota">{x}</Texto></Toque>)}</View>
++    <Temas />
+     <Tramo titulo="PokeDoc" estilo={{ marginBottom: 0 }} />
+     {sesion && tipo !== 'tienda' && <Fila titulo="Cerrar mi colección" debajo="Con tu huella, tu cara o tu código" izquierda={<Icono nombre="lock" color="medio" />} derecha={<Switch accessibilityLabel="Cerrar mi colección" value={cerrojo.puesto} onValueChange={async (v) => { const x = await cambiarCerrojo(v); if (x) avisar(x, 'error') }} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" />} />}
+     {HAY_CASA && tipo !== 'tienda' && <Fila titulo="Widgets" debajo="En la pantalla de inicio del móvil" onPress={() => setWidgets(true)} izquierda={<Icono nombre="layoutGrid" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />}
+diff --git a/app-movil/src/pantallas/Escaner.js b/app-movil/src/pantallas/Escaner.js
+index 6a11a7d8..d5394573 100644
+--- a/app-movil/src/pantallas/Escaner.js
++++ b/app-movil/src/pantallas/Escaner.js
+@@ -17,6 +17,8 @@ import { Carta, PROPORCION } from '../piezas/Carta'
+ import { Camara, cartaDeFoto, usarPistas } from '../piezas/Camara'
+ import { Hoja } from '../piezas/Hoja'
+ import { Boton, Fila, Vacio } from '../piezas/base'
++import { Etiqueta, Modos, Pingu, Silueta, colorDeCarta } from '../piezas/Visor'
++import { usarLineas, usarDeseos } from '../datos/coleccion'
+ import { Copia } from '../piezas/Copia'
+ import { Redondo } from './Carta'
+ import { NoEraEsta } from './NoEraEsta'
+@@ -28,7 +30,7 @@ import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
+ 
+ const CLAVE_SOLAS = 'pd-escaner-solas', CLAVE_IDIOMA = 'pd-escaner-idioma'
+-const PANEL = 252
++const PANEL = 196
+ const guardado = (k) => globalThis.localStorage?.getItem(k) || ''
+ const guardar = (k, v) => globalThis.localStorage?.setItem(k, v)
+ export const versionDe = (c) => { const a = variantesDeCarta(c)[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' }
+@@ -41,8 +43,9 @@ export default function Escaner({ navigation, route }) {
+   const [duda, setDuda] = useState(null); const [ajustes, setAjustes] = useState(false); const [todasAbierta, setTodasAbierta] = useState(false); const [vuela, setVuela] = useState(null); const [mal, setMal] = useState(null)
+   // El idioma de la última, por si en esta no se lee: se suelen pasar las de un idioma seguidas.
+   const ultimo = useRef('es'); const anadir = usarAnadir(); const vuelo = useSharedValue(0)
+-  const hueco = height - s.top - 74 - PANEL - s.bottom - 14
+-  const mw = Math.min(width * 0.8, hueco * PROPORCION), mh = mw / PROPORCION, mx = (width - mw) / 2, my = s.top + 66 + (hueco - mh) / 2
++  const lineas = usarLineas().data || [], deseos = usarDeseos().data || []; const [esq, setEsq] = useState(null); const [modo, setModo] = useState(route?.params?.modo || 'anadir')
++  const hueco = height - s.top - 74 - PANEL - s.bottom - 100
++  const mw = Math.min(width * 0.74, hueco * PROPORCION), mh = mw / PROPORCION, mx = (width - mw) / 2, my = s.top + 66 + (hueco - mh) / 2
+ 
+   const cambiar = (id, c) => setL((x) => x.map((y) => (y.id === id ? { ...y, ...c } : y)))
+   const meter = (f) => { anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: f.variante, cantidad: f.cantidad }); cambiar(f.id, { hecha: true }) }
+@@ -78,18 +81,23 @@ export default function Escaner({ navigation, route }) {
+   const volando = useAnimatedStyle(() => { const v = vuelo.value, e = 1 - v * (1 - 66 / mw); return { opacity: v > 0.96 ? 0 : 1, transform: [{ translateX: mx + (M + 33 - (mx + mw / 2)) * v }, { translateY: my + (height - s.bottom - PANEL + 62 - (my + mh / 2)) * v - Math.sin(v * Math.PI) * 50 }, { scale: e }] } })
+   const tocada = L.find((f) => f.id === toca)
+   if (!HAY_LECTOR) return <Vacio icono="camera" titulo="Aquí no hay escáner" texto="Funciona en la app del móvil. Mientras, puedes buscarla." boton="Buscar una carta" onPress={() => navigation.replace('Buscar')} />
++  const f0 = dice.bien ? L[0] : null, tengo = f0 ? lineas.filter((x) => x.card_id === f0.carta.id).reduce((n, x) => n + x.cantidad, 0) : 0, quiero = f0 && deseos.some((d) => d.card_id === f0.carta.id)
++  const yEt = esq ? Math.max(esq[5], esq[7]) * height + 24 : 0
+   return <Seccion value="Colección"><View style={{ flex: 1, backgroundColor: '#05090d' }}>
+-    <Camara marco={[mx, my, mw, mh]} idioma={idioma} leyendo={!toca && !ajustes && !todasAbierta && !mal} luz={luz?.puesta} alLuz={(hay) => setLuz(hay ? { puesta: false } : null)} decir={setDice} alCarta={alCarta} alIdioma={alIdioma} alDuda={(T, elegir) => setDuda(T && { T, elegir })} />
+-    <View style={{ position: 'absolute', left: 8, right: 8, top: s.top + 6, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+-      <Redondo icono="x" nombre="Cerrar" onPress={navigation.goBack} />
+-      <View accessibilityLiveRegion="polite" style={{ flex: 1, minHeight: 46, borderRadius: 23, paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: dice.bien ? 'rgba(11,138,96,.94)' : dice.mal ? 'rgba(180,40,40,.94)' : dice.duda ? 'rgba(154,98,6,.96)' : 'rgba(0,0,0,.5)' }}>{(dice.bien || dice.duda) && <Icono nombre={dice.bien ? 'check' : 'helpCircle'} tamano={18} color="#fff" />}<Texto tipo="fuerte" color="#fff" centro numberOfLines={2} estilo={{ flexShrink: 1 }}>{dice.t}</Texto></View>
+-      <Redondo icono="search" nombre="Buscarla" onPress={buscar} />
+-    </View>
+-    <View style={{ position: 'absolute', right: 8, bottom: s.bottom + PANEL + 16, gap: 10 }}>
++    <Camara marco={[mx, my, mw, mh]} idioma={idioma} leyendo={!toca && !ajustes && !todasAbierta && !mal} luz={luz?.puesta} alLuz={(hay) => setLuz(hay ? { puesta: false } : null)} decir={setDice} alCarta={alCarta} alIdioma={alIdioma} alSilueta={(q) => setEsq((v) => (v === q || (v && q && v.every((x, i) => Math.abs(x - q[i]) < 0.002)) ? v : q))} alDuda={(T, elegir) => setDuda(T && { T, elegir })} />
++    <Silueta esquinas={esq} reposo={[mx, my, mw, mh]} ancho={width} alto={height} estado={f0 && esq ? 'bien' : dice.no ? 'no' : ''} color={colorDeCarta(f0?.carta)} />
++    {f0 && esq && <Etiqueta y={yEt} carta={f0.carta} nombre={nombreDeCarta(f0.carta)} debajo={`${nombreDeSet(f0.carta.tcg_sets || {})} · ${numeroDe(f0.carta)}`} precio={valor(f0) ? euros(valor(f0)) : ''} tengo={tengo} quiero={quiero} />}
++    <View style={{ position: 'absolute', left: 10, right: 10, top: s.top + 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
++      <Redondo icono="x" nombre="Cerrar" onPress={navigation.goBack} /><View style={{ flex: 1 }} />
++      <Toque vibra="toque" accessibilityLabel="Idioma de las cartas" onPress={() => setAjustes(true)} estilo={{ height: 46, borderRadius: 23, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(0,0,0,.45)' }}>{idioma ? <Bandera idioma={idioma} ancho={26} /> : <Icono nombre="sparkles" tamano={18} color="#fff" />}<Texto tipo="chico" color="#fff">{idioma ? '' : 'Idioma solo'}</Texto></Toque>
++      <Redondo icono="image" nombre="Leer una foto" onPress={deFoto} />
+       {luz && <Redondo icono="zap" nombre={luz.puesta ? 'Apagar la luz' : 'Encender la luz'} onPress={() => setLuz({ puesta: !luz.puesta })} />}
+-      {HAY_HOJAS && <Redondo icono="layoutGrid" nombre="Una hoja de álbum entera" onPress={() => navigation.replace('HojaDeAlbum')} />}<Redondo icono="image" nombre="Leer una foto" onPress={deFoto} /><Redondo icono="sliders" nombre="Ajustes del escáner" onPress={() => setAjustes(true)} />
+     </View>
+-    <Panel {...{ s, L, n, total, valor, quedan, todas, duda, buscar, idiomaFijo: idioma, yo, pc }} poner={(id, c) => { if (c.idioma) { ultimo.current = c.idioma; c.tocado = true; c.idiomaSeguro = true } cambiar(id, c) }} alTocar={setToca} abrirTodas={() => setTodasAbierta(true)} elegir={(c) => { const d = duda; setDuda(null); d.elegir(c) }} />
++    {!f0 && <Pingu abajo={PANEL + s.bottom} dice={dice.no ? { ...dice, d: '¿Es de otro juego? Aquí solo hay de Pokémon' } : L.length ? dice : { t: modo === 'mirar' ? 'Enséñame una y te digo si la tienes' : 'Enséñame una carta', d: 'Pásalas de una en una, sin prisa' }} />}
++    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: PANEL + s.bottom, paddingBottom: s.bottom + 12, justifyContent: 'flex-end', gap: 12, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: '#0b1219' }}>
++      <Mazo {...{ L, n, total, quedan, todas, buscar, duda, modo, tengo: lineas }} idiomas={f0 && <Lenguas f={f0} fijo={Boolean(idioma)} poner={(id, c) => { ultimo.current = c.idioma; cambiar(id, { ...c, tocado: true, idiomaSeguro: true }) }} />} elegir={(c) => { const d = duda; setDuda(null); d.elegir(c) }} abrirTodas={() => setTodasAbierta(true)} />
++      <Modos modo={modo} poner={(m) => (m === 'hoja' ? navigation.replace('HojaDeAlbum') : setModo(m))} />
++    </View>
+     {vuela && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: mw, height: mh }, volando]}><Carta carta={vuela} ancho={mw} calidad="low" /></Animated.View>}
+     <Hoja abierta={ajustes} alCerrar={() => setAjustes(false)} titulo="Escáner"><View>
+       <Fila titulo="Añadir solas" debajo="Cada carta entra en tu colección al reconocerla" izquierda={<Icono nombre="zap" tamano={26} color="medio" />} derecha={<Switch accessibilityLabel="Añadir solas" value={solas} onValueChange={(v) => { setSolas(v); guardar(CLAVE_SOLAS, v ? '1' : '0') }} trackColor={{ true: '#0b8a60', false: '#33424f' }} thumbColor="#fff" />} />
+@@ -104,6 +112,13 @@ export default function Escaner({ navigation, route }) {
+   </View></Seccion>
+ }
+ 
++// Lo que llevas pasado, en abanico.
++function Mazo({ L, n, total, quedan, todas, buscar, idiomas, abrirTodas, modo }) {
++  if (!L.length) return <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 10 }}><View style={{ width: 86, height: 74 }}>{[-14, 0, 14].map((g, i) => <View key={g} style={{ position: 'absolute', left: 18 + i * 8, top: 6, width: 46, height: 64, borderRadius: 6, borderWidth: 2, borderStyle: 'dashed', borderColor: '#50697a', backgroundColor: '#121d27', transform: [{ rotate: `${g}deg` }] }} />)}</View><View style={{ flex: 1 }}><Texto tipo="titulo" color="#fff">{modo === 'mirar' ? 'Aquí no se añade nada' : 'Tus cartas caen aquí'}</Texto><Texto tipo="chico" color="#9fb3bd">{modo === 'mirar' ? 'Para mirar en una tienda o en una feria' : 'Y luego las añades de una vez'}</Texto></View><Redondo icono="search" nombre="Buscarla" onPress={buscar} /></View>
++  return <View style={{ flex: 1, justifyContent: 'space-evenly', paddingTop: 10 }}>{idiomas}
++    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: M }}><Toque vibra="toque" onPress={abrirTodas} accessibilityLabel={`Ver las ${n} cartas`} estilo={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}><View style={{ width: 40 + Math.min(L.length - 1, 4) * 14, height: 56 }}>{L.slice(0, 5).reverse().map((x, i, T) => <Animated.View key={x.id} layout={LinearTransition.duration(180)} exiting={FadeOut} style={{ position: 'absolute', left: i * 14, top: 0, transform: [{ rotate: `${(i - (T.length - 1) / 2) * 7}deg` }] }}><Carta carta={x.carta} ancho={38} /></Animated.View>)}</View><View><Texto tipo="titulo" color="#fff">{total > 0 ? euros(total) : ''}</Texto><Texto tipo="nota" color="#9fb3bd">{n} {n === 1 ? 'carta' : 'cartas'}</Texto></View></Toque>
++      {modo === 'mirar' ? <Boton suave icono="heart" texto="La quiero" onPress={todas} estilo={{ minHeight: 48 }} /> : <Boton icono="plus" texto={quedan.length === 1 ? 'La tengo' : `Añadir las ${quedan.length}`} vibra={null} onPress={todas} estilo={{ minHeight: 48 }} />}</View></View>
++}
+ // Lo de abajo, siempre del mismo alto: vacío, la que acaba de salir, o las que hay que elegir.
+ function Panel({ s, L, n, total, valor, quedan, todas, duda, elegir, buscar, poner, alTocar, abrirTodas, yo, idiomaFijo, pc }) {
+   const t = usarTema(); const f = L[0]
+diff --git a/app-movil/src/pantallas/Trato.js b/app-movil/src/pantallas/Trato.js
+index dfb4eec6..ec1bf623 100644
+--- a/app-movil/src/pantallas/Trato.js
++++ b/app-movil/src/pantallas/Trato.js
+@@ -35,6 +35,8 @@ import { CAMPOS_DIRECCION, COMOS, COMOS_CON_DATO, MOTIVOS_DE_PROBLEMA, balanceDe
+ import { guardarMiCobro, guardarMiDireccion, miCobro, miDireccion, ponerCobroEnTrato, ponerEnTrato } from '../../../js/cambio-direccion.js'
+ import { confirmacionesPorId, miValoracion } from '../../../js/cambios-hechos.js'
+ import { nombreDeCarta } from '../../../js/catalogo-series.js'
++import { Desglose, Envios } from '../piezas/DatosDelTrato'
++import { fraseDeMercado, pagadoDe, pagaElEnvio } from '../../../js/cambio-propuesta-puro.js'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+ 
+ const ICONO_COMO = { bizum: 'smartphone', mano: 'banknote', paypal: 'wallet', otro: 'moreHorizontal' }
+@@ -185,7 +187,7 @@ export function Direccion({ dir, setDir }) {
+   if (dir.calle && dir.ciudad && !abre && !validarDireccion(dir).error) return <Toque onPress={() => setAbre(true)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 15, borderRadius: 20, backgroundColor: t.caja }}><Icono nombre="mapPin" tamano={24} color="medio" /><View style={{ flex: 1 }}>{lineasDeDireccion(dir).map((l, i) => <Texto key={i} tipo={i ? 'chico' : 'fuerte'} color={i ? 'medio' : 'texto'}>{l}</Texto>)}</View><Icono nombre="edit" tamano={20} color="medio" /></Toque>
+   return <View style={{ gap: 9 }}>{CAMPOS_DIRECCION.map((c) => <TextInput key={c.id} style={campo} value={dir[c.id] || ''} onFocus={() => setAbre(true)} onChangeText={(v) => setDir((d) => ({ ...d, [c.id]: v }))} placeholder={`${c.nombre}${c.opcional ? ' (si quieres)' : ''}`} placeholderTextColor={t.medio} autoComplete={{ nombre: 'name', calle: 'street-address', cp: 'postal-code', telefono: 'tel' }[c.id] || 'off'} keyboardType={c.id === 'telefono' ? 'phone-pad' : 'default'} maxLength={c.max} />)}</View>
+ }
+-const fraseDe = (e) => e.frase.replace(/^Te toca: ./, (x) => x.slice(-1).toUpperCase())
++const fraseDe = (e) => e.frase.replace(/ \(seguimiento [^)]*\)/, '').replace(/^Te toca: ./, (x) => x.slice(-1).toUpperCase())
+ // ══ EL TRATO ══
+ const TITULO = { compro: 'Le compras a', vendo: 'Le vendes a', cambio: 'Cambio con' }
+ export default function Trato({ route, navigation }) {
+@@ -221,10 +223,15 @@ export default function Trato({ route, navigation }) {
+       : e.frase ? <View style={{ marginHorizontal: M, padding: 18, borderRadius: 26, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: e.tono === 'toca' ? `${a.color}2b` : t.caja }}><Icono nombre={e.tono === 'toca' ? 'zap' : 'clock'} tamano={28} color={e.tono === 'toca' ? a.color : 'medio'} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="titulo">{e.corto || e.texto}</Texto>{fraseDe(e) !== `${e.corto || e.texto}.` && <Texto tipo="chico" color="medio">{fraseDe(e)}</Texto>}</View></View> : <View style={{ marginHorizontal: M, padding: 18, borderRadius: 26, backgroundColor: t.caja }}><Texto tipo="titulo">{e.texto}</Texto></View>}
+     {hecha && <Valorar o={o} nombre={nombre} />}
+     {cambia.length > 0 && <View style={{ marginHorizontal: M, padding: 14, borderRadius: 20, gap: 4, backgroundColor: `${t.ambar}22` }}><Texto tipo="fuerte">Ha cambiado</Texto>{cambia.map((c, i) => <Texto key={i} tipo="chico" color="medio">{c.texto || `${c.antes} → ${c.ahora}`}</Texto>)}</View>}
+-    <View style={{ gap: 12, paddingHorizontal: M }}>{suyas.length > 0 && <Bandeja titulo="Recibes" L={suyas} suma={suma(suyas)} color={t.bien} />}{mias.length > 0 && <Bandeja titulo="Das" L={mias} suma={suma(mias)} color={t.ambar} />}{d.cantidad > 0 && <Dato icono="wallet" titulo={`${d.pagaYo ? 'Pagas' : 'Te paga'} ${euros(d.cantidad)}`} debajo={nombreDeComo(o.dinero_como)} />}{!!o.nota && <Dato icono="messageSquare" titulo={`«${o.nota}»`} />}</View>
+-    {cobroOtro?.dato && !hecha && <Copiable icono={ICONO_COMO[cobroOtro.como] || 'wallet'} titulo={datoBonito(cobroOtro.como, cobroOtro.dato)} debajo={`Su ${nombreDeComo(cobroOtro.como)}`} valor={cobroOtro.dato} />}
+-    {dirOtro && !hecha && necesitaDireccion(o, otro) && <Copiable icono="mapPin" titulo={lineasDeDireccion(dirOtro)[0]} debajo={lineasDeDireccion(dirOtro).slice(1).join('\n')} valor={lineasDeDireccion(dirOtro).join('\n')} />}
+-    {!!seg && <Copiable icono="package" titulo={seg} debajo="Número de seguimiento" valor={seg} />}
++    <Envios o={o} yo={yo} nombre={nombre} />
++    <View style={{ gap: 12, paddingHorizontal: M }}>{suyas.length > 0 && <Bandeja titulo="Recibes" L={suyas} suma={suma(suyas)} color={t.bien} />}{mias.length > 0 && <Bandeja titulo="Das" L={mias} suma={suma(mias)} color={t.ambar} />}{d.cantidad > 0 && <Dato icono={ICONO_COMO[o.dinero_como] || 'wallet'} titulo={`${d.pagaYo ? 'Y pagas' : 'Y te paga'} ${euros(d.cantidad)}`} debajo={`Quedáis en ${euros(suma(suyas) + (d.pagaYo ? 0 : d.cantidad))} y ${euros(suma(mias) + (d.pagaYo ? d.cantidad : 0))}`} />}</View>
++    <Desglose filas={[
++      d.cantidad > 0 && { k: d.pagaYo ? 'Pagas tú' : `Paga ${nombre}`, icono: ICONO_COMO[o.dinero_como] || 'wallet', v: `${euros(d.cantidad)} por ${nombreDeComo(o.dinero_como)}`, d: [cobroOtro?.dato && datoBonito(cobroOtro.como, cobroOtro.dato), pagadoDe(o, d.pagaYo ? yo : otro) && `pagado ${cuandoCorto(pagadoDe(o, d.pagaYo ? yo : otro))}`].filter(Boolean).join(' · '), copia: cobroOtro?.dato },
++      dirOtro && { k: `Dónde se lo mandas`, icono: 'mapPin', v: lineasDeDireccion(dirOtro)[0], d: lineasDeDireccion(dirOtro).slice(1).join(' · '), copia: lineasDeDireccion(dirOtro).join('\n') },
++      o.direcciones?.[yo] && { k: 'Dónde te llega', icono: 'home', v: lineasDeDireccion(o.direcciones[yo])[0], d: lineasDeDireccion(o.direcciones[yo]).slice(1).join(' · ') },
++      o.nota && { k: 'Lo que os dijisteis', icono: 'messageSquare', v: `«${o.nota}»` },
++      { k: 'Propuesta', icono: 'arrowLeftRight', v: `${o.version > 1 ? `${o.version}.ª versión · ` : ''}aceptada ${cuandoCorto(o.aceptada_at)}` },
++    ]} />
+     {(estaViva(o) || hecha) && <View style={{ marginHorizontal: M, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 26, backgroundColor: t.caja }}>{pasos.map((p, i) => { const si = p.estado === 'si', ya = p.estado === 'ahora'; return <View key={p.id} style={{ flexDirection: 'row', gap: 14, minHeight: 58 }}><View style={{ alignItems: 'center', width: 30 }}><View style={{ flex: 1, width: 3, maxHeight: 13, backgroundColor: i ? (si || ya ? t.bien : t.cajaAlta) : 'transparent' }} /><View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: si ? '#0b8a60' : ya ? a.color : t.cajaAlta }}>{si ? <Icono nombre="check" tamano={17} color="#fff" /> : <Texto tipo="chico" color={ya ? a.tinta : 'medio'} estilo={{ fontFamily: LETRA.negrita }}>{i + 1}</Texto>}</View><View style={{ flex: 1, width: 3, backgroundColor: i < pasos.length - 1 ? (si ? t.bien : t.cajaAlta) : 'transparent' }} /></View><View style={{ flex: 1, paddingTop: 15, paddingBottom: 10 }}><Texto tipo="fuerte" color={si || ya ? 'texto' : 'medio'}>{p.titulo}</Texto>{!!(p.cuando || p.quien) && <Texto tipo="nota" color="medio">{p.cuando ? cuandoCorto(p.cuando) : p.quien}</Texto>}</View></View> })}</View>}
+   </ScrollView>
+     {B.length > 0 && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, padding: M, paddingBottom: s.bottom + 14, backgroundColor: t.fondo, borderTopWidth: 1, borderColor: t.raya }}>{B.slice(0, 2).map(([x, i, f, suave]) => <Boton key={x} texto={va ? '…' : x} icono={i} suave={Boolean(suave)} desactivado={va} onPress={f} estilo={{ flex: suave ? 1 : 1.3, paddingHorizontal: 10 }} />)}</View>}
+diff --git a/app-movil/src/piezas/Camara.js b/app-movil/src/piezas/Camara.js
+index cb466b84..670d8aad 100644
+--- a/app-movil/src/piezas/Camara.js
++++ b/app-movil/src/piezas/Camara.js
+@@ -12,7 +12,7 @@ import { useIsFocused } from '@react-navigation/native'
+ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
+ import { Lector, conNumero, leerFoto, leerHueco } from '../../modules/lector'
+ import { avisar } from '../base/avisar'
+-import { mirador } from '../base/escaner-decidir'
++import { ES_CARTA, mirador } from '../base/escaner-decidir'
+ import { huecoVacio } from '../base/hoja-de-album'
+ import { usarSets } from '../datos/coleccion'
+ import { Boton } from './base'
+@@ -49,7 +49,7 @@ export function usarPistas() {
+ }
+ 
+ // `marco`: [x, y, ancho, alto] en puntos. `decir({t, bien, mal, duda})`: el mensaje de arriba.
+-export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, luz, alLuz, decir, alCarta, alDuda, alIdioma, alto }) {
++export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, luz, alLuz, decir, alCarta, alDuda, alIdioma, alto, alSilueta }) {
+   const { width, height: pantalla } = useWindowDimensions(); const height = alto || pantalla; const enfocada = useIsFocused()
+   const [permiso, pedir] = useCameraPermissions(); const pistas = usarPistas()
+   const M = useRef(null); const c = useRef({ dada: null, id: 0, buscada: null, duda: '', visto: Date.now(), dicho: '' })
+@@ -74,6 +74,7 @@ export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, luz, a
+     }
+     if (m.vistas < 2) return
+     const j = m.juzgar(); if (!j.carta) return
++    if (j.fuerza < ES_CARTA && !j.casa) { if (m.vistas > 7) { if (e.duda) { e.duda = ''; alDuda(null) } di({ t: 'Eso no es una carta de Pokémon', no: true }) } return }
+     if (e.pedidas !== j.carta.id) { e.pedidas = j.carta.id; traer([j.carta, ...j.otras]).then((F) => { const u = cadenaDeEscaneo(F[0], null, 'low')[0]; if (typeof u === 'string') Image.prefetch(u) }).catch(() => {}) }
+     // Se ha leído un número que no es de ninguna de las que se le parecen: puede ser una carta sin
+     // foto en el catálogo. Se busca por lo que pone antes de dar la parecida por buena.
+@@ -96,17 +97,13 @@ export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, luz, a
+   const alVer = ({ nativeEvent: x }) => {
+     const m = M.current, e = c.current; if (!m) return
+     if (m.visto(x)) { if (e.duda) { e.duda = ''; alDuda(null) } }
+-    ve.value = withTiming(x.hay ? 1 : 0, { duration: 140 }); Q.value = x.hay ? x.esquinas : null
++    alSilueta?.(x.hay ? x.esquinas : null); ve.value = withTiming(x.hay ? 1 : 0, { duration: 140 }); Q.value = x.hay ? x.esquinas : null
+     if (x.hay) { e.visto = Date.now(); revisar() } else if (Date.now() - e.visto > SIN_VER) di({ t: 'No veo ninguna carta. Con luz va mejor' })
+   }
+   const alLeer = ({ nativeEvent: x }) => { if (x.foto) FOTOS.set(x.serie, x.foto); const m = M.current; if (!m?.leido(x)) return; const n = m.numero; if (n && c.current.pedido !== n.clave) { c.current.pedido = n.clave; conNumero(n.formas, n.total).then((L) => { if (M.current === m && L.length) { m.sumar(n.serie, L); revisar() } }) } revisar() }
+   const borde = useAnimatedStyle(() => ({ borderColor: verde.value > 0.05 ? '#34d399' : ve.value > 0.5 ? '#e4b44a' : 'rgba(255,255,255,.85)', transform: [{ scale: 1 + verde.value * 0.03 }] }))
+   return <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height }}>
+     {permiso?.granted && enfocada && <><Despierta /><Lector style={{ position: 'absolute', inset: 0 }} marco={[mx / width, my / height, mw / width, mh / height]} idioma={idioma || ''} leyendo={leyendo} luz={Boolean(luz)} onVisto={alVer} onLeido={alLeer} onEstado={({ nativeEvent: x }) => { if (x.fallo) return di({ t: 'El escáner no puede abrirse en este móvil', mal: true }); alLuz?.(Boolean(x.luz)); if (!x.lista) di({ t: 'No se ha podido abrir la cámara', mal: true }) }} /></>}
+-    {/* Lo de fuera del marco, a oscuras: cuatro bandas, que es lo más barato de pintar. */}
+-    {[{ left: 0, right: 0, top: 0, height: my }, { left: 0, right: 0, top: my + mh, bottom: 0 }, { left: 0, width: mx, top: my, height: mh }, { right: 0, width: mx, top: my, height: mh }].map((b, i) => <View key={i} pointerEvents="none" style={[{ position: 'absolute', backgroundColor: 'rgba(3,7,11,.55)' }, b]} />)}
+-    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: mx - 3, top: my - 3, width: mw + 6, height: mh + 6, borderRadius: 18, borderWidth: 3 }, borde]}>{permiso?.granted && <Raya alto={mh} />}</Animated.View>
+-    {permiso?.granted && [0, 1, 2, 3].map((i) => <Punta key={i} i={i} Q={Q} ancho={width} alto={height} />)}
+     {permiso && !permiso.granted && <View style={{ position: 'absolute', left: mx, top: my, width: mw, height: mh, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 20 }}><Icono nombre="camera" tamano={46} color="#fff" /><Texto color="#fff" centro>La cámara solo mira la carta. No se guarda ni sale del móvil.</Texto><Boton texto="Abrir la cámara" color="#e4b44a" tinta="#1a1204" onPress={async () => { const r = await pedir(); if (!r.granted && !r.canAskAgain) avisar('Dale permiso a la cámara en los ajustes del móvil', 'error') }} /></View>}
+   </View>
+ }
+diff --git a/app-movil/src/piezas/DatosDelTrato.js b/app-movil/src/piezas/DatosDelTrato.js
+new file mode 100644
+index 00000000..7e8df459
+--- /dev/null
++++ b/app-movil/src/piezas/DatosDelTrato.js
+@@ -0,0 +1,42 @@
++// LO QUE SABE LA WEB DE UN TRATO Y LA APP CALLABA (1714): cada envío con su seguimiento, quién manda qué y cómo,
++// cuánto vale hoy y los datos de los dos. Las cuentas son las de la web (js/cambio-propuesta-puro.js).
++import { useState } from 'react'
++import { View } from 'react-native'
++import * as Portapapeles from 'expo-clipboard'
++import Animated, { FadeInDown } from 'react-native-reanimated'
++import { M, usarAcento, usarTema } from '../base/tema'
++import { avisar } from '../base/avisar'
++import { abrirFuera } from './DeLaCarta'
++import { Icono } from './Icono'
++import { Texto } from './Texto'
++import { Toque } from './Toque'
++import { cuandoCorto, enviadoDe, enviosDe, euros, seguimientoDe } from '../../../js/cambio-propuesta-puro.js'
++
++const TIPO = { normal: 'Ordinario', certificado: 'Certificado' }
++export const enCorreos = (n) => `https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=${encodeURIComponent(n)}`
++export function Envios({ o, yo, nombre }) {
++  const E = enviosDe(o.items, { dinero: o.dinero }).map((e) => ({ ...e, mio: e.quien === yo, seg: seguimientoDe(o, e.quien), cuando: enviadoDe(o, e.quien) })).filter((e) => e.cuando || e.seg).sort((a, b) => a.mio - b.mio)
++  return E.map((e) => <Envio key={e.quien} e={e} nombre={nombre} />)
++}
++function Envio({ e, nombre }) {
++  const t = usarTema(), a = usarAcento('Colección')
++  const copiar = () => Portapapeles.setStringAsync(e.seg).then(() => avisar('Número copiado', 'bien'))
++  return <Animated.View entering={FadeInDown.duration(180)} style={{ marginHorizontal: M, padding: 16, borderRadius: 26, gap: 14, backgroundColor: t.caja }}>
++    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}>
++      <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: e.mio ? t.cajaAlta : `${a.color}2b` }}><Icono nombre={e.mio ? 'send' : 'package'} tamano={24} color={e.mio ? 'medio' : a.color} /></View>
++      <View style={{ flex: 1 }}><Texto tipo="titulo">{e.mio ? 'Tu envío' : 'Viene de camino'}</Texto><Texto tipo="chico" color="medio">{[TIPO[e.tipo], euros(e.precio), e.cuando && cuandoCorto(e.cuando)].filter(Boolean).join(' · ')}</Texto></View>
++    </View>
++    {!!e.seg && <View style={{ flexDirection: 'row', gap: 10 }}>
++      <Toque vibra="toque" onPress={() => { copiar(); abrirFuera(enCorreos(e.seg)) }} accessibilityLabel={`Seguir en Correos el envío ${e.seg}`} estilo={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, height: 56, borderRadius: 18, backgroundColor: '#ffcd00' }}><Icono nombre="mapPin" tamano={22} color="#002453" /><View style={{ flex: 1 }}><Texto tipo="fuerte" color="#002453">Seguir en Correos</Texto><Texto tipo="nota" color="#24406b" numberOfLines={1}>{e.seg}</Texto></View><Icono nombre="externalLink" tamano={18} color="#002453" /></Toque>
++      <Toque vibra="bien" onPress={copiar} accessibilityLabel="Copiar el número" estilo={{ width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: t.cajaAlta }}><Icono nombre="copy" tamano={21} /></Toque>
++    </View>}
++  </Animated.View>
++}
++// Todo lo demás, plegado: quien lo busca lo tiene, y no tapa lo que toca ahora.
++export function Desglose({ filas }) {
++  const t = usarTema(); const [abre, setAbre] = useState(true); const F = filas.filter(Boolean)
++  return <View style={{ marginHorizontal: M, borderRadius: 26, backgroundColor: t.caja, overflow: 'hidden' }}>
++    <Toque hunde={1} onPress={() => setAbre(!abre)} accessibilityState={{ expanded: abre }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 16 }}><Icono nombre="info" tamano={22} color="medio" /><Texto tipo="titulo" estilo={{ flex: 1 }}>Datos del trato</Texto><Icono nombre={abre ? 'chevronUp' : 'chevronDown'} tamano={20} color="medio" /></Toque>
++    {abre && F.map((f) => <Toque key={f.k} disabled={!f.copia} vibra="bien" hunde={0.99} onPress={() => Portapapeles.setStringAsync(f.copia).then(() => avisar('Copiado', 'bien'))} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 12, marginHorizontal: 16, borderTopWidth: 1, borderColor: t.raya }}><Icono nombre={f.icono} tamano={21} color="medio" /><View style={{ flex: 1 }}><Texto tipo="nota" color="medio">{f.k}</Texto><Texto tipo="fuerte">{f.v}</Texto>{!!f.d && <Texto tipo="chico" color="medio">{f.d}</Texto>}</View>{f.bien && <Icono nombre="check" tamano={20} color="bien" />}{f.copia && <Icono nombre="copy" tamano={18} color="medio" />}</Toque>)}
++  </View>
++}
+diff --git a/app-movil/src/piezas/Visor.js b/app-movil/src/piezas/Visor.js
+new file mode 100644
+index 00000000..4b149095
+--- /dev/null
++++ b/app-movil/src/piezas/Visor.js
+@@ -0,0 +1,56 @@
++// EL VISOR DEL ESCÁNER (1714). Nada de un marco fijo: el dibujo se pega a la carta, esté como esté, y al reconocerla se
++// tiñe de su energía y le cuelga la etiqueta con lo que vale y si la tienes.
++import { View } from 'react-native'
++import { Image } from 'expo-image'
++import Svg, { Defs, LinearGradient, Path, Stop, Rect, Mask } from 'react-native-svg'
++import Animated, { FadeIn, FadeInDown, FadeInUp, ZoomIn } from 'react-native-reanimated'
++import { LETRA, usarTema } from '../base/tema'
++import { Energia } from './Marcas'
++import { Icono } from './Icono'
++import { Texto } from './Texto'
++import { Toque } from './Toque'
++
++export const DE_ENERGIA = { Fire: '#ff8a4c', Water: '#54b8f5', Grass: '#5fcf86', Lightning: '#f8cf3e', Psychic: '#cf94ff', Fighting: '#e98a5b', Darkness: '#6fa3ad', Metal: '#b9c6cf', Dragon: '#e2b93f', Colorless: '#dfe7ec', Fairy: '#ff8fc7' }
++const EN = { Planta: 'Grass', Fuego: 'Fire', Agua: 'Water', Rayo: 'Lightning', Psíquico: 'Psychic', Lucha: 'Fighting', Oscuridad: 'Darkness', Oscura: 'Darkness', Metal: 'Metal', Metálica: 'Metal', Dragón: 'Dragon', Incoloro: 'Colorless', Incolora: 'Colorless' }
++export const colorDeCarta = (c) => { const x = c?.types?.[0]; return DE_ENERGIA[x] || DE_ENERGIA[EN[x]] || '#e4b44a' }
++// Un cuadrilátero con las esquinas redondeadas, y solo sus cuatro escuadras.
++const mez = (a, b, d) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(0.5, d / l); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k] }
++const abre = (Q, d) => { const cx = Q.reduce((n, p) => n + p[0], 0) / 4, cy = Q.reduce((n, p) => n + p[1], 0) / 4; return Q.map(([x, y]) => { const l = Math.hypot(x - cx, y - cy); return [x + ((x - cx) / l) * d, y + ((y - cy) / l) * d] }) }
++const entero = (Q, r) => Q.map((p, i) => { const a = mez(p, Q[(i + 3) % 4], r), b = mez(p, Q[(i + 1) % 4], r); return `${i ? 'L' : 'M'}${a}Q${p} ${b}` }).join('') + 'Z'
++const escuadras = (Q, r, l) => Q.map((p, i) => { const A = Q[(i + 3) % 4], B = Q[(i + 1) % 4], a = mez(p, A, r), b = mez(p, B, r); return `M${mez(p, A, l)}L${a}Q${p} ${b}L${mez(p, B, l)}` }).join('')
++
++export function Silueta({ esquinas, reposo, ancho, alto, estado, color }) {
++  const [x, y, w, h] = reposo
++  const Q0 = esquinas ? [0, 1, 2, 3].map((i) => [esquinas[i * 2] * ancho, esquinas[i * 2 + 1] * alto]) : [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
++  const Q = abre(Q0, esquinas ? 13 : 0), c = estado === 'bien' ? color : estado === 'no' ? '#ff6b6b' : '#fff'
++  return <Svg pointerEvents="none" width={ancho} height={alto} style={{ position: 'absolute', left: 0, top: 0 }}>
++    <Defs><LinearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#05090d" stopOpacity="0.78" /><Stop offset="0.16" stopColor="#05090d" stopOpacity="0" /><Stop offset="0.55" stopColor="#05090d" stopOpacity="0" /><Stop offset="1" stopColor="#05090d" stopOpacity="0.88" /></LinearGradient>
++      <Mask id="hueco"><Rect width={ancho} height={alto} fill="#fff" /><Path d={entero(Q, 18)} fill="#000" /></Mask></Defs>
++    {esquinas && <Rect width={ancho} height={alto} fill="#05090d" opacity={0.42} mask="url(#hueco)" />}
++    <Rect width={ancho} height={alto} fill="url(#ar)" />
++    {estado === 'bien' && <><Path d={entero(Q, 18)} fill="none" stroke={color} strokeWidth={26} opacity={0.14} /><Path d={entero(Q, 18)} fill="none" stroke={color} strokeWidth={14} opacity={0.26} /><Path d={entero(Q, 18)} fill="none" stroke={color} strokeWidth={4} /></>}
++    {estado !== 'bien' && <Path d={escuadras(Q, 18, 46)} fill="none" stroke={c} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />}
++  </Svg>
++}
++// La etiqueta que cuelga de la carta.
++export function Etiqueta({ y, carta, nombre, debajo, precio, tengo, quiero }) {
++  const color = colorDeCarta(carta), [f, c, i, x] = tengo ? ['#0b8a60', '#fff', 'check', `Tienes ${tengo}`] : quiero ? ['#be185d', '#fff', 'heartLleno', 'La buscas'] : ['#fff', '#0d1b2a', 'plus', 'Te falta']
++  return <Animated.View entering={FadeInUp.duration(200)} pointerEvents="none" style={{ position: 'absolute', top: y, left: 0, right: 0, alignItems: 'center' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 12, paddingRight: 14, height: 66, borderRadius: 24, backgroundColor: 'rgba(8,14,20,.9)', borderWidth: 1.5, borderColor: `${color}88` }}>
++    {carta.types?.[0] ? <Energia tipo={carta.types[0]} tamano={36} /> : null}
++    <View><Texto tipo="titulo" color="#fff" numberOfLines={1}>{nombre}</Texto><Texto tipo="nota" color="#b9c6cf">{debajo}</Texto></View>
++    <View style={{ alignItems: 'flex-end', gap: 3, marginLeft: 6 }}><Texto tipo="titulo" color="#fff">{precio}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 21, paddingHorizontal: 8, borderRadius: 11, backgroundColor: f }}><Icono nombre={i} tamano={12} color={c} /><Texto tipo="nota" color={c} estilo={{ fontFamily: LETRA.negrita }}>{x}</Texto></View></View>
++  </View></Animated.View>
++}
++// Pingu mira contigo: asoma por el borde del panel y dice lo que ve.
++export function Pingu({ abajo, dice }) {
++  const t = usarTema()
++  return <View pointerEvents="none" style={{ position: 'absolute', left: 12, right: 12, bottom: abajo - 4, height: 92, flexDirection: 'row', alignItems: 'flex-end' }}>
++    <View style={{ width: 84, height: 88, overflow: 'hidden' }}><Image source={require('../../recursos/mascota-saluda.webp')} style={{ width: 104, height: 165, marginLeft: -12 }} contentFit="contain" /></View>
++    <Animated.View key={dice.t} entering={ZoomIn.duration(160)} accessibilityLiveRegion="polite" style={{ marginBottom: 34, marginLeft: 2, maxWidth: 250, paddingHorizontal: 15, paddingVertical: 10, borderRadius: 20, borderBottomLeftRadius: 5, backgroundColor: dice.no || dice.mal ? '#ffe3e0' : '#fff' }}><Texto tipo="fuerte" color="#0d1b2a">{dice.t}</Texto>{!!dice.d && <Texto tipo="nota" color="#52717f">{dice.d}</Texto>}</Animated.View>
++  </View>
++}
++// Como en la cámara del móvil: abajo, para qué la abres.
++export const MODOS = [['anadir', 'plus', 'Añadir'], ['mirar', 'eye', '¿La tengo?'], ['hoja', 'layoutGrid', 'Hoja'], ['cambio', 'arrowLeftRight', 'Cambio']]
++export function Modos({ modo, poner }) {
++  return <View style={{ flexDirection: 'row', marginHorizontal: 12, padding: 4, borderRadius: 26, backgroundColor: 'rgba(255,255,255,.1)' }}>{MODOS.map(([k, i, x]) => { const si = k === modo; return <Toque key={k} vibra="toque" accessibilityRole="tab" accessibilityState={{ selected: si }} onPress={() => poner(k)} estilo={{ flex: 1, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', gap: 1, backgroundColor: si ? '#fff' : 'transparent' }}><Icono nombre={i} tamano={18} color={si ? '#0d1b2a' : '#dfe7ec'} /><Texto tipo="nota" color={si ? '#0d1b2a' : '#dfe7ec'} estilo={{ fontFamily: LETRA.fuerte, fontSize: 11, lineHeight: 14 }}>{x}</Texto></Toque> })}</View>
++}
