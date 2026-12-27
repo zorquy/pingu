@@ -28,7 +28,8 @@ export function puestosEn(grupos) {
     for (const b of g.querySelectorAll('[aria-checked="true"], [aria-pressed="true"]')) {
       if (b.closest('.mc-precio-atajos, .mc-columna-sets-lista') || b.matches('[data-valor=""]')) continue
       const deUna = b.getAttribute('role') === 'radio' || g.dataset.hoja === 'mostrar'
-      if (deUna && b.parentElement?.firstElementChild === b) continue
+      // El primero de varios es «Todas»; uno suelto («Para cambio», 1711) sí cuenta.
+      if (deUna && b.parentElement?.firstElementChild === b && b.parentElement.childElementCount > 1) continue
       contados.add(b)
     }
     n += contados.size
@@ -206,4 +207,13 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
   vestirHoja(panel)
   fila.abrir = (id) => { const chip = caja.querySelector(`[data-boton="${id}"]`); if (chip) hoja.abrir(id, chip, fila) }
   return fila
+}
+
+// Apilar | Separar (1711): qué mitad se ha tocado. En el móvil el dedo cae en la franja de 44 px del botón, no en la mitad: se
+// mira por dónde. Con el teclado no hay ninguna, y el botón alterna.
+export function mitadTocada(e) {
+  const boton = e.target.closest?.('.mc-dos')
+  if (!boton || !e.detail) return null
+  const separar = boton.querySelector('[data-mitad="separar"]')
+  return separar && e.clientX >= separar.getBoundingClientRect().left ? 'separar' : 'apilar'
 }

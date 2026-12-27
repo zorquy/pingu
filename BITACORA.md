@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-27 (946) — PINGU-Claude (1710 y 1711 — iniciales por región, nombre bajo la carta y botones de la expansión)
+
+PINGU eligió lo recomendado de la propuesta «Expansiones y regiones».
+
+- **App (1710)**: en una expansión, estrella y «···» en la cabecera; Todas · Tengo · Faltan con su cuenta; Apilar | Separar, el orden y
+  Filtros en una fila. Separada, cada versión es una casilla y la barra cuenta versiones (`datos/versiones.js`, las reglas de la web).
+  Debajo de cada carta, su nombre y su número con la rareza (`piezas/PieDeCarta.js`). La Pokédex, con los tres iniciales de cada región.
+- **Web, PC y móvil (1711)**: el nombre bajo la carta, el trío junto al progreso (sale de «Mostrar», que se queda con «Para cambio» e
+  idioma), Apilar | Separar en las tres pantallas que lo llevan, y las regiones con sus iniciales; en el PC cuelgan del botón.
+- **Dibujos**: `assets/iniciales/*.webp`, uno por región (150 KB los nueve); los mismos dentro de la app (`app-movil/recursos/iniciales`).
+
+Pruebas: `test-tanda-1710.mjs` y `test-tanda-1711-pantalla.mjs`; puestas al día las que buscaban el trío en «Mostrar».
+
+**Pendiente**: sube con el próximo «sube» de PINGU, junto con la 1708 y la 1709.
+
 ## 2026-12-27 (945) — PINGU-Claude (1709 — «Tus colores» congelaba la app)
 
 PINGU: tarda mucho en abrir y, al volver atrás, los demás cuadros del Panel no responden. Casar las nueve cartas de una hoja probaba los

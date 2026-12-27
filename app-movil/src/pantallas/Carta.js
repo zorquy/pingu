@@ -240,6 +240,6 @@ function Pie({ carta, market, estilo, donde }) {
 function Anadir({ abierta, alCerrar, carta, market, donde }) {
   const anadir = usarAnadirVolando()
   const [v, setV] = useState({ idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: 'normal', cantidad: 1 })
-  useEffect(() => { if (abierta) setV((x) => ({ ...x, cantidad: 1, cambio: 0, gradeo: null, notas: '', valor_manual: null, precio_compra: null, variante: (() => { const L = variantesDeCarta(carta); const a = L[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' })() })) }, [abierta])
+  useEffect(() => { if (abierta) setV((x) => ({ ...x, cantidad: 1, cambio: 0, gradeo: null, notas: '', valor_manual: null, precio_compra: null, variante: carta.__variante || (() => { const L = variantesDeCarta(carta); const a = L[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' })() })) }, [abierta])
   return <Hoja abierta={abierta} alCerrar={alCerrar} titulo={`Añadir ${nombreDeCarta(carta)}`} pie={<Boton ancho texto="Añadir" vibra={null} onPress={() => { alCerrar(); setTimeout(() => anadir({ carta, card_id: carta.id, ...deCopia(v) }, donde), 230) }} />}><Copia corta v={v} carta={carta} poner={(c) => setV((x) => ({ ...x, ...c }))} /></Hoja>
 }

@@ -108572,6 +108572,19 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tandas 1710 y 1711 — Expansión y regiones
+
+- **Versiones separadas en la app**: `separarVersiones(cartas, filas, lineas)` copia las cartas (pegar versiones escribe en ellas), corrige
+  las copias tuyas imposibles y da `{ casillas: Map(clave → cartas con __variante), tengo }`. Se filtra por carta y luego se abre en versiones.
+  La preferencia es `separar`. `vecinasDe` devuelve la carta TOCADA tal cual: de su `__variante` sale la versión que propone «Añadir».
+- **Web**: `celdaDeAlbumHtml` envuelve el bolsillo en `.mc-celda` con `.mc-pie-carta` (42 px fijos: el esqueleto guarda los mismos). El
+  archivador no lo lleva. Con cinco columnas o más (el pellizco) el pie se va.
+- **El trío** (`#mcAlbumVer`) lleva los mismos tres botones de siempre, mudados. `pintarCuentasDelTrio` devuelve lo que se cuenta (cartas o
+  versiones) y la barra usa eso mismo.
+- **`.mc-dos`** (Apilar | Separar) es UN botón con dos mitades: `mitadTocada(e)` mira por dónde cae el dedo, porque en el móvil lo que recibe
+  el toque es la franja de 44 px del botón. El rótulo para el lector sigue en `.sr-only`.
+- **`puestosEn`**: el primero de un grupo de una sola opción ya cuenta (antes se tomaba siempre por «Todas»).
+
 ## Tanda 1709 — «Tus colores» sin congelar
 
 - `ordenarPagina(huellas, columnas)`: tablas de coste por parejas (derecha y abajo), 6 salidas con mejora local para tener un tope bueno y

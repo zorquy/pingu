@@ -481,3 +481,23 @@
     order: -1;
   }
 }
+
+/* ── 1711: cada región con sus tres iniciales ── */
+.pdx-iniciales { display: block; flex: none; object-fit: contain; }
+#mcPdxRegionAbrir { padding-left: 6px; }
+#mcPdxRegionLista .pdx-regiones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#mcPdxRegionLista .pdx-region { min-width: 0; justify-items: center; padding: var(--e-sm) var(--e-sm) var(--e-md); border-radius: 18px; text-align: center; }
+#mcPdxRegionLista .pdx-iniciales { width: 100%; max-width: 116px; height: auto; aspect-ratio: 330 / 222; }
+#mcPdxRegionLista .pdx-region-nombre { color: var(--text); font-size: var(--t-md); }
+#mcPdxRegionLista .pdx-region-barra { width: 100%; height: 5px; margin-top: 4px; }
+#mcPdxRegionLista .pdx-region-barra i { background: var(--acento); }
+#mcPdxRegionLista .pdx-region.activa { background: color-mix(in srgb, var(--acento) 16%, var(--white)); box-shadow: inset 0 0 0 1px var(--acento); }
+#mcPdxRegionLista .pdx-region.activa .pdx-region-cuenta { color: var(--text-mid); }
+#mcPdxRegionLista .pdx-region.activa .pdx-region-barra { background: var(--border); }
+.pdx-region-pop[open] { position: fixed; inset: var(--y, 80px) auto auto var(--x, 80px); width: 660px; max-width: calc(100vw - 32px); margin: 0; border-radius: var(--radius-lg); }
+.pdx-region-pop::backdrop { background: transparent; }
+.pdx-region-pop .mc-panel-cabecera { display: none; }
+#mcPdxRegionHoja.pdx-region-pop #mcPdxRegionLista { padding: var(--e-md); }
+/* Cinco y cuatro: así cabe debajo del botón sin taparlo. */
+.pdx-region-pop #mcPdxRegionLista .pdx-regiones { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pdx-region-pop #mcPdxRegionLista .pdx-iniciales { max-width: 92px; }

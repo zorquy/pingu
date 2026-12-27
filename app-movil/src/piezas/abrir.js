@@ -21,7 +21,8 @@ export function vecinasDe(carta) {
   const L = abierta.k === llave(carta) && Date.now() - abierta.en < 3000 ? abierta.L : null
   const V = L ? [...new Map(L.filter((c) => c?.id).map((c) => [llave(c), c])).values()] : []
   const i = V.findIndex((c) => llave(c) === llave(carta))
-  return i < 0 ? { L: [carta], i: 0 } : { L: V, i }
+  // La tocada, tal cual: separadas por versiones (1710) hay varias de la misma y de aquí sale cuál se añade.
+  return i < 0 ? { L: [carta], i: 0 } : { L: V.map((c, j) => (j === i ? carta : c)), i }
 }
 
 let ponerMenu = null

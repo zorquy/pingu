@@ -20,7 +20,7 @@ export function filtrar(cartas, f, tengo, precios) {
   return ordenarCartas(cartas.filter((c) => (!f.ver || f.ver === 'todas' || (f.ver === 'tengo') === Boolean(tengo(c))) && cumpleFiltros(c, f, ctx)), f.orden || 'numero', ctx)
 }
 const ICONO_ORDEN = { numero: 'hash', precio: 'coins', rareza: 'gem', nombre: 'alignLeft' }
-export function FiltrosDeCartas({ abierta, cerrar, cartas, f, poner, precios, cuantas, conVer = [] }) {
+export function FiltrosDeCartas({ abierta, cerrar, cartas, f, poner, precios, cuantas, conVer = [], sinOrden }) {
   const t = usarTema(); const a = usarAcento(); const [b, setB] = useState('')
   const O = useMemo(() => (abierta ? opcionesDeFiltros(cartas, precios) : null), [abierta, cartas, precios])
   const n = useMemo(() => { const r = new Map(), k = new Map(); for (const c of cartas) { const x = rarezaDeCarta(c); r.set(x, (r.get(x) || 0) + 1); if (c.illustrator) k.set(c.illustrator.trim(), (k.get(c.illustrator.trim()) || 0) + 1) } return { r, k } }, [cartas])
@@ -30,13 +30,20 @@ export function FiltrosDeCartas({ abierta, cerrar, cartas, f, poner, precios, cu
   const txt = (x) => <Texto tipo="chico" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{x}</Texto>, cu = (x) => <Texto tipo="nota" color="medio">{x}</Texto>
   const G = ({ titulo, children }) => <View style={{ gap: 10, marginBottom: 20 }}><Texto tipo="fuerte">{titulo}</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View></View>
   const q = normalizeSearch(b), IL = [...n.k].filter(([x]) => !q || normalizeSearch(x).includes(q)).sort((x, y) => y[1] - x[1]).slice(0, q ? 20 : 6)
-  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="Filtros" pie={<View style={{ flexDirection: 'row', gap: 10 }}>{cuantosPuestos(f) > 0 && <Boton suave texto="Quitar todos" onPress={() => poner({ orden: f.orden })} estilo={{ flex: 1 }} />}<Boton texto={`Ver ${cuantas} ${cuantas === 1 ? 'carta' : 'cartas'}`} onPress={cerrar} estilo={{ flex: 1.3 }} /></View>}><View style={{ paddingHorizontal: M }}>
+  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="Filtros" pie={<View style={{ flexDirection: 'row', gap: 10 }}>{cuantosPuestos(conVer.length ? f : { ...f, ver: null }) > 0 && <Boton suave texto="Quitar todos" onPress={() => poner({ orden: f.orden, ver: f.ver })} estilo={{ flex: 1 }} />}<Boton texto={`Ver ${cuantas} ${cuantas === 1 ? 'carta' : 'cartas'}`} onPress={cerrar} estilo={{ flex: 1.3 }} /></View>}><View style={{ paddingHorizontal: M }}>
     {conVer.length > 0 && <G titulo="Enseñar">{conVer.map(([k, x, m]) => pieza('ver', k, <>{txt(x)}{cu(m)}</>, x))}</G>}
-    <G titulo="Ordenar">{ORDENES.map((o) => pieza('orden', o.id, <><Icono nombre={ICONO_ORDEN[o.id]} tamano={17} />{txt(o.nombre.replace(', de más a menos', ''))}</>, o.nombre))}</G>
+    {!sinOrden && <G titulo="Ordenar">{ORDENES.map((o) => pieza('orden', o.id, <><Icono nombre={ICONO_ORDEN[o.id]} tamano={17} />{txt(o.nombre.replace(', de más a menos', ''))}</>, o.nombre))}</G>}
     {O.tipos.length > 1 && <G titulo="Energía">{O.tipos.map((x) => pieza('tipo', x, <Energia tipo={x} tamano={28} />, tipoEs(x)))}</G>}
     {O.rarezas.length > 1 && <G titulo="Rareza">{O.rarezas.map((x) => pieza('rareza', x, <><Rareza valor={x} />{txt(x)}{cu(n.r.get(x))}</>, x))}</G>}
     {O.impresiones.length > 1 && <G titulo="Versión">{O.impresiones.map((x) => pieza('impresion', x.id, txt(x.nombre), x.nombre))}</G>}
     {O.precios.length > 0 && <G titulo="Precio">{O.precios.map((x) => pieza('precio', x.id, txt(x.nombre), x.nombre))}</G>}
     {n.k.size > 1 && <View style={{ gap: 10 }}><Texto tipo="fuerte">Ilustrador</Texto>{n.k.size > 6 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, paddingHorizontal: 14, borderRadius: 16, backgroundColor: t.caja }}><Icono nombre="search" tamano={18} color="medio" /><TextInput value={b} onChangeText={setB} placeholder={`Busca entre ${n.k.size}`} placeholderTextColor={t.medio} style={{ flex: 1, height: 46, padding: 0, fontSize: 15, fontFamily: LETRA.normal, color: t.texto }} /></View>}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{IL.map(([x, m]) => pieza('ilustrador', x, <>{txt(x)}{cu(m)}</>, x))}</View></View>}
   </View></Hoja>
+}
+// El orden, fuera de los filtros (1710): dice el puesto y abre su hoja.
+const CORTO = { numero: 'Número', precio: 'Precio', rareza: 'Rareza', nombre: 'Nombre' }
+export function OrdenDeCartas({ f, poner, estilo, letra }) {
+  const [abierta, setAbierta] = useState(false); const t = usarTema(); const a = usarAcento(); const v = f.orden || 'numero'
+  return <><Toque vibra="toque" accessibilityLabel={`Ordenar: ${CORTO[v]}`} onPress={() => setAbierta(true)} estilo={estilo}><Texto tipo="chico" numberOfLines={1} estilo={letra}>{CORTO[v]}</Texto><Icono nombre="chevronDown" tamano={14} color="medio" /></Toque>
+    <Hoja abierta={abierta} alCerrar={() => setAbierta(false)} titulo="Ordenar">{ORDENES.map((o, i) => <Toque key={o.id} vibra="toque" hunde={0.985} accessibilityState={{ selected: v === o.id }} onPress={() => { poner({ ...f, orden: o.id }); setAbierta(false) }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 58, marginHorizontal: M, borderBottomWidth: i < ORDENES.length - 1 ? 1 : 0, borderColor: t.raya }}><Icono nombre={ICONO_ORDEN[o.id]} tamano={20} color={v === o.id ? a.color : 'medio'} /><Texto tipo="fuerte" estilo={{ flex: 1 }}>{o.nombre}</Texto>{v === o.id && <Icono nombre="check" tamano={20} color={a.color} />}</Toque>)}</Hoja></>
 }

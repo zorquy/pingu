@@ -14954,3 +14954,36 @@ body[data-tienda] #mcEdDoy { display: none; }
 /* La gradeada del Mercado (1599): su chapa de casa (PSA roja…) sobre la foto,
    abajo a la derecha, como en el escaparate de una tienda. */
 .mc-merc-abrir .mc-merc-gradeo { position: absolute; right: var(--e-xs); bottom: var(--e-xs); z-index: 2; font-size: var(--t-xs); box-shadow: 0 2px 6px rgb(0 0 0 / 35%); }
+
+/* ── 1711: el nombre bajo la carta, el trío junto al progreso y Apilar | Separar (SCHEMA 1711) ── */
+.mc-celda { min-width: 0; }
+.mc-celda > .mc-bolsillo { width: 100%; }
+.mc-esq .mc-celda, .mc-huecos .mc-celda { padding-bottom: 42px; }
+.mc-esq .mc-esq-bolsillo { display: block; }
+.mc-pie-carta { display: grid; gap: 1px; height: 42px; padding-top: 5px; align-content: start; cursor: pointer; }
+.mc-pie-carta b { overflow: hidden; color: var(--text); font-size: var(--t-sm); font-weight: 600; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.mc-pie-carta small { display: flex; gap: 5px; align-items: center; min-width: 0; color: var(--text-mid); font-size: var(--t-xs); line-height: 16px; white-space: nowrap; }
+.mc-pie-carta small > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.mc-pie-carta .rareza-marca { flex: none; font-size: 11px; }
+.mc-bolsillo:not(.tengo) + .mc-pie-carta b { color: var(--text-mid); }
+/* Con cinco columnas o más (el pellizco) el nombre no cabe: solo las cartas. */
+#mcAlbum:is([data-columnas='5'], [data-columnas='6'], [data-columnas='7'], [data-columnas='8']) .mc-pie-carta { display: none; }
+
+.mc-ver-y-avance { display: grid; gap: var(--e-sm); }
+.mc-ver-trio { display: flex; flex-wrap: nowrap; }
+.mc-ver-trio.hidden { display: none; }
+.mc-ver-trio .seg-btn { flex: 1 1 0; justify-content: center; min-height: 36px; }
+.mc-ver-trio small { font-size: var(--t-xs); font-weight: 600; opacity: 0.75; font-variant-numeric: tabular-nums; }
+@media (min-width: 901px) {
+  .mc-ver-y-avance { grid-template-columns: auto minmax(0, 1fr); gap: var(--e-lg); align-items: center; margin-bottom: var(--e-md); }
+  .mc-ver-y-avance:has(> .mc-ver-trio.hidden) { grid-template-columns: minmax(0, 1fr); }
+  .mc-ver-y-avance .mc-avance { margin-bottom: 0; }
+}
+
+.mc-boton-filtro.mc-dos, .mc-boton-filtro.mc-dos[aria-pressed='true'] { gap: 2px; padding: 2px; border-color: var(--border); background: var(--white); }
+.mc-dos.hidden { display: none; }
+.mc-mitad { display: inline-flex; gap: var(--e-xs); align-items: center; min-height: 30px; padding: 0 10px; border-radius: var(--radius-pill); color: var(--text-mid); }
+.mc-mitad svg { flex: none; width: 15px; height: 15px; }
+.mc-dos[aria-pressed='true'] [data-mitad='apilar'], .mc-dos[aria-pressed='false'] [data-mitad='separar'] { background: var(--acento); color: var(--acento-texto); }
+/* En el PC la fila tiene que caber entera (1053): las dos mitades van sin dibujo. */
+@media (min-width: 1100px) { .mc-mandos .mc-mitad { padding: 0 9px; } .mc-mandos .mc-mitad svg { display: none; } }

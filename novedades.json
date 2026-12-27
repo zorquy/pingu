@@ -34,6 +34,27 @@
   ],
   "entradas": [
     {
+      "fecha": "2026-12-27",
+      "tipo": "mejora",
+      "titulo": "Expansiones más claras",
+      "texto": "Debajo de cada carta sale su nombre, y Todas, Tengo y Faltan están a la vista. Con Separar, cada versión tiene su casilla.",
+      "enlace": "/cartas"
+    },
+    {
+      "fecha": "2026-12-27",
+      "tipo": "mejora",
+      "titulo": "Cada región con sus iniciales",
+      "texto": "En la Pokédex, al elegir región ves a sus tres iniciales y cuántos Pokémon llevas.",
+      "enlace": "/mi-coleccion?ver=pokedex"
+    },
+    {
+      "fecha": "2026-12-27",
+      "tipo": "arreglo",
+      "titulo": "Tus colores abre al momento",
+      "texto": "Con muchas ilustraciones tardaba en salir. Ahora no.",
+      "enlace": "/mi-coleccion"
+    },
+    {
       "fecha": "2026-12-26",
       "tipo": "nuevo",
       "titulo": "Avisos con algo tuyo",

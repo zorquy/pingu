@@ -755,8 +755,9 @@
             <button type="button" class="mc-boton-filtro hidden" id="mcAlbumPaginas" data-icono="layoutGrid" aria-haspopup="dialog">
               <span class="mc-chip-texto">Páginas</span><svg class="mc-boton-v" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
-            <button type="button" class="mc-boton-filtro" id="mcVistaVariantes" aria-pressed="true" data-icono="cards">
-              <span class="mc-chip-texto" id="mcVistaVariantesRotulo">Apilar</span>
+            <!-- Las dos a la vista (1711): tocar la otra mitad cambia; el lector oye un botón pulsado o no, como siempre. -->
+            <button type="button" class="mc-boton-filtro mc-dos" id="mcVistaVariantes" aria-pressed="true">
+              <span class="sr-only" id="mcVistaVariantesRotulo">Apilar</span><span class="mc-mitad" data-mitad="apilar" data-icono="cards" aria-hidden="true">Apilar</span><span class="mc-mitad" data-mitad="separar" data-icono="separadas" aria-hidden="true">Separar</span>
             </button>
             <span class="mc-fila-raya" aria-hidden="true"></span>
             <!-- LOS BOTONES DE DEX (1512): Ordenar, Mostrar, Rareza, Tipo,
@@ -820,9 +821,7 @@
               <div class="mc-grupo-filtro" data-hoja="mostrar">
                 <h3>Mostrar</h3>
                 <div class="mc-seg mc-seg-chips mc-seg-sueltas mc-seg-que" role="group" aria-label="Qué cartas ver">
-                  <button type="button" id="mcAlbumTodas" aria-pressed="true">Todas</button>
-                  <button type="button" id="mcAlbumSoloTengo" aria-pressed="false">Las que tengo</button>
-                  <button type="button" id="mcAlbumSoloFaltan" aria-pressed="false">Las que me faltan</button>
+                  <!-- Todas, Tengo y Faltan están a la vista, junto al progreso (1711). -->
                   <button type="button" id="mcAlbumCambio" aria-pressed="false">Para cambio</button>
                 </div>
               </div>
@@ -902,7 +901,15 @@
                no era que no hiciera: una chapa que dice «Copiar las 485
                que me faltan» ocupa una fila entera y aun así no cuenta qué
                pasa al pulsarla. -->
-          <div class="mc-barras" id="mcAlbumProgreso"></div>
+          <!-- Qué cartas ves, al lado de cuántas llevas (1711): era lo que más se tocaba y estaba dentro de «Mostrar». -->
+          <div class="mc-ver-y-avance">
+            <div class="seg mc-ver-trio hidden" id="mcAlbumVer" role="group" aria-label="Qué cartas ver">
+              <button type="button" class="seg-btn" id="mcAlbumTodas" aria-pressed="true">Todas <small></small></button>
+              <button type="button" class="seg-btn" id="mcAlbumSoloTengo" aria-pressed="false">Tengo <small></small></button>
+              <button type="button" class="seg-btn" id="mcAlbumSoloFaltan" aria-pressed="false">Faltan <small></small></button>
+            </div>
+            <div class="mc-barras" id="mcAlbumProgreso"></div>
+          </div>
           <p class="mc-cuantas" id="mcAlbumCuenta" role="status" aria-live="polite"></p>
         <!-- Aquí había un interruptor de «Tocar una carta la añade»
              (tanda 365) que se fue en la 368. Obligaba a elegir: con él
@@ -1535,8 +1542,8 @@
                  Seleccionar y el catálogo. Lo que cambia es QUÉ ofrecen. -->
             <!-- Apilar (779 → 1055): el de la expansión y la Pokédex, con la
                  misma memoria (`mc-split`); sale con resultados. -->
-            <button type="button" class="mc-boton-filtro hidden" id="mcBuscarVariantes" data-icono="cards" aria-pressed="true">
-              <span class="mc-chip-texto" id="mcBuscarVariantesRotulo">Apilar</span>
+            <button type="button" class="mc-boton-filtro mc-dos hidden" id="mcBuscarVariantes" aria-pressed="true">
+              <span class="sr-only" id="mcBuscarVariantesRotulo">Apilar</span><span class="mc-mitad" data-mitad="apilar" data-icono="cards" aria-hidden="true">Apilar</span><span class="mc-mitad" data-mitad="separar" data-icono="separadas" aria-hidden="true">Separar</span>
             </button>
             <!-- Los botones de Dex (1513), como en una expansión. -->
             <span class="mc-botones-filtro" id="mcBuscarBotones"></span>
@@ -1679,8 +1686,8 @@
           </div>
           <div class="mc-mandos">
             <select class="mc-chapa-select mc-mercado" aria-label="Qué catálogo se mira"></select>
-            <button type="button" class="mc-boton-filtro" id="mcPdxRegionAbrir" data-icono="mapPin" aria-haspopup="dialog" aria-label="Región: Kanto">
-              <span class="mc-boton-txt" id="mcPdxRegionRotulo">Kanto</span><small class="pdx-region-cuenta-fila" id="mcPdxRegionCuenta"></small><svg class="mc-boton-v" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <button type="button" class="mc-boton-filtro" id="mcPdxRegionAbrir" aria-haspopup="dialog" aria-label="Región: Kanto">
+              <img class="pdx-iniciales" id="mcPdxRegionDibujo" src="/assets/iniciales/kanto.webp" width="48" height="32" alt="" /><span class="mc-boton-txt" id="mcPdxRegionRotulo">Kanto</span><small class="pdx-region-cuenta-fila" id="mcPdxRegionCuenta"></small><svg class="mc-boton-v" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <!-- Los botones de Dex (1513), como en una expansión. -->
             <span class="mc-botones-filtro" id="mcPdxBotones"></span>
@@ -1689,7 +1696,7 @@
         </div>
         <dialog class="mc-bandeja" id="mcPdxRegionHoja" aria-labelledby="mcPdxRegionTitulo">
           <div class="mc-panel-cabecera">
-            <h2 id="mcPdxRegionTitulo">Región</h2>
+            <h2 id="mcPdxRegionTitulo">¿Qué región?</h2>
             <button type="button" class="mc-panel-cerrar" id="mcPdxRegionCerrar" aria-label="Cerrar">✕</button>
           </div>
           <div class="mc-panel-cuerpo" id="mcPdxRegionLista"></div>

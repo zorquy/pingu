@@ -170,14 +170,17 @@ export function encabezadoHtml(filas, { region = 0, registrados = 0, total = 102
     </div>`
 }
 
+// Los tres iniciales de la región en un solo dibujo (1711): el n.º 1 de Teselia es Victini, y no la cuenta nadie.
+export const inicialesDe = (region) => `/assets/iniciales/${String(region).toLowerCase()}.webp`
+
 export function regionesHtml(region = 0, filas = null) {
   return `<div class="pdx-regiones" role="group" aria-label="Región">${GENERACIONES.map((x, i) => {
     const deLaRegion = filas ? filas.filter((f) => f.dex >= x.desde && f.dex <= x.hasta) : null
     const tengo = deLaRegion ? deLaRegion.filter((f) => f.tengo).length : 0
     const cuenta = deLaRegion && deLaRegion.length
-      ? `<span class="pdx-region-cuenta">${tengo}/${deLaRegion.length}</span><span class="pdx-region-barra" aria-hidden="true"><i style="--ancho:${Math.round((tengo / deLaRegion.length) * 100)}%"></i></span>`
+      ? `<span class="pdx-region-cuenta">${tengo} de ${deLaRegion.length}</span><span class="pdx-region-barra" aria-hidden="true"><i style="--ancho:${Math.round((tengo / deLaRegion.length) * 100)}%"></i></span>`
       : ''
-    return `<button type="button" class="pdx-region${i === region ? ' activa' : ''}${cuenta ? ' con-cuenta' : ''}" data-pdx-region="${i}" aria-pressed="${i === region ? 'true' : 'false'}"><span class="pdx-region-nombre">${escapeHtml(x.region)}</span>${cuenta}</button>`
+    return `<button type="button" class="pdx-region${i === region ? ' activa' : ''}${cuenta ? ' con-cuenta' : ''}" data-pdx-region="${i}" aria-pressed="${i === region ? 'true' : 'false'}"><img class="pdx-iniciales" src="${inicialesDe(x.region)}" width="110" height="74" loading="lazy" alt="" /><span class="pdx-region-nombre">${escapeHtml(x.region)}</span>${cuenta}</button>`
   }).join('')}</div>`
 }
 
@@ -255,7 +258,7 @@ function barraDeEspecie(grupos, cuantos, texto, { separadas = false, puedeMarcar
     <div class="mc-mandos">
       <!-- Apilar (692 → 1054): juntas o separadas, con la misma memoria que
            en una expansión, y el mismo botón (pulsado = apiladas). -->
-      <button type="button" class="mc-boton-filtro" id="pdxVariantes" data-icono="cards" aria-pressed="${separadas ? 'false' : 'true'}"><span class="mc-chip-texto">${separadas ? 'Separar' : 'Apilar'}</span></button>
+      <button type="button" class="mc-boton-filtro mc-dos" id="pdxVariantes" aria-pressed="${separadas ? 'false' : 'true'}"><span class="sr-only">${separadas ? 'Separar' : 'Apilar'}</span><span class="mc-mitad" data-mitad="apilar" data-icono="cards" aria-hidden="true">Apilar</span><span class="mc-mitad" data-mitad="separar" data-icono="separadas" aria-hidden="true">Separar</span></button>
       <span class="mc-botones-filtro" id="pdxEspecieBotones"></span>
       <!-- Sin rueda (1523): cada filtro en su botón, y «Limpiar» al final. -->
       ${puedeMarcar ? '<button type="button" class="mc-boton-filtro" id="pdxSeleccionar" data-seleccionar data-icono="checkSquare" aria-pressed="false"><span class="mc-chip-texto">Seleccionar</span></button>' : ''}

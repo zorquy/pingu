@@ -53,7 +53,7 @@ import { CASAS, OTRA, notasDeCasa, escribirGradeo, leerGradeo } from './mi-colec
 import { gradeoHtml, engancharGradeo } from './gradeo-elegir.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
 import { segmentar, elegidosDe } from './mi-coleccion/segmentado.js'
-import { montarFilaDeFiltros, FLECHA } from './mi-coleccion/fila-filtros.js'
+import { mitadTocada, montarFilaDeFiltros, FLECHA } from './mi-coleccion/fila-filtros.js'
 import { ponerHtml } from './pintar-sin-tirar.js'
 import { dibujoDeCategoria, dibujoDeOrden, dibujoDeOpcion, dibujoDeEntrenador, filaDeOpcionHtml, EN_FILAS } from './mi-coleccion/iconos-filtro.js'
 import { ordenGrupoHtml, ordenarLista, rotuloDeOrden, ordenPorExpansion } from './mi-coleccion/orden-hoja.js'
@@ -2191,7 +2191,7 @@ export function graficaDeSetHtml(serie) {
 const fmtEnteroEuros = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' })
 
 const esqueletoDeSets = (n = 4) => `<div class="mc-estanteria mc-esq" aria-hidden="true">${'<div class="mc-esq-set"><i class="mc-esq-cab"></i><i class="mc-esq-fila"></i><i class="mc-esq-grafica"></i></div>'.repeat(n)}</div>`
-const esqueletoDeAlbum = (n = 12) => `<p class="sr-only">Cargando la colección…</p><div class="mc-album-rejilla mc-esq" aria-hidden="true">${'<i class="mc-esq-bolsillo"></i>'.repeat(n)}</div>`
+const esqueletoDeAlbum = (n = 12) => `<p class="sr-only">Cargando la colección…</p><div class="mc-album-rejilla mc-esq" aria-hidden="true">${'<div class="mc-celda"><i class="mc-esq-bolsillo"></i></div>'.repeat(n)}</div>`
 
 async function pintarEstanteria() {
   if (!todosLosSets && $('mcEstanteriaRejilla')) $('mcEstanteriaRejilla').innerHTML = esqueletoDeSets(6)
@@ -2547,7 +2547,8 @@ async function abrirAlbum(setId, { push = true } = {}) {
   if ($('mcAlbumPegadaCuenta')) $('mcAlbumPegadaCuenta').textContent = ''
   pintarLogoDeAlbum(set)
   void pintarGemelaDeAlbum(set)
-  $('mcAlbumTodas')?.closest('[data-hoja="mostrar"]')?.classList.toggle('hidden', !sesion)
+  $('mcAlbumVer')?.classList.toggle('hidden', !sesion)
+  $('mcAlbumCambio')?.closest('[data-hoja="mostrar"]')?.classList.toggle('hidden', !sesion)
   if ($('mcAlbumLinea')) $('mcAlbumLinea').textContent = ''
   pintarEstrella()
   pintarSoloFaltan()
@@ -2640,7 +2641,7 @@ function pintarPantallaMontada(setId, set) {
   }
   if ($('mcAlbumLinea')) $('mcAlbumLinea').textContent = `${n(tengo)} de ${n(total)} · ${pct} %`
   const clase = album.vista === 'lista' ? 'mc-album-lista' : 'mc-album-rejilla'
-  const hueco = album.vista === 'lista' ? '<i class="mc-hueco mc-hueco-fila"></i>' : '<i class="mc-bolsillo mc-hueco"></i>'
+  const hueco = album.vista === 'lista' ? '<i class="mc-hueco mc-hueco-fila"></i>' : '<div class="mc-celda"><i class="mc-bolsillo mc-hueco"></i></div>'
   $('mcAlbum').innerHTML = `<p class="sr-only">Cargando la colección…</p><div class="${clase} mc-huecos" aria-hidden="true">${hueco.repeat(Math.min(total, 1200))}</div>`
 }
 
@@ -2812,6 +2813,16 @@ function bolsilloHtml(c) {
     ${masHtml(c, nombre)}`
   const enlace = `<a class="mc-bolsillo-enlace" href="${escapeHtml(rutaDeCarta(c))}" data-carta="${escapeHtml(c.id)}" aria-label="${escapeHtml(etiqueta)}"${marcaDeBolsillo(c.id, varianteDeCarta(c))}>${dentro}</a>`
   return `<div class="mc-bolsillo${n ? ' tengo' : ''}${esMia ? claseMarcada(c.id, varianteDeCarta(c)) : ''}">${enlace}</div>`
+}
+
+// Debajo de la carta (1711): su nombre y, en la otra línea, su número con la rareza impresa o la versión que es. El enlace ya
+// lo dice todo para el lector; tocar el nombre abre la carta igual.
+function celdaDeAlbumHtml(c) {
+  const v = c.__variante
+  const abajo = v
+    ? `${v.nuestro === 'normal' ? '' : iconoDeVersion(v.nuestro, 13)}<span>${escapeHtml(v.nuestro === 'reverse' ? 'Reverse' : v.nombre)}</span>`
+    : marcaDeRarezaHtml(rarezaDeCarta(c), { familia: true })
+  return `<div class="mc-celda">${bolsilloHtml(c)}<div class="mc-pie-carta" aria-hidden="true"><b>${escapeHtml(nombreDe(c))}</b><small>${escapeHtml(c.local_id || '')} ${abajo}</small></div></div>`
 }
 
 function pintarFiltrosDeAlbum() {
@@ -3008,6 +3019,9 @@ function pintarVistaDeAlbum() {
   }
 }
 
+// Tocar la mitad que ya está puesta no hace nada; el teclado, que no toca ninguna, alterna.
+const yaEsta = (e) => { const m = mitadTocada(e); return Boolean(m) && (m === 'separar') === Boolean(album.split) }
+
 function pintarVistaVariantes() {
   const bb = $('mcBuscarVariantes')
   if (bb) {
@@ -3073,7 +3087,7 @@ function filaDeAlbumHtml(c) {
 }
 
 const PINTOR_DE_VISTA = {
-  cuadricula: { clase: 'mc-album-rejilla', celda: bolsilloHtml },
+  cuadricula: { clase: 'mc-album-rejilla', celda: celdaDeAlbumHtml },
   lista: { clase: 'mc-album-lista', celda: filaDeAlbumHtml },
 }
 
@@ -3125,7 +3139,9 @@ function pintarAlbum() {
     if (suma) $('mcAlbumFiltrosVer').textContent += ` · unos ${euros(Math.round(suma))}`.replace(',00', '')
   }
   const filtrando = lista.length !== total
-  $('mcAlbumCuenta').textContent = filtrando ? `${lista.length} de ${total} cartas a la vista` : ''
+  // Lo que ya dice el trío (1711) no se repite: la línea sale cuando además hay un filtro.
+  const conTrio = album.soloTengo || album.soloFaltan ? album.cartas.filter((c) => Boolean(tengoEnAlbum(c.id)) === Boolean(album.soloTengo)).length : total
+  $('mcAlbumCuenta').textContent = filtrando && lista.length !== conTrio ? `${lista.length} de ${conTrio} cartas a la vista` : ''
   const elSet = (todosLosSets || []).find((x) => x.id === album.set) || null
   pintarTiraDeSet(elSet)
 
@@ -3189,6 +3205,9 @@ function pintarTiraDeSet(elSet) {
   const barras = barrasDeSet(progresoDeSet({ cartas: album.cartas, set: elSet, tengo: tengoEnAlbum }))
   const completo = { tengo: album.cartas.filter((c) => tengoEnAlbum(c.id) > 0).length, total: album.cartas.length }
   const pct = porcentaje(completo) ?? 0
+  // Separadas (1711), se cuentan versiones: la barra y el trío dicen lo mismo.
+  const cuenta = pintarCuentasDelTrio(completo)
+  const pctVisto = porcentaje(cuenta) ?? 0
   // La barra pegada del móvil (856) lleva la misma cuenta.
   if ($('mcAlbumPegadaCuenta')) $('mcAlbumPegadaCuenta').textContent = esMia && sesion ? `${completo.tengo}/${completo.total}` : String(completo.total || '')
   const mias = lineas.filter((l) => album.cartas.some((c) => c.id === l.card_id))
@@ -3210,8 +3229,8 @@ function pintarTiraDeSet(elSet) {
   const n = (x) => x.toLocaleString('es-ES', { useGrouping: 'always' })
   colocarGemela({ aCasa: true })
   caja.innerHTML = `<div class="mc-avance">
-      <p class="mc-avance-linea"><b>${n(completo.tengo)} de ${n(completo.total)}</b> <span>· ${pct} %</span>${mias.length && valor ? ` <span class="mc-avance-valor">${escapeHtml(euros(valor))}</span>` : ''}</p>
-      <span class="mc-avance-barra" role="progressbar" aria-label="Lo que tienes de esta expansión" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="--ancho:${pct}%"></i></span>
+      <p class="mc-avance-linea"><b>${n(cuenta.tengo)} de ${n(cuenta.total)}${album.split ? ' versiones' : ''}</b> <span>· ${pctVisto} %</span>${mias.length && valor ? ` <span class="mc-avance-valor">${escapeHtml(euros(valor))}</span>` : ''}</p>
+      <span class="mc-avance-barra" role="progressbar" aria-label="Lo que tienes de esta expansión" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctVisto}"><i style="--ancho:${pctVisto}%"></i></span>
     </div>`
   colocarGemela()
   const cifras = $('mcAlbumCifras')
@@ -3226,6 +3245,17 @@ function pintarTiraDeSet(elSet) {
       ? `<p class="mc-menu-cifras-valor">Lo tuyo vale <strong>${escapeHtml(euros(valor))}</strong>${caras.length ? ` · la que más, ${escapeHtml(nombreDe(caras[0].carta))}` : ''}</p>`
       : ''}<hr class="mc-menu-raya" />`
   }
+}
+
+// Cuántas hay en cada una: por cartas o, separadas, por versiones.
+function pintarCuentasDelTrio(completo) {
+  let { tengo, total } = completo
+  if (album.split) {
+    tengo = total = 0
+    for (const c of album.cartas) for (const v of variantesConLasTuyas(c)) { total++; if (tengoEnAlbum(c.id, v.nuestro)) tengo++ }
+  }
+  for (const [id, n] of [['mcAlbumTodas', total], ['mcAlbumSoloTengo', tengo], ['mcAlbumSoloFaltan', total - tengo]]) if ($(id)) $(id).querySelector('small').textContent = n
+  return { tengo, total }
 }
 
 function faltaMaestro() {
@@ -4626,7 +4656,8 @@ function enganchar() {
     afinar.set = e.target.value
     pintarResultadosBuscar()
   })
-  $('mcBuscarVariantes')?.addEventListener('click', () => {
+  $('mcBuscarVariantes')?.addEventListener('click', (e) => {
+    if (yaEsta(e)) return
     album.split = !album.split
     try { localStorage.setItem('mc-split', album.split ? '1' : '0') } catch {}
     pintarVistaVariantes()
@@ -4805,6 +4836,9 @@ function enganchar() {
     pintarSoloFaltan()
     album.pagina = 0
     pintarAlbum()
+  })
+  $('mcAlbum')?.addEventListener('click', (e) => {
+    e.target.closest('.mc-pie-carta')?.parentElement.querySelector('.mc-bolsillo-enlace')?.click()
   })
   $('mcAlbumTodas')?.addEventListener('click', () => {
     album.soloFaltan = false
@@ -5068,7 +5102,8 @@ function enganchar() {
   } catch {}
   pintarVistaDeAlbum()
 
-  $('mcVistaVariantes')?.addEventListener('click', () => {
+  $('mcVistaVariantes')?.addEventListener('click', (e) => {
+    if (yaEsta(e)) return
     album.split = !album.split
     album.pagina = 0
     try { localStorage.setItem('mc-split', album.split ? '1' : '0') } catch {}

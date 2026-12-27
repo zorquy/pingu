@@ -558,6 +558,10 @@
   (1417b, la Lugia-EX de Plasma Storm de PINGU, «Rare Ultra»): el inglés tiene
   varias formas para lo mismo y una lista de palabras inglesas se deja alguna.
   Una regla nueva que dependa de la rareza pasa por `rarezaEs`, no por el texto crudo.
+- **En una expansión, qué ves y cómo lo ves, a la vista** (1710 y 1711, PINGU: «Favorita, Me faltan y Compartir: muy malas elecciones»):
+  Todas · Tengo · Faltan con su cuenta y Apilar | Separar no van dentro de ningún filtro, ni en la app ni en la web; lo que se usa una vez
+  (Favorita, Compartir, copiar la lista) va en la cabecera o en «···». Debajo de cada carta va su NOMBRE y su número, nunca el número solo
+  ni el precio. Y una región se enseña con sus tres iniciales, no con su primer número (el de Teselia es Victini).
 - **Una cuenta larga no se hace de golpe en la app** (tanda 1709): «Tus colores» probaba los 362.880 órdenes de cada hoja dentro de un
   `useMemo` y congelaba también la pantalla de detrás al volver. Lo que crece con la colección se parte en trozos con un `setTimeout 0`,
   se para al salir, y se mide con 300 cartas: en el móvil va varias veces más lento que en el ordenador.

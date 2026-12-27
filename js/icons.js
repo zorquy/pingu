@@ -94,6 +94,7 @@ export const icons = {
   triangleAlert: (size) => icon('<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>', size),
   pin: (size) => icon('<path d="M12 2a7 7 0 0 0-7 7c0 6 7 13 7 13s7-7 7-13a7 7 0 0 0-7-7z"></path><circle cx="12" cy="9" r="2.5"></circle>', size),
 
+  separadas: (size) => icon('<rect x="2" y="5" width="8" height="13" rx="1.6"></rect><rect x="14" y="5" width="8" height="13" rx="1.6"></rect>', size),
   cards: (size) => icon('<rect x="3" y="6" width="11" height="15" rx="2"></rect><path d="M8 3h9a2 2 0 0 1 2 2v11"></path>', size),
   coins: (size) => icon('<ellipse cx="12" cy="6" rx="8" ry="3"></ellipse><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"></path><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path>', size),
   gem: (size) => icon('<path d="M6 3h12l4 6-10 12L2 9z"></path><path d="M2 9h20"></path><path d="M12 21 8 9l2-6"></path><path d="m12 21 4-12-2-6"></path>', size),

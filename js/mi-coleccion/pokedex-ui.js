@@ -8,7 +8,7 @@ import { porNumero } from './orden.js'
 import { ordenarLista, rotuloDeOrden } from './orden-hoja.js'
 import { hojaInyectada } from '../hoja.js'
 import { meterEnLaHoja } from './hoja-filtros.js'
-import { montarFilaDeFiltros } from './fila-filtros.js'
+import { mitadTocada, montarFilaDeFiltros } from './fila-filtros.js'
 import { ponerHtml } from '../pintar-sin-tirar.js'
 
 const $ = (id) => document.getElementById(id)
@@ -88,6 +88,7 @@ export function pintarPokedex() {
     boton.classList.toggle('hidden', !porRegiones)
     boton.setAttribute('aria-label', `Región: ${region.nombre}, llevas ${region.tengo} de ${region.total}`)
     $('mcPdxRegionRotulo').textContent = region.nombre
+    if ($('mcPdxRegionDibujo')) $('mcPdxRegionDibujo').src = ctx.pokedex.inicialesDe(region.nombre)
     $('mcPdxRegionCuenta').textContent = region.total ? `${region.tengo}/${region.total}` : ''
   }
   if ($('mcPdxRegionLista')) ponerHtml($('mcPdxRegionLista'), ctx.pokedex.regionesHtml(pdxRegion, todas))
@@ -228,7 +229,16 @@ function enganchar() {
     if (ctx.pokedexCargada) pintarPokedex()
   })
   $('mcPdxRegionAbrir')?.addEventListener('click', () => {
-    $('mcPdxRegionHoja').showModal()
+    const hoja = $('mcPdxRegionHoja')
+    hoja.showModal()
+    // En el PC cuelga de su botón, como los filtros (1711); en el móvil sube desde abajo.
+    const cuelga = window.matchMedia?.('(min-width: 901px)').matches
+    hoja.classList.toggle('pdx-region-pop', Boolean(cuelga))
+    if (cuelga) {
+      const r = $('mcPdxRegionAbrir').getBoundingClientRect()
+      hoja.style.setProperty('--x', `${Math.round(Math.max(16, Math.min(r.left, window.innerWidth - hoja.offsetWidth - 16)))}px`)
+      hoja.style.setProperty('--y', `${Math.round(Math.max(16, Math.min(r.bottom + 8, window.innerHeight - hoja.offsetHeight - 16)))}px`)
+    }
     $('mcPdxRegionLista')?.querySelector('.activa')?.focus()
   })
   $('mcPdxRegionCerrar')?.addEventListener('click', () => $('mcPdxRegionHoja').close())
@@ -248,6 +258,8 @@ function enganchar() {
   })
   $('mcPokedexPanel')?.addEventListener('click', (e) => {
     if (e.target.closest('#pdxVariantes')) {
+      const m = mitadTocada(e)
+      if (m && (m === 'separar') === Boolean(ctx.album.split)) return
       ctx.album.split = !ctx.album.split
       try { localStorage.setItem('mc-split', ctx.album.split ? '1' : '0') } catch {}
       ctx.pintarVistaVariantes()

@@ -19,3 +19,6 @@ function Sprite({ url, tamano, estilo }) {
   const [otra, setOtra] = useState(null)
   return <Image source={otra || url} onError={() => { const r = respaldoDeSprite(otra || url); if (r && r !== otra) setOtra(r) }} style={[{ width: tamano, height: tamano }, estilo]} contentFit="contain" cachePolicy="memory-disk" />
 }
+// Los tres iniciales de cada región en un solo dibujo (1710): van dentro de la app, así que salen al momento.
+const INICIALES = { Kanto: require('../../recursos/iniciales/kanto.webp'), Johto: require('../../recursos/iniciales/johto.webp'), Hoenn: require('../../recursos/iniciales/hoenn.webp'), Sinnoh: require('../../recursos/iniciales/sinnoh.webp'), Teselia: require('../../recursos/iniciales/teselia.webp'), Kalos: require('../../recursos/iniciales/kalos.webp'), Alola: require('../../recursos/iniciales/alola.webp'), Galar: require('../../recursos/iniciales/galar.webp'), Paldea: require('../../recursos/iniciales/paldea.webp') }
+export const Iniciales = ({ region, ancho }) => <Image source={INICIALES[region]} style={{ width: ancho, height: Math.round((ancho * 222) / 330) }} contentFit="contain" />
