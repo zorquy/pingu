@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1714 — App: la versión al añadir
+
+`usarVersiones(carta)` (consulta `versiones-carta`, 12 h; si vino vacía, se vuelve a pedir) junta `tcg_card_versions`, las reglas por
+idioma (`reglasDeVersiones`) y, si la carta viene del buscador, sus `variants`. Guarda listas `{ id, nombre }` por idioma, sin mapas, para
+que quepan en el almacén del móvil. A los cuatro segundos sin respuesta se pregunta con lo que ya se sabe. `versionCorriente` es
+normal, unlimited, holo o la primera. `__variante` nunca se guarda en la consulta `carta`: se quita de la vista previa y se vuelve a poner.
+En el escáner, cada ficha lleva `V` (sus versiones) y `versionDicha`; `faltaVersion` da las que hay que preguntar.
+
 ## Tanda 1713 — App: el modo tienda
 
 `medias` (`app-movil/src/tienda/medias.js`) guarda `{ V, C }` por modo: `V`, lo que sale de tu stock; `C`, lo que entra. El Mostrador

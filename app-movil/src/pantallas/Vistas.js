@@ -31,6 +31,8 @@ import { CATALOGOS } from './Cartas'
 import { CartaConPrecio, SinCuenta } from './Coleccion'
 import { TAPADO, usarOculto } from '../datos/oculto'
 import { Vecinas } from '../piezas/abrir'
+import { PreguntarVersiones } from '../piezas/CualVersion'
+import { mirarVersiones, versionesEn } from '../datos/versiones'
 import { nombreSet, usarAnadir, usarCuantas, usarDeseos, usarLineas, usarMejores, usarSets, usarValor, valorDeCopia } from '../datos/coleccion'
 import { precioRealDe } from '../datos/precio'
 import * as D from '../../../js/mi-coleccion/datos.js'
@@ -157,16 +159,20 @@ export function Especie({ route, navigation }) {
 export function ModoEvento({ navigation }) {
   const yo = usarYo(); const t = usarTema(); const a = usarAcento('Colección'); const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const deseos = usarDeseos(); const { data: lineas } = usarLineas(); const anadir = usarAnadir(); const qc = useQueryClient()
   const [ver, setVer] = useState('quiero'); const [toca, setToca] = useState(null); const [pago, setPago] = useState(''); const [compras, setCompras] = useState([])
+  const [pregunta, setPregunta] = useState(null)
   titulo(navigation, 'Modo evento')
   const F = ver === 'quiero' ? deseos.data || [] : (lineas || []).filter((l) => l.cambio > 0)
   const q = useQuery({ queryKey: ['evento-lista', ver, F.map((x) => x.id).join()], enabled: F.length > 0, queryFn: async () => { const [C, P] = await Promise.all([D.cartasPorClaves(F), D.preciosGuardados(F.map((x) => x.card_id))]); return { C, P } } })
   if (!yo) return <SinCuenta icono="mapPin" titulo="Para el card show" texto="Entra y tendrás a mano lo que buscas y lo que das." />
   const L = q.data ? F.map((f) => { const carta = q.data.C.get(D.claveDeLineaEnMercado(f)); return carta && { f, carta, v: precioRealDe(q.data.P, carta, f.idioma) } }).filter(Boolean) : []
   const eur = Number(pago.replace(',', '.')) || 0
-  const comprar = async () => { const { f, carta } = toca; vibrar('bien'); setCompras((c) => [...c, { n: nombreDeCarta(carta), eur }]); setToca(null); setPago(''); anadir.mutate({ carta, card_id: carta.id, idioma: f.idioma || 'es', estado: 'NM', variante: 'normal', cantidad: 1, precio_compra: eur || null }); await borrarDeseo(f.id).catch(() => {}); qc.invalidateQueries({ queryKey: ['deseos'] }) }
+  // Si buscabas una versión en concreto, esa; si no, y hay varias, se pregunta cuál te llevas (1714).
+  const comprar = async () => { const { f, carta } = toca; if (f.variante) return llevarse(f.variante); const V = versionesEn(await mirarVersiones(carta), f.idioma || 'es', carta); return V.length > 1 ? setPregunta([{ id: carta.id, carta, versiones: V }]) : llevarse(V[0]?.id || 'normal') }
+  const llevarse = async (variante) => { const { f, carta } = toca; setPregunta(null); vibrar('bien'); setCompras((c) => [...c, { n: nombreDeCarta(carta), eur }]); setToca(null); setPago(''); anadir.mutate({ carta, card_id: carta.id, idioma: f.idioma || 'es', estado: 'NM', variante, cantidad: 1, precio_compra: eur || null }); await borrarDeseo(f.id).catch(() => {}); qc.invalidateQueries({ queryKey: ['deseos'] }) }
   return <Seccion value="Colección"><View style={{ flex: 1 }}><PestanasArriba elegida={ver} alElegir={(v) => { setVer(v); setToca(null) }} opciones={[{ id: 'quiero', texto: 'Busco', icono: 'heart' }, { id: 'doy', texto: 'Doy', icono: 'gift' }]} />
     {compras.length > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, margin: M, marginBottom: 0, padding: 14, borderRadius: 22, backgroundColor: `${t.bien}22` }}><Icono nombre="wallet" tamano={26} color="bien" /><Texto tipo="titulo" estilo={{ flex: 1 }}>{euros(compras.reduce((n, c) => n + c.eur, 0))}</Texto><Texto color="medio">{compras.length} {compras.length === 1 ? 'carta' : 'cartas'}</Texto></View>}
     <FlashList data={L} numColumns={3} keyExtractor={(x) => String(x.f.id)} contentContainerStyle={{ padding: M, paddingRight: M - 10, paddingBottom: 140 }} ListEmptyComponent={F.length && q.isPending ? <Siluetas n={4} alto={140} /> : <Vacio icono={ver === 'quiero' ? 'heart' : 'gift'} titulo={ver === 'quiero' ? 'No buscas ninguna' : 'No das ninguna'} />} renderItem={({ item: x }) => <Toque onPress={() => (ver === 'quiero' ? (setToca(x), setPago('')) : navigation.navigate('Carta', { id: x.carta.id, market: x.carta.market, carta: x.carta }))} accessibilityLabel={nombreDeCarta(x.carta)} estilo={{ paddingRight: 10, paddingBottom: 14, gap: 5 }}><Carta carta={x.carta} ancho={w} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{x.f.idioma && <Bandera idioma={x.f.idioma} ancho={20} />}<Texto tipo="fuerte">{x.v ? euros(x.v) : ''}</Texto></View></Toque>} />
+    <PreguntarVersiones fichas={pregunta} alCerrar={() => setPregunta(null)} alAcabar={(d) => llevarse(Object.values(d)[0])} />
     {toca && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: M, paddingBottom: 30, gap: 12, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: t.caja }}><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}><Carta carta={toca.carta} ancho={64} /><View style={{ flex: 1 }}><Texto tipo="titulo" numberOfLines={1}>{nombreDeCarta(toca.carta)}</Texto><Texto color="medio">{toca.v ? `Vale ${euros(toca.v)}` : 'Sin precio'}</Texto></View><Toque accessibilityLabel="Cerrar" onPress={() => setToca(null)} estilo={{ padding: 10 }}><Icono nombre="x" tamano={22} color="medio" /></Toque></View><View style={{ flexDirection: 'row', gap: 10 }}><TextInput value={pago} onChangeText={setPago} keyboardType="decimal-pad" placeholder="Pagas" placeholderTextColor={t.medio} style={{ width: 120, height: 52, borderRadius: 26, paddingHorizontal: 18, fontSize: 20, fontFamily: LETRA.titulo, color: t.texto, backgroundColor: t.cajaAlta }} /><Boton texto="¡La tengo!" icono="check" color="#0b8a60" tinta="#fff" onPress={comprar} estilo={{ flex: 1 }} /></View></View>}
   </View></Seccion>
 }

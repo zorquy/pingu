@@ -40,7 +40,9 @@ import { candidatosDeRuta, elegirCartaDeRuta, rutaDeCarta, slugDeIlustrador } fr
 import { cartasPorIds } from '../../../js/mi-coleccion/datos.js'
 import { quienDaEsta } from '../../../js/mi-coleccion/cambios.js'
 import { seriesDisponibles, serieDe, valorDeFila } from '../../../js/carta-historial.js'
-import { nombreDeVariante, variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
+import { nombreDeVariante, versionPosible } from '../../../js/mi-coleccion/variantes.js'
+import { CualVersion } from '../piezas/CualVersion'
+import { usarVersiones } from '../datos/versiones'
 
 const COLOR_TIPO = { Fire: '#c2410c', Water: '#1d6fb8', Grass: '#2f8f4a', Lightning: '#b98a06', Psychic: '#7c3aed', Fighting: '#9a4a1f', Darkness: '#2c3e50', Metal: '#64748b', Fairy: '#c0478a', Dragon: '#8a6d1d', Colorless: '#6b7785' }
 // El catálogo trae unos tipos en inglés y otros en español.
@@ -78,12 +80,14 @@ export default function Carta({ route, navigation }) {
   const [{ L, i: i0 }] = useState(() => vecinasDe({ id: route.params.id, market: route.params.market, ...route.params.carta }))
   const [i, setI] = useState(i0)
   const id = L[i].id, market = L[i].market || 'WEST'
-  const previa = L[i].name || L[i].name_es || L[i].name_en ? L[i] : undefined
+  // La versión tocada (separadas por versiones) no es de la carta sino de por dónde se ha entrado: se quita de lo que se
+  // guarda y se vuelve a poner aquí. Si no, al llegar la ficha entera se perdía y se añadía la normal (1714).
+  const { __variante, __nombre, ...llana } = L[i], previa = llana.name || llana.name_es || llana.name_en ? llana : undefined
   const pide = useQuery({ queryKey: ['carta', market, id || ruta], initialData: previa, initialDataUpdatedAt: 0, staleTime: 864e5, queryFn: async () => {
     if (id) return (await cartasPorIds([id], market)).get(id) || null
     const c = candidatosDeRuta(`/carta/${ruta}`)
     return elegirCartaDeRuta([...(await cartasPorIds(c)).values()]) || null
-  } }), carta = pide.data
+  } }), carta = useMemo(() => (pide.data && __variante ? { ...pide.data, __variante, __nombre } : pide.data), [pide.data, __variante, __nombre])
   const W = Math.min(width * 0.7, (height * 0.46) * PROPORCION), H = W / PROPORCION
   const X = (width - W) / 2, Y = s.top + 58, paso = width * 0.86
   const p = useSharedValue(0) // 0 en su miniatura, 1 aquí
@@ -219,7 +223,7 @@ function Pie({ carta, market, estilo, donde }) {
   const { data: deseos } = usarDeseos()
   const deseo = (deseos || []).find((d) => d.card_id === carta.id)
   const quiero = usarQuiero(); const cambiar = usarCambiarLinea(); const anadirYa = usarAnadir()
-  const { data: lineas } = usarLineas(); const suyas = (lineas || []).filter((l) => l.card_id === carta.id && (l.market || 'WEST') === market); const mia = suyas.find((l) => l.cambio > 0) || suyas[0]; const doy = suyas.some((l) => l.cambio > 0)
+  const { data: lineas } = usarLineas(); const todas = (lineas || []).filter((l) => l.card_id === carta.id && (l.market || 'WEST') === market), suyas = carta.__variante ? todas.filter((l) => versionPosible(l.variante, carta) === carta.__variante) : todas; const versiones = usarVersiones(carta, Boolean(yo)); const mia = suyas.find((l) => l.cambio > 0) || suyas[0]; const doy = suyas.some((l) => l.cambio > 0)
   const gira = useSharedValue(1); const vuelta = useAnimatedStyle(() => ({ transform: [{ rotate: `${gira.value * 180}deg` }] }))
   const [anadir, setAnadir] = useState(false)
   const con = (fn) => () => (yo ? fn() : nav.navigate('Entrar'))
@@ -230,16 +234,22 @@ function Pie({ carta, market, estilo, donde }) {
       <LinearGradient colors={[`${t.fondo}00`, t.fondo]} style={{ height: 26 }} />
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 12, backgroundColor: t.fondo }}>
         <Toque accessibilityLabel={deseo ? 'Quitar de Quiero' : 'La quiero'} accessibilityState={{ selected: Boolean(deseo) }} vibra="golpe" onPress={con(() => { late.value = 0.6; late.value = withSpring(1, { damping: 7, stiffness: 320 }); quiero.mutate({ carta, deseo }) })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: deseo ? '#f472b62e' : t.caja }}><Animated.View style={corazon}><Icono nombre="heart" tamano={24} color={deseo ? '#f472b6' : 'texto'} /></Animated.View></Toque>
-        <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = withSpring(1, { damping: 12, stiffness: 160 }); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
+        <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = withSpring(1, { damping: 12, stiffness: 160 }); const V = versiones.de(idiomaGuardado(market)); if (!mia && !carta.__variante && (versiones.mirando || V.length > 1)) return setAnadir('darla'); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: carta.__variante || V[0]?.id || 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
         <Boton texto={mia ? 'Añadir otra' : 'La tengo'} icono="plus" vibra="golpe" onPress={con(() => setAnadir(true))} estilo={{ flex: 1, minHeight: 54, borderRadius: 27 }} />
       </View>
-      <Anadir abierta={anadir} alCerrar={() => setAnadir(false)} carta={carta} market={market} donde={donde} />
+      <Anadir abierta={Boolean(anadir)} darla={anadir === 'darla'} alCerrar={() => setAnadir(false)} versiones={versiones} suyas={todas} {...{ carta, market, donde }} />
     </Animated.View>
   )
 }
-function Anadir({ abierta, alCerrar, carta, market, donde }) {
+function Anadir({ abierta, alCerrar, carta, market, donde, versiones, suyas, darla }) {
   const anadir = usarAnadirVolando()
-  const [v, setV] = useState({ idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: 'normal', cantidad: 1 })
-  useEffect(() => { if (abierta) setV((x) => ({ ...x, cantidad: 1, cambio: 0, gradeo: null, notas: '', valor_manual: null, precio_compra: null, variante: carta.__variante || (() => { const L = variantesDeCarta(carta); const a = L[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' })() })) }, [abierta])
-  return <Hoja abierta={abierta} alCerrar={alCerrar} titulo={`Añadir ${nombreDeCarta(carta)}`} pie={<Boton ancho texto="Añadir" vibra={null} onPress={() => { alCerrar(); setTimeout(() => anadir({ carta, card_id: carta.id, ...deCopia(v) }, donde), 230) }} />}><Copia corta v={v} carta={carta} poner={(c) => setV((x) => ({ ...x, ...c }))} /></Hoja>
+  const [v, setV] = useState({ idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: null, cantidad: 1 })
+  useEffect(() => { if (abierta) setV((x) => ({ ...x, cantidad: 1, cambio: darla ? 1 : 0, gradeo: null, notas: '', valor_manual: null, precio_compra: null, variante: carta.__variante || null })) }, [abierta])
+  // Con varias versiones no se da ninguna por buena: hasta que no digas cuál, no se añade (1714).
+  const L = versiones.de(v.idioma), T = carta.__variante && !L.some((x) => x.id === carta.__variante) ? [...L, { id: carta.__variante, nombre: carta.__nombre || nombreDeVariante(carta.__variante) }] : L
+  const cual = T.length < 2 ? T[0]?.id || 'normal' : T.some((x) => x.id === v.variante) ? v.variante : null
+  const tienes = (id) => suyas.filter((l) => versionPosible(l.variante, carta) === id).reduce((n, l) => n + (Number(l.cantidad) || 1), 0)
+  return <Hoja abierta={abierta} alCerrar={alCerrar} titulo={`Añadir ${nombreDeCarta(carta)}`} pie={<Boton ancho desactivado={versiones.mirando || !cual} texto={versiones.mirando ? 'Un momento…' : cual ? 'Añadir' : 'Elige cuál tienes'} vibra={null} onPress={() => { alCerrar(); setTimeout(() => anadir({ carta, card_id: carta.id, ...deCopia({ ...v, variante: cual }) }, donde), 230) }} />}>
+    {T.length > 1 && <View style={{ gap: 10, marginBottom: 20 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>¿Cuál tienes?</Texto><CualVersion versiones={T} puesta={cual} tienes={tienes} elegir={(variante) => setV((x) => ({ ...x, variante }))} /></View>}
+    <Copia corta v={v} carta={carta} poner={(c) => setV((x) => ({ ...x, ...c }))} /></Hoja>
 }

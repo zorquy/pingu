@@ -25,13 +25,18 @@ import { usarElOrdenador } from '../datos/al-ordenador'
 import { IDIOMAS, ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
 import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
 import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
-import { variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
+import { PreguntarVersiones } from '../piezas/CualVersion'
+import { mirarVersiones, versionCorriente, versionesEn } from '../datos/versiones'
 
 const CLAVE_SOLAS = 'pd-escaner-solas', CLAVE_IDIOMA = 'pd-escaner-idioma'
 const PANEL = 252
 const guardado = (k) => globalThis.localStorage?.getItem(k) || ''
 const guardar = (k, v) => globalThis.localStorage?.setItem(k, v)
-export const versionDe = (c) => { const a = variantesDeCarta(c)[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' }
+export const versionDe = (c) => versionCorriente(versionesEn(null, null, c))
+// Las versiones de una carta leída (1714): llegan al momento; mientras, lo que ya se sabe. `faltaVersion` son las que
+// tienen varias y nadie ha dicho cuál: se preguntan al añadir, no al leerlas, para no cortar la pasada.
+export const alMirar = (carta, cambiar) => mirarVersiones(carta).then((V) => V && cambiar((f) => (f.carta?.id !== carta.id ? {} : { V, ...(!f.versionDicha && !f.hecha && { variante: versionCorriente(versionesEn(V, f.idioma, carta)) }) })))
+export const faltaVersion = (L) => L.filter((f) => !f.versionDicha).map((f) => ({ id: f.id, carta: f.carta, versiones: versionesEn(f.V, f.idioma, f.carta) })).filter((f) => f.versiones.length > 1)
 const numeroDe = (c) => `${c.local_id}${c.tcg_sets?.card_count_official ? `/${c.tcg_sets.card_count_official}` : ''}`
 
 export default function Escaner({ navigation, route }) {
@@ -44,9 +49,10 @@ export default function Escaner({ navigation, route }) {
   const hueco = height - s.top - 74 - PANEL - s.bottom - 14
   const mw = Math.min(width * 0.8, hueco * PROPORCION), mh = mw / PROPORCION, mx = (width - mw) / 2, my = s.top + 66 + (hueco - mh) / 2
 
-  const cambiar = (id, c) => setL((x) => x.map((y) => (y.id === id ? { ...y, ...c } : y)))
+  const [pregunta, setPregunta] = useState(null)
+  const cambiar = (id, c) => setL((x) => x.map((y) => (y.id === id ? { ...y, ...(typeof c === 'function' ? c(y) : c) } : y)))
   const meter = (f) => { anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: f.variante, cantidad: f.cantidad }); cambiar(f.id, { hecha: true }) }
-  const pedirPrecio = (id, carta) => preciosGuardados([carta.id]).then((P) => cambiar(id, { P }), () => {})
+  const pedirPrecio = (id, carta) => { alMirar(carta, (c) => cambiar(id, c)); preciosGuardados([carta.id]).then((P) => cambiar(id, { P }), () => {}) }
   const alCarta = (x) => {
     const f = { ...x, idioma: x.idioma || ((x.carta.market || 'WEST') === 'JP' ? 'ja' : ultimo.current), estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 }
     if (x.idiomaSeguro) ultimo.current = f.idioma
@@ -73,13 +79,14 @@ export default function Escaner({ navigation, route }) {
   }
   const valor = (f) => (f.P ? valorDeCopia({ card_id: f.carta.id, market: f.carta.market, idioma: f.idioma, variante: f.variante, cantidad: 1 }, f.P) : null)
   const n = L.reduce((x, f) => x + f.cantidad, 0), total = L.reduce((x, f) => x + (valor(f) || 0) * f.cantidad, 0), quedan = L.filter((f) => !f.hecha)
-  const todas = () => { if (pc) return; if (!yo) return navigation.navigate('Entrar'); vibrar('bien'); quedan.forEach(meter); setTodasAbierta(false); avisar(quedan.length === 1 ? 'Añadida' : `${quedan.length} añadidas`) }
+  const todas = () => { if (pc) return; if (!yo) return navigation.navigate('Entrar'); const sin = faltaVersion(quedan); if (sin.length) { setTodasAbierta(false); return setPregunta(sin) } entrar({}) }
+  const entrar = (d) => { setPregunta(null); vibrar('bien'); quedan.forEach((f) => meter(d[f.id] ? { ...f, variante: d[f.id] } : f)); setTodasAbierta(false); avisar(quedan.length === 1 ? 'Añadida' : `${quedan.length} añadidas`) }
   const buscar = () => navigation.navigate('Buscar')
   const volando = useAnimatedStyle(() => { const v = vuelo.value, e = 1 - v * (1 - 66 / mw); return { opacity: v > 0.96 ? 0 : 1, transform: [{ translateX: mx + (M + 33 - (mx + mw / 2)) * v }, { translateY: my + (height - s.bottom - PANEL + 62 - (my + mh / 2)) * v - Math.sin(v * Math.PI) * 50 }, { scale: e }] } })
   const tocada = L.find((f) => f.id === toca)
   if (!HAY_LECTOR) return <Vacio icono="camera" titulo="Aquí no hay escáner" texto="Funciona en la app del móvil. Mientras, puedes buscarla." boton="Buscar una carta" onPress={() => navigation.replace('Buscar')} />
   return <Seccion value="Colección"><View style={{ flex: 1, backgroundColor: '#05090d' }}>
-    <Camara marco={[mx, my, mw, mh]} idioma={idioma} leyendo={!toca && !ajustes && !todasAbierta && !mal} luz={luz?.puesta} alLuz={(hay) => setLuz(hay ? { puesta: false } : null)} decir={setDice} alCarta={alCarta} alIdioma={alIdioma} alDuda={(T, elegir) => setDuda(T && { T, elegir })} />
+    <Camara marco={[mx, my, mw, mh]} idioma={idioma} leyendo={!toca && !ajustes && !pregunta && !todasAbierta && !mal} luz={luz?.puesta} alLuz={(hay) => setLuz(hay ? { puesta: false } : null)} decir={setDice} alCarta={alCarta} alIdioma={alIdioma} alDuda={(T, elegir) => setDuda(T && { T, elegir })} />
     <View style={{ position: 'absolute', left: 8, right: 8, top: s.top + 6, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <Redondo icono="x" nombre="Cerrar" onPress={navigation.goBack} />
       <View accessibilityLiveRegion="polite" style={{ flex: 1, minHeight: 46, borderRadius: 23, paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: dice.bien ? 'rgba(11,138,96,.94)' : dice.mal ? 'rgba(180,40,40,.94)' : dice.duda ? 'rgba(154,98,6,.96)' : 'rgba(0,0,0,.5)' }}>{(dice.bien || dice.duda) && <Icono nombre={dice.bien ? 'check' : 'helpCircle'} tamano={18} color="#fff" />}<Texto tipo="fuerte" color="#fff" centro numberOfLines={2} estilo={{ flexShrink: 1 }}>{dice.t}</Texto></View>
@@ -92,7 +99,7 @@ export default function Escaner({ navigation, route }) {
     <Panel {...{ s, L, n, total, valor, quedan, todas, duda, buscar, idiomaFijo: idioma, yo, pc }} poner={(id, c) => { if (c.idioma) { ultimo.current = c.idioma; c.tocado = true; c.idiomaSeguro = true } cambiar(id, c) }} alTocar={setToca} abrirTodas={() => setTodasAbierta(true)} elegir={(c) => { const d = duda; setDuda(null); d.elegir(c) }} />
     {vuela && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: mw, height: mh }, volando]}><Carta carta={vuela} ancho={mw} calidad="low" /></Animated.View>}
     <Hoja abierta={ajustes} alCerrar={() => setAjustes(false)} titulo="Escáner"><View>
-      <Fila titulo="Añadir solas" debajo="Cada carta entra en tu colección al reconocerla" izquierda={<Icono nombre="zap" tamano={26} color="medio" />} derecha={<Switch accessibilityLabel="Añadir solas" value={solas} onValueChange={(v) => { setSolas(v); guardar(CLAVE_SOLAS, v ? '1' : '0') }} trackColor={{ true: '#0b8a60', false: '#33424f' }} thumbColor="#fff" />} />
+      <Fila titulo="Añadir solas" debajo="Cada carta entra al reconocerla, en su versión corriente" izquierda={<Icono nombre="zap" tamano={26} color="medio" />} derecha={<Switch accessibilityLabel="Añadir solas" value={solas} onValueChange={(v) => { setSolas(v); guardar(CLAVE_SOLAS, v ? '1' : '0') }} trackColor={{ true: '#0b8a60', false: '#33424f' }} thumbColor="#fff" />} />
       <Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M, marginTop: 16, marginBottom: 4 }}>Todas en este idioma</Texto>
       {[{ id: '', nombre: 'El que ponga la carta' }, ...IDIOMAS.filter((i) => ['es', 'en', 'ja', 'fr', 'de', 'it', 'pt'].includes(i.id))].map((i) => <Fila key={i.id} titulo={i.nombre} izquierda={i.id ? <Bandera idioma={i.id} ancho={34} /> : <Icono nombre="sparkles" tamano={26} color="medio" />} derecha={i.id === idioma && <Icono nombre="check" color="bien" />} onPress={() => { setIdioma(i.id); guardar(CLAVE_IDIOMA, i.id); setAjustes(false); vibrar() }} />)}
     </View></Hoja>
@@ -101,6 +108,7 @@ export default function Escaner({ navigation, route }) {
     </Hoja>
     <Ajustar f={tocada} cerrar={() => setToca(null)} cambiar={(c) => cambiar(toca, c)} pedirPrecio={(c) => pedirPrecio(toca, c)} noEra={() => { setMal(tocada); setToca(null) }} quitar={() => { setL((x) => x.filter((y) => y.id !== toca)); setToca(null) }} ver={(c) => { setToca(null); navigation.navigate('Carta', { id: c.id, market: c.market, carta: c }) }} />
     <NoEraEsta f={mal} alCerrar={() => setMal(null)} buscar={buscar} />
+    <PreguntarVersiones fichas={pregunta} alCerrar={() => setPregunta(null)} alAcabar={entrar} />
   </View></Seccion>
 }
 
@@ -139,8 +147,8 @@ export function Ajustar({ f, cerrar, cambiar, quitar, ver, pedirPrecio, noEra })
   const [u, setU] = useState(f); useEffect(() => { if (f) setU(f) }, [f]); const v = f || u
   return <Hoja abierta={Boolean(f)} alCerrar={cerrar} titulo={v ? nombreDeCarta(v.carta) : ' '} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Quitar" icono="trash" onPress={quitar} estilo={{ flex: 1 }} /><Boton texto="Listo" onPress={cerrar} estilo={{ flex: 1 }} /></View>}>{v && <View style={{ gap: 16 }}>
     {v.hecha ? <View style={{ paddingHorizontal: M, gap: 12, alignItems: 'center' }}><Carta carta={v.carta} ancho={150} /><Texto color="medio">Ya está en tu colección</Texto><Boton suave texto="Ver la carta" onPress={() => ver(v.carta)} /></View> : <>
-      {v.otras?.length > 0 && <View style={{ gap: 9 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>O una de estas</Texto><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{[v.carta, ...v.otras].map((c, i) => <Toque key={`${c.id}${i}`} vibra="toque" accessibilityLabel={nombreDeCarta(c)} onPress={() => { if (!i) return; cambiar({ carta: c, otras: [v.carta, ...v.otras.filter((o) => o !== c)], variante: versionDe(c), P: null }); pedirPrecio(c) }} estilo={{ borderRadius: 9, borderWidth: 3, borderColor: i ? 'transparent' : '#e4b44a' }}><Carta carta={c} ancho={88} /></Toque>)}</Deslizable></View>}
-      <Copia v={v} carta={v.carta} poner={(c) => cambiar(c.idioma ? { ...c, tocado: true, idiomaSeguro: true } : c)} />
+      {v.otras?.length > 0 && <View style={{ gap: 9 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>O una de estas</Texto><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{[v.carta, ...v.otras].map((c, i) => <Toque key={`${c.id}${i}`} vibra="toque" accessibilityLabel={nombreDeCarta(c)} onPress={() => { if (!i) return; cambiar({ carta: c, otras: [v.carta, ...v.otras.filter((o) => o !== c)], variante: versionDe(c), versionDicha: false, V: null, P: null }); pedirPrecio(c) }} estilo={{ borderRadius: 9, borderWidth: 3, borderColor: i ? 'transparent' : '#e4b44a' }}><Carta carta={c} ancho={88} /></Toque>)}</Deslizable></View>}
+      <Copia v={v} carta={v.carta} poner={(c) => cambiar(c.idioma ? { ...c, tocado: true, idiomaSeguro: true } : c.variante ? { ...c, versionDicha: true } : c)} />
       <Toque vibra="toque" onPress={noEra} estilo={{ flexDirection: 'row', gap: 9, minHeight: 46, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="flag" tamano={18} color="medio" /><Texto tipo="fuerte" color="medio">No era esta</Texto></Toque></>}
   </View>}</Hoja>
 }

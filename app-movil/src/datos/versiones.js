@@ -1,6 +1,9 @@
 // Las versiones de una expansión, cada una en su casilla (1710): las mismas cuentas que «Separar» en la web.
 import { useQuery } from '@tanstack/react-query'
-import { claveDeCarta, versionesDeSets } from '../../../js/mi-coleccion/datos.js'
+import { cliente } from '../base/datos'
+import { cartasPorIds, claveDeCarta, versionesDeCartas, versionesDeSets } from '../../../js/mi-coleccion/datos.js'
+import { IDIOMAS, versionesDelIdioma } from '../../../js/cardmarket.js'
+import { reglasDeVersiones } from '../../../js/idiomas-de-set.js'
 import { corregirVersionesImposibles, nombreDeVariante, pegarVersiones, variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
 import { idsDeColeccion } from '../../../js/catalogo-series.js'
 
@@ -15,3 +18,26 @@ export function separarVersiones(cartas, filas, lineas) {
   const casillas = new Map([...de].map(([clave, c]) => { const V = variantesDeCarta(c); return [clave, [...V, ...[...(tuyas.get(clave) || [])].filter((v) => !V.some((x) => x.nuestro === v)).map((v) => ({ nuestro: v, nombre: nombreDeVariante(v) }))].map((v) => ({ ...c, __variante: v.nuestro, __nombre: v.nombre }))] }))
   return { casillas, tengo: (c) => cuantas.get(`${claveDeCarta(c.id, c.market)}|${c.__variante}`) || 0 }
 }
+
+// ── Las de UNA carta, para preguntar cuál tienes al añadirla (1714) ──
+// Las cartas de las listas no traen sus versiones (1.ª edición, Poké Ball…) y las del buscador ni siquiera sus
+// `variants`: hay que pedirlas, o parece que solo existe la normal.
+const deCarta = (c) => variantesDeCarta(c || {}).map((v) => ({ id: v.nuestro, nombre: v.nombre }))
+async function pedirVersiones(carta) {
+  const market = carta.market || 'WEST'
+  const [filas, llena] = await Promise.all([versionesDeCartas([carta.id]), carta.variants && carta.rarity !== undefined ? carta : cartasPorIds([carta.id], market).then((m) => m.get(carta.id) || carta)])
+  const c = { ...llena }; pegarVersiones([c], filas)
+  const todas = deCarta(c), reglas = await reglasDeVersiones(c.set_id, market)
+  // Sin mapas dentro: esto se guarda en el móvil como texto.
+  return { hay: filas.length > 0, todas, por: Object.fromEntries(IDIOMAS.map((i) => [i.id, versionesDelIdioma(todas, reglas, i.id, c.id).versiones.map(({ id, nombre }) => ({ id, nombre }))])) }
+}
+// Con mala señal no se espera sin fin: a los cuatro segundos se pregunta con lo que ya se sabe.
+const consulta = (carta) => ({ queryKey: ['versiones-carta', carta?.market || 'WEST', carta?.id], retry: false, staleTime: (q) => (q.state?.data?.hay ? 12 * 36e5 : 0), queryFn: () => Promise.race([pedirVersiones(carta), new Promise((_, mal) => setTimeout(() => mal(new Error('tarda')), 4000))]) })
+export const versionesEn = (V, idioma, carta) => V?.por?.[idioma] || V?.todas || deCarta(carta)
+export const mirarVersiones = (carta) => cliente.fetchQuery({ ...consulta(carta), staleTime: 12 * 36e5 }).catch(() => null)
+export function usarVersiones(carta, hace = true) {
+  const q = useQuery({ ...consulta(carta), enabled: Boolean(hace && carta?.id) })
+  return { de: (idioma) => versionesEn(q.data, idioma, carta), mirando: q.isPending && q.fetchStatus === 'fetching' }
+}
+// La que se pone si nadie dice nada: la corriente, nunca la 1.ª edición (en las antiguas va la primera de la lista).
+export const versionCorriente = (L) => ['normal', 'unlimited', 'holo'].find((id) => L.some((v) => v.id === id)) || L[0]?.id || 'normal'

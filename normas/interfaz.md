@@ -968,3 +968,6 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   pantalla que se llaman igual («Tienda») no se distinguen al navegar desde dentro; hay que subir con `nav.getParent()`.
 - **El modo tienda se prueba contra la base de verdad en local** (1713): con respuestas inventadas todo parecía ir. Lo que se compra, se
   vende o se ofrece tiene que pasar por su función.
+- **Todo lo que añade una carta pregunta su versión** (1714), con `usarVersiones` + `CualVersion` o `PreguntarVersiones`
+  (`piezas/CualVersion.js`). Nada de `variantesDeCarta(carta)[0]` ni de `variante: 'normal'` a mano: la carta de una lista no trae sus
+  ediciones, y parece que solo hay una.

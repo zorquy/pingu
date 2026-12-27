@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-27 (949) — PINGU-Claude (1714 — App: «¿Cuál tienes?» al añadir una carta)
+
+PINGU: una carta con 1.ª edición y normal se añadía sin preguntar. La web ya lo preguntaba; la app, en ningún sitio.
+
+- **Se pregunta en todos los caminos**: la ficha (y «La doy» sin tenerla), al mantener pulsada, el escáner, la hoja de álbum, una foto
+  compartida y el modo evento. Con una sola versión, todo sigue igual de rápido.
+- **La que tocas en «Separar» llega elegida**: se perdía al terminar de cargar la ficha.
+- **Por qué fallaba**: las cartas de la app no traían sus ediciones, así que solo se veía una. Ahora se piden
+  (`usarVersiones`/`mirarVersiones`, `datos/versiones.js`), y también salen al editar una copia.
+- En el escáner se pregunta al añadir, no al leer: carta a carta, o todas «en su versión corriente». «Añadir solas» mete la corriente y lo dice.
+- La corriente ya no es la primera de la lista, que en las antiguas era la 1.ª edición. Lo usa también el mostrador de las tiendas.
+
+Prueba: `test-tanda-1714.mjs`; al día, 1668 y 1710. **Llega** con el próximo APK y la próxima versión de TestFlight. La web no cambia.
+
 ## 2026-12-27 (948) — PINGU-Claude (1713 — App: el modo tienda, más claro)
 
 La otra mitad de «Modo tienda, repaso». Probado como una tienda contra las funciones de verdad de la base, en una copia local.

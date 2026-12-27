@@ -27,7 +27,8 @@ import { Boton, Siluetas, Vacio } from '../piezas/base'
 import { usarAnadir, valorDeCopia } from '../datos/coleccion'
 import { AlbumNuevo, ElegirCarta, Tapa, usarAlbumes } from './Album'
 import { Redondo } from './Carta'
-import { Ajustar, versionDe } from './Escaner'
+import { Ajustar, alMirar, faltaVersion, versionDe } from './Escaner'
+import { PreguntarVersiones } from '../piezas/CualVersion'
 import { NoEraEsta } from './NoEraEsta'
 import { ESTADO_POR_DEFECTO, euros } from '../../../js/cardmarket.js'
 import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
@@ -47,8 +48,9 @@ export default function HojaDeAlbum({ route, navigation }) {
   // La cámara y la foto son de 3 a 4: lo que cae en un hueco de la pantalla cae en el mismo de la foto.
   const w = Math.floor(Math.min(width, (height - s.top - s.bottom - 66 - 190) * 0.75)), h = Math.round(w / 0.75), R = rejilla(forma, w, h), lado = (width - w) / 2
   useEffect(() => () => { vuelta.current = -1; soltarFoto() }, [])
-  const cambiar = (i, c) => setH((x) => x.map((y, k) => (k === i ? { ...y, ...c } : y)))
-  const precio = (i, id) => preciosGuardados([id]).then((P) => cambiar(i, { P }), () => {})
+  const cambiar = (i, c) => setH((x) => x.map((y, k) => (k === i ? { ...y, ...(typeof c === 'function' ? c(y) : c) } : y)))
+  const [pregunta, setPregunta] = useState(null)
+  const precio = (i, c) => { alMirar(c, (x) => cambiar(i, x)); preciosGuardados([c.id]).then((P) => cambiar(i, { P }), () => {}) }
   const ficha = (x, i) => ({ ...x, id: `h${i}`, mercado: x.carta.market || 'WEST', estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 })
 
   const leer = async (uri) => {
@@ -57,7 +59,7 @@ export default function HojaDeAlbum({ route, navigation }) {
     for (let i = 0; i < R.length; i++) {
       let x; try { x = await cartaDeHueco(uri, enPartes(R[i], w, h), pistas, '') } catch { x = { carta: null } }
       if (vuelta.current !== v) return
-      if (x.carta) { vistas++; vibrar('toque'); cambiar(i, { ...ficha(x, i), espera: false }); precio(i, x.carta.id) } else cambiar(i, x.vacio ? { espera: false, vacio: true } : { espera: false, nada: true })
+      if (x.carta) { vistas++; vibrar('toque'); cambiar(i, { ...ficha(x, i), espera: false }); precio(i, x.carta) } else cambiar(i, x.vacio ? { espera: false, vacio: true } : { espera: false, nada: true })
     }
     soltarFoto(); vibrar(vistas ? 'bien' : 'mal')
     // Las que no traen idioma, el de las demás de la hoja.
@@ -75,7 +77,11 @@ export default function HojaDeAlbum({ route, navigation }) {
   const anadirTodas = () => {
     if (!yo) return navigation.navigate('Entrar')
     if (dudas) return setDuda(H.findIndex((f) => f.carta && !f.segura && !f.dicha))
-    vibrar('bien'); for (const f of C) anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: f.variante, gradeo: f.gradeo, precio_compra: f.precio_compra, cantidad: f.cantidad }); setHecha(true)
+    const sin = faltaVersion(C); if (sin.length) return setPregunta(sin); entrar({})
+  }
+  const entrar = (d) => {
+    setPregunta(null)
+    vibrar('bien'); for (const f of C) anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: d[f.id] || f.variante, gradeo: f.gradeo, precio_compra: f.precio_compra, cantidad: f.cantidad }); setHecha(true)
     if (album) meter(album); else avisar(C.length === 1 ? 'Añadida a tu colección' : `${C.length} añadidas a tu colección`)
   }
   const meter = async (x) => {
@@ -87,8 +93,8 @@ export default function HojaDeAlbum({ route, navigation }) {
     qc.setQueryData(['album', x.id], (z) => z && { ...z, cartas: r.cartas, paginas }); qc.invalidateQueries({ queryKey: ['albumes'] }); vibrar('bien'); avisar(r.fuera ? `En ${x.nombre}, menos ${r.fuera}: está lleno` : `En ${x.nombre}, página ${r.pagina + 1}`)
     if (album) navigation.goBack()
   }
-  const elegir = (i, c) => { cambiar(i, { carta: c, otras: [H[i].carta, ...(H[i].otras || [])].filter((o) => o && o !== c), variante: versionDe(c), dicha: true, P: null, vacio: false, nada: false }); precio(i, c.id); const n = H.findIndex((f, k) => k !== i && f.carta && !f.segura && !f.dicha); setDuda(n < 0 ? null : n); vibrar('bien') }
-  const poner = (i, c) => { cambiar(i, { ...ficha({ carta: c, otras: [], idioma: (c.market || 'WEST') === 'JP' ? 'ja' : idiomaDeLaHoja(H) }, i), dicha: true, vacio: false, nada: false }); precio(i, c.id); setBusca(null) }
+  const elegir = (i, c) => { cambiar(i, { carta: c, otras: [H[i].carta, ...(H[i].otras || [])].filter((o) => o && o !== c), variante: versionDe(c), versionDicha: false, V: null, dicha: true, P: null, vacio: false, nada: false }); precio(i, c); const n = H.findIndex((f, k) => k !== i && f.carta && !f.segura && !f.dicha); setDuda(n < 0 ? null : n); vibrar('bien') }
+  const poner = (i, c) => { cambiar(i, { ...ficha({ carta: c, otras: [], idioma: (c.market || 'WEST') === 'JP' ? 'ja' : idiomaDeLaHoja(H) }, i), dicha: true, vacio: false, nada: false }); precio(i, c); setBusca(null) }
 
   if (!HAY_HOJAS) return <Vacio icono="camera" titulo="Aquí no hay escáner" texto="Funciona en la app del móvil." boton="Volver" onPress={navigation.goBack} />
   const f0 = duda != null ? H[duda] : null
@@ -118,9 +124,10 @@ export default function HojaDeAlbum({ route, navigation }) {
       <View style={{ flexDirection: 'row', gap: 10 }}>{[f0.carta, ...(f0.otras || [])].slice(0, 3).map((c) => <Toque key={`${c.market}${c.id}`} onPress={() => elegir(duda, c)} accessibilityLabel={`${nombreDeCarta(c)}, ${nombreDeSet(c.tcg_sets || {})}`} estilo={{ flex: 1, alignItems: 'center', gap: 5, padding: 9, borderRadius: 18, backgroundColor: t.caja }}><Carta carta={c} ancho={(width - 2 * M - 20) / 3 - 18} /><Texto tipo="nota" numberOfLines={1}>{nombreDeSet(c.tcg_sets || {})}</Texto><Texto tipo="nota" color="medio">{c.local_id}</Texto></Toque>)}</View>
       <View style={{ flexDirection: 'row', gap: 10 }}><Boton suave icono="search" texto="Buscarla" onPress={() => { setBusca(duda); setDuda(null) }} estilo={{ flex: 1 }} /><Boton suave texto="No la metas" onPress={() => { const i = duda; cambiar(i, { carta: null, vacio: true }); const n = H.findIndex((f, k) => k !== i && f.carta && !f.segura && !f.dicha); setDuda(n < 0 ? null : n) }} estilo={{ flex: 1 }} /></View>
     </View>}</Hoja>
-    <Ajustar f={toca != null ? H[toca] : null} cerrar={() => setToca(null)} cambiar={(c) => cambiar(toca, c)} pedirPrecio={(c) => precio(toca, c.id)} noEra={() => { setMal(H[toca]); setToca(null) }} quitar={() => { cambiar(toca, { carta: null, vacio: true }); setToca(null) }} ver={() => {}} />
+    <Ajustar f={toca != null ? H[toca] : null} cerrar={() => setToca(null)} cambiar={(c) => cambiar(toca, c)} pedirPrecio={(c) => precio(toca, c)} noEra={() => { setMal(H[toca]); setToca(null) }} quitar={() => { cambiar(toca, { carta: null, vacio: true }); setToca(null) }} ver={() => {}} />
     <NoEraEsta f={mal} alCerrar={() => setMal(null)} buscar={() => { const i = H.findIndex((f) => f.id === mal?.id); setMal(null); if (i >= 0) setBusca(i) }} />
     <ElegirCarta abierta={busca != null} cerrar={() => setBusca(null)} titulo="¿Qué carta es?" desde="todas" elegir={(c) => poner(busca, c)} />
+    <PreguntarVersiones fichas={pregunta} alCerrar={() => setPregunta(null)} alAcabar={entrar} />
     <EnQueAlbum abierta={aAlbum} cerrar={() => setAAlbum(false)} elegir={meter} />
   </View></Seccion>
 }

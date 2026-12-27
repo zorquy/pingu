@@ -23,6 +23,8 @@ import { usarYo } from '../base/sesion'
 import { usarHayRed } from '../base/conexion'
 import { idiomaGuardado } from './Carta'
 import { versionDe } from './Escaner'
+import { PreguntarVersiones } from '../piezas/CualVersion'
+import { usarVersiones } from '../datos/versiones'
 import { ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
 import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
 import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
@@ -38,6 +40,8 @@ export default function FotoCompartida({ route, navigation }) {
   useLayoutEffect(() => navigation.setOptions({ title: x || sinRed ? '' : 'Mirando la foto…' }), [x, sinRed])
   useEffect(() => { if (!listo || !HAY_LECTOR) return; let v = true; setX(null); cartaDeUri(foto, pistas, '').then((j) => { if (!v) return; vibrar(j.carta ? 'bien' : 'mal'); setX(j); setCual(j.segura ? j.carta : null); if (j.idiomaSeguro) setIdioma(j.idioma) }, () => v && setX({ carta: null })); return () => { v = false } }, [foto, listo])
   const c = cual, mercado = c?.market || 'WEST', L = c ? idiomasDe(mercado) : [], i = L.includes(idioma) ? idioma : c ? idiomaGuardado(mercado) : 'es'
+  const versiones = usarVersiones(c, Boolean(yo)), [pregunta, setPregunta] = useState(null)
+  const meter = (variante) => { setPregunta(null); anadir({ carta: c, card_id: c.id, idioma: i, estado: ESTADO_POR_DEFECTO, variante, cantidad: 1, precio_compra: leerPrecio(pide) || undefined }); navigation.goBack() }
   const p = useQuery({ queryKey: ['precio-de-foto', c?.id], enabled: Boolean(c), queryFn: () => preciosGuardados([c.id]) })
   const vale = (id) => (p.data && c ? valorDeCopia({ card_id: c.id, market: c.market, idioma: id, variante: versionDe(c), cantidad: 1 }, p.data) : null)
   const j = juicioDe(leerPrecio(pide), vale(i)), deseo = (deseos || []).find((d) => d.card_id === c?.id)
@@ -60,6 +64,7 @@ export default function FotoCompartida({ route, navigation }) {
     <PreciosPorIdioma L={L.map((id) => [id, vale(id), enCardmarket(c, p.data, id)])} puesta={i} />
   </ScrollView>
     <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingTop: 10, paddingBottom: s.bottom + 12 }}><Boton suave icono={deseo ? 'heartLleno' : 'heart'} texto={deseo ? 'La quieres' : 'La quiero'} estilo={{ flex: 1 }} onPress={() => (yo ? quiero.mutate({ carta: c, deseo }) : navigation.navigate('Entrar'))} />
-      <Boton icono="plus" texto="La tengo" estilo={{ flex: 1 }} onPress={() => { if (!yo) return navigation.navigate('Entrar'); anadir({ carta: c, card_id: c.id, idioma: i, estado: ESTADO_POR_DEFECTO, variante: versionDe(c), cantidad: 1, precio_compra: leerPrecio(pide) || undefined }); navigation.goBack() }} /></View>
+      <Boton icono="plus" texto="La tengo" desactivado={versiones.mirando} estilo={{ flex: 1 }} onPress={() => { if (!yo) return navigation.navigate('Entrar'); const V = versiones.de(i); if (V.length > 1) setPregunta([{ id: c.id, carta: c, versiones: V }]); else meter(V[0]?.id || 'normal') }} />
+      <PreguntarVersiones fichas={pregunta} alCerrar={() => setPregunta(null)} alAcabar={(d) => meter(d[c.id])} /></View>
   </KeyboardAvoidingView></Seccion>
 }

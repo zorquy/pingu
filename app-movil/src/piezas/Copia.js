@@ -1,6 +1,6 @@
 // UNA COPIA TUYA: idioma, si está suelta o gradeada, versión, cuántas, lo que pagaste, lo que vale para ti
 // y una nota. Lo mismo que en la web, tocando. Vale para añadir y para editar.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TextInput, View } from 'react-native'
 import { LETRA, M, usarTema } from '../base/tema'
 import { Bandera, idiomasDe } from './Bandera'
@@ -14,7 +14,8 @@ import { Boton, Ficha } from './base'
 import { avisar } from '../base/avisar'
 import { usarCambiarLinea, usarPrecioDeCarta, usarSepararLinea, valorDeUna } from '../datos/coleccion'
 import { ESTADOS, ESTADO_POR_DEFECTO, IDIOMAS, estadoDe } from '../../../js/cardmarket.js'
-import { nombreDeVariante, variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
+import { nombreDeVariante } from '../../../js/mi-coleccion/variantes.js'
+import { usarVersiones } from '../datos/versiones'
 import { CASAS, OTRA, escribirGradeo, leerGradeo, notasDeCasa } from '../../../js/mi-coleccion/gradeo.js'
 
 const Paso = ({ icono, nombre, onPress, apagado }) => <Toque accessibilityLabel={nombre} vibra="toque" hunde={0.85} disabled={apagado} onPress={onPress} estilo={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center', opacity: apagado ? 0.35 : 1 }}><Icono nombre={icono} tamano={19} color="medio" /></Toque>
@@ -36,14 +37,15 @@ function Gradeo({ v, poner }) {
   </>
 }
 
+// `corta` es la hoja de añadir, que ya ha preguntado la versión arriba.
 export function Copia({ v, poner, carta, sinCantidad, vale, corta }) {
-  const t = usarTema(); const versiones = useMemo(() => variantesDeCarta(carta || {}), [carta]); const gradeada = v.gradeo != null; const [masDatos, setMasDatos] = useState(!corta); const conNota = masDatos || Boolean(v.notas)
+  const t = usarTema(); const suyas = usarVersiones(carta, !corta).de(v.idioma), puesta = v.variante || 'normal', versiones = suyas.some((x) => x.id === puesta) ? suyas : [...suyas, { id: puesta, nombre: nombreDeVariante(puesta) }]; const gradeada = v.gradeo != null; const [masDatos, setMasDatos] = useState(!corta); const conNota = masDatos || Boolean(v.notas)
   return (
     <View>
       <Grupo titulo="Idioma">{IDIOMAS.filter((i) => idiomasDe(carta?.market || v.market).includes(i.id)).map((i) => <Elegible key={i.id} ancho={58} nombre={i.nombre} si={v.idioma === i.id} onPress={() => poner({ idioma: i.id })}><Bandera idioma={i.id} ancho={32} /></Elegible>)}</Grupo>
       <Segmento opciones={[['no', 'Suelta'], ['si', 'Gradeada']]} elegida={gradeada ? 'si' : 'no'} alElegir={(x) => poner(x === 'si' ? { gradeo: v.gradeo || 'PSA 10' } : { gradeo: null })} estilo={{ marginHorizontal: M, marginBottom: 16 }} />
       {gradeada ? <Gradeo v={v} poner={poner} /> : <Grupo titulo={`Estado · ${estadoDe(v.estado)?.que || estadoDe(v.estado)?.nombre || ''}`}>{ESTADOS.map((e) => <Elegible key={e.id} ancho={58} nombre={e.nombre} si={v.estado === e.id} onPress={() => poner({ estado: e.id })}><Chapa estado={e.id} /></Elegible>)}</Grupo>}
-      {versiones.length > 1 && <Grupo titulo="Versión">{versiones.map((x) => { const id = typeof x === 'string' ? x : x.id || x.nuestro; return <Ficha key={id} texto={nombreDeVariante(id)} puesta={(v.variante || 'normal') === id} onPress={() => poner({ variante: id })} /> })}</Grupo>}
+      {!corta && versiones.length > 1 && <Grupo titulo="Versión">{versiones.map((x) => <Ficha key={x.id} texto={x.nombre} puesta={puesta === x.id} onPress={() => poner({ variante: x.id })} />)}</Grupo>}
       {!sinCantidad && <Cuantas nombre="Tienes" icono="cards" n={v.cantidad || 1} min={1} poner={(n) => poner({ cantidad: n, cambio: Math.min(v.cambio || 0, n) })} />}
       {!sinCantidad && <Cuantas nombre="Das para cambiar" icono="arrowLeftRight" n={v.cambio || 0} max={v.cantidad || 1} poner={(n) => poner({ cambio: n })} />}
       {!sinCantidad && !masDatos && <Toque vibra="toque" onPress={() => setMasDatos(true)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, paddingHorizontal: M }}><Icono nombre="edit" tamano={20} color="medio" /><Texto color="medio">Lo que pagaste, tu valor o una nota</Texto></Toque>}

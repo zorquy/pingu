@@ -21,7 +21,9 @@ import { usarAnadirVolando, usarCambiarLinea, usarDeseos, usarLineas, usarQuiero
 import { ESTADO_POR_DEFECTO } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { rutaDeCarta } from '../../../js/carta-ruta.js'
-import { variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
+import { versionPosible } from '../../../js/mi-coleccion/variantes.js'
+import { DibujoDeVersion } from '../piezas/CualVersion'
+import { usarVersiones } from '../datos/versiones'
 import { meterEnAlbum } from '../datos/meterEnAlbum'
 import { TAPA, usarAlbumes } from './Album'
 import { idiomaGuardado } from './Carta'
@@ -30,23 +32,25 @@ const ALTO = 54
 export function MenuDeCarta({ nav }) {
   const [x, setX] = useState(null)
   useEffect(() => alPedirMenu(setX), [])
-  return x && <Menu key={x.carta.id} {...x} nav={nav} cerrar={() => setX(null)} />
+  return x && <Menu key={`${x.carta.id}|${x.carta.__variante || ''}`} {...x} nav={nav} cerrar={() => setX(null)} />
 }
 function Menu({ carta, desde, nav, cerrar }) {
   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const yo = usarYo()
   const market = carta.market || 'WEST'
   const { data: deseos } = usarDeseos(); const { data: lineas } = usarLineas(); const quiero = usarQuiero(); const anadir = usarAnadirVolando(); const cambiar = usarCambiarLinea()
-  const [albumes, setAlbumes] = useState(false)
+  const [albumes, setAlbumes] = useState(false); const [cual, setCual] = useState(false); const versiones = usarVersiones(carta, Boolean(yo) && !carta.__variante), V = versiones.de(idiomaGuardado(market))
   const deseo = (deseos || []).find((d) => d.card_id === carta.id)
-  const mia = (lineas || []).find((l) => l.card_id === carta.id && (l.market || 'WEST') === market)
+  const mia = (lineas || []).find((l) => l.card_id === carta.id && (l.market || 'WEST') === market && (!carta.__variante || versionPosible(l.variante, carta) === carta.__variante))
   const p = useSharedValue(0)
   useEffect(() => { p.value = withSpring(1, { damping: 19, stiffness: 260 }) }, [])
   const fuera = (luego) => { p.value = withTiming(0, { duration: 170 }, () => { scheduleOnRN(cerrar); if (luego) scheduleOnRN(luego) }) }
   const con = (fn) => () => { if (!yo) return fuera(() => nav.navigate('Entrar')); fn(); fuera() }
   const abre = () => fuera(() => nav.navigate('Carta', { id: carta.id, market, carta, desde }))
-  const primera = () => { const a = variantesDeCarta(carta)[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' }
+  const meter = (variante) => fuera(() => anadir({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante, cantidad: 1 }, o))
+  // Si tiene varias, se pregunta aquí mismo (1714); la que ya se ha tocado separada, esa.
+  const pedir = () => (carta.__variante ? meter(carta.__variante) : versiones.mirando || V.length > 1 ? setCual(true) : meter(V[0]?.id || 'normal'))
   const O = [
-    ['plus', mia ? 'Añadir otra' : 'A mi colección', () => (yo ? fuera(() => anadir({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: primera(), cantidad: 1 }, o)) : fuera(() => nav.navigate('Entrar')))],
+    ['plus', mia ? 'Añadir otra' : 'A mi colección', () => (yo ? pedir() : fuera(() => nav.navigate('Entrar')))],
     [deseo ? 'heartLleno' : 'heart', deseo ? 'Ya no la quiero' : 'La quiero', con(() => quiero.mutate({ carta, deseo })), deseo && '#f472b6'],
     mia && ['gift', mia.cambio > 0 ? 'Ya no la doy' : 'La doy para cambiar', con(() => { cambiar.mutate({ id: mia.id, cambio: mia.cambio > 0 ? 0 : 1 }); avisar(mia.cambio > 0 ? 'Ya no la das' : 'En lo que das') })],
     ['book', 'A un álbum', () => (yo ? setAlbumes(true) : fuera(() => nav.navigate('Entrar')))],
@@ -65,9 +69,17 @@ function Menu({ carta, desde, nav, cerrar }) {
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: W, height: H, borderRadius: W * 0.045, boxShadow: '0 18px 40px rgba(0,0,0,.5)' }, foto]}><Toque onPress={abre} accessibilityLabel={`Abrir ${nombreDeCarta(carta)}`}><Carta carta={carta} ancho={W} calidad="high" prioridad="high" /></Toque></Animated.View>
     <Animated.View style={[{ position: 'absolute', left: mx, top: Y + H + 14, width: mw, borderRadius: 22, paddingVertical: 6, overflow: 'hidden', transformOrigin: 'top', backgroundColor: t.oscuro ? t.cajaAlta : t.caja }, caja]}>
       {albumes ? <ElegirAlbum carta={carta} alto={mh - 12} listo={() => fuera()} volver={() => setAlbumes(false)} />
+        : cual ? <ElegirVersion V={V} mirando={versiones.mirando} alto={mh - 12} volver={() => setCual(false)} elegir={meter} />
         : O.map(([icono, texto, hacer, color], i) => <Toque key={texto} hunde={0.98} vibra="toque" onPress={hacer} estilo={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, borderTopWidth: i ? 1 : 0, borderColor: t.raya }}><Icono nombre={icono} tamano={22} color={color || 'texto'} /><Texto tipo="fuerte" estilo={{ flex: 1 }}>{texto}</Texto></Toque>)}
     </Animated.View>
   </View></Capa>
+}
+// La lista espera a saberlas todas: si salieran dos y luego tres, se tocaría la que no era.
+function ElegirVersion({ V, mirando, alto, volver, elegir }) {
+  return <Animated.View entering={FadeIn.duration(140)} style={{ height: alto }}><ScrollView>
+    <Toque onPress={volver} estilo={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 }}><Icono nombre="arrowLeft" tamano={20} color="medio" /><Texto tipo="fuerte" color="medio">¿Cuál tienes?</Texto></Toque>
+    {mirando ? <Texto color="medio" centro estilo={{ padding: 20 }}>Un momento…</Texto> : V.map((v) => <Toque key={v.id} hunde={0.98} vibra="golpe" accessibilityLabel={v.nombre} onPress={() => elegir(v.id)} estilo={{ minHeight: ALTO, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 16 }}><DibujoDeVersion id={v.id} /><Texto tipo="fuerte" numberOfLines={2} estilo={{ flex: 1 }}>{v.nombre}</Texto></Toque>)}
+  </ScrollView></Animated.View>
 }
 // Va al primer hueco libre del álbum que se elija.
 function ElegirAlbum({ carta, alto, listo, volver }) {
