@@ -23,11 +23,7 @@ await paso('contenido de otros', () => cambia('apps', app.id, { contentRightsDec
 let loc
 await paso('descripción', async () => { loc = enEs(await api(`appStoreVersions/${v.id}/appStoreVersionLocalizations`)); await cambia('appStoreVersionLocalizations', loc.id, { description: T.descripcion, promotionalText: T.promocion, keywords: T.claves, supportUrl: 'https://pokedoc.es/sobre', marketingUrl: 'https://pokedoc.es' }) })
 await paso('la publicas tú al aprobarla', () => cambia('appStoreVersions', v.id, { releaseType: 'MANUAL', copyright: '2026 PokeDoc' }))
-await paso('la última versión subida', async () => {
-  const b = (await api(`builds?filter[app]=${app.id}&sort=-uploadedDate&limit=1`))[0]
-  if (b.attributes.processingState !== 'VALID') throw new Error(`la ${b.attributes.version} aún se procesa`)
-  await api(`appStoreVersions/${v.id}/relationships/build`, { type: 'builds', id: b.id }, 'PATCH'); return b.attributes.version
-})
+// Qué versión se revisa se cambia aparte (version.mjs): aquí se colaba la última subida cada vez que se miraba el estado.
 await paso('edad', async () => {
   const d = await api(`appInfos/${info.id}/ageRatingDeclaration`), hay = Object.keys(d.attributes)
   // Lo que PokeDoc tiene de verdad: la gente escribe (foro, comentarios) y se manda mensajes, y hay retos con clasificación y torneos.
