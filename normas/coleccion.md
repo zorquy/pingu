@@ -847,3 +847,5 @@
 - **El móvil como escáner del ordenador** (1687): `escaner-puente.js` es lo que se dicen la web y la app, por un canal de difusión con un
   código de 128 bits que solo está en el QR. De lo que llega solo se cree la forma, y la carta se busca en el catálogo; nada se guarda hasta
   «Añadir». El botón del Panel sale al equipo (`escanerDelMovil`): al publicar la app, se quita la pregunta.
+- **El seguimiento se abre con `enCorreos(numero)`** (1715), en la web y en la app, y siempre se copia el número: si Correos cambia su página, se
+  pega y ya. Los envíos de un trato salen de `enviosDelTrato(o)`, nunca de mirar `envio_tipo` a mano.

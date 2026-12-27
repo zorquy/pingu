@@ -160,6 +160,14 @@ export function enviosDe(items = [], { yo = null, otro = null, dinero = 0 } = {}
     return { quien, cartas, valor: Math.round(valor * 100) / 100, ...envioAutomatico(valor, cartas) }
   })
 }
+// Los de un trato ya guardado: si solo manda uno y ya se eligió cómo, manda lo elegido (1715, web y app).
+export function enviosDelTrato(o) {
+  const E = enviosDe(o?.items, { dinero: o?.dinero })
+  return E.length === 1 && o.envio_tipo && o.envio_tipo !== 'mano' && Number(o.envio_precio) > 0 ? [{ ...E[0], tipo: o.envio_tipo, precio: Number(o.envio_precio) }] : E
+}
+// El localizador de Correos con el número ya puesto (1715). Su formato no está documentado, así que quien lo abre
+// también copia el número: si algún día deja de leerlo, se pega y listo.
+export const enCorreos = (n) => `https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=${encodeURIComponent(String(n || '').replace(/\s+/g, ''))}`
 export const envioDe = (id) => ENVIOS.find((e) => e.id === id) || null
 
 // Qué es un trato desde quien mira (1099): si solo das cartas, «vendo»; si

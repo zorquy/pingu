@@ -36,6 +36,13 @@
     {
       "fecha": "2026-12-27",
       "tipo": "mejora",
+      "titulo": "Tu envío en Correos, con un toque",
+      "texto": "En tus cambios, «Ver en Correos» abre el seguimiento con tu número ya puesto.",
+      "enlace": "/mi-coleccion?ver=cambios"
+    },
+    {
+      "fecha": "2026-12-27",
+      "tipo": "mejora",
       "titulo": "El panel de tienda, más claro",
       "texto": "Si tienes una tienda: menos secciones en el menú, tus pedidos y mensajes juntos, y lo que tienes pendiente, lo primero.",
       "enlace": "/para-tiendas"

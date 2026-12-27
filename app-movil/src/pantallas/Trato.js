@@ -1,7 +1,6 @@
 // Un cambio de principio a fin: la mesa donde se propone y el trato, con lo que toca ahora arriba.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Alert, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
-import * as Portapapeles from 'expo-clipboard'
 import { FlashList } from '@shopify/flash-list'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { scheduleOnRN } from 'react-native-worklets'
@@ -31,10 +30,12 @@ import { darPaso, proponer, releerTratos, usarParaCambiar, usarTratos } from '..
 import { usarBusqueda } from '../datos/buscar'
 import { usarLineas, valorDeCopia } from '../datos/coleccion'
 import { cartasPorClaves, claveDeCarta, claveDeLineaEnMercado, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
-import { CAMPOS_DIRECCION, COMOS, COMOS_CON_DATO, MOTIVOS_DE_PROBLEMA, balanceDe, cambiosDesde, cuandoCorto, datoBonito, dineroDeOferta, dineroQueCuadra, enviadoDe, envioAutomatico, estadoDe, estaViva, euros, faltaCobro, faltaComoCobrar, faltaDireccion, faltaMandar, faltaPagar, lineasDeDireccion, necesitaDireccion, nombreDeComo, pasosDelTrato, puedeAvisarProblema, puedeRecordar, quienCobra, seguimientoDe, tipoDe, validarCobro, validarDireccion } from '../../../js/cambio-propuesta-puro.js'
+import { CAMPOS_DIRECCION, COMOS, COMOS_CON_DATO, MOTIVOS_DE_PROBLEMA, balanceDe, cambiosDesde, cuandoCorto, datoBonito, dineroDeOferta, dineroQueCuadra, envioAutomatico, estadoDe, estaViva, euros, faltaCobro, faltaComoCobrar, faltaDireccion, faltaMandar, faltaPagar, lineasDeDireccion, necesitaDireccion, nombreDeComo, pasosDelTrato, puedeAvisarProblema, puedeRecordar, quienCobra, tipoDe, validarCobro, validarDireccion } from '../../../js/cambio-propuesta-puro.js'
 import { guardarMiCobro, guardarMiDireccion, miCobro, miDireccion, ponerCobroEnTrato, ponerEnTrato } from '../../../js/cambio-direccion.js'
 import { confirmacionesPorId, miValoracion } from '../../../js/cambios-hechos.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
+import { Desglose, Envios, TIPO } from '../piezas/DatosDelTrato'
+import { enviosDelTrato, fraseDeMercado, loQuePaga, pagadoDe, pagaElEnvio, vaPorCorreo } from '../../../js/cambio-propuesta-puro.js'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 
 const ICONO_COMO = { bizum: 'smartphone', mano: 'banknote', paypal: 'wallet', otro: 'moreHorizontal' }
@@ -185,7 +186,7 @@ export function Direccion({ dir, setDir }) {
   if (dir.calle && dir.ciudad && !abre && !validarDireccion(dir).error) return <Toque onPress={() => setAbre(true)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 15, borderRadius: 20, backgroundColor: t.caja }}><Icono nombre="mapPin" tamano={24} color="medio" /><View style={{ flex: 1 }}>{lineasDeDireccion(dir).map((l, i) => <Texto key={i} tipo={i ? 'chico' : 'fuerte'} color={i ? 'medio' : 'texto'}>{l}</Texto>)}</View><Icono nombre="edit" tamano={20} color="medio" /></Toque>
   return <View style={{ gap: 9 }}>{CAMPOS_DIRECCION.map((c) => <TextInput key={c.id} style={campo} value={dir[c.id] || ''} onFocus={() => setAbre(true)} onChangeText={(v) => setDir((d) => ({ ...d, [c.id]: v }))} placeholder={`${c.nombre}${c.opcional ? ' (si quieres)' : ''}`} placeholderTextColor={t.medio} autoComplete={{ nombre: 'name', calle: 'street-address', cp: 'postal-code', telefono: 'tel' }[c.id] || 'off'} keyboardType={c.id === 'telefono' ? 'phone-pad' : 'default'} maxLength={c.max} />)}</View>
 }
-const fraseDe = (e) => e.frase.replace(/^Te toca: ./, (x) => x.slice(-1).toUpperCase())
+const fraseDe = (e) => e.frase.replace(/ \(seguimiento [^)]*\)/, '').replace(/^Te toca: ./, (x) => x.slice(-1).toUpperCase())
 // ══ EL TRATO ══
 const TITULO = { compro: 'Le compras a', vendo: 'Le vendes a', cambio: 'Cambio con' }
 export default function Trato({ route, navigation }) {
@@ -194,6 +195,7 @@ export default function Trato({ route, navigation }) {
   const q = usarTratos(); const o = (q.data || []).find((x) => x.id === id)
   const [hoja, setHoja] = useState(null); const [va, setVa] = useState(false)
   const nombre = nombreDe(o?.otro)
+  const P = useQuery({ queryKey: ['precios-de-trato', o?.id, o?.items.length], enabled: Boolean(o), queryFn: () => preciosGuardados([...new Set(o.items.map((x) => x.card_id))]) })
   const antes = o?.anterior && (q.data || []).find((x) => x.id === o.anterior)
   const cambia = useMemo(() => (o && antes && o.para === yo ? cambiosDesde(antes, o, yo) : []), [o, antes])
   useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => o && <View style={{ flexDirection: 'row' }}><BotonDeCabecera icono="messageSquare" nombre="Escribir" onPress={() => navigation.navigate(o.conversacion ? 'Conversacion' : 'Persona', o.conversacion ? { id: o.conversacion, persona: o.otro } : { username: o.otro?.username, id: o.otro?.id, perfil: o.otro })} /><BotonDeCabecera icono="moreHorizontal" nombre="Más" onPress={() => setHoja('mas')} /></View> }), [o])
@@ -214,17 +216,26 @@ export default function Trato({ route, navigation }) {
     if (e.acciones.includes('lo-tengo') && !B.length) { const x = suyas.length ? 'Ya lo tengo' : 'Dinero recibido'; B.push([x, 'check', () => seguro(`¿${x}?`, suyas.length ? 'Las cartas pasan a tu colección cuando lo confirméis los dos.' : 'Confirma solo si ya te ha llegado el dinero.', 'Sí', () => hacer('lo-tengo', {}, 'Confirmado'))]) }
   }
   if (puedeRecordar(o, yo)) B.push(['Darle un toque', 'bell', () => hacer('toque', {}, `Se lo hemos recordado a ${nombre}`), 1])
-  const dirOtro = o.direcciones?.[otro], cobra = quienCobra(o), cobroOtro = cobra === otro && o.cobros?.[otro], seg = seguimientoDe(o, otro)
+  const dirOtro = o.direcciones?.[otro], cobra = quienCobra(o), cobroOtro = cobra === otro && o.cobros?.[otro]
+  const pagaEnvio = pagaElEnvio(o), porCorreo = vaPorCorreo(o) ? enviosDelTrato(o) : [], leToca = o.estado === 'aceptada' && (faltaMandar(o, yo) || faltaPagar(o, yo))
+  const mercado = P.data ? fraseDeMercado({ tipo, das: mias, recibes: suyas, dinero: d.cantidad || 0, cmDe: (x) => valorDeCopia({ ...x, cantidad: 1 }, P.data) }) : null
   return <Seccion value="Colección"><View style={{ flex: 1 }}><ScrollView contentContainerStyle={{ gap: 14, paddingBottom: B.length ? 150 : 50 }} refreshControl={<Tirar onRefresh={q.refetch} />}>
     <Toque hunde={0.985} onPress={() => navigation.navigate('Persona', { username: o.otro?.username, id: otro, perfil: o.otro })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: M }}><Avatar perfil={o.otro} tamano={58} /><View style={{ flex: 1 }}><Texto tipo="chico" color="medio">{TITULO[tipo]}</Texto><Texto tipo="grande" numberOfLines={1}>{nombre}</Texto></View></Toque>
     {hecha ? <View style={{ marginHorizontal: M, height: 150, borderRadius: 28, overflow: 'hidden', justifyContent: 'center', padding: 20, backgroundColor: '#1a7f56' }}><Pokemon dex={25} tamano={170} estilo={{ position: 'absolute', right: -14, bottom: -24 }} /><Texto tipo="grande" color="#fff">{e.texto}</Texto><Texto color="#d5f3e4" estilo={{ maxWidth: '62%' }}>Las cartas ya están en su sitio</Texto></View>
       : e.frase ? <View style={{ marginHorizontal: M, padding: 18, borderRadius: 26, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: e.tono === 'toca' ? `${a.color}2b` : t.caja }}><Icono nombre={e.tono === 'toca' ? 'zap' : 'clock'} tamano={28} color={e.tono === 'toca' ? a.color : 'medio'} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="titulo">{e.corto || e.texto}</Texto>{fraseDe(e) !== `${e.corto || e.texto}.` && <Texto tipo="chico" color="medio">{fraseDe(e)}</Texto>}</View></View> : <View style={{ marginHorizontal: M, padding: 18, borderRadius: 26, backgroundColor: t.caja }}><Texto tipo="titulo">{e.texto}</Texto></View>}
     {hecha && <Valorar o={o} nombre={nombre} />}
     {cambia.length > 0 && <View style={{ marginHorizontal: M, padding: 14, borderRadius: 20, gap: 4, backgroundColor: `${t.ambar}22` }}><Texto tipo="fuerte">Ha cambiado</Texto>{cambia.map((c, i) => <Texto key={i} tipo="chico" color="medio">{c.texto || `${c.antes} → ${c.ahora}`}</Texto>)}</View>}
-    <View style={{ gap: 12, paddingHorizontal: M }}>{suyas.length > 0 && <Bandeja titulo="Recibes" L={suyas} suma={suma(suyas)} color={t.bien} />}{mias.length > 0 && <Bandeja titulo="Das" L={mias} suma={suma(mias)} color={t.ambar} />}{d.cantidad > 0 && <Dato icono="wallet" titulo={`${d.pagaYo ? 'Pagas' : 'Te paga'} ${euros(d.cantidad)}`} debajo={nombreDeComo(o.dinero_como)} />}{!!o.nota && <Dato icono="messageSquare" titulo={`«${o.nota}»`} />}</View>
-    {cobroOtro?.dato && !hecha && <Copiable icono={ICONO_COMO[cobroOtro.como] || 'wallet'} titulo={datoBonito(cobroOtro.como, cobroOtro.dato)} debajo={`Su ${nombreDeComo(cobroOtro.como)}`} valor={cobroOtro.dato} />}
-    {dirOtro && !hecha && necesitaDireccion(o, otro) && <Copiable icono="mapPin" titulo={lineasDeDireccion(dirOtro)[0]} debajo={lineasDeDireccion(dirOtro).slice(1).join('\n')} valor={lineasDeDireccion(dirOtro).join('\n')} />}
-    {!!seg && <Copiable icono="package" titulo={seg} debajo="Número de seguimiento" valor={seg} />}
+    <Envios o={o} yo={yo} />
+    <View style={{ gap: 12, paddingHorizontal: M }}>{suyas.length > 0 && <Bandeja titulo="Recibes" L={suyas} suma={suma(suyas)} color={t.bien} />}{mias.length > 0 && <Bandeja titulo="Das" L={mias} suma={suma(mias)} color={t.ambar} />}{d.cantidad > 0 && <Dato icono={ICONO_COMO[o.dinero_como] || 'wallet'} titulo={`${d.pagaYo ? 'Y pagas' : 'Y te paga'} ${euros(d.cantidad)}`} debajo={tipo === 'cambio' ? `Quedáis en ${euros(suma(suyas) + (d.pagaYo ? 0 : d.cantidad))} y ${euros(suma(mias) + (d.pagaYo ? d.cantidad : 0))}` : ''} />}</View>
+    <Desglose key={`${o.id}${leToca}`} abierto={leToca} filas={[
+      d.cantidad > 0 && { k: d.pagaYo ? 'Pagas tú' : `Paga ${nombre}`, icono: ICONO_COMO[o.dinero_como] || 'wallet', v: `${euros(o.estado === 'enviada' ? d.cantidad : loQuePaga(o, d.pagaYo ? yo : otro) || d.cantidad)}${o.dinero_como ? ` por ${nombreDeComo(o.dinero_como)}` : ''}`, d: [cobroOtro?.dato && datoBonito(cobroOtro.como, cobroOtro.dato), pagadoDe(o, d.pagaYo ? yo : otro) && `Pagado: ${cuandoCorto(pagadoDe(o, d.pagaYo ? yo : otro)).toLowerCase()}`].filter(Boolean).join(' · '), copia: cobroOtro?.dato },
+      { k: 'El envío', icono: 'package', v: porCorreo.length ? porCorreo.map((x) => `${x.quien === yo ? 'Tú' : nombre}: ${(TIPO[x.tipo] || 'por correo').toLowerCase()}, ${euros(x.precio)}`).join('\n') : 'En mano', d: !porCorreo.length ? '' : pagaEnvio ? `Lo ${pagaEnvio === yo ? 'pagas tú' : `paga ${nombre}`}` : 'Cada uno paga lo que manda' },
+      dirOtro && { k: `Dónde se lo mandas`, icono: 'mapPin', v: lineasDeDireccion(dirOtro)[0], d: lineasDeDireccion(dirOtro).slice(1).join(' · '), copia: lineasDeDireccion(dirOtro).join('\n') },
+      o.direcciones?.[yo] && { k: 'Dónde te llega', icono: 'home', v: lineasDeDireccion(o.direcciones[yo])[0], d: lineasDeDireccion(o.direcciones[yo]).slice(1).join(' · ') },
+      o.nota && { k: 'Lo que os dijisteis', icono: 'messageSquare', v: `«${o.nota}»` },
+      mercado && { k: 'Lo que valen hoy', icono: 'trendingUp', v: mercado },
+      { k: o.aceptada_at ? 'Aceptado' : 'Propuesto', icono: 'arrowLeftRight', v: cuandoCorto(o.aceptada_at || o.created_at), d: o.version > 1 ? `${o.version}.ª versión` : '' },
+    ]} />
     {(estaViva(o) || hecha) && <View style={{ marginHorizontal: M, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 26, backgroundColor: t.caja }}>{pasos.map((p, i) => { const si = p.estado === 'si', ya = p.estado === 'ahora'; return <View key={p.id} style={{ flexDirection: 'row', gap: 14, minHeight: 58 }}><View style={{ alignItems: 'center', width: 30 }}><View style={{ flex: 1, width: 3, maxHeight: 13, backgroundColor: i ? (si || ya ? t.bien : t.cajaAlta) : 'transparent' }} /><View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: si ? '#0b8a60' : ya ? a.color : t.cajaAlta }}>{si ? <Icono nombre="check" tamano={17} color="#fff" /> : <Texto tipo="chico" color={ya ? a.tinta : 'medio'} estilo={{ fontFamily: LETRA.negrita }}>{i + 1}</Texto>}</View><View style={{ flex: 1, width: 3, backgroundColor: i < pasos.length - 1 ? (si ? t.bien : t.cajaAlta) : 'transparent' }} /></View><View style={{ flex: 1, paddingTop: 15, paddingBottom: 10 }}><Texto tipo="fuerte" color={si || ya ? 'texto' : 'medio'}>{p.titulo}</Texto>{!!(p.cuando || p.quien) && <Texto tipo="nota" color="medio">{p.cuando ? cuandoCorto(p.cuando) : p.quien}</Texto>}</View></View> })}</View>}
   </ScrollView>
     {B.length > 0 && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, padding: M, paddingBottom: s.bottom + 14, backgroundColor: t.fondo, borderTopWidth: 1, borderColor: t.raya }}>{B.slice(0, 2).map(([x, i, f, suave]) => <Boton key={x} texto={va ? '…' : x} icono={i} suave={Boolean(suave)} desactivado={va} onPress={f} estilo={{ flex: suave ? 1 : 1.3, paddingHorizontal: 10 }} />)}</View>}
@@ -239,7 +250,6 @@ export default function Trato({ route, navigation }) {
   </View></Seccion>
 }
 const Dato = ({ icono, titulo, debajo }) => { const t = usarTema(); return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 15, borderRadius: 22, backgroundColor: t.caja }}><Icono nombre={icono} tamano={24} color="medio" /><View style={{ flex: 1 }}><Texto tipo="fuerte">{titulo}</Texto>{!!debajo && <Texto tipo="chico" color="medio">{debajo}</Texto>}</View></View> }
-const Copiable = ({ icono, titulo, debajo, valor }) => { const t = usarTema(); return <Toque vibra="bien" onPress={() => Portapapeles.setStringAsync(valor).then(() => avisar('Copiado', 'bien'))} accessibilityLabel={`Copiar ${debajo}`} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13, marginHorizontal: M, padding: 15, borderRadius: 22, backgroundColor: t.caja }}><Icono nombre={icono} tamano={24} color="medio" /><View style={{ flex: 1 }}><Texto tipo="fuerte">{titulo}</Texto><Texto tipo="chico" color="medio">{debajo}</Texto></View><Icono nombre="paperclip" tamano={20} color="medio" /></Toque> }
 // Lo que hay que rellenar en algún paso: la dirección, el cobro, el envío o un problema.
 function Datos({ hoja, o, yo, cerrar, hacer, nombre }) {
   const campo = usarCampo(); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 10)

@@ -4,6 +4,17 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-27 (950) — PINGU-Claude (1715 — El cambio, con todo dentro, y Correos con el número puesto)
+
+PINGU: en la app, a un trato a medias le faltaban datos y el número de seguimiento no se podía tocar.
+
+- **App**: arriba, cada envío con «Seguir en Correos» y copiar, el tuyo también. Abajo, «Datos del trato»: quién paga y a dónde, el envío, las
+  dos direcciones, lo que os dijisteis, lo que valen hoy las cartas y las fechas. Se abre solo si te toca pagar o mandar (`piezas/DatosDelTrato.js`).
+- **Web (PC y móvil)**: «Ver en Correos» abre el envío con el número puesto (`enCorreos`, `cambio-propuesta-puro.js`). Se sigue copiando.
+- **Sin comprobar**: la página de Correos no se puede abrir desde aquí. Falta probar el enlace con un número de verdad.
+
+Prueba: `test-tanda-1715.mjs`. **Llega**: la web, con el próximo «sube»; la app, con el próximo APK y la próxima versión de TestFlight.
+
 ## 2026-12-27 (949) — PINGU-Claude (1714 — App: «¿Cuál tienes?» al añadir una carta)
 
 PINGU: una carta con 1.ª edición y normal se añadía sin preguntar. La web ya lo preguntaba; la app, en ningún sitio.

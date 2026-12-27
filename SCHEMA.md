@@ -108572,6 +108572,12 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1715 — El cambio en la app y el enlace de Correos
+
+`enviosDelTrato(o)` dice los envíos de un trato (uno o dos) con su tipo, su precio y su número; lo usan la web y la app. Con un solo envío vale
+`envio_tipo`/`envio_precio`, que es lo que se eligió. `enCorreos(numero)` da la dirección del localizador, sin espacios. El número se copia
+igualmente al tocar: si Correos cambia su página, solo hay que pegarlo.
+
 ## Tanda 1714 — App: la versión al añadir
 
 `usarVersiones(carta)` (consulta `versiones-carta`, 12 h; si vino vacía, se vuelve a pedir) junta `tcg_card_versions`, las reglas por

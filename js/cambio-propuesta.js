@@ -26,7 +26,7 @@ import { senasDe } from './mi-coleccion/borrador-cruce.js'
 import {
   FICHERO_MIGRACION, COMOS, nombreDeComo, euros, balanceDe, dineroQueCuadra, dineroDeOferta, pagaParaRpc,
   estadoDe, estaViva, itemsParaRpc, queRecibe, textoDeRecibido, loQueEs,
-  ENVIOS, envioDe, tipoDe, tituloDe, pagaElEnvio, repartirTotal, totalRedondo, enviosDe, ORDINARIO_HASTA, necesitaDireccion, faltaDireccion, vaPorCorreo, direccionCorta, lineasDeDireccion,
+  ENVIOS, enviosDelTrato, enCorreos, envioDe, tipoDe, tituloDe, pagaElEnvio, repartirTotal, totalRedondo, enviosDe, ORDINARIO_HASTA, necesitaDireccion, faltaDireccion, vaPorCorreo, direccionCorta, lineasDeDireccion,
   sabeEnvios, enviadoDe, seguimientoDe, COMOS_CON_DATO, quienCobra, datoBonito,
   loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cambiosDesde, respuestasRapidas, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, fraseDeMercado, puedeAvisarProblema, MOTIVOS_DE_PROBLEMA, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
 } from './cambio-propuesta-puro.js'
@@ -912,18 +912,12 @@ function direccionEnTarjetaHtml(o, { yo, nombre, miDir }) {
 // Lo que mandas tú en ese trato (1108): en un cambio cada uno manda lo suyo y
 // puede ir de forma distinta. Sin la 1108 en la base, lo que guardó.
 function miEnvio(o, yo) {
-  const e = enviosDe(o.items, { dinero: o.dinero }).find((x) => x.quien === yo)
-  if (!e) return null
-  return enviosDe(o.items, { dinero: o.dinero }).length === 1 && o.envio_tipo && o.envio_tipo !== 'mano' && Number(o.envio_precio) > 0
-    ? { ...e, tipo: o.envio_tipo, precio: Number(o.envio_precio) }
-    : e
+  return enviosDelTrato(o).find((x) => x.quien === yo) || null
 }
 
-// «Ver en Correos» (1497): abre su localizador y copia el número a la vez,
-// para pegarlo allí. No se le pasa el número en la dirección: no está
-// comprobado cómo lo lee su web, y un enlace roto es peor que pegarlo.
-const LOCALIZADOR_CORREOS = 'https://www.correos.es/es/es/herramientas/localizador/envios'
-const correosHtml = (seg) => `<a class="link-btn cp-correos" href="${LOCALIZADOR_CORREOS}" target="_blank" rel="noopener" data-cp-correos="${escapeHtml(seg)}">Ver en Correos</a>`
+// «Ver en Correos» (1497): abre su localizador con el número puesto (1715) y
+// lo copia a la vez, por si su web no lo lee.
+const correosHtml = (seg) => `<a class="link-btn cp-correos" href="${enCorreos(seg)}" target="_blank" rel="noopener" data-cp-correos="${escapeHtml(seg)}">Ver en Correos</a>`
 
 // «Ya lo he enviado» con el número de seguimiento si es certificado (1103);
 // dicho, lo que dijiste. Sin la migración, nada.
@@ -1479,7 +1473,7 @@ function engancharAcciones(caja, contexto, recargar) {
     // «Ver en Correos»: el enlace se abre solo; aquí se copia el número.
     const correos = e.target.closest('[data-cp-correos]')
     if (correos && caja.contains(correos)) {
-      navigator.clipboard?.writeText(correos.dataset.cpCorreos).then(() => showToast('Número copiado: pégalo en Correos.', 'success')).catch(() => {})
+      navigator.clipboard?.writeText(correos.dataset.cpCorreos).then(() => showToast('Número copiado, por si Correos te lo pide.', 'success')).catch(() => {})
       return
     }
     const copiar = e.target.closest('[data-cp-copiar]')
