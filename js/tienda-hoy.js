@@ -370,15 +370,16 @@ export function montarHoy(destino) {
   caja = destino
   est.periodo = leerPeriodo()
   // El Panel nuevo (1252, PINGU: «rehazme el panel… que se viese más moderno,
-  // como el resto de la web»): el molde del Panel de Mi colección. Arriba una
-  // caja, la CARTERA (lo vendido en grande, su gráfica y cuatro cifras);
-  // debajo, en pastillas, lo que te espera; y luego bloques iguales con
+  // como el resto de la web»): el molde del Panel de Mi colección. Arriba, en
+  // pastillas, lo que te espera (1712: lo primero es lo que te toca); luego una
+  // caja, la CARTERA (lo vendido en grande, su gráfica y cuatro cifras); y bloques iguales con
   // cartas: lo que busca la gente, lo último vendido y lo reservado, y las
   // tres de las cifras (lo más vendido, lo que no rota, el valor del stock).
   caja.innerHTML = `
     <div class="tdh">
       <h2 class="sr-only">Cómo va</h2>
       <div class="tdh-cuerpo">
+        <div class="tdh-pendientes" aria-label="Lo que te espera"><div class="tdh-espera"></div><div class="tdh-avisos"></div><div class="tdh-caja-hoy"></div></div>
         <section class="tdh-cartera" aria-label="Lo vendido">
           <div class="tdh-cartera-cab">
             <div class="tdh-vendido" aria-live="polite"></div>
@@ -388,7 +389,6 @@ export function montarHoy(destino) {
           <div class="tdh-grafica"></div>
           <div class="tdh-cifras"></div>
         </section>
-        <div class="tdh-pendientes" aria-label="Lo que te espera"><div class="tdh-espera"></div><div class="tdh-avisos"></div><div class="tdh-caja-hoy"></div></div>
         <div class="tdh-dos">
           <section class="tdh-tarjeta"><h3>${icons.heart(18)} Lo que busca la gente y tienes</h3><ul class="tdh-demanda"></ul></section>
           <div class="tdh-col">

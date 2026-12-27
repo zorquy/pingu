@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1712 — El menú de la tienda
+
+`SECCIONES_DE_TIENDA` (`js/tienda-marco.js`) lleva seis secciones. `DENTRO_DE` dice qué pestañas de /tienda viven dentro de otra
+(`torneos` y `datos`, en `escaparate`): `seccionDeTienda` y `marcarSeccion` marcan a la que las contiene. /mensajes es de Pedidos, y su
+número en las barras es `cuentas.Pedidos` (`js/numeros-seccion.js`), el mismo que el del sobre: cada oferta ya deja su mensaje, así que
+no se suman. Un enlace `data-ver` con `#id` baja hasta ese bloque cuando ha llegado (`bajarA`, `js/tienda.js`): «Cómo cobras» y «Tu plan»
+entran por `import()`.
+
 ## Tandas 1710 y 1711 — Expansión y regiones
 
 - **Versiones separadas en la app**: `separarVersiones(cartas, filas, lineas)` copia las cartas (pegar versiones escribe en ellas), corrige

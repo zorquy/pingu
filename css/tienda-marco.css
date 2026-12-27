@@ -85,10 +85,9 @@ html.con-barra-movil .tdm-vender.tdm-partido { display: none; }
   font-weight: 700;
   text-decoration: none;
 }
-/* Entre 1.240 y 1.440 px la barra va justa con los enlaces: solo los iconos. */
+/* Con seis secciones (1712) caben con su nombre desde que hay enlaces arriba. */
 @media (min-width: 1240px) and (max-width: 1440px) {
-  .tdm-partido a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .tdm-partido a { min-width: 44px; justify-content: center; }
+  html.es-tienda .nav-links { gap: var(--e-md); }
 }
 .tdm-partido .tdm-p-comprar { background: var(--tdm-compra); }
 .tdm-partido .tdm-p-vender { background: var(--tdm-venta); color: var(--acento-texto); }

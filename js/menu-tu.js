@@ -131,9 +131,9 @@ export function pintarMenuTu(dropdown, { profile, name, estiloAvatar, inicial, n
     <nav class="tu-baldosas" aria-label="Lo tuyo">
       <button type="button" data-tu="avisos">${icons.bell(20)}<span>Avisos</span><b class="tu-cuenta" data-cuenta="navBellBadge"></b></button>
       <a href="/mensajes.html" data-tu="mensajes">${icons.mail(20)}<span>Mensajes</span><b class="tu-cuenta" data-cuenta="navMsgBadge"></b></a>
-      ${tienda ? `<a href="/tienda?ver=stock" data-ver="stock">${icons.package(20)}<span>Stock</span></a>
-      <a href="/tienda?ver=ventas" data-ver="ventas">${icons.receipt(20)}<span>Ventas</span></a>
-      <a href="/tienda?ver=escaparate" data-ver="escaparate">${icons.eye(20)}<span>Escaparate</span></a>
+      ${tienda ? `<a href="/tienda?ver=ventas" data-ver="ventas">${icons.receipt(20)}<span>Ventas</span></a>
+      <a href="/cartas">${icons.layers(20)}<span>Colección</span></a>
+      <a href="/tienda?ver=torneos" data-ver="torneos">${icons.trophy(20)}<span>Torneos</span></a>
       <a href="/tienda?ver=datos" data-ver="datos">${icons.settings(20)}<span>Datos</span></a>` : `${baldosa('/guardados.html', icons.bookmark(20), 'Guardados', 'guardados')}
       ${baldosa('/mi-coleccion?ver=quiero', ICONOS_COLECCION.corazon(20), 'La quiero', 'quiero')}
       ${baldosa('/mazos', icons.layers(20), 'Mis mazos', 'mazos')}

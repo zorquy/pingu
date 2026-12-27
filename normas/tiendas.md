@@ -24,7 +24,10 @@
   demás»): `js/tienda-puertas.js` dice qué abre y lo demás vuelve a
   `/tienda`; sus barras son las de siempre con sus secciones
   (`js/tienda-marco.js`). Una página nueva que deba abrir una tienda va en
-  `SUYAS`, y una sección nueva de su panel, en `SECCIONES_DE_TIENDA`. Las
+  `SUYAS`, y una sección nueva de su panel, en `SECCIONES_DE_TIENDA`. El menú
+  son SEIS secciones, las mismas en la web y en la app (1712 y 1713, PINGU:
+  «no es demasiado claro»): lo nuevo va DENTRO de una de ellas (`DENTRO_DE`),
+  no en una séptima. Las
   ventas (1072) pasan por `tienda_vender` (todo o nada, con el coste de ese
   momento) y el Panel (1073, «Hoy» hasta la 1074) sale de `tienda_hoy`, con
   los avisos contados con los umbrales de `tienda_cumple`. Su Colección
@@ -95,8 +98,8 @@
   que la lee cualquiera. Un paso nuevo de una oferta deja su mensaje por
   `tienda_oferta_avisar` y su frase en `puntoDeOferta` / `textoDePaso`.
   El Panel de una tienda (1252) es una CARTERA como la de Mi colección (lo
-  vendido en grande en `.tdh-vendido`, periodos, gráfica y cuatro cifras) y
-  debajo lo que espera en PASTILLAS (`.tdh-pendientes`): lo que le toca a la
+  vendido en grande en `.tdh-vendido`, periodos, gráfica y cuatro cifras) y,
+  ENCIMA (1712), lo que espera en PASTILLAS (`.tdh-pendientes`): lo que le toca a la
   tienda (ofertas, fotos pedidas) va delante con `.tdh-pill-toca`; un pendiente
   nuevo es una pastilla más en `pintarPendientes`, no otra tarjeta.
   El SKU (1253) es GENERAL y la regla está dos veces, la misma: `skuDe` en la

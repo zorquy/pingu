@@ -53,7 +53,8 @@ const numeroDeChapa = (texto) => {
 
 export function cuentasDeSecciones(avisos = [], mensajes = 0) {
   const m = numeroDeChapa(mensajes)
-  const cuentas = { Comunidad: 0, Jugar: 0, 'Colección': 0, Mensajes: m }
+  // `Pedidos`: la sección de una tienda donde viven sus mensajes (1712).
+  const cuentas = { Comunidad: 0, Jugar: 0, 'Colección': 0, Mensajes: m, Pedidos: m }
   const paginas = { foro: 0, torneos: 0, cambios: 0, cruces: 0, mensajes: m }
   for (const a of avisos || []) {
     if (a?.read_at) continue

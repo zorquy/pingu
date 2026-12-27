@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-27 (947) — PINGU-Claude (1712 — El menú de la tienda en la web, igual que en la app)
+
+PINGU revisó la app con una cuenta de tienda («no es demasiado claro») y eligió lo recomendado de la propuesta «Modo tienda, repaso».
+
+- **Menú**: de nueve secciones a seis: Panel · Stock · Pedidos · Ventas · Tu tienda · Colección. En el móvil, Panel · Stock ·
+  Mostrador · Pedidos · Tu tienda; Ventas, Colección y Torneos van en la hoja «Tú». En el PC, Comprar | Cambio | Vender con su nombre.
+- **Pedidos** es la pestaña `ofertas` de siempre, con Mensajes al lado y su número. **Tu tienda** es `escaparate`, con cuatro accesos:
+  Torneos, Tus datos, Cómo cobras y Tu plan. Las direcciones no cambian: los avisos ya mandados siguen valiendo.
+- **Panel**: lo que te toca va delante de lo vendido.
+
+Pruebas: puestas al día 1067, 1071, 1075, 1252 y 1331. Siguen fallando, igual que antes de esta tanda, 1071 (`/torneos.html`) y dos de 1331.
+
+**En curso**: la 1713, lo mismo en la app (`app-movil/src/tienda/`). No lo toques.
+
 ## 2026-12-27 (946) — PINGU-Claude (1710 y 1711 — iniciales por región, nombre bajo la carta y botones de la expansión)
 
 PINGU eligió lo recomendado de la propuesta «Expansiones y regiones».

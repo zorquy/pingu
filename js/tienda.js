@@ -9,6 +9,7 @@ const $ = (id) => document.getElementById(id)
 const CARAS = ['tdCargando', 'tdCerrado', 'tdEntrar', 'tdEquipo', 'tdPanel']
 const PESTANAS = ['hoy', 'stock', 'ofertas', 'ventas', 'torneos', 'escaparate', 'datos']
 
+for (const el of document.querySelectorAll('[data-icono-parte]')) el.innerHTML = icons[el.dataset.iconoParte]?.(18) || ''
 for (const el of document.querySelectorAll('[data-icono]')) el.innerHTML = icons[el.dataset.icono]?.(28) || ''
 
 function cara(id) {
@@ -131,6 +132,23 @@ async function montarEscaparateSiToca(v) {
     .then((m) => { m.oyentesDeNovedades($('tdNovedades')); return m.montarNovedades($('tdNovedades'), { tiendaId: perfil.id, alCambiar: previa }) })
     .catch(() => {})
 }
+
+// «Cómo cobras» y «Tu plan» (1712) están dentro de Datos y llegan por
+// `import()`: se baja hasta ellos cuando ya miden algo.
+function bajarA(id, veces = 20) {
+  const el = $(id)
+  if (el && !el.hidden && el.offsetHeight > 40) return el.scrollIntoView({ block: 'start' })
+  if (veces > 0) setTimeout(() => bajarA(id, veces - 1), 150)
+}
+
+// Los mensajes sin leer, en la pestaña de Pedidos: lo que dice el sobre de arriba.
+function pintarSinLeer() {
+  const chapa = $('navMsgBadge')
+  const n = chapa && !chapa.classList.contains('hidden') ? chapa.textContent.trim() : ''
+  for (const b of document.querySelectorAll('[data-td-mensajes]')) { if (b.textContent !== n) b.textContent = n; b.hidden = !n }
+}
+const arriba = document.querySelector('.nav-right')
+if (arriba) new MutationObserver(pintarSinLeer).observe(arriba, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] })
 
 function pestana(cual) {
   const v = PESTANAS.includes(cual) ? cual : 'hoy'
@@ -263,6 +281,7 @@ document.addEventListener('click', (e) => {
   // La pastilla del Panel (1255): el Stock con «Por poner a la venta» abierto.
   if (a.hasAttribute('data-porponer')) montarStockSiToca('stock')?.then((m) => m?.abrirPorPoner())
   window.scrollTo({ top: 0 })
+  if (a.hash) bajarA(a.hash.slice(1))
 })
 
 $('tdPestanas')?.addEventListener('click', (e) => {

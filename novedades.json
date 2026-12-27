@@ -36,6 +36,13 @@
     {
       "fecha": "2026-12-27",
       "tipo": "mejora",
+      "titulo": "El panel de tienda, más claro",
+      "texto": "Si tienes una tienda: menos secciones en el menú, tus pedidos y mensajes juntos, y lo que tienes pendiente, lo primero.",
+      "enlace": "/para-tiendas"
+    },
+    {
+      "fecha": "2026-12-27",
+      "tipo": "mejora",
       "titulo": "Expansiones más claras",
       "texto": "Debajo de cada carta sale su nombre, y Todas, Tengo y Faltan están a la vista. Con Separar, cada versión tiene su casilla.",
       "enlace": "/cartas"

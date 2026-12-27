@@ -164,7 +164,7 @@ export async function montarOfertas(destino) {
         <h2>Ofertas</h2>
         <div class="tof-chips" role="group" aria-label="Qué ofertas ver">${MONTONES.map(([v, t]) => `<button type="button" class="tof-chip" data-tof="${v}" aria-pressed="${v === est.que}">${t} <span class="tof-n"></span></button>`).join('')}</div>
       </div>
-      <p class="tof-ayuda">Aceptar la reserva 7 días a nombre de quien compra (sale de tu stock). Una oferta sin respuesta caduca a las 48 horas. Cómo cobras y el mínimo, en <a href="/tienda?ver=datos" data-ver="datos">Datos</a>.</p>
+      <p class="tof-ayuda">Aceptar la reserva 7 días a nombre de quien compra (sale de tu stock). Una oferta sin respuesta caduca a las 48 horas. Cómo cobras y el mínimo, en <a href="/tienda?ver=datos" data-ver="datos">Tus datos</a>.</p>
       <div class="tof-pedidas"></div>
       <div class="tof-lista"><div class="skeleton" style="height:120px"></div></div>
     </div>`
