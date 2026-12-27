@@ -19,7 +19,9 @@ export const modoTienda = (v, usuario = null) => { esTienda = v; miUsuario = usu
 
 // `tienda`: con una cuenta de tienda, su panel de la web lleva a su sitio de la app, y lo que no es
 // suyo (el foro, las guías) se abre en el navegador, como en la web.
-const DE_TIENDA = { ofertas: ['Pedidos', 'ofertas'], stock: ['Stock', 'stock'], ventas: ['Panel', 'ventas'], datos: ['Tienda', 'datos'], escaparate: ['Tienda', 'escaparate'], torneos: ['Tienda', 'torneos'] }
+const DE_TIENDA = { ofertas: ['Pedidos', 'ofertas'], stock: ['Stock', 'stock'], ventas: ['Panel', 'ventas'], escaparate: ['Tienda', 'escaparate'] }
+// Y lo que no es una parte de ninguna sección: se abre encima (1713).
+const SUELTAS_DE_TIENDA = { datos: 'DatosDeTienda', torneos: 'TorneosDeTienda' }
 // `/mi-coleccion?ver=…`: un trato, el cruce con alguien, o su pestaña.
 const APARTE = { movimientos: 'Movimientos', estadisticas: 'Estadisticas', colores: 'Colores', ilustradores: 'Ilustradores', ranking: 'MisCartas', anadidas: 'MisCartas' }
 function deMiColeccion(q, ancla) {
@@ -42,7 +44,7 @@ export function pantallaDe(url, tienda = esTienda) {
   if (q.get('aviso')) return ['Avisos', { aviso: q.get('aviso') }]
   if (p[0] === 'cartas' && q.get('producto')) return ['Producto', { id: q.get('producto') }]
   if (tienda) {
-    if (!p.length || p[0] === 'tienda' || p[0] === 'index') { const x = q.get('porponer') ? ['Stock', 'porponer'] : DE_TIENDA[q.get('ver')] || ['Panel', 'hoy']; return [x[0], { parte: { id: x[1], en: Date.now() } }] }
+    if (!p.length || p[0] === 'tienda' || p[0] === 'index') { const suelta = q.get('caja') ? 'CajaDeTienda' : q.get('lotes') ? 'LotesDeTienda' : SUELTAS_DE_TIENDA[q.get('ver')]; if (suelta) return [suelta, {}]; const x = q.get('porponer') ? ['Stock', 'porponer'] : DE_TIENDA[q.get('ver')] || ['Panel', 'hoy']; return [x[0], { parte: { id: x[1], en: Date.now() } }] }
     if (p[0] === 'mensajes' && q.get('c')) return ['Conversacion', { id: q.get('c') }]
     if (p[0] === 'mensajes') return ['Pedidos', { parte: { id: 'mensajes', en: Date.now() } }]
     if (p[0] === 'torneo' && (p[1] || q.get('slug'))) return ['Torneo', { slug: p[1] || q.get('slug') }]

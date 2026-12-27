@@ -963,3 +963,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   apps instaladas que la usen. El iPhone enseña ese dominio al pedir permiso.
 - **Un total tuyo en euros se tapa con el ojo** (1707): `usarOculto()` de `datos/oculto.js` y `TAPADO`, también en su `accessibilityLabel`. Una
   preferencia que miren dos pantallas no va en un `useState` de cada una: las secciones siguen vivas y la otra no se entera.
+- **En el modo tienda no hay burbuja** (1713): tiene el Mostrador en el centro, y las dos cosas juntas tapaban precios. Sus partes van en
+  pestañas fijas (`arribas`), tres como mucho; lo demás se abre encima (`SUELTAS_DE_TIENDA`). Y ojo con los nombres: una sección y una
+  pantalla que se llaman igual («Tienda») no se distinguen al navegar desde dentro; hay que subir con `nav.getParent()`.
+- **El modo tienda se prueba contra la base de verdad en local** (1713): con respuestas inventadas todo parecía ir. Lo que se compra, se
+  vende o se ofrece tiene que pasar por su función.

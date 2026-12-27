@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-27 (948) — PINGU-Claude (1713 — App: el modo tienda, más claro)
+
+La otra mitad de «Modo tienda, repaso». Probado como una tienda contra las funciones de verdad de la base, en una copia local.
+
+- **Mostrador**: el botón del centro abre su abanico (`tienda/Abanico.js`): Comprar, Vender y Cambio, con Escanear, la Caja y lo vendido.
+  Cada uno guarda su cesta (`tienda/medias.js`): lo de Vender se colaba en Cambio. «Vaciar», con Deshacer.
+- **De quince partes a nueve**, en pestañas fijas arriba (`arribas` en `SeccionDePartes`); la burbuja se queda en las cuentas de persona.
+  Caja, Lotes, Por expansión, Tus datos, Novedades y Torneos se abren encima (`SUELTAS_DE_TIENDA`, App.js).
+- **Panel**: lo que te toca, lo primero; la gráfica, solo con ventas; de los primeros pasos, solo el que falta.
+- **Comprar**: abajo, la última carta con su idioma, su estado, lo que vale y lo que pagas; las expansiones nuevas, antes. Al acabar,
+  «Ponerles precio». Un lote pregunta cuánto al meterlo.
+- **Fallos**: «Verla» no abría tu tienda; la lupa no hacía nada en Stock; con más de 60 líneas en una expansión, algunas salían como si no
+  las tuvieras; Vender sin stock no tenía salida; la primera entrada enseñaba un momento la app de una persona; «49,9 €».
+
+Prueba: `test-tanda-1713.mjs`; al día, 1690. **Llega** con el APK 19 (código 121) y la próxima versión de TestFlight.
+
 ## 2026-12-27 (947) — PINGU-Claude (1712 — El menú de la tienda en la web, igual que en la app)
 
 PINGU revisó la app con una cuenta de tienda («no es demasiado claro») y eligió lo recomendado de la propuesta «Modo tienda, repaso».
@@ -16,7 +32,7 @@ PINGU revisó la app con una cuenta de tienda («no es demasiado claro») y elig
 
 Pruebas: puestas al día 1067, 1071, 1075, 1252 y 1331. Siguen fallando, igual que antes de esta tanda, 1071 (`/torneos.html`) y dos de 1331.
 
-**En curso**: la 1713, lo mismo en la app (`app-movil/src/tienda/`). No lo toques.
+La app hace lo mismo en la 1713.
 
 ## 2026-12-27 (946) — PINGU-Claude (1710 y 1711 — iniciales por región, nombre bajo la carta y botones de la expansión)
 

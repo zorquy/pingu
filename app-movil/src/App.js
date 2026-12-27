@@ -1,8 +1,8 @@
 // PokeDoc, la app: cinco secciones y todo lo que se abre desde ellas. Aquí no hay ninguna página
 // web: cada pantalla está hecha con piezas del móvil.
 import './base/arranque'
-import { useCallback, useEffect, useMemo } from 'react'
-import { AppState, Linking, Platform } from 'react-native'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ActivityIndicator, AppState, Linking, Platform, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
@@ -18,7 +18,7 @@ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } f
 import { Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit'
 import { cliente, persistir } from './base/datos'
 import { estoyEn, vigilarFallos } from './base/fallos'
-import { LETRA, Tema, usarTema } from './base/tema'
+import { LETRA, Seccion, Tema, usarTema } from './base/tema'
 import { Preferencias } from './base/preferencias'
 import { Sesion, usarSesion } from './base/sesion'
 import { abrirEnlace, destino, fuera, pantallaDe, modoTienda } from './enlaces'
@@ -82,10 +82,17 @@ import Producto from './pantallas/Producto'
 import * as Tuyo from './pantallas/Tuyo'
 import { SeccionesDeTienda } from './tienda/Secciones'
 import Mostrador from './tienda/Mostrador'
+import { Caja as CajaT } from './tienda/Panel'
+import { Catalogo as CatalogoT, Lotes as LotesT } from './tienda/Stock'
+import { Datos as DatosT, Novedades as NovedadesT, TorneosDeTienda as TorneosT } from './tienda/TuTienda'
 import EntrarStock from './tienda/EntrarStock'
 import { ExpansionDeTienda } from './tienda/Stock'
 import { Reservar } from './tienda/Pedidos'
 import { QRGrande } from './tienda/TuTienda'
+
+// Lo de una tienda que no es una parte de ninguna sección: se abre encima, con su cabecera (1713).
+const deTienda = (C) => function SueltaDeTienda(p) { return <Seccion value="Tienda"><View style={{ flex: 1 }}><C {...p} /></View></Seccion> }
+const SUELTAS_DE_TIENDA = [['CajaDeTienda', 'Caja de hoy', CajaT], ['CatalogoDeTienda', 'Por expansión', CatalogoT], ['LotesDeTienda', 'Lotes', LotesT], ['DatosDeTienda', 'Tus datos', DatosT], ['NovedadesDeTienda', 'Novedades', NovedadesT], ['TorneosDeTienda', 'Torneos', TorneosT]].map(([n, x, C]) => [n, x, deTienda(C)])
 
 vigilarFallos()
 Inicial.preventAutoHideAsync().catch(() => {})
@@ -163,6 +170,7 @@ const lasPantallas = (
     <Pila.Screen name="Repeticiones" component={Repeticiones} />
     <Pila.Screen name="Repeticion" component={Repeticion} />
     {/* Las del modo tienda, encima de sus secciones. */}
+    {SUELTAS_DE_TIENDA.map(([n, x, C]) => <Pila.Screen key={n} name={n} component={C} options={{ title: x }} />)}
     <Pila.Screen name="Mostrador" component={Mostrador} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
     <Pila.Screen name="EntrarStock" component={EntrarStock} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
     <Pila.Screen name="ExpansionDeTienda" component={ExpansionDeTienda} />
@@ -183,6 +191,14 @@ function CartaEnSuPila({ route }) {
       {lasPantallas}
     </Pila.Navigator>
   )
+}
+// La primera vez que se entra en un móvil no se sabe si la cuenta es una tienda hasta que llega su perfil: mientras, esto
+// (cuatro segundos como mucho), y no la app de una persona que cambia de golpe a la de una tienda (1713).
+function Entrando() {
+  const t = usarTema(); const { sesion, tipo, sinPerfil } = usarSesion(); const duda = Boolean(sesion) && !tipo && !sinPerfil; const [harto, setHarto] = useState(false)
+  useEffect(() => { setHarto(false); if (!duda) return; const r = setTimeout(() => setHarto(true), 4000); return () => clearTimeout(r) }, [duda])
+  if (!duda || harto) return null
+  return <View accessibilityLabel="Entrando" style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: t.fondo }}><ActivityIndicator size="large" color={t.texto} /></View>
 }
 function Todo() {
   const t = usarTema()
@@ -212,6 +228,7 @@ function Todo() {
         <Pila.Screen name="Secciones" component={tienda ? SeccionesDeTienda : Secciones} options={{ headerShown: false }} />
         {lasPantallas}
       </Pila.Navigator>
+      <Entrando />
       <MenuDeCarta nav={nav} />
       <SinCobertura />
       {!tienda && <DejarWidgets />}

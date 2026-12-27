@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1713 — App: el modo tienda
+
+`medias` (`app-movil/src/tienda/medias.js`) guarda `{ V, C }` por modo: `V`, lo que sale de tu stock; `C`, lo que entra. El Mostrador
+nace con la de su modo y la deja al pintar; `cuantasAMedias` es lo que dice el abanico. El abanico va en `<Capa>` y no en una pantalla
+transparente: en el iPhone lo que se abre desde una se queda dentro. Por eso se cierra y luego navega. La lupa manda
+`pedirFiltro({ buscar: true })`: el mismo canal con el que el Panel abre el stock filtrado, y Stock pone el cursor. `Entrando`
+(App.js) tapa la app mientras hay sesión y no se sabe el `tipo`, cuatro segundos como mucho.
+
 ## Tanda 1712 — El menú de la tienda
 
 `SECCIONES_DE_TIENDA` (`js/tienda-marco.js`) lleva seis secciones. `DENTRO_DE` dice qué pestañas de /tienda viven dentro de otra

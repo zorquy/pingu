@@ -24,7 +24,7 @@ export function Segmento({ opciones, elegida, alElegir, estilo, claro }) {
 // Un precio que se escribe. En grande y con el teclado de números; al dejarlo, se guarda.
 export function CampoDePrecio({ valor, alCambiar, pista = '—', grande, foco, sufijo = '€', estilo, alAcabar, nombre = 'Precio' }) {
   const t = usarTema(); const [escrito, setEscrito] = useState(null)
-  const texto = escrito ?? (valor == null ? '' : String(valor).replace('.', ','))
+  const texto = escrito ?? (valor == null ? '' : (Number.isInteger(Number(valor)) ? String(valor) : Number(valor).toFixed(2)).replace('.', ','))
   const [tam, alto] = grande ? [42, 50] : [18, 24]
   return <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 }, estilo]}>
     <TextInput accessibilityLabel={nombre} value={texto} placeholder={pista} placeholderTextColor={t.tenue} keyboardType="decimal-pad" selectTextOnFocus autoFocus={foco} maxLength={10} maxFontSizeMultiplier={1.2} onChangeText={(x) => { setEscrito(x); alCambiar?.(num(x)) }} onBlur={() => { setEscrito(null); alAcabar?.(num(texto)) }} style={{ width: Math.max(grande ? 74 : 46, (texto || pista).length * tam * 0.6 + 10), paddingVertical: 0, textAlign: 'right', color: t.texto, fontFamily: LETRA.titulo, fontSize: tam, lineHeight: alto, height: alto + 8, includeFontPadding: false }} />

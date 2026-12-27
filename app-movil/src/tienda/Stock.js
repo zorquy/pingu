@@ -1,6 +1,6 @@
 // EL STOCK: la lista, una carta por dentro, lo que falta por poner a la venta, los lotes y el
 // catálogo para meter más. El PC sigue siendo para importar un CSV o cambiar cien precios.
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
@@ -18,13 +18,12 @@ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { Deslizable } from '../piezas/Deslizable'
 import { anchoDe } from '../piezas/bloques'
-import { Flotante } from '../piezas/Flotante'
 import { Hoja } from '../piezas/Hoja'
 import { Icono } from '../piezas/Icono'
 import { Texto } from '../piezas/Texto'
 import { Tirar } from '../piezas/Tirar'
 import { Toque, vibrar } from '../piezas/Toque'
-import { Boton, Fallo, Ficha, Siluetas, Vacio } from '../piezas/base'
+import { Boton, Fallo, Ficha, Fila, Siluetas, Vacio } from '../piezas/base'
 import { elegirFoto } from '../piezas/foto'
 import { compartirTexto } from '../piezas/compartir'
 import { ESTADOS } from '../../../js/cardmarket.js'
@@ -32,7 +31,7 @@ import { nombreDeSet } from '../../../js/catalogo-series.js'
 import { cadenaDeEscaneo } from '../../../js/escaneo-carta.js'
 import { nombreDeVariante } from '../../../js/mi-coleccion/variantes.js'
 import { ofertaDe, precioRebajado, skuDe } from '../../../js/tiendas-puro.js'
-import { mensajeDe, releer, usarCambiarStock, usarFiltroPedido, usarFotosDeLinea, usarHacer, usarLotes, usarPorPoner, usarStock } from './datos'
+import { mensajeDe, releer, usarCambiarStock, usarFiltroPedido, usarFotosDeLinea, usarHacer, usarLotes, usarPendientes, usarPorPoner, usarStock } from './datos'
 import { Bola, CampoDePrecio, Dibujo, E, Grande, LineaDe, Marcas, ORO, ROJO, dia, nombreDeLinea, setDeLinea } from './piezas'
 import { abrirVenta } from './Mostrador'
 import { subirFotoDeTienda, urlDeFotoDeTienda } from './fotos'
@@ -43,19 +42,23 @@ const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const dias = (x) => Math.floor((Date.now() - new Date(x.entro_el).getTime()) / 864e5)
 
 export function Stock() {
-  const p = usarParte('stock'); const t = usarTema(); const nav = useNavigation(); const [b, setB] = useState(''); const tb = usarRetardo(b, 260); const [f, setF] = useState({}); const [orden, setOrden] = useState('recientes'); const [linea, setLinea] = useState(null)
-  usarFiltroPedido((x) => { setF(x); setB('') })
+  const p = usarParte('stock'); const t = usarTema(); const nav = useNavigation(); const [b, setB] = useState(''); const tb = usarRetardo(b, 260); const [f, setF] = useState({}); const [orden, setOrden] = useState('recientes'); const [linea, setLinea] = useState(null); const a = usarAcento()
+  const campo = useRef(null); const [mete, setMete] = useState(false); const lotes = usarPendientes().data?.lotes || 0
+  // `buscar`: la lupa de arriba, que deja el cursor puesto también si ya estabas aquí.
+  usarFiltroPedido((x) => { if (x.buscar) return campo.current?.focus(); setF(x); setB('') })
   const q = usarStock({ ...f, ...(tb.trim() ? { q: tb.trim() } : {}) }, orden); const d = q.data?.pages[0]; const L = (q.data?.pages || []).flatMap((x) => x.filas)
   const lugares = Object.entries(d?.facetas?.ubicacion || {}).sort((x, y) => y[1] - x[1]).slice(0, 8)
   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
   const s = d?.sumas; const margen = s?.coste > 0 ? Math.round(((s.precio - s.coste) / s.coste) * 100) : null
-  const cab = <View style={{ paddingBottom: 4 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Nombre o número" />
+  const irYCerrar = (...x) => { setMete(false); setTimeout(() => nav.navigate(...x), 160) }
+  const cab = <View style={{ paddingBottom: 4 }}>
     <FilaDeFiltros><Desplegable titulo="Ordenar" opciones={ORDEN} elegida={orden} alElegir={setOrden} />{lugares.length > 0 && <Desplegable titulo="Dónde está" opciones={[{ id: '', texto: 'Dónde', icono: 'mapPin' }, ...lugares.map(([x, n]) => ({ id: x, texto: `${x} · ${n}`, corto: x, icono: 'mapPin' }))]} elegida={f.ubicacion?.[0] || ''} alElegir={(x) => setF(({ ubicacion, ...r }) => (x ? { ...r, ubicacion: [x] } : r))} />}{RAPIDOS.map(([x, y, i]) => <Ficha key={x} texto={x} icono={i} puesta={igual(f, y)} onPress={() => setF(igual(f, y) ? {} : y)} />)}</FilaDeFiltros>
     {s && d.total > 0 && <View style={{ flexDirection: 'row', paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio" estilo={{ flex: 1 }} numberOfLines={1}>{d.total} {d.total === 1 ? 'línea' : 'líneas'} · {E(Math.round(s.precio))} a tu precio</Texto>{margen != null && <Texto tipo="chico" color={margen < 0 ? 'mal' : 'bien'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{margen > 0 ? '+' : ''}{margen} %</Texto>}</View>}</View>
-  return <View style={{ flex: 1 }}><FlashList {...p} data={L} keyExtractor={(x) => x.id} ListHeaderComponent={cab} contentContainerStyle={{ paddingBottom: p.abajo + 40, paddingTop: 4 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={releer} />}
+  return <View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: M }}><View style={{ flex: 1 }}><CampoDeBuscar campo={campo} valor={b} alCambiar={setB} pista="Nombre o número" /></View><Bola icono="plus" nombre="Meter cartas" tamano={48} fondo={a.color} color={a.tinta} onPress={() => setMete(true)} estilo={{ marginLeft: -6 }} /></View>
+    <FlashList {...p} data={L} keyExtractor={(x) => x.id} ListHeaderComponent={cab} contentContainerStyle={{ paddingBottom: p.abajo + 40, paddingTop: 4 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={releer} />}
     ListEmptyComponent={q.isPending ? <Siluetas n={7} /> : d?.en_stock === 0 ? <Vacio icono="package" titulo="Tu stock está vacío" texto="Pasa tus cartas por la cámara o búscalas en el catálogo." boton="Pasar cartas" onPress={() => nav.navigate('EntrarStock')} /> : <Vacio icono="search" titulo="Nada que case" texto="Prueba con menos letras o quita los filtros." boton="Quitar filtros" onPress={() => { setF({}); setB('') }} />}
     renderItem={({ item: x }) => <LineaDe x={x} onPress={() => setLinea(x)} onLongPress={() => x.unidades > 0 && abrirVenta(nav, [x])} derecha={<View style={{ alignItems: 'flex-end', gap: 3 }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>{x.en_oferta && <Texto tipo="chico" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(x.precio)}</Texto>}<Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{x.precio == null ? 'Sin precio' : E(x.en_oferta ? x.oferta_precio : x.precio)}</Texto></View><Nota x={x} /></View>} />} />
-    <Flotante sube={112} icono="plus" nombre="Meter cartas" onPress={() => nav.navigate('EntrarStock')} /><LaLinea linea={linea} cerrar={() => setLinea(null)} /></View>
+    <Hoja abierta={mete} alCerrar={() => setMete(false)} titulo="Meter cartas"><View>{[['search', 'Buscarlas o escanearlas', 'De una en una o varias seguidas', ['EntrarStock']], ['layoutGrid', 'Por expansión', 'Tocas las que tienes', ['CatalogoDeTienda']], ['package', 'Producto sellado', 'Sobres, cajas y latas', ['EntrarStock', { sellado: true }]], ['layers', 'Lotes', lotes ? `${lotes} por desglosar` : 'Muchas cartas de golpe', ['LotesDeTienda']]].map(([i, x, y, r]) => <Fila key={x} titulo={x} debajo={y} izquierda={<Icono nombre={i} color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} onPress={() => irYCerrar(...r)} />)}</View></Hoja><LaLinea linea={linea} cerrar={() => setLinea(null)} /></View>
 }
 // Una sola cosa por línea, la que más importa.
 function Nota({ x }) {
@@ -141,6 +144,8 @@ export function Catalogo() {
 export function ExpansionDeTienda({ route, navigation }) {
   const { set } = route.params; const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 4, 8, 12); const c = usarCartasDeSet(set.id, set.market || 'WEST'); const q = usarStock({ sets: [set.id] }, 'nombre'); const [linea, setLinea] = useState(null); const [P, setP] = useState([]); const s = useSafeAreaInsets()
   useLayoutEffect(() => navigation.setOptions({ title: nombreDeSet(set) }), [])
+  // Todas las tuyas de esta expansión, no solo la primera página: con más de 60 líneas, algunas salían como si no las tuvieras.
+  useEffect(() => { if (q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage() }, [q.data])
   const mias = (q.data?.pages || []).flatMap((x) => x.filas); const de = (id) => mias.filter((x) => x.card_id === id)
   return <Seccion value="Tienda"><View style={{ flex: 1 }}><FlashList data={c.data || []} extraData={[mias, P]} numColumns={4} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingLeft: 12, paddingRight: 4, paddingBottom: s.bottom + 100, paddingTop: 8 }} ListEmptyComponent={<Siluetas n={5} alto={90} />} renderItem={({ item: x }) => { const M1 = de(x.id), n = M1.reduce((a, y) => a + y.unidades, 0), si = P.includes(x.id); return <Toque vibra="toque" accessibilityLabel={`${x.name}${n ? `, ${n} en stock` : ''}`} onPress={() => (n && !P.length ? setLinea(M1[0]) : setP(si ? P.filter((y) => y !== x.id) : [...P, x.id]))} onLongPress={() => setP(si ? P.filter((y) => y !== x.id) : [...P, x.id])} estilo={{ width: w, marginRight: 8, marginBottom: 12, gap: 4 }}><View><Dibujo x={{ carta: x }} ancho={w} />{!n && !si && <View style={{ position: 'absolute', inset: 0, borderRadius: 4, backgroundColor: t.fondo, opacity: 0.55 }} />}{si && <View style={{ position: 'absolute', inset: 0, borderRadius: 5, borderWidth: 3, borderColor: '#3cc8c0', alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#3cc8c0', alignItems: 'center', justifyContent: 'center' }}><Icono nombre="check" tamano={18} color="#04201e" /></View></View>}{n > 0 && <View style={{ position: 'absolute', right: 3, bottom: 3, minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,16,24,.88)' }}><Texto tipo="nota" color="#fff">{n}</Texto></View>}</View><Texto tipo="nota" color="medio" centro>{x.local_id}</Texto></Toque> }} />
     {P.length > 0 && <View style={{ position: 'absolute', left: M, right: M, bottom: s.bottom + 14 }}><Grande icono="plus" texto={P.length === 1 ? 'Meter esta' : `Meter las ${P.length}`} onPress={() => { const L = (c.data || []).filter((x) => P.includes(x.id)); setP([]); navigation.navigate('EntrarStock', { cartas: L }) }} /></View>}<LaLinea linea={linea} cerrar={() => setLinea(null)} /></View></Seccion>

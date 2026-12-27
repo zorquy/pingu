@@ -91,4 +91,4 @@ export function Reservar({ route, navigation }) {
     <TextInput value={nota} onChangeText={setNota} maxLength={200} placeholder="Una nota para ti (si quieres)" placeholderTextColor={t.medio} style={campo} />
     <Grande icono="calendar" texto="Reservarla" desactivado={quien.trim().length < 1 || poner.isPending} onPress={() => poner.mutate(null, { onSuccess: () => navigation.goBack() })} /></ScrollView></Seccion>
 }
-export function MensajesDeTienda() { const p = usarParte('mensajes'); const nav = useNavigation(); return <ListaDeMensajes navigation={nav} lista={p} abajo={p.abajo} /> }
+export function MensajesDeTienda() { const p = usarParte('mensajes'); const nav = useNavigation(); return <ListaDeMensajes navigation={nav} lista={p} abajo={p.abajo} vacio="Quien te compre o te pregunte por una carta te escribe aquí." /> }
