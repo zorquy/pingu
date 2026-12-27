@@ -223,10 +223,11 @@ const TIENDA_FILAS = { tiendas: [{ user_id: 'user-2', ciudad: 'Bilbao', direccio
   // Desde la 1085 su perfil se abre desde la pestaña Escaparate («Abrirlo como lo ve la gente»).
   check('  …«Abrirlo como lo ve la gente» lleva a su perfil', (await p.getAttribute('#tdVerPerfil2', 'href')) === '/tiendas/rincon')
   // Cinco desde la 1072 (Ventas).
-  check('  …cinco pestañas, el Panel elegido (1074)', (await p.locator('[data-td]').count()) === 5 && (await p.getAttribute('[data-td="hoy"]', 'aria-selected')) === 'true' && (await p.textContent('[data-td="hoy"]')) === 'Panel')
+  check('  …siete pestañas, el Panel elegido (1074)', (await p.locator('[data-td]').count()) === 7 && (await p.getAttribute('[data-td="hoy"]', 'aria-selected')) === 'true' && (await p.textContent('[data-td="hoy"]')) === 'Panel')
   check('  …sin primeros pasos (1074, PINGU: «los quitaría»)', (await p.locator('#tdPasos, #tdPasosCaja').count()) === 0)
   // Desde la 1087, a 1.280 px las secciones son los enlaces de arriba (las pestañas se esconden).
-  await p.click('.nav-links a[data-ver="datos"]')
+  await p.click('.nav-links a[data-ver="escaparate"]')
+  await p.click('.td-accesos a[data-ver="datos"]') // desde la 1712, dentro de Tu tienda
   check('  …Datos se abre y la dirección lo recuerda', (await p.isVisible('#tdDatos')) && p.url().includes('ver=datos'))
   check('  …con lo que ya hay', (await p.inputValue('#tdDatoCiudad')) === 'Bilbao' && (await p.inputValue('#tdDatoWeb')) === '@turincon' && (await p.isChecked('#tdDatoPrecio')))
   await p.fill('#tdDatoDireccion', 'Calle de ejemplo, 12')
