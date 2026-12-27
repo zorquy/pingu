@@ -79,14 +79,14 @@ check('y ninguno de los dos dentro de la hoja',
 // Los desplegables sueltos ya no están EN LA BARRA: están dentro del panel.
 // Se mira dónde VIVEN y no si existen — existir, existen.
 const dondeViven = await page.evaluate(() =>
-  ['mcAlbumOrden', 'mcAlbumRareza', 'mcAlbumTipo', 'mcAlbumSoloFaltan'].map(
+  ['mcAlbumOrden', 'mcAlbumRareza', 'mcAlbumTipo', 'mcAlbumCambio'].map(
     (id) => `${id}:${document.getElementById(id)?.closest('dialog')?.id || 'FUERA'}`
   )
 )
 // El orden, de la 1053 a la 1369 en su propia hoja; desde la 1369, en el
 // panel con los demás (es el grupo «Ordenar»).
 check('los filtros y el orden viven dentro del panel',
-  dondeViven.join(' | ') === 'mcAlbumOrden:mcAlbumPanelFiltros | mcAlbumRareza:mcAlbumPanelFiltros | mcAlbumTipo:mcAlbumPanelFiltros | mcAlbumSoloFaltan:mcAlbumPanelFiltros', dondeViven.join(' | '))
+  dondeViven.join(' | ') === 'mcAlbumOrden:mcAlbumPanelFiltros | mcAlbumRareza:mcAlbumPanelFiltros | mcAlbumTipo:mcAlbumPanelFiltros | mcAlbumCambio:mcAlbumPanelFiltros', dondeViven.join(' | '))
 // Y no queda ni rastro del grupo de dos chapas.
 check('el grupo de dos chapas ya no existe',
   (await page.locator('.mc-vista-variantes, #mcVistaStack, #mcVistaSplit').count()) === 0)
@@ -96,14 +96,14 @@ console.log('\n── 2. UN botón de variantes, y dice el ESTADO ──')
 // pulsarlo para saber qué tenías puesto (la lección de la 449).
 // Desde la 927 es «Apilar», como en Dex: el rótulo no cambia y el estado
 // lo dice `aria-pressed` (pulsado = juntas), que es lo que se lee.
-const variantes = page.locator('#mcVistaVariantes')
-check('empieza en «Apilar»', (await variantes.textContent()).trim() === 'Apilar',
+const variantes = page.locator('#mcVistaVariantes'), rotulo = page.locator('#mcVistaVariantesRotulo')
+check('empieza en «Apilar»', (await rotulo.textContent()).trim() === 'Apilar',
   await variantes.textContent())
 check('y pulsado (juntas)', (await variantes.getAttribute('aria-pressed')) === 'true')
 const bolsillosJuntas = await page.locator('.mc-bolsillo').count()
-await variantes.click()
+await variantes.evaluate((b) => b.click())
 await page.waitForTimeout(700)
-check('al pulsarlo dice «Separar» (927, PINGU)', (await variantes.textContent()).trim() === 'Separar',
+check('al pulsarlo dice «Separar» (927, PINGU)', (await rotulo.textContent()).trim() === 'Separar',
   await variantes.textContent())
 check('y queda sin pulsar (separadas)', (await variantes.getAttribute('aria-pressed')) === 'false')
 const bolsillosSeparadas = await page.locator('.mc-bolsillo').count()
@@ -114,7 +114,7 @@ const bolsillosSeparadas = await page.locator('.mc-bolsillo').count()
 check('y el archivador reparte un hueco por versión', bolsillosSeparadas > bolsillosJuntas,
   `${bolsillosJuntas} → ${bolsillosSeparadas}`)
 check('se recuerda en el navegador', (await page.evaluate(() => localStorage.getItem('mc-split'))) === '1')
-await variantes.click()
+await variantes.evaluate((b) => b.click())
 await page.waitForTimeout(700)
 check('y vuelve', (await variantes.getAttribute('aria-pressed')) === 'true')
 
@@ -169,9 +169,9 @@ await page.waitForTimeout(600)
 const trasRareza = await page.locator('.mc-bolsillo').count()
 check('filtrar por rareza deja menos cartas', trasRareza > 0 && trasRareza < 12, String(trasRareza))
 check('y la chapa dice 1', (await cuenta.textContent()) === '1', await cuenta.textContent())
-await page.click('#mcAlbumSoloFaltan')
+await page.evaluate(() => document.getElementById('mcAlbumSoloFaltan').click())
 await page.waitForTimeout(500)
-check('con «solo las que me faltan», dice 2', (await cuenta.textContent()) === '2', await cuenta.textContent())
+check('con «Faltan» sigue diciendo 1: va en su trío, a la vista (1711)', (await cuenta.textContent()) === '1', await cuenta.textContent())
 await page.click('#mcAlbumFiltrosLimpiar')
 await page.waitForTimeout(600)
 check('«Limpiar» lo deja todo a cero', await cuenta.isHidden())

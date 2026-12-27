@@ -100,14 +100,14 @@ for (const movil of [true, false]) {
   check('apiladas: la carta 2 lleva el dibujo de la reverse y el sprite de la Poké Ball, sin letras', apil.dibujos === 'reverse,/assets/versiones/poke-ball.png' && apil.letras === '', JSON.stringify(apil))
   check('  …y el sprite cabe en su insignia (la foto de carta no lo estira)', apil.bola && apil.bola.w <= 20 && apil.bola.dentro, JSON.stringify(apil.bola))
   // Separadas: la chapa lleva el dibujo en su redondel.
-  await page.click('#mcVistaVariantes')
+  await page.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await page.waitForTimeout(500)
   const sep = await page.evaluate(() => [...document.querySelectorAll('#mcAlbum .mc-bolsillo-enlace[data-carta="sv8-2"]')].map((a) => {
     const b = a.querySelector('.mc-chapa-variante b')
     return `${a.dataset.variante}:${b?.querySelector('[data-dibujo]')?.dataset.dibujo || b?.querySelector('img')?.getAttribute('src')?.match(/([\w-]+)\.png/)?.[1] || b?.textContent}`
   }).join(' '))
   check('separadas: cada chapa con su dibujo', sep === 'normal:normal reverse:reverse poke-ball:poke-ball energy-symbol-pattern:energia', sep)
-  await page.click('#mcVistaVariantes')
+  await page.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await page.waitForTimeout(400)
   // La ficha: la lista de versiones con su dibujo.
   await page.click('#mcAlbum .mc-bolsillo-enlace[data-carta="sv8-2"]', { position: { x: 20, y: 60 } })

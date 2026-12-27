@@ -171,7 +171,7 @@ const comun = (nombre, h) => {
   await page.waitForTimeout(1500)
   const enBarra = await page.evaluate(() => ['mcBuscarSerie', 'mcBuscarSet'].map((id) => !!document.getElementById(id)?.closest('#mcBuscarBarra')))
   check('Buscar: la serie y la expansión ya no están en la barra', enBarra.every((x) => !x), JSON.stringify(enBarra))
-  check('Buscar: «Apilar» en la barra', await page.locator('#mcBuscarVariantes').isVisible() && (await page.textContent('#mcBuscarVariantes')).trim() === 'Apilar')
+  check('Buscar: «Apilar» en la barra', await page.locator('#mcBuscarVariantes').isVisible() && (await page.textContent('#mcBuscarVariantesRotulo')).trim() === 'Apilar')
   await page.evaluate(() => { const d = document.getElementById('mcBuscarPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(500)
   const h = await hoja(page, 'mcBuscarPanelFiltros')

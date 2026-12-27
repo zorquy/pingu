@@ -163,7 +163,7 @@ const tarjetas = (page, zona) => page.$$eval(`${zona} a[data-carta]`, (as) => as
 {
   const { ctx, page, errores } = await abrir('/mi-coleccion.html?ver=pokedex&dex=25', { movil: true })
   await page.waitForSelector('#pdxVariantes', { timeout: 6000 }).catch(() => {})
-  const x = await page.evaluate(() => Object.fromEntries(['pdxVariantes', 'pdxSeleccionar', 'pdxAbrirFiltros'].map((id) => { const e = document.getElementById(id); const r = e?.getBoundingClientRect(); return [id, r ? { x: Math.round(r.x), fin: Math.round(r.right), texto: getComputedStyle(e.querySelector('.mc-chip-texto')).clipPath } : null] })))
+  const x = await page.evaluate(() => Object.fromEntries(['pdxVariantes', 'pdxSeleccionar', 'pdxAbrirFiltros'].map((id) => { const e = document.getElementById(id); const r = e?.getBoundingClientRect(); return [id, r ? { x: Math.round(r.x), fin: Math.round(r.right), texto: getComputedStyle(e.querySelector('.mc-chip-texto, .mc-mitad')).clipPath } : null] })))
   check('en el móvil, Apilar y Seleccionar con su palabra, sin rueda y sin ensanchar la página (1523)', x.pdxAbrirFiltros === null && [x.pdxVariantes, x.pdxSeleccionar].every((v) => v && v.texto === 'none') && (await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)), JSON.stringify(x))
   check('sin errores (móvil)', !errores.length, errores.join(' | '))
   await ctx.close()

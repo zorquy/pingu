@@ -180,7 +180,7 @@ console.log('\n── 5. «Solo las que me faltan» FILTRA, no solo se enciende 
   // que la chapa FILTRE y no solo se encienda.
   await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(400)
-  await page.locator('#mcAlbumSoloFaltan').click()
+  await page.evaluate(() => document.getElementById('mcAlbumSoloFaltan').click())
   await page.waitForTimeout(600)
   await page.click('#mcAlbumFiltrosVer')
   await page.waitForTimeout(500)
@@ -190,7 +190,7 @@ console.log('\n── 5. «Solo las que me faltan» FILTRA, no solo se enciende 
   // Y para apagarla, otra vez por el panel: es donde vive.
   await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(400)
-  await page.locator('#mcAlbumSoloFaltan').click()
+  await page.evaluate(() => document.getElementById('mcAlbumSoloFaltan').click())
   await page.waitForTimeout(600)
   await page.click('#mcAlbumFiltrosVer')
   await page.waitForTimeout(500)

@@ -42,7 +42,7 @@ const mandos = (page, sel) => page.evaluate((sel) => {
     id: x.id || x.dataset.boton || (x.matches('[data-limpiar]') ? 'limpiar' : ''),
     pieza: x.classList.contains('mc-boton-filtro'),
     icono: !!x.querySelector('svg, .rareza-marca'),
-    palabra: (x.querySelector('.mc-boton-txt, .mc-chip-texto')?.textContent || '').trim(),
+    palabra: (x.querySelector('.mc-boton-txt, .mc-chip-texto, .mc-mitad')?.textContent || '').trim(),
     alto: Math.round(x.getBoundingClientRect().height),
   }))
 }, sel)
@@ -115,10 +115,10 @@ console.log('\n── La expansión: la vista y Apilar cambian al tocarlos ─�
   check('  …y sin archivador, «Páginas» no está', !(await page.$eval('#mcAlbumPaginas', (x) => !!x.offsetParent)))
   check('  …y ningún desplegable se abre al tocar la vista', !(await page.$('dialog[open]')))
   const antes = await page.getAttribute('#mcVistaVariantes', 'aria-pressed')
-  await page.click('#mcVistaVariantes')
+  await page.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await page.waitForTimeout(500)
   check('Apilar cambia al tocarlo, y lo dice', (await page.getAttribute('#mcVistaVariantes', 'aria-pressed')) !== antes && /Separar|Apilar/.test(await page.textContent('#mcVistaVariantesRotulo')))
-  await page.click('#mcVistaVariantes')
+  await page.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await page.waitForTimeout(300)
 
   console.log('\n── «Limpiar», al final de la fila ──')

@@ -71,7 +71,7 @@ for (const ancho of [390, 1280]) {
   // Desde la 927 la cuadrícula son los bolsillos de siempre (`.mc-album-rejilla`).
   check('la vista es la cuadrícula', await page.isVisible('#mcAlbum .mc-album-rejilla'))
   check('con las versiones juntas, sin chapa', (await page.locator('#mcAlbum .mc-chapa-variante').count()) === 0)
-  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.click('#mcVistaVariantes'); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
+  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.evaluate(() => document.getElementById('mcVistaVariantes').click()); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
   await page.waitForTimeout(1000)
   const celdas = await page.locator('#mcAlbum .mc-bolsillo-enlace').evaluateAll((ns) => ns.map((n) => ({
     chapa: n.querySelector('.mc-chapa-variante')?.dataset.var || null,

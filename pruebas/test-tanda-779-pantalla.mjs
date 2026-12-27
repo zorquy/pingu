@@ -82,7 +82,7 @@ for (const ancho of [390, 1280]) {
   await buscar(page, 'bulbasaur')
   const boton = page.locator('#mcBuscarVariantes')
   // 1055: es «Apilar», como en la expansión: pulsado = juntas, y el rótulo dice lo puesto.
-  check('Buscar tiene el botón, y dice «Apilar»', (await boton.isVisible()) && (await boton.textContent()).trim() === 'Apilar' && (await boton.getAttribute('aria-pressed')) === 'true')
+  check('Buscar tiene el botón, y dice «Apilar»', (await boton.isVisible()) && (await page.textContent('#mcBuscarVariantesRotulo')).trim() === 'Apilar' && (await boton.getAttribute('aria-pressed')) === 'true')
   let r = await resultados(page)
   check('juntas: un resultado por carta y sin chapa', r.length === 12 && r.every((x) => !x.v && !x.chapa), `${r.length}`)
   await boton.click()
@@ -95,7 +95,7 @@ for (const ancho of [390, 1280]) {
   check('  …el velo solo en la reverse', r.every((x) => x.velo === (x.v === 'reverse')))
   const bulba2 = r.filter((x) => x.id === 'sv8-2')
   check('  …y el ✓ en la versión que tienes (sv8-2 reverse ×2), no en la otra', bulba2.find((x) => x.v === 'reverse')?.tengo === '✓2' && !bulba2.find((x) => x.v === 'normal')?.tengo, JSON.stringify(bulba2))
-  check('  …y el botón dice «Separar»', (await boton.textContent()).trim() === 'Separar' && (await boton.getAttribute('aria-pressed')) === 'false')
+  check('  …y el botón dice «Separar»', (await page.textContent('#mcBuscarVariantesRotulo')).trim() === 'Separar' && (await boton.getAttribute('aria-pressed')) === 'false')
   // La misma memoria: la expansión se abre ya separada.
   await page.click('#mcMenu [data-pestania="album"]')
   await page.waitForTimeout(800)
@@ -109,7 +109,7 @@ console.log('\n── Cambiar de catálogo no la olvida ──')
 {
   const { page, errores } = await abrir({ ruta: '/mi-coleccion.html?ver=album' })
   await abrirSet(page)
-  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.click('#mcVistaVariantes'); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
+  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.evaluate(() => document.getElementById('mcVistaVariantes').click()); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
   await page.waitForTimeout(600)
   const vista = await page.evaluate(() => localStorage.getItem('mc-album-vista'))
   // Al japonés y de vuelta, SIN recargar: con el selector de catálogo, que
@@ -131,7 +131,7 @@ console.log('\n── Cambiar de catálogo no la olvida ──')
   await buscar(page, 'bulbasaur')
   const r = await resultados(page)
   check('de vuelta al occidental, sigue separada (25 resultados con chapa)', sel && r.length === 25 && r.every((x) => x.chapa), `${cambio}${sel} ${r.length}`)
-  check('  …y el botón de Buscar lo dice', (await page.textContent('#mcBuscarVariantes')).trim() === 'Separar')
+  check('  …y el botón de Buscar lo dice', (await page.textContent('#mcBuscarVariantesRotulo')).trim() === 'Separar')
   check('  …y la vista es la misma', (await page.evaluate(() => localStorage.getItem('mc-album-vista'))) === vista)
   check('sin errores', errores.length === 0, errores.join(' | '))
   await page.close()

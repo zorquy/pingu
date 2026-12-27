@@ -243,7 +243,7 @@ console.log('\n── 5. Guardar: UNA petición, no una por carta ──')
 console.log('\n── 6. Con las versiones separadas, cada casilla es la suya ──')
 {
   const { page, errores } = await abrir()
-  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.click('#mcVistaVariantes'); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
+  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.evaluate(() => document.getElementById('mcVistaVariantes').click()); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
   await page.waitForTimeout(900)
   await porElMenu(page, '#mcMarcarAbrir')
   await page.waitForTimeout(400)

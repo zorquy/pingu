@@ -58,7 +58,7 @@ const browser = await chromium.launch()
   check('hay una chapa por región', rotulos.length >= 9 && rotulos[0] === 'Kanto', rotulos.join(' | '))
   // Desde la 750 (K7) la cuenta de cada región va en su chapa.
   const cuenta = (await page.locator('.pdx-region.activa .pdx-region-cuenta').textContent()) || ''
-  check('  …y la chapa de la que miras dice cuántos llevas de ella', cuenta === '3/151', cuenta)
+  check('  …y la chapa de la que miras dice cuántos llevas de ella', cuenta === '3 de 151', cuenta)
 
   // Con un buscador puesto, un rótulo encima de nada es ruido.
   await page.fill('#mcPdxBuscar', 'pikachu')

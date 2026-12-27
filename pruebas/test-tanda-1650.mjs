@@ -54,7 +54,7 @@ await Promise.all([
       const r = await p.D(`const q = d.querySelector('dialog[open]'), vis = (x) => x.getClientRects().length > 0; const mide = (s) => [...q.querySelectorAll(s)].filter(vis).map((x) => x.getBoundingClientRect())
         const tejas = mide('[data-hoja=mostrar] button, [data-hoja=rareza] button'), en = mide('[data-hoja=energia] img')
         return { fila: tejas.filter((t) => Math.abs(t.top - tejas[0].top) < 2).length, alto: Math.min(...tejas.map((t) => t.height)), en: en[0]?.width, casillas: mide('.mc-seg-casilla').length, sobra: q.scrollWidth > q.clientWidth + 1, texto: q.textContent.includes('Las que tengo') }`)
-      ck(`${que}: tejas en fila, sin renglones ni casillas`, r.fila >= 2 && r.alto >= 72 && !r.casillas && !r.sobra && !r.texto && (que === 'Mercado' || r.en === 44), r)
+      ck(`${que}: tejas en fila, sin renglones ni casillas`, r.fila >= (que === 'expansión' ? 1 : 2) && r.alto >= 72 && !r.casillas && !r.sobra && !r.texto && (que === 'Mercado' || r.en === 44), r)
       await p.D("d.querySelector('dialog[open]').close()")
     }
     await p.ir('/cartas?set=sv08'); await p.espera("[...d.querySelectorAll('[data-todo]')].some((x) => x.getClientRects().length)"); await p.D("[...d.querySelectorAll('[data-todo]')].find((x) => x.getClientRects().length).click()"); await p.waitForTimeout(500)

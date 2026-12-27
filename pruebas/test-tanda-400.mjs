@@ -79,7 +79,7 @@ console.log('\n── 2. En la pantalla ──')
   // Desde la 750 (K7) la cabecera dice el total de especies y cada región
   // lleva su cuenta en su chapa.
   const kanto = ((await page.locator('.pdx-region').first().textContent()) || '').replace(/\s+/g, '')
-  check('dice cuántos llevas: el total arriba y la región en su chapa', /Pokédex/.test(texto) && /\d+ de [\d.]+ especies/.test(texto) && kanto === 'Kanto2/151', texto.slice(0, 120) + ' | ' + kanto)
+  check('dice cuántos llevas: el total arriba y la región en su chapa', /Pokédex/.test(texto) && /\d+ de [\d.]+ especies/.test(texto) && kanto === 'Kanto2de151', texto.slice(0, 120) + ' | ' + kanto)
   check('  …y el anillo, de la Pokédex entera y sin redondear a cero', /0,2 %/.test(texto), texto.slice(0, 160))
   // `especiePorDex` devuelve el NOMBRE, no un objeto: pedirle `.nombre`
   // daba undefined y salía «#25» en vez de «Pikachu».

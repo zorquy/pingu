@@ -105,7 +105,7 @@ console.log('── 3. La Pokédex de un Pokémon, con las variantes separadas �
   check('sin errores', errores.length === 0, errores.join(' | '))
   // 1054: el chip es «Apilar», como en la expansión: pulsado = apiladas, y
   // el rótulo dice lo puesto («Separar» con las versiones separadas).
-  check('hay chip de Apilar, sin pulsar y rotulado «Separar» (la misma memoria que la expansión)', (await page.locator('#pdxVariantes').count()) === 1 && (await page.getAttribute('#pdxVariantes', 'aria-pressed')) === 'false' && limpio(await page.locator('#pdxVariantes').innerText()) === 'Separar')
+  check('hay chip de Apilar, sin pulsar y rotulado «Separar» (la misma memoria que la expansión)', (await page.locator('#pdxVariantes').count()) === 1 && (await page.getAttribute('#pdxVariantes', 'aria-pressed')) === 'false' && limpio(await page.locator('#pdxVariantes .sr-only').textContent()) === 'Separar')
   const casillas = await page.$$eval('.pdx-carta', (es) => es.map((e) => `${e.dataset.carta}:${e.dataset.version}:${e.classList.contains('tengo') ? 'tengo' : 'falta'}`))
   check('el Weedle 1 sale DOS veces (la normal tuya, la reverse te falta), el 3 una, y el de TCG Pocket NO sale (694)', casillas.join(',') === 'xy5-1:normal:tengo,xy5-1:reverse:falta,xy5-3:normal:falta', casillas.join(','))
   check('  …cada una con su chapa de versión y la reverse con su velo', (await page.locator('.pdx-carta .mc-chapa-variante').count()) === 3 && limpio(await page.locator('.pdx-carta[data-version="reverse"] .mc-chapa-variante').innerText()) === 'Reverse holo' && (await page.locator('.pdx-carta[data-version="reverse"] .mc-chapa-variante [data-dibujo="reverse"]').count()) === 1 && (await page.locator('.pdx-carta[data-version="reverse"] .mc-velo-reverse').count()) === 1)
@@ -128,9 +128,9 @@ console.log('── 3. La Pokédex de un Pokémon, con las variantes separadas �
   await page.waitForTimeout(300)
   await page.locator('[data-pdx-que="todas"]').click({ force: true })
   await page.waitForTimeout(500)
-  await page.locator('#pdxVariantes').click({ force: true })
+  await page.evaluate(() => document.getElementById('pdxVariantes').click())
   await page.waitForTimeout(800)
-  check('pulsar el chip las apila: dos casillas (una por carta), rótulo «Apilar» y pulsado, y la memoria cambia', (await page.locator('.pdx-carta').count()) === 2 && limpio(await page.locator('#pdxVariantes').innerText()) === 'Apilar' && (await page.getAttribute('#pdxVariantes', 'aria-pressed')) === 'true' && (await page.evaluate(() => localStorage.getItem('mc-split'))) === '0')
+  check('pulsar el chip las apila: dos casillas (una por carta), rótulo «Apilar» y pulsado, y la memoria cambia', (await page.locator('.pdx-carta').count()) === 2 && limpio(await page.locator('#pdxVariantes .sr-only').textContent()) === 'Apilar' && (await page.getAttribute('#pdxVariantes', 'aria-pressed')) === 'true' && (await page.evaluate(() => localStorage.getItem('mc-split'))) === '0')
   check('  …y la casilla junta también lleva su «+», sin versión', (await page.locator('.pdx-carta [data-anadir="xy5-1"]').count()) === 1 && (await page.locator('.pdx-carta [data-anadir="xy5-1"]').getAttribute('data-variante')) === null)
   await page.close()
 }

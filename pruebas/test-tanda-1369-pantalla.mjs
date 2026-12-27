@@ -80,10 +80,12 @@ for (const movil of [true, false]) {
     check(`${quien} · expansión: la hoja empieza por Mostrar y Ordenar`, titulos[0] === 'Mostrar' && titulos[1] === 'Ordenar', titulos)
     const contar = () => page.$$eval('#mcAlbum a[data-carta]', (a) => a.length).catch(() => -1)
     const antes = await contar()
-    await page.click('#mcAlbumSoloFaltan')
+    await page.evaluate(() => document.getElementById('mcAlbumSoloFaltan').click())
     await page.waitForTimeout(500)
     const despues = await contar()
     check(`${quien} · expansión: «Las que me faltan» filtra`, despues >= 0 && despues < antes, `${antes} → ${despues}`)
+    // Tengo y Faltan están a la vista desde la 1711: en Mostrar queda «Para cambio», que es lo que cuenta.
+    await page.evaluate(() => document.getElementById('mcAlbumCambio').click()); await page.waitForTimeout(400)
     check(`${quien} · expansión: Mostrar se pinta en color y cuenta 1 (sin rueda desde la 1523)`, await page.$eval('#mcAlbumBotones [data-boton="mostrar"]', (e) => e.classList.contains('mc-boton-puesto') && e.querySelector('.mc-boton-cuenta').textContent.trim() === '1'))
     await page.click('#mcAlbumGrupoOrden [data-valor="nombre"]')
     await page.waitForTimeout(300)

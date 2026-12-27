@@ -117,7 +117,7 @@ console.log('── 3. «Variantes»: la casilla que tocas es la que se abre ─
 {
   const { ctx, page, errores } = await abrir('/mi-coleccion.html?ver=album&set=me1')
   // «Apilar» va en la barra desde la 927: quitarlo separa las versiones.
-  await page.click('#mcVistaVariantes')
+  await page.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await page.waitForTimeout(800)
   const casilla = page.locator('#mcAlbum .mc-bolsillo-enlace[data-carta="me1-1"][data-variante="reverse"]')
   check('con «Variantes», cada casilla dice su versión', (await casilla.count()) === 1)

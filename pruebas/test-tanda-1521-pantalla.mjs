@@ -100,7 +100,7 @@ for (const [nombre, ruta, caja] of [['expansión', '/mi-coleccion?ver=album&set=
     const idiomas = [...d.querySelectorAll('[data-hoja="idioma"] button')].filter((x) => x.offsetParent)
     return { filas: bs.length, conDibujo: bs.filter((x) => x.querySelector('.mc-seg-ico svg') && x.querySelector('.mc-seg-casilla')).length, ancho: bs[0] ? Math.round(bs[0].getBoundingClientRect().width / d.getBoundingClientRect().width * 100) : 0, idiomas: idiomas.length, banderas: idiomas.filter((x) => x.querySelector('.pv-bandera, .mc-seg-ico svg')).length }
   })
-  check(`${nombre}: Mostrar en filas a lo ancho, cada una con su dibujo y su redondel`, m.filas >= 2 && m.conDibujo === m.filas && m.ancho > 80, JSON.stringify(m))
+  check(`${nombre}: Mostrar en filas a lo ancho, cada una con su dibujo y su redondel`, m.filas >= (nombre === 'expansión' ? 1 : 2) && m.conDibujo === m.filas && m.ancho > 80, JSON.stringify(m))
   if (m.idiomas) check(`${nombre}: cada idioma con su bandera (o el mundo para «todos»)`, m.banderas === m.idiomas, JSON.stringify(m))
   check(`${nombre}: sin errores`, !errores.length, errores.join(' | '))
   await ctx.close()

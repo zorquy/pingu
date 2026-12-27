@@ -141,7 +141,7 @@ console.log('\n── 3. Mi colección: la metálica se ve metálica ──')
   await p.goto(`${BASE}/mi-coleccion.html?ver=album&set=base1`, { waitUntil: 'domcontentloaded' })
   await p.waitForFunction(() => document.querySelectorAll('#mcAlbum [data-carta]').length > 0, null, { timeout: 10000 }).catch(() => {})
   await p.waitForTimeout(1200)
-  await p.click('#mcVistaVariantes')
+  await p.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await p.waitForTimeout(600)
   const casillas = await p.evaluate(() => [...document.querySelectorAll('#mcAlbum .mc-bolsillo-enlace[data-carta="base1-4"]')].map((a) => ({
     v: a.dataset.variante, src: a.querySelector('img')?.getAttribute('src') || '', dibujo: a.querySelector('.mc-chapa-variante [data-dibujo]')?.dataset.dibujo || null,

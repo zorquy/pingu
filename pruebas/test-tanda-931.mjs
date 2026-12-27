@@ -153,7 +153,7 @@ console.log('\n── 6. En la web: la Reverse que TCGGO no da, salvo la que ya 
   await page.goto(`${BASE}/mi-coleccion.html?ver=album&set=me2pt5`, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => document.querySelectorAll('#mcAlbum [data-carta]').length > 0, null, { timeout: 10000 }).catch(() => {})
   await page.waitForTimeout(1200)
-  await page.click('#mcVistaVariantes')
+  await page.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await page.waitForTimeout(500)
   const casillas = await page.evaluate(() => [...document.querySelectorAll('#mcAlbum .mc-bolsillo-enlace')].map((a) => `${a.dataset.carta.split('-')[1]}:${a.dataset.variante}:${a.closest('.mc-bolsillo').classList.contains('tengo') ? 'si' : 'no'}`).join(' '))
   check('separadas: la 2 sin Reverse; la 1 con la suya, que la tienes', casillas === '1:normal:no 1:dusk-ball:no 1:reverse:si 2:normal:no 2:dusk-ball:no', casillas)

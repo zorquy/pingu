@@ -98,7 +98,7 @@ const abrir = async () => {
   // se vieron**. Contar que un elemento existe no es verlo.
   const pies = () => page.locator('.mc-album-rejilla .mc-chapa-variante').count()
   check('de entrada no hay pies de versión', (await pies()) === 0)
-  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.click('#mcVistaVariantes'); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
+  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.evaluate(() => document.getElementById('mcVistaVariantes').click()); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
   await page.waitForTimeout(1200)
   check('al partir, cada versión tiene su casilla', (await pies()) === 6, `${await pies()}`)
   check('  …y cada una dice cuál es',

@@ -82,7 +82,7 @@ console.log('── 2. La Pokédex con la cuenta de cada región (K7) ──')
   }))
   check('sin errores', errores.length === 0, errores.join(' | '))
   check('arriba, el total de especies', /^\d+ de 1\.025 especies$/.test(m.sub || ''), m.sub)
-  check('cada región con su «n/total» y su barra', m.regiones.length === 9 && m.regiones.every((r) => /^\d+\/\d+$/.test(r.c || '') && r.barra) && m.regiones[0].n === 'Kanto' && /\/151$/.test(m.regiones[0].c), JSON.stringify(m.regiones.slice(0, 3)))
+  check('cada región con su «n/total» y su barra', m.regiones.length === 9 && m.regiones.every((r) => /^\d+ de \d+$/.test(r.c || '') && r.barra) && m.regiones[0].n === 'Kanto' && / de 151$/.test(m.regiones[0].c), JSON.stringify(m.regiones.slice(0, 3)))
   check('  …sin ensanchar la página', m.ancho)
   await ctx.close()
 }

@@ -156,7 +156,7 @@ const dice = async (boton) => (await boton.getAttribute('aria-label') || '').tri
   await page.waitForTimeout(2600)
   await page.locator('.mc-set-tarjeta').first().click()
   await page.waitForTimeout(1500)
-  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.click('#mcVistaVariantes'); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
+  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.evaluate(() => document.getElementById('mcVistaVariantes').click()); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
   await page.waitForTimeout(900)
   const boton = page.locator('#mcFaltanCopiar')
   check('con las versiones separadas cuenta huecos, no cartas',

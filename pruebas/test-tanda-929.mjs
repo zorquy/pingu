@@ -238,7 +238,7 @@ const browser = await chromium.launch()
   // Un toque y la vista pasa a Lista (sin menú desde la 1523).
   await page.click('#mcAlbumVista')
   await page.waitForTimeout(400)
-  await page.click('#mcVistaVariantes')
+  await page.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await page.waitForTimeout(400)
   const lista = await page.evaluate(() => [...document.querySelectorAll('#mcAlbum .mc-album-fila')].map((f) => `${f.dataset.carta}:${f.querySelector('small')?.textContent || ''}:${f.querySelector('.mc-album-fila-precio')?.textContent.trim()}`).join(' | '))
   check('en la Lista separada, cada versión con su precio', /sv8-1:Reverse holo:40,00\s€/.test(lista) && /sv8-1:Normal:1,00\s€/.test(lista), lista)

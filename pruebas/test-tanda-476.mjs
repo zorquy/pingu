@@ -102,7 +102,7 @@ for (const ancho of [390, 1280]) {
       ancho: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
     }
   })
-  check(`[${ancho}] «Pokédex», la región con lo que llevas de ella y el anillo del total`, r.titulo === 'Pokédex' && /^\d+ de [\d.]+ especies$/.test(r.sub) && r.kanto === '3/151' && /0,3 %/.test(r.anillo) && r.redondo, JSON.stringify(r))
+  check(`[${ancho}] «Pokédex», la región con lo que llevas de ella y el anillo del total`, r.titulo === 'Pokédex' && /^\d+ de [\d.]+ especies$/.test(r.sub) && r.kanto === '3 de 151' && /0,3 %/.test(r.anillo) && r.redondo, JSON.stringify(r))
   check(`[${ancho}]   …sin la tira de antes`, r.tira === 0)
   check(`[${ancho}]   …las nueve regiones, de Kanto a Paldea`, r.regiones.join() === 'Kanto,Johto,Hoenn,Sinnoh,Teselia,Kalos,Alola,Galar,Paldea', r.regiones.join())
   check(`[${ancho}]   …y el primer Pokémon a la vista sin bajar`, r.primerPokemon !== null && r.primerPokemon < 700, String(r.primerPokemon))

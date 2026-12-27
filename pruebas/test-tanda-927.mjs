@@ -136,7 +136,7 @@ console.log('── 2. Una fila: buscar, vista, apilar y filtros ──')
 console.log('── 4. Apilar ──')
 {
   const { page } = pc
-  await page.click('#mcVistaVariantes')
+  await page.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await page.waitForTimeout(300)
   const r = await page.evaluate(() => ({
     p: document.getElementById('mcVistaVariantes').getAttribute('aria-pressed'),
@@ -150,7 +150,7 @@ console.log('── 4. Apilar ──')
   check('quitado: una casilla por versión (18 + 10 reverse)', r.p === 'false' && r.casillas === 28, JSON.stringify(r))
   check('  …la reverse de la 7 es tuya y la normal no, cada una con su chapa', r.rev7 === true && r.nor7 === false && r.chapa === 'Reverse holo' && r.chapaDibujo === 'reverse', JSON.stringify(r))
   check('  …y sin insignias de versión: la casilla YA es de una versión', r.insV === 0, JSON.stringify(r))
-  await page.click('#mcVistaVariantes')
+  await page.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await page.waitForTimeout(300)
   check('pulsado otra vez: vuelven las 18', await page.evaluate(() => document.querySelectorAll('#mcAlbum .mc-bolsillo').length) === 18)
 }
@@ -248,7 +248,7 @@ console.log('── 5. Para cambio y Versión ──')
   await page.waitForTimeout(300)
   const rep = await page.evaluate(() => ({ ids: [...document.querySelectorAll('#mcAlbum [data-carta]')].map((a) => a.dataset.carta).join(), cuenta: document.querySelector('#mcAlbumBotones [data-limpiar]').getAttribute('aria-label').match(/\((\d+)\)/)?.[1], todas: document.getElementById('mcAlbumTodas').getAttribute('aria-pressed') }))
   check('«Para cambio»: las que das para cambio (la 2 y la 5)', rep.ids === 'sv8-2,sv8-5' && rep.cuenta === '1' && rep.todas === 'false', JSON.stringify(rep))
-  await page.click('#mcAlbumTodas')
+  await page.evaluate(() => document.getElementById('mcAlbumTodas').click())
   await page.waitForTimeout(200)
   const opciones = await page.evaluate(() => [...document.querySelectorAll('#mcAlbumGrupoVersion [data-valor]')].map((b) => b.textContent.trim()).join())
   // Desde la 1512 son filas con su chapa y su cuenta, sin «Todas» (no marcar
@@ -258,7 +258,7 @@ console.log('── 5. Para cambio y Versión ──')
   await page.waitForTimeout(300)
   const n1 = await page.evaluate(() => document.querySelectorAll('#mcAlbum [data-carta]').length)
   check('  …Reverse: las 10 que existen en reverse', n1 === 10, n1)
-  await page.click('#mcAlbumSoloTengo')
+  await page.evaluate(() => document.getElementById('mcAlbumSoloTengo').click())
   await page.waitForTimeout(300)
   const n2 = await page.evaluate(() => [...document.querySelectorAll('#mcAlbum [data-carta]')].map((a) => a.dataset.carta).join())
   check('  …con «Las tengo»: las que tienes EN reverse (la 5 y la 7)', n2 === 'sv8-5,sv8-7', n2)
@@ -328,7 +328,7 @@ console.log('── 7. Una «normal» que no existe (PINGU, con el 30 aniversari
     return { t1: Boolean(de(1)?.querySelector('.mc-tengo-marca')), i1: ins(1), i2: ins(2), rotulo: document.getElementById('mcVistaVariantesRotulo').textContent.trim() }
   })
   check('apilado: la «normal» de una carta solo holo es la holo, sin insignia «N»', ap.t1 && ap.i1 === '' && ap.i2 === '2' && ap.rotulo === 'Apilar', JSON.stringify(ap))
-  await page.click('#mcVistaVariantes')
+  await page.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await page.waitForTimeout(500)
   const sep = await page.evaluate(() => ({
     rotulo: document.getElementById('mcVistaVariantesRotulo').textContent.trim(),

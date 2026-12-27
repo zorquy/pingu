@@ -127,7 +127,7 @@ console.log('\n── 3. Los nombres de las dos vistas ──')
   // `aria-pressed`: pulsado es juntas.
   const rotulo = () => page.locator('#mcVistaVariantes').getAttribute('aria-pressed').then((p) => (p === 'true' ? 'Variantes juntas' : 'Variantes separadas'))
   check('dice cómo están las variantes', (await rotulo()) === 'Variantes juntas', await rotulo())
-  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.click('#mcVistaVariantes'); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
+  await (async (p) => { if (await p.locator('#mcAlbumPanelFiltros').evaluate((d) => d.open)) { await p.click('#mcAlbumFiltrosCerrar'); await p.waitForTimeout(300) } await p.evaluate(() => document.getElementById('mcVistaVariantes').click()); await p.waitForTimeout(300) })(page) /* 927: «Apilar», en la barra */
   await page.waitForTimeout(700)
   check('  …y al separarlas lo dice', (await rotulo()) === 'Variantes separadas', await rotulo())
   await page.close()

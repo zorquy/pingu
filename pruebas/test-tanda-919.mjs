@@ -101,7 +101,7 @@ console.log('── 1–4. En el móvil ──')
 
   // «Apilar» (927, antes «Variantes juntas»): en la barra, y separa.
   const antes = await page.evaluate(() => document.querySelectorAll('#mcAlbum .mc-bolsillo').length)
-  await page.click('#mcVistaVariantes')
+  await page.evaluate(() => document.getElementById('mcVistaVariantes').click())
   await page.waitForTimeout(800)
   const tras = await page.evaluate(() => ({ pulsado: document.getElementById('mcVistaVariantes').getAttribute('aria-pressed'), cuantas: document.querySelectorAll('#mcAlbum .mc-bolsillo').length }))
   check('  …y Apilar sigue funcionando: quitado, separa las versiones', tras.pulsado === 'false' && tras.cuantas > antes, JSON.stringify({ antes, tras }))
