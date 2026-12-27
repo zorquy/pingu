@@ -1,0 +1,341 @@
+From e2ff7a1211837d598311ee772c05a411eb834a16 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 01:11:20 +0000
+Subject: [PATCH] Prototipo del modo tienda para la propuesta (no es para
+ subir)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ app-movil/src/App.js              |  6 ++++
+ app-movil/src/navegacion.js       |  6 ++--
+ app-movil/src/tienda/Abanico.js   | 49 +++++++++++++++++++++++++++++++
+ app-movil/src/tienda/Mostrador.js | 23 ++++++++-------
+ app-movil/src/tienda/Panel.js     | 17 ++++++-----
+ app-movil/src/tienda/Secciones.js | 12 ++++----
+ app-movil/src/tienda/TuTienda.js  |  3 +-
+ app-movil/src/tienda/medias.js    |  4 +++
+ 8 files changed, 94 insertions(+), 26 deletions(-)
+ create mode 100644 app-movil/src/tienda/Abanico.js
+ create mode 100644 app-movil/src/tienda/medias.js
+
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 5fecb9bf..80f3389c 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -82,6 +82,10 @@ import Producto from './pantallas/Producto'
+ import * as Tuyo from './pantallas/Tuyo'
+ import { SeccionesDeTienda } from './tienda/Secciones'
+ import Mostrador from './tienda/Mostrador'
++import Abanico from './tienda/Abanico'
++import { Caja as CajaT } from './tienda/Panel'
++import { Catalogo as CatalogoT, Lotes as LotesT } from './tienda/Stock'
++import { Datos as DatosT, Novedades as NovedadesT, TorneosDeTienda as TorneosT } from './tienda/TuTienda'
+ import EntrarStock from './tienda/EntrarStock'
+ import { ExpansionDeTienda } from './tienda/Stock'
+ import { Reservar } from './tienda/Pedidos'
+@@ -163,6 +167,8 @@ const lasPantallas = (
+     <Pila.Screen name="Repeticiones" component={Repeticiones} />
+     <Pila.Screen name="Repeticion" component={Repeticion} />
+     {/* Las del modo tienda, encima de sus secciones. */}
++    <Pila.Screen name="Abanico" component={Abanico} options={{ headerShown: false, presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
++    {[['CajaDeTienda', 'Caja', CajaT], ['CatalogoDeTienda', 'Por expansión', CatalogoT], ['LotesDeTienda', 'Lotes', LotesT], ['DatosDeTienda', 'Tus datos', DatosT], ['NovedadesDeTienda', 'Novedades', NovedadesT], ['TorneosDeTienda', 'Torneos', TorneosT]].map(([n, x, C]) => <Pila.Screen key={n} name={n} component={C} options={{ title: x }} />)}
+     <Pila.Screen name="Mostrador" component={Mostrador} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+     <Pila.Screen name="EntrarStock" component={EntrarStock} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+     <Pila.Screen name="ExpansionDeTienda" component={ExpansionDeTienda} />
+diff --git a/app-movil/src/navegacion.js b/app-movil/src/navegacion.js
+index 0f56b764..51e31c46 100644
+--- a/app-movil/src/navegacion.js
++++ b/app-movil/src/navegacion.js
+@@ -60,7 +60,7 @@ export function usarParte(id) {
+ }
+ 
+ const ANCHO_PARTE = 76
+-export function SeccionDePartes({ nombre, partes, inicial: primera = 0, irA, Arriba = Cabecera, sube = 12 }) {
++export function SeccionDePartes({ nombre, partes, inicial: primera = 0, irA, Arriba = Cabecera, sube = 12, arribas }) {
+   // Si llega con destino la primera vez que se abre, nace ya en esa parte: el pasador aún no está para moverlo (1690).
+   const [inicial] = useState(() => { const n = partes.findIndex((p) => p.id === irA?.id); return n < 0 ? primera : n })
+   const t = usarTema()
+@@ -87,12 +87,13 @@ export function SeccionDePartes({ nombre, partes, inicial: primera = 0, irA, Arr
+       <ContextoParte.Provider value={contexto}>
+         <View style={{ flex: 1, backgroundColor: t.fondo, paddingTop: s.top }}>
+           <Arriba titulo={partes[i].titulo || partes[i].texto} botones={partes[i].botones} />
++          {arribas && partes.length > 1 && <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M, paddingBottom: 10 }}>{partes.map((p, n) => <Toque key={p.id} accessibilityRole="tab" accessibilityLabel={p.texto} accessibilityState={{ selected: i === n }} hunde={0.95} onPress={() => poner(n, true)} estilo={{ flex: 1, height: 44, borderRadius: 22, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: i === n ? a.color : t.caja }}><Icono nombre={p.icono} tamano={18} color={i === n ? a.tinta : 'medio'} /><Texto tipo="chico" numberOfLines={1} color={i === n ? a.tinta : 'texto'} maxFontSizeMultiplier={1.15} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{p.texto}</Texto>{p.usarN && <PuntoFijo usarN={p.usarN} />}</Toque>)}</View>}
+           <PagerView ref={pager} style={{ flex: 1 }} initialPage={inicial} offscreenPageLimit={1}
+             onPageScroll={(e) => { pos.value = e.nativeEvent.position + e.nativeEvent.offset; const n = e.nativeEvent.position + (e.nativeEvent.offset > 0.02 ? 1 : 0); if (!vistas.has(n) && partes[n]) setVistas((v) => new Set([...v, n])) }}
+             onPageSelected={(e) => { const n = e.nativeEvent.position; pos.value = Platform.OS === 'web' ? withSpring(n, { damping: 22, stiffness: 280 }) : pos.value; if (n !== i) { setI(n); vibrar(); fuera.value = withTiming(0) } setVistas((v) => (v.has(n) ? v : new Set([...v, n]))) }}>
+             {partes.map((p, n) => <View key={p.id} style={{ flex: 1 }} collapsable={false}>{vistas.has(n) && <Guarda nombre={p.id}><p.Pantalla /></Guarda>}</View>)}
+           </PagerView>
+-          {partes.length > 1 && <Animated.View style={[{ position: 'absolute', bottom: sube, alignSelf: 'center', padding: 6, borderRadius: 32, flexDirection: 'row', backgroundColor: t.oscuro ? '#1c2a37' : '#ffffff', borderWidth: 1, borderColor: t.raya, boxShadow: '0 8px 24px rgba(0,0,0,.28)' }, burbuja]}>
++          {!arribas && partes.length > 1 && <Animated.View style={[{ position: 'absolute', bottom: sube, alignSelf: 'center', padding: 6, borderRadius: 32, flexDirection: 'row', backgroundColor: t.oscuro ? '#1c2a37' : '#ffffff', borderWidth: 1, borderColor: t.raya, boxShadow: '0 8px 24px rgba(0,0,0,.28)' }, burbuja]}>
+             <Animated.View style={[{ position: 'absolute', top: 6, left: 6, bottom: 6, width: cada, borderRadius: 26, backgroundColor: a.color }, pildora]} />
+             {partes.map((p, n) => <Toque key={p.id} accessibilityRole="tab" accessibilityLabel={p.texto} accessibilityState={{ selected: i === n }} hunde={0.93} onPress={() => poner(n, true)} estilo={{ width: cada, height: 52, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+               <Icono nombre={p.icono} tamano={21} color={i === n ? a.tinta : 'medio'} />
+@@ -107,6 +108,7 @@ export function SeccionDePartes({ nombre, partes, inicial: primera = 0, irA, Arr
+ }
+ // Cuántas cosas esperan en esa parte, encima de su icono.
+ function Punto({ usarN }) { const n = usarN(); return n > 0 ? <View style={{ position: 'absolute', top: 2, right: 12, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: '#e5484d', alignItems: 'center', justifyContent: 'center' }}><Texto tipo="nota" color="#fff" estilo={{ fontSize: 11, lineHeight: 14 }}>{n > 9 ? '9+' : n}</Texto></View> : null }
++function PuntoFijo({ usarN }) { const n = usarN(); return n > 0 ? <View style={{ minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: '#e5484d', alignItems: 'center', justifyContent: 'center' }}><Texto tipo="nota" color="#fff" estilo={{ fontSize: 11, lineHeight: 14 }}>{n > 9 ? '9+' : n}</Texto></View> : null }
+ export const BotonDeCabecera = ({ icono, nombre, onPress, punto, n }) => (
+   <Toque accessibilityLabel={nombre} onPress={onPress} hunde={0.88} estilo={{ width: 42, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+     <Icono nombre={icono} tamano={23} />
+diff --git a/app-movil/src/tienda/Abanico.js b/app-movil/src/tienda/Abanico.js
+new file mode 100644
+index 00000000..09814ee7
+--- /dev/null
++++ b/app-movil/src/tienda/Abanico.js
+@@ -0,0 +1,49 @@
++// EL ABANICO DEL MOSTRADOR: el botón del centro se abre en Vender, Comprar y Cambio, encima de lo
++// que haya. Cada una guarda lo suyo: si dejaste algo a medias, lo dice aquí.
++import { useEffect } from 'react'
++import { Pressable, View } from 'react-native'
++import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated'
++import { useSafeAreaInsets } from 'react-native-safe-area-context'
++import { LinearGradient } from 'expo-linear-gradient'
++import { HAY_LECTOR } from '../../modules/lector'
++import { Seccion, usarTema } from '../base/tema'
++import { ALTO_BARRA } from '../navegacion'
++import { Icono } from '../piezas/Icono'
++import { Texto } from '../piezas/Texto'
++import { Toque } from '../piezas/Toque'
++import { usarCaja } from './datos'
++import { cuantasAMedias } from './medias'
++import { E } from './piezas'
++import { guardar } from './lineas'
++
++const COLOR = { vender: ['#3cc8c0', '#2aa9a2'], comprar: ['#7cbae4', '#5b9fd0'], cambio: ['#f3a5c6', '#f16da4'] }
++const TINTA = '#08131c'
++
++function Entra({ i, children, estilo }) {
++  const p = useSharedValue(0)
++  useEffect(() => { p.value = withDelay(i * 35, withSpring(1, { damping: 16, stiffness: 240 })) }, [])
++  const st = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value * 1.4), transform: [{ translateY: (1 - p.value) * 90 }, { scale: 0.7 + p.value * 0.3 }] }))
++  return <Animated.View style={[estilo, st]}>{children}</Animated.View>
++}
++function Grande({ id, icono, alReves, titulo, texto, ancho, onPress }) {
++  const n = cuantasAMedias(id)
++  return <Toque vibra="golpe" hunde={0.96} accessibilityLabel={`${titulo}. ${texto}`} onPress={onPress}><LinearGradient colors={COLOR[id]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 28, padding: 18, height: ancho ? 92 : 148, flexDirection: ancho ? 'row' : 'column', alignItems: ancho ? 'center' : 'flex-start', justifyContent: 'space-between', gap: 14 }}>
++    <View style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,19,28,.14)' }}><View style={alReves && { transform: [{ rotate: '180deg' }] }}><Icono nombre={icono} tamano={26} color={TINTA} /></View></View>
++    <View style={{ flex: ancho ? 1 : undefined, gap: 1 }}><Texto tipo="grande" color={TINTA} estilo={{ fontSize: 25, lineHeight: 30 }}>{titulo}</Texto><Texto tipo="chico" color="rgba(8,19,28,.78)" numberOfLines={1}>{n ? `${n} a medias` : texto}</Texto></View>
++  </LinearGradient></Toque>
++}
++export default function Abanico({ navigation }) {
++  const t = usarTema(); const s = useSafeAreaInsets(); const c = usarCaja('hoy').data?.cuenta
++  const ir = (modo, camara) => { if (camara) guardar('pd-mostrador-entrada', 'camara'); navigation.replace('Mostrador', { modo }) }
++  const Fina = ({ icono, x, f }) => <Toque vibra="toque" onPress={f} estilo={{ flex: 1, height: 54, borderRadius: 27, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: t.oscuro ? '#1c2a37' : '#ffffff' }}><Icono nombre={icono} tamano={20} /><Texto tipo="boton">{x}</Texto></Toque>
++  return <Seccion value="Tienda"><View style={{ flex: 1, justifyContent: 'flex-end' }} accessibilityViewIsModal>
++    <Animated.View entering={FadeIn.duration(130)} style={{ position: 'absolute', inset: 0 }}><Pressable accessibilityLabel="Cerrar" onPress={navigation.goBack} style={{ flex: 1, backgroundColor: t.oscuro ? 'rgba(4,10,16,.93)' : 'rgba(13,27,42,.55)' }} /></Animated.View>
++    <View pointerEvents="box-none" style={{ paddingHorizontal: 14, gap: 10 }}>
++      {c && <Entra i={3} estilo={{ alignItems: 'center', paddingBottom: 4 }}><Texto color="#fff" tipo="chico">Hoy has vendido</Texto><Texto color="#fff" tipo="cifra">{E(c.vendido || 0)}</Texto></Entra>}
++      <View style={{ flexDirection: 'row', gap: 10 }}><Entra i={1} estilo={{ flex: 1 }}><Grande id="comprar" icono="upload" alReves titulo="Comprar" texto="Te traen cartas" onPress={() => ir('comprar')} /></Entra><Entra i={1} estilo={{ flex: 1 }}><Grande id="vender" icono="upload" titulo="Vender" texto="De tu stock" onPress={() => ir('vender')} /></Entra></View>
++      <Entra i={0}><Grande ancho id="cambio" icono="arrowLeftRight" titulo="Cambio" texto="Cartas por cartas y dinero" onPress={() => ir('cambio')} /></Entra>
++      <Entra i={0} estilo={{ flexDirection: 'row', gap: 10 }}>{(HAY_LECTOR || __DEV__) && <Fina icono="camera" x="Escanear" f={() => ir('vender', true)} />}<Fina icono="wallet" x="Caja de hoy" f={() => navigation.replace('CajaDeTienda')} /></Entra>
++    </View>
++    <View pointerEvents="box-none" style={{ height: ALTO_BARRA + s.bottom + 26, alignItems: 'center', paddingTop: 7 }}><Toque accessibilityLabel="Cerrar" vibra="toque" hunde={0.9} onPress={navigation.goBack} estilo={{ width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }}><Icono nombre="x" tamano={27} color={TINTA} /></Toque></View>
++  </View></Seccion>
++}
+diff --git a/app-movil/src/tienda/Mostrador.js b/app-movil/src/tienda/Mostrador.js
+index 57bd8c2d..f59882b6 100644
+--- a/app-movil/src/tienda/Mostrador.js
++++ b/app-movil/src/tienda/Mostrador.js
+@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
+ import { BackHandler, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+ import { FlashList } from '@shopify/flash-list'
+ import { Image } from 'expo-image'
++import { useNavigation } from '@react-navigation/native'
+ import { onlineManager, useQuery } from '@tanstack/react-query'
+ import Animated, { FadeIn, FadeInDown, SlideInRight, ZoomIn, useAnimatedStyle } from 'react-native-reanimated'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+@@ -39,18 +40,18 @@ import { guardar, leerDe, leerPct, paraLaBase, usarLineasDeCompra, valeDe } from
+ import { AZUL, Bola, CampoDePrecio, Dibujo, E, Grande, LineaDe, Marcas, ORO, PAGO, Segmento, nombreDeLinea } from './piezas'
+ import { subirFotoDeLote } from './fotos'
+ import { Recibo } from './Recibo'
++import { medias } from './medias'
+ 
+ const MODOS = [['vender', 'Vender'], ['comprar', 'Comprar'], ['cambio', 'Cambio']]
+ export const abrirVenta = (nav, filas) => nav.navigate('Mostrador', { modo: 'vender', filas, en: Date.now() })
+ // Lo que quedó a medias, por si se cierra sin querer.
+-const medias = { venta: [], compra: [] }
+ 
+ export default function Mostrador({ route, navigation }) {
+   const t = usarTema(); const s = useSafeAreaInsets(); const { params } = route
+   const [modo, setModo] = useState(params?.modo || 'vender'); const [paso, setPaso] = useState('elegir'); const [entrada, setEntrada] = useState(() => (HAY_LECTOR ? leerDe('pd-mostrador-entrada', ['buscar', 'camara'], 'buscar') : 'buscar'))
+-  const [V, setV] = useState(() => medias.venta); const [pct, setPct] = useState(() => leerPct('pd-tienda-compra-pct', 60)); const [pctC, setPctC] = useState(() => leerPct('pd-tienda-cambio-pct', PCT_CAMBIO))
+-  const C = usarLineasDeCompra(modo === 'cambio' ? pctC : pct, medias.compra); const [lado, setLado] = useState(null); const [hecho, setHecho] = useState(null)
+-  medias.venta = V; medias.compra = C.L
++  const [V, setV] = useState(() => medias[params?.modo || 'vender'].V); const [pct, setPct] = useState(() => leerPct('pd-tienda-compra-pct', 60)); const [pctC, setPctC] = useState(() => leerPct('pd-tienda-cambio-pct', PCT_CAMBIO))
++  const C = usarLineasDeCompra(modo === 'cambio' ? pctC : pct, medias[params?.modo || 'vender'].C); const [lado, setLado] = useState(null); const [hecho, setHecho] = useState(null)
++  medias[modo] = { V, C: C.L }
+   const color = modo === 'comprar' ? AZUL : undefined
+   // Desde una carta del stock («Vender esta»), ya puesta.
+   useEffect(() => { if (params?.filas) { setModo('vender'); setPaso('elegir'); setLado(null); setHecho(null); params.filas.forEach(vender) } }, [params?.en])
+@@ -71,7 +72,7 @@ export default function Mostrador({ route, navigation }) {
+   else dentro = <Elegir key={que} {...{ que, V, setV, vender, C, pct: modo === 'cambio' ? pctC : pct, ponerPct, entrada, ponerEntrada, color }} listo={() => (lado ? setLado(null) : setPaso('pagar'))} textoListo={lado ? 'Listo' : que === 'vender' ? 'Cobrar' : 'Pagar'} iconoListo={lado ? 'check' : que === 'vender' ? 'wallet' : 'banknote'} />
+   return <Seccion value="Tienda"><View style={{ flex: 1, backgroundColor: t.fondo, paddingTop: entrada === 'camara' && que && !hecho && paso === 'elegir' ? 0 : s.top }}>
+     {dentro}
+-    {!hecho && paso === 'elegir' && <View style={{ position: 'absolute', left: 12, right: 12, top: s.top + 6, flexDirection: 'row', alignItems: 'center', gap: 10 }}><Bola icono={lado ? 'arrowLeft' : 'x'} nombre={lado ? 'Volver al cambio' : 'Cerrar'} fondo={entrada === 'camara' && que ? 'rgba(0,0,0,.5)' : t.caja} color={entrada === 'camara' && que ? '#fff' : t.texto} onPress={() => (lado ? setLado(null) : navigation.goBack())} />{lado ? <Texto tipo="titulo" color={entrada === 'camara' ? '#fff' : 'texto'} estilo={{ flex: 1 }}>{lado === 'comprar' ? 'Te da' : 'Le das'}</Texto> : <Segmento opciones={MODOS} elegida={modo} alElegir={pasarA} claro={entrada === 'camara' && Boolean(que)} estilo={{ flex: 1 }} />}</View>}
++    {!hecho && paso === 'elegir' && <View style={{ position: 'absolute', left: 12, right: 12, top: s.top + 6, flexDirection: 'row', alignItems: 'center', gap: 10 }}><Bola icono={lado ? 'arrowLeft' : 'x'} nombre={lado ? 'Volver al cambio' : 'Cerrar'} fondo={entrada === 'camara' && que ? 'rgba(0,0,0,.5)' : t.caja} color={entrada === 'camara' && que ? '#fff' : t.texto} onPress={() => (lado ? setLado(null) : navigation.goBack())} />{lado ? <Texto tipo="titulo" color={entrada === 'camara' ? '#fff' : 'texto'} estilo={{ flex: 1 }}>{lado === 'comprar' ? 'Te da' : 'Le das'}</Texto> : <><Texto tipo="titulo" color={entrada === 'camara' && que ? '#fff' : 'texto'} estilo={{ flex: 1, fontSize: 21 }}>{{ vender: 'Vender', comprar: 'Comprar', cambio: 'Cambio' }[modo]}</Texto>{(V.length > 0 || C.L.length > 0) && <Toque vibra="toque" onPress={() => { setV([]); C.setL([]) }} estilo={{ height: 44, paddingHorizontal: 16, borderRadius: 22, flexDirection: 'row', gap: 7, alignItems: 'center', backgroundColor: t.caja }}><Icono nombre="trash" tamano={17} /><Texto tipo="chico" estilo={{ fontFamily: LETRA.fuerte }}>Vaciar</Texto></Toque>}</>}</View>}
+   </View></Seccion>
+ }
+ 
+@@ -105,7 +106,7 @@ export function Elegir({ que, V, vender, setV, C, pct, ponerPct, entrada, ponerE
+             : <View style={{ paddingTop: 34, alignItems: 'center', gap: 6, paddingHorizontal: 40 }}><Texto tipo="titulo" centro>{esVenta ? 'Pasa lo que se lleva' : 'Pasa sus cartas'}</Texto><Texto color="medio" centro>Una detrás de otra. Se van sumando aquí.</Texto></View>}
+       </View></>
+       : <View style={{ flex: 1, paddingTop: 62 }}>{esVenta ? <DelStock {...{ stock, V, setV, vender, ponerEntrada }} /> : <DelCatalogo {...{ C, ponerEntrada, sinPagar, sellado }} />}</View>}
+-    {L.length > 0 && <Pie {...{ L, n, total, color }} pct={!esVenta && !sinPagar ? pct : null} abrir={() => setAbre(true)} texto={textoListo} icono={iconoListo} listo={listo} />}
++    {L.length > 0 && <Pie {...{ L, n, total, color }} pct={!esVenta && !sinPagar ? pct : null} ajustar={!esVenta && !sinPagar ? setLinea : null} abrir={() => setAbre(true)} texto={textoListo} icono={iconoListo} listo={listo} />}
+     <Hoja abierta={abre && !linea} alCerrar={() => setAbre(false)} titulo={`${n} ${n === 1 ? 'carta' : 'cartas'} · ${E(total)}`}><View>{!esVenta && !sinPagar && <Porcentaje pct={pct} poner={ponerPct} />}{L.map((l) => (esVenta ? <DeVenta key={l.id} l={l} abrir={() => setLinea(l)} /> : <DeCompra key={l.clave} l={l} sinPagar={sinPagar} abrir={() => setLinea(l)} />))}</View></Hoja>
+     {esVenta ? <AjustarVenta l={V.find((x) => x.id === linea?.id)} cerrar={() => setLinea(null)} cambiar={(c) => setV((x) => x.map((y) => (y.id === linea.id ? { ...y, ...c } : y)))} quitar={() => { setV((x) => x.filter((y) => y.id !== linea.id)); setLinea(null) }} /> : <AjustarCompra l={C.L.find((x) => x.clave === linea?.clave)} sinPagar={sinPagar} cerrar={() => setLinea(null)} cambiar={(c) => C.cambiar(linea.clave, c)} quitar={() => { C.quitar(linea.clave); setLinea(null) }} />}
+   </View>
+@@ -135,7 +136,7 @@ function DelStock({ stock, V, setV, vender, ponerEntrada }) {
+   const vacio = stock.isPending ? <Siluetas n={5} alto={90} /> : <Vacio icono="package" titulo={T.length ? 'No la tienes' : 'Nada a la venta'} texto={T.length ? 'Prueba con menos letras o con el número.' : 'Mete cartas en tu stock y ponles precio.'} />
+   // Escribiendo, en filas (se ve dónde está cada una); sin escribir, en grande.
+   return <View style={{ flex: 1, gap: 12 }}>{campo}{q ? <FlashList key="filas" data={L} extraData={V} keyExtractor={(x) => x.id} keyboardShouldPersistTaps="handled" ListHeaderComponent={cab} ListEmptyComponent={vacio} contentContainerStyle={{ paddingBottom: 170 }} renderItem={({ item: x }) => { const l = lleva(x); return <LineaDe x={x} puesta={l} debajo={x.ubicacion} onPress={() => tocar(x)} derecha={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ alignItems: 'flex-end' }}><Texto tipo="titulo">{x.precio == null ? '—' : E(x.en_oferta ? x.oferta_precio : x.precio)}</Texto>{x.unidades > 1 && <Texto tipo="nota" color="medio">×{x.unidades}</Texto>}</View><View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: l ? a.color : t.caja }}>{l?.vender > 1 ? <Texto tipo="fuerte" color={a.tinta}>{l.vender}</Texto> : <Icono nombre={l ? 'check' : 'plus'} tamano={19} color={l ? a.tinta : t.texto} />}</View></View>} /> }} />
+-    : <FlashList key="rejilla" data={L} extraData={V} numColumns={3} keyExtractor={(x) => x.id} ListHeaderComponent={<View style={{ marginLeft: -12, marginRight: -2 }}>{cab}</View>} ListEmptyComponent={vacio} contentContainerStyle={{ paddingLeft: 12, paddingRight: 2, paddingBottom: 170 }} renderItem={({ item: x }) => { const l = lleva(x); return <Toque accessibilityLabel={`${nombreDeLinea(x)}, ${E(x.precio)}${l ? ', en la venta' : ''}`} onPress={() => tocar(x)} estilo={{ width: w, marginRight: 10, marginBottom: 14, gap: 6 }}><View><Dibujo x={x} ancho={w} />{l && <><View style={{ position: 'absolute', inset: 0, borderRadius: 6, borderWidth: 3, borderColor: a.color }} /><Animated.View entering={ZoomIn.duration(130)} style={{ position: 'absolute', right: 6, top: 6, minWidth: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}>{l.vender > 1 ? <Texto tipo="chico" color={a.tinta} estilo={{ fontFamily: LETRA.negrita }}>{l.vender}</Texto> : <Icono nombre="check" tamano={17} color={a.tinta} />}</Animated.View></>}</View><Texto tipo="fuerte" color={x.en_oferta ? 'mal' : 'texto'}>{x.precio == null ? '—' : E(x.en_oferta ? x.oferta_precio : x.precio)}{x.unidades > 1 ? <Texto tipo="nota" color="medio">  ×{x.unidades}</Texto> : null}</Texto><Marcas x={x} sinVersion /></Toque> }} />}</View>
++    : <FlashList key="rejilla" data={L} extraData={V} numColumns={3} keyExtractor={(x) => x.id} ListHeaderComponent={<View style={{ marginLeft: -12, marginRight: -2 }}>{cab}</View>} ListEmptyComponent={vacio} contentContainerStyle={{ paddingLeft: 12, paddingRight: 2, paddingBottom: 170 }} renderItem={({ item: x }) => { const l = lleva(x); return <Toque accessibilityLabel={`${nombreDeLinea(x)}, ${E(x.precio)}${l ? ', en la venta' : ''}`} onPress={() => tocar(x)} estilo={{ width: w, marginRight: 10, marginBottom: 14, gap: 6 }}><View><Dibujo x={x} ancho={w} />{l && <><View style={{ position: 'absolute', inset: 0, borderRadius: 6, borderWidth: 3, borderColor: a.color }} /><Animated.View entering={ZoomIn.duration(130)} style={{ position: 'absolute', right: 6, top: 6, minWidth: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}>{l.vender > 1 ? <Texto tipo="chico" color={a.tinta} estilo={{ fontFamily: LETRA.negrita }}>{l.vender}</Texto> : <Icono nombre="check" tamano={17} color={a.tinta} />}</Animated.View></>}</View><Texto tipo="chico" numberOfLines={1} color="medio" estilo={{ marginBottom: -4 }}>{nombreDeLinea(x)}</Texto><Texto tipo="fuerte" color={x.en_oferta ? 'mal' : 'texto'}>{x.precio == null ? '—' : E(x.en_oferta ? x.oferta_precio : x.precio)}{x.unidades > 1 ? <Texto tipo="nota" color="medio">  ×{x.unidades}</Texto> : null}</Texto><Marcas x={x} sinVersion /></Toque> }} />}</View>
+ }
+ // Todo lo que hay en el catálogo, para comprar o para meter stock.
+ function DelCatalogo({ C, ponerEntrada, sinPagar, sellado }) {
+@@ -151,9 +152,10 @@ function DelCatalogo({ C, ponerEntrada, sinPagar, sellado }) {
+     renderItem={({ item: x }) => { const n = lleva(x); return <Toque vibra="toque" onPress={() => C.meter(x)} accessibilityLabel={nombreDeLinea(x)} estilo={{ width: w, marginRight: 10, marginBottom: 14, gap: 5 }}><View><Dibujo x={x} ancho={w} />{n > 0 && <><View style={{ position: 'absolute', inset: 0, borderRadius: 6, borderWidth: 3, borderColor: a.color }} /><Animated.View entering={ZoomIn.duration(130)} style={{ position: 'absolute', right: 6, top: 6, minWidth: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}>{n > 1 ? <Texto tipo="chico" color={a.tinta}>{n}</Texto> : <Icono nombre="check" tamano={17} color={a.tinta} />}</Animated.View></>}</View><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: LETRA.fuerte }}>{nombreDeLinea(x)}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{x.carta ? [x.carta.local_id, nombres.get(x.carta.set_id)].filter(Boolean).join(' · ') : 'Sellado'}</Texto></Toque> }} /></View>
+ }
+ // Lo de abajo: lo que llevas y el botón grande. Con el teclado abierto sube con él.
+-function Pie({ L, n, total, color, pct, abrir, texto, icono, listo }) {
++function Pie({ L, n, total, color, pct, abrir, texto, icono, listo, ajustar }) {
+   const t = usarTema(); const s = useSafeAreaInsets(); const { height: k } = useReanimatedKeyboardAnimation(); const st = useAnimatedStyle(() => ({ transform: [{ translateY: k.value }] }))
+   return <Animated.View style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: t.barra, borderTopWidth: 1, borderColor: t.raya, paddingHorizontal: M, paddingTop: 12, paddingBottom: s.bottom + 14, boxShadow: '0 -8px 24px rgba(0,0,0,.18)' }, st]}>
++    {ajustar && L[0] && <Toque vibra="toque" hunde={0.985} onPress={() => ajustar(L[0])} accessibilityLabel="Cambiar la última" estilo={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 58, marginBottom: 12, padding: 10, borderRadius: 20, backgroundColor: t.caja }}>{L[0].lote ? <Icono nombre="layers" color="medio" /> : <Dibujo x={L[0]} ancho={34} />}<View style={{ flex: 1, gap: 4 }}><Texto tipo="fuerte" numberOfLines={1}>{L[0].lote ? 'Lote' : nombreDeLinea(L[0])}</Texto>{L[0].lote ? <Texto tipo="nota" color="medio">Di lo que vale</Texto> : <Marcas x={L[0]} />}</View><View style={{ alignItems: 'flex-end' }}><Texto tipo="nota" color="medio">{valeDe(L[0]) != null ? `Vale ${E(valeDe(L[0]))}` : 'Sin precio'}</Texto><Texto tipo="fuerte" color={L[0].pagas == null ? 'ambar' : 'texto'}>{L[0].pagas == null ? '¿Cuánto pagas?' : `Pagas ${E(L[0].pagas)}`}</Texto></View><View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: t.cajaAlta }}><Icono nombre="edit" tamano={17} /></View></Toque>}
+     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Toque vibra="toque" hunde={0.97} disabled={!L.length} accessibilityLabel={`${n} cartas, ${E(total)}. Ver`} onPress={abrir} estilo={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54 }}><View style={{ flexDirection: 'row' }}>{L.slice(0, 3).reverse().map((x, i) => <View key={x.id || x.clave} style={{ marginLeft: i ? -22 : 0 }}>{x.lote ? <View style={{ width: 36, height: 50, borderRadius: 5, backgroundColor: t.cajaAlta, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="layers" tamano={18} /></View> : <Dibujo x={x} ancho={36} />}</View>)}</View><View style={{ flex: 1 }}><Texto tipo="nota" color="medio" numberOfLines={1}>{n} {n === 1 ? 'carta' : 'cartas'}{pct != null ? ` · al ${pct} %` : ''}</Texto><Texto tipo="grande" numberOfLines={1} adjustsFontSizeToFit>{E(total)}</Texto></View></Toque>
+       <Grande texto={texto} icono={icono} color={color} onPress={listo} desactivado={!L.length} estilo={{ height: 54 }} /></View></Animated.View>
+ }
+@@ -237,14 +239,15 @@ function Cambio({ V, setV, C, pct, ponerPct, setLado, acabar }) {
+ 
+ // ── Hecho ──
+ function Hecho({ h, seguir }) {
++  const nav = useNavigation()
+   const t = usarTema(); const a = usarAcento(); const s = useSafeAreaInsets(); const [recibo, setRecibo] = useState(null); const [deshecho, setDeshecho] = useState(false); const n = h.L.length
+   const que = { vender: n === 1 ? '¡Vendida!' : '¡Vendidas!', comprar: n === 1 ? 'Comprada' : 'Compradas', cambio: 'Cambio cerrado' }[h.modo]
+   const deshacer = async () => { const r = h.modo === 'cambio' ? await supabase.rpc('tienda_deshacer_cambio', { p_id: h.id }) : await supabase.rpc(h.modo === 'vender' ? 'tienda_deshacer_venta' : 'tienda_deshacer_compra', { p_ticket: h.ticket }); if (r.error) return avisar(mensajeDe(r.error, 'No se ha podido deshacer'), 'error'); releer(); vibrar(); setDeshecho(true); avisar(h.modo === 'comprar' ? 'Deshecha' : 'Deshecho: vuelve a tu stock') }
+-  const debajo = h.guardada ? 'Sin cobertura: sube sola al volver la señal' : h.modo === 'comprar' ? 'Te esperan en Stock › Por poner' : h.modo === 'cambio' ? (h.diferencia > 0 ? 'que te ha dado para cuadrar' : h.diferencia < 0 ? 'que le has dado para cuadrar' : 'Quedáis en paz') : `en ${PAGO[h.pago][1].toLowerCase()}${h.beneficio != null ? ` · ganas ${E(h.beneficio)}` : ''}`
++  const debajo = h.guardada ? 'Sin cobertura: sube sola al volver la señal' : h.modo === 'comprar' ? 'Ya están en tu stock, sin precio' : h.modo === 'cambio' ? (h.diferencia > 0 ? 'que te ha dado para cuadrar' : h.diferencia < 0 ? 'que le has dado para cuadrar' : 'Quedáis en paz') : `en ${PAGO[h.pago][1].toLowerCase()}${h.beneficio != null ? ` · ganas ${E(h.beneficio)}` : ''}`
+   const Accion = ({ i, x, f }) => <Toque vibra="toque" onPress={f} estilo={{ flex: 1, height: 72, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: t.caja }}><Icono nombre={i} tamano={22} /><Texto tipo="chico">{x}</Texto></Toque>
+   return <LinearGradient colors={t.oscuro ? ['#0d4a45', t.fondo, t.fondo] : ['#c4ebe6', t.fondo, t.fondo]} style={{ flex: 1, marginTop: -s.top, paddingTop: s.top + 20, paddingHorizontal: M, alignItems: 'center' }}><View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' }}>
+     <Animated.View entering={ZoomIn.springify().damping(13)} style={{ width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Icono nombre={h.guardada ? 'sinRed' : 'check'} tamano={50} color={a.tinta} /></Animated.View>
+     <Animated.View entering={FadeInDown.delay(110)} style={{ alignItems: 'center', gap: 2, marginTop: 18 }}><Texto tipo="grande">{h.guardada ? 'Guardada' : que}</Texto>{(h.modo !== 'cambio' || h.diferencia !== 0) && <Texto tipo="cifra" estilo={{ fontSize: 52, lineHeight: 60 }}>{E(h.total)}</Texto>}<Texto color="medio" centro>{debajo}</Texto>{h.vuelta > 0 && <View style={{ marginTop: 14, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 24, backgroundColor: 'rgba(52,211,153,.2)' }}><Texto tipo="titulo" color="bien">Devuélvele {E(h.vuelta)}</Texto></View>}</Animated.View>
+-    {!h.guardada && !deshecho && <Animated.View entering={FadeInDown.delay(200)} style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 34 }}>{h.modo === 'vender' && <Accion i="receipt" x="Recibo" f={() => setRecibo({ ticket: h.ticket, el: new Date().toISOString(), pago: h.pago, filas: h.L.map((l) => ({ ...l, unidades: l.vender, precio: l.cobrado })) })} />}<Accion i="refreshCw" x="Deshacer" f={deshacer} /></Animated.View>}
++    {!h.guardada && !deshecho && <Animated.View entering={FadeInDown.delay(200)} style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 34 }}>{h.modo === 'comprar' && <Accion i="tag" x="Ponerles precio" f={() => nav.navigate('Secciones', { screen: 'Stock', params: { parte: { id: 'porponer', en: Date.now() } } }, { pop: true })} />}{h.modo === 'vender' && <Accion i="receipt" x="Recibo" f={() => setRecibo({ ticket: h.ticket, el: new Date().toISOString(), pago: h.pago, filas: h.L.map((l) => ({ ...l, unidades: l.vender, precio: l.cobrado })) })} />}<Accion i="refreshCw" x="Deshacer" f={deshacer} /></Animated.View>}
+   </View><Grande texto="Siguiente cliente" icono="arrowRight" onPress={seguir} estilo={{ alignSelf: 'stretch', marginBottom: s.bottom + 14 }} /><Recibo venta={recibo} cerrar={() => setRecibo(null)} /></LinearGradient>
+ }
+diff --git a/app-movil/src/tienda/Panel.js b/app-movil/src/tienda/Panel.js
+index ebd4ee1f..d72aa00a 100644
+--- a/app-movil/src/tienda/Panel.js
++++ b/app-movil/src/tienda/Panel.js
+@@ -42,23 +42,23 @@ export function Hoy() {
+   const [per, setPer] = useState('hoy'); const q = usarHoy(per); const pend = usarPendientes(); const caja = usarCaja('hoy'); const plan = usarPlan().data; const prob = usarProblemas().data || []
+   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
+   const d = q.data, c = d && comparacion(d.actual.importe, d.anterior?.importe, q.p.frente); const X = oculto ? () => '••••' : E
+-  const T = pend.data || {}; const toca = [T.ofertas > 0 && ['tag', T.ofertas, T.ofertas === 1 ? 'oferta por responder' : 'ofertas por responder', ROSA, () => irA(nav, 'Pedidos', 'ofertas')], T.fotos > 0 && ['camera', T.fotos, T.fotos === 1 ? 'te pide fotos' : 'te piden fotos', ROSA, () => irA(nav, 'Pedidos', 'ofertas')], T.reservas > 0 && ['calendar', T.reservas, T.reservas === 1 ? 'reservada' : 'reservadas', AZUL, () => irA(nav, 'Pedidos', 'reservas')], T.porPoner > 0 && ['package', T.porPoner, 'por poner a la venta', ORO, () => irA(nav, 'Stock', 'porponer')], T.lotes > 0 && ['layers', T.lotes, T.lotes === 1 ? 'lote por desglosar' : 'lotes por desglosar', ORO, () => irA(nav, 'Stock', 'lotes')]].filter(Boolean)
++  const T = pend.data || {}; const toca = [T.ofertas > 0 && ['tag', T.ofertas, T.ofertas === 1 ? 'oferta por responder' : 'ofertas por responder', ROSA, () => irA(nav, 'Pedidos', 'ofertas')], T.fotos > 0 && ['camera', T.fotos, T.fotos === 1 ? 'te pide fotos' : 'te piden fotos', ROSA, () => irA(nav, 'Pedidos', 'ofertas')], T.reservas > 0 && ['calendar', T.reservas, T.reservas === 1 ? 'reservada' : 'reservadas', AZUL, () => irA(nav, 'Pedidos', 'reservas')], T.porPoner > 0 && ['package', T.porPoner, T.porPoner === 1 ? 'carta sin precio' : 'cartas sin precio', ORO, () => irA(nav, 'Stock', 'porponer')], T.lotes > 0 && ['layers', T.lotes, T.lotes === 1 ? 'lote por desglosar' : 'lotes por desglosar', ORO, () => nav.navigate('LotesDeTienda')]].filter(Boolean)
+   const avisos = d ? [['debajo', 'por debajo de mercado', ORO, { contra: ['debajo'] }], ['pierden', 'con pérdida', ROJO, { margen: ['pierdes'] }], ['viejas', 'llevan más de 90 días', AZUL, { dias: ['90+'] }], ['agotadas', 'agotadas', '#94adb8', { unidades: ['agotadas'] }]].filter(([k]) => d.avisos?.[k] > 0) : []
+   const M_ = caja.data?.cuenta.metodos || {}, usados = Object.entries(M_).filter(([, m]) => m.entra > 0)
+   return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={releer} />}>
+     {!d ? <Siluetas n={5} alto={90} /> : <>
+-      <PrimerosPasos lineas={d.stock.lineas} />
++      {toca.length > 0 && <><Titulo x="Te toca" arriba={6} /><View style={{ marginHorizontal: M, marginBottom: 22, borderRadius: 24, backgroundColor: t.caja, overflow: 'hidden' }}>{toca.map(([i, n, x, k, f], z) => <Toque key={x} vibra="toque" hunde={0.985} onPress={f} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 62, paddingHorizontal: 14, borderTopWidth: z ? 1 : 0, borderColor: t.raya }}><View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: `${k}2b` }}><Icono nombre={i} tamano={20} color={t.oscuro ? k : 'texto'} /></View><Texto estilo={{ flex: 1 }}><Texto tipo="fuerte">{n}</Texto> {x}</Texto><Icono nombre="chevronRight" tamano={18} color="tenue" /></Toque>)}</View></>}
+       <View style={{ paddingHorizontal: M }}>
+         <Texto tipo="chico" color="medio">{per === 'hoy' ? 'Vendido hoy' : per === 'semana' ? 'Vendido en 7 días' : per === 'mes' ? 'Vendido este mes' : 'Vendido este año'}</Texto>
+         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1} estilo={{ flex: 1 }}>{oculto ? '••••' : E(d.actual.importe)}</Texto><Ojo /></View>
+         <Texto tipo="chico" color={c?.sube === false ? 'mal' : c?.sube ? 'bien' : 'medio'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{[c ? `${c.sube ? '▲ ' : c.sube === false ? '▼ ' : ''}${c.texto.replace(/^[+−]/, '')}` : `${d.actual.ventas} ${d.actual.ventas === 1 ? 'venta' : 'ventas'}`, d.actual.beneficio != null && `${d.actual.beneficio < 0 ? 'pierdes' : 'ganas'} ${X(Math.abs(d.actual.beneficio))}`].filter(Boolean).join(' · ')}</Texto>
+-        <Barras serie={d.serie || []} paso={q.p.paso} ancho={width - 2 * M} />
++        {d.actual.ventas > 0 && <Barras serie={d.serie || []} paso={q.p.paso} ancho={width - 2 * M} />}
+         <Segmento opciones={PERIODOS} elegida={per} alElegir={setPer} estilo={{ marginTop: 12 }} />
+       </View>
++      <View style={{ height: 16 }} /><PrimerosPasos lineas={d.stock.lineas} />
+       {prob.map((x) => <View key={x.en} style={{ margin: M, marginBottom: 0, padding: 14, borderRadius: 22, gap: 10, backgroundColor: 'rgba(248,113,113,.18)' }}><View style={{ flexDirection: 'row', gap: 12 }}><Icono nombre="alertTriangle" color="mal" /><View style={{ flex: 1, gap: 3 }}><Texto tipo="fuerte">Una venta de {E(x.total)} no ha entrado</Texto><Texto tipo="chico" color="medio">{x.nombres.join(', ')}. {x.por}</Texto></View></View><Boton suave texto="Ya lo he mirado" onPress={() => quitarProblema(x.en)} /></View>)}
+-      {toca.length > 0 && <><Titulo x="Te toca" /><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{toca.map(([i, n, x, k, f]) => <Toque key={x} vibra="toque" onPress={f} estilo={{ width: toca.length > 3 ? 124 : anchoDe(width, Math.max(2, toca.length)), height: 106, borderRadius: 22, padding: 13, justifyContent: 'space-between', backgroundColor: `${k}2b` }}><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Texto tipo="grande" color={t.oscuro ? k : 'texto'}>{n}</Texto><Icono nombre={i} tamano={21} color={t.oscuro ? k : 'medio'} /></View><Texto tipo="nota" numberOfLines={2}>{x}</Texto></Toque>)}</Deslizable></>}
+-      <Titulo x="Caja de hoy" onPress={() => irA(nav, 'Panel', 'caja')} />
+-      <Toque hunde={0.985} onPress={() => irA(nav, 'Panel', 'caja')} estilo={{ marginHorizontal: M, padding: 16, borderRadius: 22, backgroundColor: t.caja, gap: 12 }}>{usados.length ? <><View style={{ flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', gap: 3 }}>{usados.map(([k, m]) => <View key={k} style={{ flex: m.entra, backgroundColor: PAGO[k]?.[2] || PAGO.sin[2] }} />)}</View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, rowGap: 10 }}>{usados.map(([k, m]) => <View key={k} style={{ gap: 1 }}><View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: PAGO[k]?.[2] }} /><Texto tipo="nota" color="medio">{PAGO[k]?.[1] || k}</Texto></View><Texto tipo="fuerte">{X(m.entra)}</Texto></View>)}</View></> : <Texto color="medio">Aún no has cobrado nada hoy.</Texto>}</Toque>
++      <Titulo x="Caja de hoy" onPress={() => nav.navigate('CajaDeTienda')} />
++      <Toque hunde={0.985} onPress={() => nav.navigate('CajaDeTienda')} estilo={{ marginHorizontal: M, padding: 16, borderRadius: 22, backgroundColor: t.caja, gap: 12 }}>{usados.length ? <><View style={{ flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', gap: 3 }}>{usados.map(([k, m]) => <View key={k} style={{ flex: m.entra, backgroundColor: PAGO[k]?.[2] || PAGO.sin[2] }} />)}</View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, rowGap: 10 }}>{usados.map(([k, m]) => <View key={k} style={{ gap: 1 }}><View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: PAGO[k]?.[2] }} /><Texto tipo="nota" color="medio">{PAGO[k]?.[1] || k}</Texto></View><Texto tipo="fuerte">{X(m.entra)}</Texto></View>)}</View></> : <Texto color="medio">Aún no has cobrado nada hoy.</Texto>}</Toque>
+       {avisos.length > 0 && <><Titulo x="Para mirar" /><View style={{ marginHorizontal: M, borderRadius: 22, backgroundColor: t.caja, overflow: 'hidden' }}>{avisos.map(([k, x, col, f], i) => <Toque key={k} vibra="toque" hunde={0.985} onPress={() => irA(nav, 'Stock', 'stock', f)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderTopWidth: i ? 1 : 0, borderColor: t.raya }}><View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: col }} /><Texto estilo={{ flex: 1 }}><Texto tipo="fuerte">{d.avisos[k]}</Texto> {x}</Texto><Icono nombre="chevronRight" tamano={18} color="tenue" /></Toque>)}</View></>}
+       {d.demanda?.length > 0 && <Demanda L={d.demanda} />}
+       <Titulo x="Tu stock" onPress={() => irA(nav, 'Stock', 'stock')} />
+@@ -74,7 +74,10 @@ function PrimerosPasos({ lineas }) {
+   const P = [[Boolean(perfil?.avatar_url && f.data?.ciudad), 'camera', 'Tu logo y tu ciudad', 'Para que te reconozcan', () => irA(nav, 'Tienda', 'datos')], [lineas >= HASTA, 'cards', 'Mete tus primeras cartas', `Llevas ${lineas} de ${HASTA}`, () => nav.navigate('EntrarStock')], [visto, 'qrcode', 'Pon tu QR en la mesa', 'La gente ve tu stock en su móvil', () => { guardarPreferencia('pd-tienda-qr', '1'); nav.navigate('QRGrande') }]]
+   if (fuera === '1' || !f.data || P.every(([si]) => si)) return null
+   const sig = P.findIndex(([si]) => !si)
+-  return <View style={{ marginHorizontal: M, marginBottom: 20, padding: 16, borderRadius: 28, backgroundColor: t.caja, gap: 12 }}><View style={{ flexDirection: 'row', alignItems: 'center' }}><Texto tipo="titulo" estilo={{ flex: 1 }}>Tres pasos y estás vendiendo</Texto><Toque accessibilityLabel="Ahora no" onPress={() => { guardarPreferencia(CLAVE_PASOS, '1'); setFuera('1') }} estilo={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -10 }}><Icono nombre="x" tamano={19} color="medio" /></Toque></View>{P.map(([si, i, x, y, ir], k) => <Toque key={x} vibra="toque" disabled={si} onPress={ir} estilo={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: 12, borderRadius: 20, backgroundColor: k === sig ? `${a.color}29` : 'transparent' }}><View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: si ? a.color : t.cajaAlta }}><Icono nombre={si ? 'check' : i} tamano={22} color={si ? a.tinta : k === sig ? a.color : 'medio'} /></View><View style={{ flex: 1 }}><Texto tipo="fuerte">{x}</Texto><Texto tipo="chico" color="medio">{y}</Texto></View>{k === sig && <Icono nombre="chevronRight" tamano={18} color={a.color} />}</Toque>)}</View>
++  const siguiente = P.find(([si]) => !si), van = P.filter(([si]) => si).length
++  return <View style={{ marginHorizontal: M, borderRadius: 24, backgroundColor: t.caja, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}><View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: `${a.color}2b` }}><Icono nombre={siguiente[1]} tamano={21} color={a.color} /></View>
++    <Toque hunde={0.985} vibra="toque" onPress={siguiente[4]} estilo={{ flex: 1, gap: 6 }}><Texto tipo="nota" color="medio">Te falta un paso · {van} de 3</Texto><Texto tipo="fuerte">{siguiente[2]}</Texto><View style={{ flexDirection: 'row', gap: 4 }}>{P.map((x, n) => <View key={n} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: n < van ? a.color : t.cajaAlta }} />)}</View></Toque>
++    <Toque accessibilityLabel="Luego" onPress={() => { guardarPreferencia(CLAVE_PASOS, '1'); setFuera('1') }} estilo={{ padding: 8 }}><Icono nombre="x" tamano={18} color="medio" /></Toque></View>
+ }
+ // Lo que tienes y alguien busca: cuántos, nunca quiénes.
+ function Demanda({ L }) {
+diff --git a/app-movil/src/tienda/Secciones.js b/app-movil/src/tienda/Secciones.js
+index a0850ed2..e00a8310 100644
+--- a/app-movil/src/tienda/Secciones.js
++++ b/app-movil/src/tienda/Secciones.js
+@@ -22,12 +22,12 @@ import { Datos, Escaparate, Novedades, TorneosDeTienda } from './TuTienda'
+ 
+ const Pestanas = createBottomTabNavigator()
+ const PARTES = {
+-  Panel: [{ id: 'hoy', texto: 'Hoy', titulo: ({ perfil }) => perfil?.display_name || 'Tu tienda', icono: 'barChart', Pantalla: Hoy }, { id: 'ventas', texto: 'Ventas', icono: 'receipt', Pantalla: Ventas }, { id: 'caja', texto: 'Caja', icono: 'wallet', Pantalla: Caja }, { id: 'cifras', texto: 'Cifras', icono: 'trendingUp', Pantalla: Cifras }],
+-  Stock: [{ id: 'stock', texto: 'Stock', icono: 'package', Pantalla: Stock }, { id: 'porponer', texto: 'Por poner', icono: 'tag', Pantalla: PorPoner, usarN: () => usarPendientes().data?.porPoner }, { id: 'lotes', texto: 'Lotes', icono: 'layers', Pantalla: Lotes, usarN: () => usarPendientes().data?.lotes }, { id: 'catalogo', texto: 'Catálogo', icono: 'cards', Pantalla: Catalogo }],
++  Panel: [{ id: 'hoy', texto: 'Hoy', titulo: ({ perfil }) => perfil?.display_name || 'Tu tienda', icono: 'barChart', Pantalla: Hoy }, { id: 'ventas', texto: 'Ventas', icono: 'receipt', Pantalla: Ventas }, { id: 'cifras', texto: 'Cifras', icono: 'trendingUp', Pantalla: Cifras }],
++  Stock: [{ id: 'stock', texto: 'En stock', titulo: 'Stock', icono: 'package', Pantalla: Stock }, { id: 'porponer', texto: 'Sin precio', icono: 'tag', Pantalla: PorPoner, usarN: () => usarPendientes().data?.porPoner }],
+   Pedidos: [{ id: 'ofertas', texto: 'Ofertas', icono: 'tag', Pantalla: Ofertas, usarN: () => { const d = usarPendientes().data; return d ? d.ofertas + d.fotos : 0 } }, { id: 'reservas', texto: 'Reservas', icono: 'calendar', Pantalla: Reservas }, { id: 'mensajes', texto: 'Mensajes', icono: 'mail', Pantalla: MensajesDeTienda, usarN: () => usarNoLeidos().mensajes }],
+-  Tienda: [{ id: 'escaparate', texto: 'Escaparate', titulo: 'Tu tienda', icono: 'store', Pantalla: Escaparate }, { id: 'novedades', texto: 'Novedades', icono: 'bell', Pantalla: Novedades }, { id: 'torneos', texto: 'Torneos', icono: 'trophy', Pantalla: TorneosDeTienda }, { id: 'datos', texto: 'Datos', icono: 'settings', Pantalla: Datos }],
++  Tienda: [{ id: 'escaparate', texto: 'Escaparate', titulo: 'Tu tienda', icono: 'store', Pantalla: Escaparate }],
+ }
+-const seccion = (n) => function Parte({ route }) { return <SeccionDePartes nombre="Tienda" partes={PARTES[n]} irA={route.params?.parte} Arriba={Cabecera} sube={34} /> }
++const seccion = (n) => function Parte({ route }) { return <SeccionDePartes nombre="Tienda" partes={PARTES[n]} irA={route.params?.parte} Arriba={Cabecera} arribas /> }
+ const SPanel = seccion('Panel'), SStock = seccion('Stock'), SPedidos = seccion('Pedidos'), STienda = seccion('Tienda')
+ 
+ export function SeccionesDeTienda() {
+@@ -35,7 +35,7 @@ export function SeccionesDeTienda() {
+     <Pestanas.Screen name="Panel" component={SPanel} /><Pestanas.Screen name="Stock" component={SStock} /><Pestanas.Screen name="Pedidos" component={SPedidos} /><Pestanas.Screen name="Tienda" component={STienda} />
+   </Pestanas.Navigator>
+ }
+-const ICONO = { Panel: 'barChart', Stock: 'package', Pedidos: 'tag', Tienda: 'store' }
++const ICONO = { Panel: 'barChart', Stock: 'package', Pedidos: 'messageSquare', Tienda: 'store' }
+ function BarraDeTienda({ state, navigation, insets }) {
+   const t = usarTema(); const a = usarAcento('Tienda'); const nav = useNavigation(); const d = usarPendientes().data; const { mensajes } = usarNoLeidos()
+   const N = { Pedidos: (d?.ofertas || 0) + (d?.fotos || 0) + (mensajes || 0) }
+@@ -45,7 +45,7 @@ function BarraDeTienda({ state, navigation, insets }) {
+   const R = state.routes
+   return <View style={{ flexDirection: 'row', height: ALTO_BARRA + insets.bottom, paddingBottom: insets.bottom, backgroundColor: t.barra, borderTopWidth: 1, borderColor: t.raya }}>
+     {R.slice(0, 2).map((r, i) => boton(r, i))}
+-    <Toque accessibilityLabel="Mostrador" vibra="golpe" hunde={0.93} onPress={() => nav.navigate('Mostrador')} estilo={{ flex: 1.15, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 8 }}><LinearGradient colors={['#7cbae4', '#3cc8c0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: -24, width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: t.barra }}><Icono nombre="wallet" tamano={27} color="#04201e" /></LinearGradient><Texto tipo="nota" maxFontSizeMultiplier={1.1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>Mostrador</Texto></Toque>
++    <Toque accessibilityLabel="Mostrador" vibra="golpe" hunde={0.93} onPress={() => nav.navigate('Abanico')} estilo={{ flex: 1.15, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 8 }}><LinearGradient colors={['#7cbae4', '#3cc8c0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: -24, width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: t.barra }}><Icono nombre="wallet" tamano={27} color="#04201e" /></LinearGradient><Texto tipo="nota" maxFontSizeMultiplier={1.1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>Mostrador</Texto></Toque>
+     {R.slice(2).map((r, i) => boton(r, i + 2))}
+   </View>
+ }
+diff --git a/app-movil/src/tienda/TuTienda.js b/app-movil/src/tienda/TuTienda.js
+index 7606d26a..395c6792 100644
+--- a/app-movil/src/tienda/TuTienda.js
++++ b/app-movil/src/tienda/TuTienda.js
+@@ -45,8 +45,9 @@ export function Escaparate() {
+   return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo, paddingTop: 6 }} refreshControl={<Tirar onRefresh={releer} />}>
+     <LinearGradient colors={['#1e8f88', '#1e5175']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ marginHorizontal: M, borderRadius: 30, padding: 20, alignItems: 'center', gap: 14 }}>
+       <Toque vibra="golpe" accessibilityLabel="Tu QR a pantalla completa" onPress={() => nav.navigate('QRGrande')} estilo={{ padding: 16, borderRadius: 24, backgroundColor: '#fff' }}><QR texto={enlaceDeQR(perfil)} tamano={158} /></Toque><Texto tipo="chico" color="rgba(255,255,255,.92)" centro>Tócalo y sale en grande, para dejarlo en la mesa</Texto>
+-      <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>{[['share', 'Compartir', () => compartirTexto(`Mira lo que tengo: ${u}`)], ['link', 'Copiar', () => Portapapeles.setStringAsync(u).then(() => avisar('Enlace copiado'))], ['eye', 'Verla', () => nav.navigate('Tienda', { id: perfil.id, perfil, tienda: { ...perfil, id: perfil.id } })]].map(([i, x, f]) => <Toque key={x} vibra="toque" onPress={f} estilo={{ flex: 1, height: 48, borderRadius: 24, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,.2)' }}><Icono nombre={i} tamano={17} color="#fff" /><Texto tipo="chico" color="#fff" estilo={{ fontFamily: LETRA.fuerte }}>{x}</Texto></Toque>)}</View></LinearGradient>
++      <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>{[['share', 'Compartir', () => compartirTexto(`Mira lo que tengo: ${u}`)], ['link', 'Copiar', () => Portapapeles.setStringAsync(u).then(() => avisar('Enlace copiado'))], ['eye', 'Verla', () => nav.getParent()?.navigate('Tienda', { id: perfil.id, perfil, tienda: { ...perfil, id: perfil.id } })]].map(([i, x, f]) => <Toque key={x} vibra="toque" onPress={f} estilo={{ flex: 1, height: 48, borderRadius: 24, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,.2)' }}><Icono nombre={i} tamano={17} color="#fff" /><Texto tipo="chico" color="#fff" estilo={{ fontFamily: LETRA.fuerte }}>{x}</Texto></Toque>)}</View></LinearGradient>
+     <FilaDeCifras estilo={{ marginTop: 14 }} datos={[[miles(h.data?.visitas?.actual), 'visitas hoy'], [miles(n.data?.seguidores), 'te siguen'], [miles((h.data?.demanda || []).reduce((a, x) => a + x.quieren, 0)), 'buscan lo tuyo']]} />
++    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M, marginTop: 14 }}>{[['bell', 'Novedades', 'Avisa a quien te sigue', 'NovedadesDeTienda', '#7cbae4'], ['trophy', 'Torneos', 'Monta uno en tu local', 'TorneosDeTienda', '#9d7bf5'], ['mapPin', 'Tus datos', 'Horario, web y logo', 'DatosDeTienda', '#e4b44a'], ['wallet', 'Cómo cobras', 'Bizum, PayPal, en mano', 'DatosDeTienda', '#34d399']].map(([i, x, y, r, k]) => <Toque key={x} vibra="toque" onPress={() => nav.navigate(r)} estilo={{ width: '48%', flexGrow: 1, borderRadius: 24, padding: 16, gap: 12, backgroundColor: t.caja }}><View style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: `${k}2b` }}><Icono nombre={i} tamano={21} color={t.oscuro ? k : 'texto'} /></View><View><Texto tipo="fuerte">{x}</Texto><Texto tipo="nota" color="medio">{y}</Texto></View></Toque>)}</View>
+     {D.length > 0 ? <Tira x="Destacadas" L={D} /> : v.data?.length > 0 && <View style={{ margin: M, marginTop: 20, padding: 16, borderRadius: 22, backgroundColor: t.caja, flexDirection: 'row', gap: 14, alignItems: 'center' }}><Icono nombre="star" color="medio" /><Texto color="medio" estilo={{ flex: 1 }}>Destaca hasta ocho cartas desde su ficha: salen las primeras en tu escaparate.</Texto></View>}
+     {O.length > 0 && <Tira x="En oferta" L={O} />}<LaLinea linea={linea} cerrar={() => setLinea(null)} />
+   </ScrollView>
+diff --git a/app-movil/src/tienda/medias.js b/app-movil/src/tienda/medias.js
+new file mode 100644
+index 00000000..37011ec5
+--- /dev/null
++++ b/app-movil/src/tienda/medias.js
+@@ -0,0 +1,4 @@
++// LO QUE QUEDÓ A MEDIAS en el mostrador, por si se cierra sin querer. Cada cosa con lo suyo: lo
++// que ibas a vender no es lo que das en un cambio.
++export const medias = { vender: { V: [], C: [] }, comprar: { V: [], C: [] }, cambio: { V: [], C: [] } }
++export const cuantasAMedias = (id) => { const { V, C } = medias[id]; return V.reduce((n, l) => n + l.vender, 0) + C.reduce((n, l) => n + (l.lote ? 1 : l.unidades), 0) }
+-- 
+2.43.0
+
