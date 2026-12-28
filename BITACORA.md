@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (957) — PINGU-Claude (1722 — App: seleccionar varias cartas)
+
+- **Mantener y soltar** abre el menú de siempre; **mantener y arrastrar** selecciona. También hay botón de Seleccionar y «Seleccionar varias» en el menú.
+- En expansiones, Tus cartas, Quiero, Doy y Buscar. Abajo: Añadir, Quiero, Doy, Álbum y Más. Todo se puede deshacer.
+- Al añadir varias pregunta idioma y estado una vez, y la versión de cada carta que tenga más de una.
+
+Ficheros: `app-movil/src/piezas/eleccion.js`, `Elegir.js`, `datos/varias.js`, `piezas/abrir.js`, `navegacion.js` y las cinco pantallas. Prueba: `test-tanda-1722.mjs`.
+**Llega** con el próximo APK y TestFlight. **Pendiente**: probarlo con el dedo en un móvil de verdad (visto en la app exportada a web).
+
+## 2026-12-28 (956) — PINGU-Claude (1721 — App: animaciones más suaves)
+
+PINGU: «las animaciones creo que son muy exageradas». El muelle de fábrica de Reanimated pesa 4, y con los valores que poníamos rebotaba.
+
+- `app-movil/src/base/muelle.js`: seis movimientos y ninguno rebota. La fiesta queda para completar una expansión, subir de nivel, un logro y ganar un torneo.
+
+Prueba: `test-tanda-1721.mjs`, que no deja otro muelle fuera de ese fichero. **Llega** con el próximo APK y TestFlight. La web no cambia.
+
 ## 2026-12-28 (955) — PINGU-Claude (1720 — App: el torneo, con código, avisos y premios)
 
 - **Los torneos con código no salían en la app ni se podía entrar.** Ahora salen con su candado, y «Tengo un código» abre la hoja para escribirlo.

@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import Animated, { FadeIn, interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { FadeIn, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import { abrir } from '../base/muelle'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -34,7 +35,7 @@ export function MenuDeCarta({ nav }) {
   useEffect(() => alPedirMenu(setX), [])
   return x && <Menu key={`${x.carta.id}|${x.carta.__variante || ''}`} {...x} nav={nav} cerrar={() => setX(null)} />
 }
-function Menu({ carta, desde, nav, cerrar }) {
+function Menu({ carta, desde, elegir, nav, cerrar }) {
   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const yo = usarYo()
   const market = carta.market || 'WEST'
   const { data: deseos } = usarDeseos(); const { data: lineas } = usarLineas(); const quiero = usarQuiero(); const anadir = usarAnadirVolando(); const cambiar = usarCambiarLinea()
@@ -42,7 +43,7 @@ function Menu({ carta, desde, nav, cerrar }) {
   const deseo = (deseos || []).find((d) => d.card_id === carta.id)
   const mia = (lineas || []).find((l) => l.card_id === carta.id && (l.market || 'WEST') === market && (!carta.__variante || versionPosible(l.variante, carta) === carta.__variante))
   const p = useSharedValue(0)
-  useEffect(() => { p.value = withSpring(1, { damping: 19, stiffness: 260 }) }, [])
+  useEffect(() => { p.value = abrir(1) }, [])
   const fuera = (luego) => { p.value = withTiming(0, { duration: 170 }, () => { scheduleOnRN(cerrar); if (luego) scheduleOnRN(luego) }) }
   const con = (fn) => () => { if (!yo) return fuera(() => nav.navigate('Entrar')); fn(); fuera() }
   const abre = () => fuera(() => nav.navigate('Carta', { id: carta.id, market, carta, desde }))
@@ -54,6 +55,7 @@ function Menu({ carta, desde, nav, cerrar }) {
     [deseo ? 'heartLleno' : 'heart', deseo ? 'Ya no la quiero' : 'La quiero', con(() => quiero.mutate({ carta, deseo })), deseo && '#f472b6'],
     mia && ['gift', mia.cambio > 0 ? 'Ya no la doy' : 'La doy para cambiar', con(() => { cambiar.mutate({ id: mia.id, cambio: mia.cambio > 0 ? 0 : 1 }); avisar(mia.cambio > 0 ? 'Ya no la das' : 'En lo que das') })],
     ['book', 'A un álbum', () => (yo ? setAlbumes(true) : fuera(() => nav.navigate('Entrar')))],
+    elegir && yo && ['checkSquare', 'Seleccionar varias', () => fuera(elegir)],
     ['share', 'Compartir', () => fuera(() => Share.share({ message: `${nombreDeCarta(carta)} en PokeDoc: ${WEB}${rutaDeCarta(carta)}` }).catch(() => {}))],
   ].filter(Boolean)
   // La carta crece en su sitio, pero nunca se sale ni deja al menú sin hueco.
@@ -63,7 +65,7 @@ function Menu({ carta, desde, nav, cerrar }) {
   const mx = X + W / 2 > width / 2 ? Math.max(M, X + W - mw) : Math.min(width - M - mw, X)
   const foto = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(p.value, [0, 1], [o.x + o.w / 2 - W / 2, X]) }, { translateY: interpolate(p.value, [0, 1], [o.y + o.w / PROPORCION / 2 - H / 2, Y]) }, { scale: interpolate(p.value, [0, 1], [o.w / W, 1]) }] }))
   const velo = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value) }))
-  const caja = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value), transform: [{ scale: 0.86 + p.value * 0.14 }, { translateY: (1 - p.value) * -18 }] }))
+  const caja = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value), transform: [{ translateY: (1 - p.value) * 10 }] }))
   return <Capa alCerrar={() => fuera()}><View style={{ flex: 1 }}>
     <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: 'rgba(4,9,14,.78)' }, velo]}><Pressable accessibilityLabel="Cerrar" style={{ flex: 1 }} onPress={() => fuera()} /></Animated.View>
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: W, height: H, borderRadius: W * 0.045, boxShadow: '0 18px 40px rgba(0,0,0,.5)' }, foto]}><Toque onPress={abre} accessibilityLabel={`Abrir ${nombreDeCarta(carta)}`}><Carta carta={carta} ancho={W} calidad="high" prioridad="high" /></Toque></Animated.View>

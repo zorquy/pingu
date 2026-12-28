@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import { muelle } from '../base/muelle'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -19,10 +20,10 @@ export function Hoja({ abierta, alCerrar, titulo, children, pie }) {
   const [montada, setMontada] = useState(false)
   const y = useSharedValue(height)
   useEffect(() => {
-    if (abierta) { setMontada(true); y.value = height; y.value = withSpring(0, MUELLE) } else if (montada) y.value = withTiming(height, { duration: 210 }, (fin) => { if (fin) scheduleOnRN(setMontada, false) })
+    if (abierta) { setMontada(true); y.value = height; y.value = muelle(0) } else if (montada) y.value = withTiming(height, { duration: 210 }, (fin) => { if (fin) scheduleOnRN(setMontada, false) })
   }, [abierta])
   const dedo = Gesture.Pan().activeOffsetY(8).onChange((e) => { y.value = Math.max(e.translationY < 0 ? e.translationY * 0.15 : 0, y.value + e.changeY) })
-    .onEnd((e) => { if (y.value > 130 || e.velocityY > 900) scheduleOnRN(alCerrar); else y.value = withSpring(0, { ...MUELLE, velocity: e.velocityY }) })
+    .onEnd((e) => { if (y.value > 130 || e.velocityY > 900) scheduleOnRN(alCerrar); else y.value = muelle(0, { velocidad: e.velocityY }) })
   // El teclado se pone ENCIMA de una hoja y tapaba el campo donde escribes (tanda 1675): la hoja sube con él. En Android
   // también: `react-native-keyboard-controller` le quita a su ventana el encogerse sola.
   const { height: teclado } = useReanimatedKeyboardAnimation()

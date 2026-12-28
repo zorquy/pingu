@@ -1,7 +1,8 @@
 // Tres o cuatro opciones, icono encima del nombre, y una raya que resbala hasta la elegida.
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import { muelle } from '../base/muelle'
 import { usarAcento, usarTema } from '../base/tema'
 import { Icono } from './Icono'
 import { Texto } from './Texto'
@@ -14,7 +15,7 @@ export function PestanasArriba({ opciones, elegida, alElegir }) {
   const cada = ancho / opciones.length
   const x = useSharedValue(0)
   const i = Math.max(0, opciones.findIndex((o) => o.id === elegida))
-  useEffect(() => { x.value = withSpring(i * cada, { damping: 22, stiffness: 280 }) }, [i, cada])
+  useEffect(() => { x.value = muelle(i * cada) }, [i, cada])
   const raya = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))
   return (
     <View onLayout={(e) => setAncho(e.nativeEvent.layout.width)} accessibilityRole="tablist" style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: t.raya }}>

@@ -108572,6 +108572,17 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1722 — Seleccionar varias, en la app
+
+`crearEleccion()` es un almacén de fuera de React y cada casilla oye solo lo suyo: marcar una no repinta la lista. La clave es `id|market|__variante`.
+El gesto es UNO y no cambia nunca: si se rehace al empezar a seleccionar, Android corta el dedo y solo se marca la primera. Se activa con la carta
+agarrada (`listo`) o, ya seleccionando, de lado y no desde los 24 px de la izquierda, que son de «volver». `recien()` se come el toque que llega al soltar.
+`datos/varias.js` hace cada acción y devuelve `{ texto, deshacer }`; al deshacer un «ya no la quiero» vuelve con su prioridad y su fecha.
+
+## Tanda 1721 — Los movimientos de la app
+
+`base/muelle.js`: `muelle`, `abrir`, `latido`, `aparecer`, `recolocar` y `fiesta`. Reanimated 4 trae `mass: 4`; sin decir la masa, un muelle pensado para 1 rebota.
+
 ## Tanda 1720 — Código, avisos y premios en el torneo de la app
 
 La lista de la app filtraba `is_private = false`, y la web dice de ellos «se ve como los demás, pero hace falta el código». `inscribirse` manda ya

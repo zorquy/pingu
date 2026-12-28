@@ -5,7 +5,8 @@ import { Alert, Switch, TextInput, View, useWindowDimensions } from 'react-nativ
 import { LinearGradient } from 'expo-linear-gradient'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Gesture } from 'react-native-gesture-handler'
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import { muelle } from '../base/muelle'
 import { scheduleOnRN } from 'react-native-worklets'
 import { Hojear } from '../piezas/Hojear'
 import { Vecinas, usarAbrir } from '../piezas/abrir'
@@ -79,7 +80,7 @@ export default function Album({ route, navigation }) {
   const h = w / PROPORCION, PW = w * columnas + 8 * (columnas - 1) + 28, PH = Math.ceil(h * filas + 8 * (filas - 1) + 28)
   viva.current = { i, B, lleva, paginas }
   const bolsillo = (x1, y1) => { const c = Math.floor((x1 - 14) / (w + 8)), f = Math.floor((y1 - 14) / (h + 8)); return c < 0 || f < 0 || c >= columnas || f >= filas ? -1 : viva.current.i * porPagina + f * columnas + c }
-  const coger = (x1, y1) => { const n = bolsillo(x1, y1); if (n < 0 || !B[n]?.id) return; vibrar('golpe'); setCogida(null); setLleva(n); alza.value = withSpring(1, { damping: 14, stiffness: 300 }) }
+  const coger = (x1, y1) => { const n = bolsillo(x1, y1); if (n < 0 || !B[n]?.id) return; vibrar('golpe'); setCogida(null); setLleva(n); alza.value = muelle(1) }
   const enBorde = (d) => { clearInterval(reloj.current); if (!d) return; reloj.current = setInterval(() => { const v = viva.current; const k = v.i + d; if (v.lleva != null && k >= 0 && k < v.paginas) { vibrar('toque'); setI(k) } }, 700) }
   const soltar = (x1, y1) => { clearInterval(reloj.current); borde.value = 0; const de = viva.current.lleva; alza.value = withTiming(0, { duration: 130 }); setLleva(null); if (de == null) return; const n = bolsillo(x1, y1); if (n === de) setCogida(de); else if (n >= 0) mover(de, n) }
   const llevar = Gesture.Pan().enabled(Boolean(mio)).activateAfterLongPress(280)

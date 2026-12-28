@@ -1,6 +1,9 @@
 // Tocar una carta en cualquier lista: se abre creciendo desde donde está, y sabe cuáles tiene al
-// lado para pasar de una a otra. Dos toques seguidos: a Quiero. Mantener pulsada: su menú.
-import { createContext, useContext, useRef } from 'react'
+// lado para pasar de una a otra. Dos toques seguidos: a Quiero. Mantener pulsada: su menú. Donde se eligen varias
+// (1722), el menú sale al SOLTAR, porque si el dedo se mueve empieza a elegir (piezas/Elegir.js).
+import { createContext, useContext, useEffect, useRef } from 'react'
+import { ContextoDeElegir, claveDeCasilla } from './eleccion'
+import { vibrar } from './Toque'
 
 const Contexto = createContext(null)
 // Se envuelve una lista con <Vecinas L={cartas}>: las que están en ella se pasan con el dedo.
@@ -27,18 +30,25 @@ export function vecinasDe(carta) {
 
 let ponerMenu = null
 export const alPedirMenu = (f) => { ponerMenu = f; return () => { ponerMenu = null } }
-export function usarAbrir(nav, carta) {
+export function usarAbrir(nav, carta, clave) {
   const ref = useRef(null); const vecinas = useContext(Contexto)
   const medir = (fn) => (ref.current?.measureInWindow ? ref.current.measureInWindow((x, y, w) => fn(w ? { x, y, w } : null)) : fn(null))
+  const E = useContext(ContextoDeElegir), k = clave || claveDeCasilla(carta), casilla = useRef({}).current
+  const menu = (elegir) => medir((desde) => ponerMenu?.({ carta, desde, elegir }))
+  // La lista reaprovecha las casillas: la misma pasa a ser otra carta, y su clave va con ella.
+  Object.assign(casilla, { ref, k, menu: () => menu(() => E.entrar(k)) })
+  useEffect(() => E?.apuntar(casilla), [E])
   return {
     ref,
     tocar: () => {
-      const k = llave(carta), ya = Date.now()
+      if (E?.recien()) return
+      if (E?.activa()) { vibrar(); return E.alternar(k) }
+      const q = llave(carta), ya = Date.now()
       // El primer toque la abre sin esperar a ver si hay un segundo; si lo hay, va a Quiero.
-      if (abierta.k === k && ya - abierta.en < SEGUNDO) return segundoToque()
-      abierta = { k, en: ya, L: vecinas?.current }
+      if (abierta.k === q && ya - abierta.en < SEGUNDO) return segundoToque()
+      abierta = { k: q, en: ya, L: vecinas?.current }
       medir((desde) => nav.navigate('Carta', { id: carta.id, market: carta.market || 'WEST', carta, desde }))
     },
-    mantener: () => medir((desde) => ponerMenu?.({ carta, desde })),
+    mantener: () => (E ? E.agarrar(k) : menu()),
   }
 }

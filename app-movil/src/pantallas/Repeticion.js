@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Alert, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
 import * as Portapapeles from 'expo-clipboard'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import Animated, { FadeIn, LinearTransition, ZoomIn, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import { aparecer, recolocar } from '../base/muelle'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -96,7 +97,7 @@ function Naipe({ n, c, w }) {
 const COLOR_ESTADO = { envenenado: '#9d5bd2', quemado: '#e0662f', dormido: '#5b7fb5', paralizado: '#d6b32c', confundido: '#d65c97' }
 function EnMesa({ s, w, de, ver }) {
   if (!s) return <View style={{ width: w, height: w / PROPORCION, borderRadius: w * 0.06, borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(150,170,185,.3)' }} />
-  return <Animated.View key={s.id} layout={LinearTransition.springify().damping(18)} entering={ZoomIn.springify().damping(15)}><Toque onPress={() => ver({ titulo: arriba(s), L: [...[...s.cartas].reverse(), s.herramienta, ...s.energias].filter(Boolean) })} accessibilityLabel={`${arriba(s)}, ${s.danio} de daño, ${s.energias.length} energías`}><View style={{ opacity: s.ko ? 0.35 : 1 }}><Naipe n={arriba(s)} c={de(arriba(s))} w={w} /></View>
+  return <Animated.View key={s.id} layout={recolocar()} entering={aparecer()}><Toque onPress={() => ver({ titulo: arriba(s), L: [...[...s.cartas].reverse(), s.herramienta, ...s.energias].filter(Boolean) })} accessibilityLabel={`${arriba(s)}, ${s.danio} de daño, ${s.energias.length} energías`}><View style={{ opacity: s.ko ? 0.35 : 1 }}><Naipe n={arriba(s)} c={de(arriba(s))} w={w} /></View>
     {s.danio > 0 && <View style={{ position: 'absolute', right: -4, top: -6, minWidth: 30, height: 24, paddingHorizontal: 6, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e5484d' }}><Texto tipo="nota" color="#fff" maxFontSizeMultiplier={1} estilo={{ fontFamily: 'Inter_700Bold' }}>{s.danio}</Texto></View>}
     {s.energias.length > 0 && <View style={{ position: 'absolute', left: -4, bottom: -4, height: 24, paddingHorizontal: 7, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#e4b44a' }}><Icono nombre="zap" tamano={13} color="#1a1204" /><Texto tipo="nota" color="#1a1204" maxFontSizeMultiplier={1} estilo={{ fontFamily: 'Inter_700Bold' }}>{s.energias.length}</Texto></View>}
     {(s.estados || []).map((e, k) => <View key={e} style={{ position: 'absolute', left: 4 + k * 16, top: 4, width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: '#fff', backgroundColor: COLOR_ESTADO[plano(e)] || '#64748b' }} />)}</Toque></Animated.View>

@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Alert, View, useWindowDimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useKeepAwake } from 'expo-keep-awake'
-import Animated, { FadeIn, FadeOut, ZoomIn, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated'
+import { aparecer } from '../base/muelle'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
 import { Icono } from '../piezas/Icono'
@@ -61,7 +62,7 @@ function Lado({ l, dex, colores, nombre, gira, borde, gana, cambia }) {
     <View style={{ flex: 1, padding: 16, paddingBottom: Math.max(16, borde + 8), justifyContent: 'space-between' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Texto tipo="titulo" color="#fff" numberOfLines={1} estilo={{ flexShrink: 1 }}>{nombre}</Texto>
         <Toque accessibilityLabel={`${l.premios} premios. Toca al coger uno`} hunde={0.94} onPress={() => { vibrar('golpe'); cambia((x) => ({ premios: Math.max(0, x.premios - 1) })) }} onLongPress={() => cambia((x) => ({ premios: Math.min(6, x.premios + 1) }))} estilo={{ flexDirection: 'row', gap: 5, padding: 6, marginRight: -6 }}>{[0, 1, 2, 3, 4, 5].map((k) => <View key={k} style={{ width: 25, height: 35, borderRadius: 5, borderWidth: 1, borderColor: k < l.premios ? '#f6e2ae' : 'rgba(255,255,255,.25)', backgroundColor: k < l.premios ? ORO : 'transparent' }} />)}</Toque></View>
-      {gana ? <Animated.View entering={ZoomIn.springify().damping(11)} style={{ alignItems: 'center', gap: 8 }}><Icono nombre="crown" tamano={64} color={ORO} /><Texto tipo="cifra" color="#fff">{nombre === 'Tú' ? '¡Ganas!' : '¡Gana!'}</Texto></Animated.View>
+      {gana ? <Animated.View entering={aparecer()} style={{ alignItems: 'center', gap: 8 }}><Icono nombre="crown" tamano={64} color={ORO} /><Texto tipo="cifra" color="#fff">{nombre === 'Tú' ? '¡Ganas!' : '¡Gana!'}</Texto></Animated.View>
         : <Toque accessibilityLabel={`${l.dano[l.en]} de daño`} onPress={() => sube(10)} onLongPress={cae} hunde={1} estilo={{ alignSelf: 'flex-start' }}><Animated.View style={[{ transformOrigin: 'left' }, cifra]}><Texto tipo="cifra" color="#fff" maxFontSizeMultiplier={1} estilo={{ fontSize: bajo ? 66 : 84, lineHeight: bajo ? 72 : 90 }}>{l.dano[l.en]}</Texto></Animated.View><Texto tipo="chico" color="rgba(255,255,255,.75)">{l.en ? `de daño · banquillo ${l.en}` : 'de daño al activo'}</Texto></Toque>}
       <View style={{ gap: 11 }}>
         <View style={{ flexDirection: 'row', gap: 7 }}>{l.dano.map((d, k) => <Toque key={k} vibra="toque" accessibilityLabel={k ? `Banquillo ${k}, ${d} de daño` : `Activo, ${d} de daño`} accessibilityState={{ selected: l.en === k }} onPress={() => cambia(() => ({ en: k }))} estilo={{ flex: k ? 1 : 1.5, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: l.en === k ? '#fff' : 'transparent', backgroundColor: 'rgba(0,0,0,.24)' }}>{d ? <Texto tipo="fuerte" color="#fff" maxFontSizeMultiplier={1.1}>{d}</Texto> : k ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: 'rgba(255,255,255,.35)' }} /> : <Texto tipo="nota" color="#fff" maxFontSizeMultiplier={1.1}>Activo</Texto>}</Toque>)}</View>

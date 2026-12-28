@@ -4,7 +4,8 @@ import { Platform, Pressable, View, useWindowDimensions } from 'react-native'
 import { FullWindowOverlay } from 'react-native-screens'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import Animated, { Easing, FadeIn, FadeInDown, ZoomIn, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { Easing, FadeIn, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
+import { aparecer, fiesta, latido, muelle } from '../base/muelle'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { alPedirEscena } from '../base/escena'
@@ -38,11 +39,11 @@ export function Escena() {
 function Asoma() {
   const s = useSafeAreaInsets()
   const y = useSharedValue(-120)
-  useEffect(() => { y.value = withSequence(withSpring(-8, { damping: 13, stiffness: 190 }), withDelay(620, withTiming(-125, { duration: 260 }))) }, [])
+  useEffect(() => { y.value = withSequence(muelle(-8), withDelay(620, withTiming(-125, { duration: 260 }))) }, [])
   const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }))
   return <View pointerEvents="none" style={{ position: 'absolute', top: s.top + 58, left: 0, right: 0, height: 118, overflow: 'hidden', alignItems: 'center' }}><Animated.View style={st}><Image source={require('../../recursos/mascota-saluda.webp')} style={{ width: 70, height: 111 }} contentFit="contain" /></Animated.View></View>
 }
-// La carta da una vuelta, vuela a tu colección y el número sube.
+// La carta baja derecha a tu colección y el número sube (1721: antes daba una vuelta entera y tardaba el doble).
 function Vuelo({ carta, desde, antes, cuantas, fin }) {
   const { width, height } = useWindowDimensions(); const s = useSafeAreaInsets(); const t = usarTema()
   const W = desde?.w || width * 0.5, H = W / PROPORCION, X = desde?.x ?? (width - W) / 2, Y = desde?.y ?? height * 0.24
@@ -51,18 +52,15 @@ function Vuelo({ carta, desde, antes, cuantas, fin }) {
   const [llego, setLlego] = useState(false)
   const alLlegar = () => { setLlego(true); vibrar('bien') }
   useEffect(() => {
-    caja.value = withDelay(180, withSpring(1, { damping: 16, stiffness: 210 }))
-    p.value = withTiming(1, { duration: 820, easing: Easing.inOut(Easing.cubic) }, () => { scheduleOnRN(alLlegar); bota.value = withSequence(withTiming(1.22, { duration: 110 }), withSpring(1, { damping: 8, stiffness: 260 })); caja.value = withDelay(1050, withTiming(0, { duration: 220 }, () => scheduleOnRN(fin))) })
+    caja.value = withDelay(180, muelle(1))
+    p.value = withTiming(1, { duration: 420, easing: Easing.inOut(Easing.cubic) }, () => { scheduleOnRN(alLlegar); bota.value = latido(1.05); caja.value = withDelay(1050, withTiming(0, { duration: 220 }, () => scheduleOnRN(fin))) })
   }, [])
-  const donde = useAnimatedStyle(() => { const q = p.value; return { opacity: q > 0.97 ? 0 : 1, transform: [{ translateX: interpolate(q, [0, 1], [X, px - W / 2]) }, { translateY: interpolate(q, [0, 0.28, 1], [Y, Y - 26, py - H / 2]) }, { scale: interpolate(q, [0, 0.28, 1], [1, 1.04, 0.1]) }] } })
-  const cara = useAnimatedStyle(() => ({ position: 'absolute', backfaceVisibility: 'hidden', transform: [{ perspective: 1100 }, { rotateY: `${p.value * 360}deg` }] }))
-  const dorso = useAnimatedStyle(() => ({ position: 'absolute', backfaceVisibility: 'hidden', transform: [{ perspective: 1100 }, { rotateY: `${180 + p.value * 360}deg` }] }))
+  const donde = useAnimatedStyle(() => { const q = p.value; return { opacity: q > 0.97 ? 0 : 1, transform: [{ translateX: interpolate(q, [0, 1], [X, px - W / 2]) }, { translateY: interpolate(q, [0, 0.28, 1], [Y, Y + (py - H / 2 - Y) * 0.28, py - H / 2]) }, { scale: interpolate(q, [0, 0.28, 1], [1, 0.75, 0.1]) }] } })
   const pild = useAnimatedStyle(() => ({ opacity: Math.min(1, caja.value), transform: [{ translateY: (1 - caja.value) * 90 }, { scale: bota.value }] }))
   return <View pointerEvents="none" style={{ position: 'absolute', inset: 0 }}>
     <Animated.View style={[{ position: 'absolute', left: 0, right: 0, bottom: s.bottom + 96, alignItems: 'center' }, pild]}><View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 11, height: 56, paddingHorizontal: 22, borderRadius: 28, backgroundColor: '#e4b44a', boxShadow: '0 12px 30px rgba(0,0,0,.4)' }}><Icono nombre="cards" tamano={24} color="#1a1204" /><Texto tipo="titulo" color="#1a1204">{num(antes + (llego ? cuantas : 0))}</Texto></View></Animated.View>
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: W, height: H }, donde]}>
-      <Animated.View style={dorso}><Image source={require('../../recursos/dorso.webp')} style={{ width: W, height: H, borderRadius: W * 0.05 }} contentFit="cover" /></Animated.View>
-      <Animated.View style={cara}><Carta carta={carta} ancho={W} calidad="high" prioridad="high" /></Animated.View>
+      <Carta carta={carta} ancho={W} calidad="high" prioridad="high" />
     </Animated.View>
   </View>
 }
@@ -81,8 +79,8 @@ function Fiesta({ titulo, texto, icono, color = '#e4b44a', xp, arriba, logo, cer
     <LinearGradient pointerEvents="none" colors={[`${color}66`, `${color}00`]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: height * 0.62 }} />
     {PAPEL.map((x, i) => <Papelito key={i} {...x} alto={height} ancho={width} />)}
     <View pointerEvents="box-none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 30, paddingTop: s.top, paddingBottom: s.bottom }}>
-      <Animated.View entering={ZoomIn.springify().damping(11)}><Image source={require('../../recursos/mascota-baila.webp')} style={{ width: 150, height: 272 }} contentFit="contain" /></Animated.View>
-      {logo ? <Animated.View entering={FadeInDown.delay(160).springify()}><Image source={logo} style={{ width: width * 0.62, height: 84 }} contentFit="contain" /></Animated.View> : icons[icono] && <Animated.View entering={ZoomIn.delay(180).springify().damping(10)} style={{ width: 74, height: 74, borderRadius: 37, alignItems: 'center', justifyContent: 'center', backgroundColor: color, marginTop: -34 }}><Icono nombre={icono} tamano={38} color="#10151b" /></Animated.View>}
+      <Animated.View entering={fiesta()}><Image source={require('../../recursos/mascota-baila.webp')} style={{ width: 150, height: 272 }} contentFit="contain" /></Animated.View>
+      {logo ? <Animated.View entering={aparecer(160)}><Image source={logo} style={{ width: width * 0.62, height: 84 }} contentFit="contain" /></Animated.View> : icons[icono] && <Animated.View entering={fiesta(180)} style={{ width: 74, height: 74, borderRadius: 37, alignItems: 'center', justifyContent: 'center', backgroundColor: color, marginTop: -34 }}><Icono nombre={icono} tamano={38} color="#10151b" /></Animated.View>}
       {!!arriba && <Texto tipo="fuerte" color={color}>{arriba}</Texto>}
       <Animated.View entering={FadeIn.delay(240)} style={{ alignItems: 'center', gap: 6 }}><Texto tipo="cifra" color="#fff" centro estilo={{ fontSize: 34, lineHeight: 40 }}>{titulo}</Texto>{!!texto && <Texto color="#ffffffcc" centro>{texto}</Texto>}{xp > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8, height: 42, paddingHorizontal: 18, borderRadius: 21, backgroundColor: '#ffffff24' }}><Icono nombre="zap" tamano={19} color="#fde047" /><Texto tipo="titulo" color="#fff">+{xp} XP</Texto></View>}</Animated.View>
       <Boton texto="¡Genial!" color="#fff" tinta="#10202c" onPress={cerrar} estilo={{ marginTop: 22, minWidth: 190 }} />

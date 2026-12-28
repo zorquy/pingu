@@ -26,6 +26,8 @@ import { haceCuanto } from '../../../js/foro-comun.js'
 import { Cifras, Cuadro, anchoDe, num, Entrada } from '../piezas/bloques'
 import { TAPADO, usarOculto } from '../datos/oculto'
 import { Ojo } from '../piezas/Ojo'
+import { Marca } from '../piezas/Elegir'
+import { claveDeCasilla, usarMarca } from '../piezas/eleccion'
 import { Vecinas, usarAbrir } from '../piezas/abrir'
 import Cartas, { CuadroDeSet, totalDe, usarPorSet } from './Cartas'
 import Cambios from './Cambios'
@@ -118,13 +120,13 @@ function Ultimas() {
   if (!q.data) return null
   return <><Tramo titulo="Últimas añadidas" onPress={() => nav.navigate('MisCartas')} /><Vecinas L={L.map((l) => q.data.get(claveDeLineaEnMercado(l))).filter(Boolean)}><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((l) => { const c = q.data.get(claveDeLineaEnMercado(l)); return c && <CartaConPrecio key={l.id} carta={c} ancho={84} debajo={haceCuanto(l.created_at).replace(/^hace /, '')} /> })}</Deslizable></Vecinas></>
 }
-export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, ancho, n, debajo, apagada }) {
+export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, ancho, n, debajo, apagada, clave }) {
   const nav = useNavigation()
-  const abrir = usarAbrir(nav, carta)
+  const abrir = usarAbrir(nav, carta, clave), k = clave || claveDeCasilla(carta), m = usarMarca(k), eligiendo = typeof m === 'boolean'
   return (
-    <Toque ref={abrir.ref} onPress={abrir.tocar} onLongPress={abrir.mantener} delayLongPress={300} accessibilityLabel={`${nombreDeCarta(carta)}${precio ? `, ${euros(precio)}` : ''}`} estilo={{ width: ancho, gap: 6 }}>
-      <Carta carta={carta} ancho={ancho} apagada={apagada} />
-      {n > 0 && <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, paddingHorizontal: 7, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b8a60' }}>{n > 1 ? <Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{n}</Texto> : <Icono nombre="check" tamano={15} color="#fff" />}</View>}
+    <Toque ref={abrir.ref} onPress={abrir.tocar} onLongPress={abrir.mantener} delayLongPress={300} {...(eligiendo && { accessibilityRole: 'checkbox', accessibilityState: { checked: m } })} accessibilityLabel={`${nombreDeCarta(carta)}${precio ? `, ${euros(precio)}` : ''}`} estilo={{ width: ancho, gap: 6 }}>
+      <Carta carta={carta} ancho={ancho} apagada={apagada && !eligiendo} /><Marca k={k} ancho={ancho} />
+      {n > 0 && !eligiendo && <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, paddingHorizontal: 7, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b8a60' }}>{n > 1 ? <Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{n}</Texto> : <Icono nombre="check" tamano={15} color="#fff" />}</View>}
       {precio > 0 && <Texto tipo="fuerte">{euros(precio)}</Texto>}
       {typeof debajo === 'string' ? <Texto tipo="nota" color="medio" numberOfLines={1}>{debajo}</Texto> : debajo}
     </Toque>

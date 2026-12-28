@@ -29,6 +29,8 @@ import { euros, idiomaDe } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { usarTratos } from '../datos/tratos'
 import { Vecinas, usarAbrir } from '../piezas/abrir'
+import { BarraDeElegir, BotonDeElegir, Elegir, Marca, TiraDeElegir, usarActiva } from '../piezas/Elegir'
+import { usarEleccion, usarMarca } from '../piezas/eleccion'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { SinCuenta } from './Coleccion'
 import { EnTiendas } from '../piezas/Encontrar'
@@ -44,25 +46,29 @@ export default function Cambios() {
   const deseos = usarDeseos(); const { data: lineas } = usarLineas(); const tratos = usarTratos()
   const doy = useMemo(() => (lineas || []).filter((l) => l.cambio > 0), [lineas])
   const vivos = (tratos.data || []).filter(estaViva)
+  // Elegir varias (1722), en Quiero y en Doy: mientras dura, su cabecera ocupa el sitio de las pestañas.
+  const E = usarEleccion(), activa = usarActiva(E); useEffect(() => E.salir(), [ver])
   const V = { mercado: Mercado, quiero: Quiero, doy: Doy, cruces: Cruces }[ver]
-  return <View style={{ flex: 1 }}><PestanasArriba opciones={VISTAS.map((o) => ({ ...o, n: o.id === 'quiero' ? deseos.data?.length : o.id === 'doy' ? doy.length : o.id === 'cruces' ? vivos.length : 0 }))} elegida={ver} alElegir={setVer} /><V deseos={deseos.data} doy={doy} vivos={vivos} pide={dentro === 'cruces' ? pide : null} /></View>
+  return <View style={{ flex: 1 }}>{activa ? <TiraDeElegir E={E} /> : <PestanasArriba opciones={VISTAS.map((o) => ({ ...o, n: o.id === 'quiero' ? deseos.data?.length : o.id === 'doy' ? doy.length : o.id === 'cruces' ? vivos.length : 0 }))} elegida={ver} alElegir={setVer} />}<V E={E} deseos={deseos.data} doy={doy} vivos={vivos} pide={dentro === 'cruces' ? pide : null} /><BarraDeElegir E={E} abajo={12} /></View>
 }
 const Casilla = memo(function Casilla({ x, ancho }) {
-  const nav = useNavigation(); const abrir = usarAbrir(nav, x.carta)
-  return <Toque ref={abrir.ref} onPress={abrir.tocar} onLongPress={abrir.mantener} delayLongPress={300} accessibilityLabel={nombreDeCarta(x.carta)} estilo={{ width: ancho, gap: 5, marginRight: 10, marginBottom: 18 }}>
-    <Carta carta={x.carta} ancho={ancho} />
+  const nav = useNavigation(); const abrir = usarAbrir(nav, x.carta, x.clave), m = usarMarca(x.clave), eligiendo = typeof m === 'boolean'
+  return <Toque ref={abrir.ref} onPress={abrir.tocar} onLongPress={abrir.mantener} delayLongPress={300} {...(eligiendo && { accessibilityRole: 'checkbox', accessibilityState: { checked: m } })} accessibilityLabel={nombreDeCarta(x.carta)} estilo={{ width: ancho, gap: 5, marginRight: 10, marginBottom: 18 }}>
+    <Carta carta={x.carta} ancho={ancho} /><Marca k={x.clave} ancho={ancho} />
     {x.gente?.length > 0 && <View style={{ position: 'absolute', left: 5, top: 5, flexDirection: 'row', alignItems: 'center', paddingLeft: 3, paddingRight: 8, height: 28, borderRadius: 14, backgroundColor: 'rgba(8,16,24,.86)' }}><Caras gente={x.gente} tamano={22} max={2} total={0} /><Texto tipo="nota" color="#fff" estilo={{ marginLeft: 5, fontFamily: 'Inter_700Bold' }}>{x.personas}</Texto></View>}
-    {x.busco && <View style={{ position: 'absolute', right: 5, top: 5, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e5484d' }}><Icono nombre="heart" tamano={15} color="#fff" /></View>}
-    {x.n > 1 && <View style={{ position: 'absolute', right: 5, top: 5, minWidth: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b8a60' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>×{x.n}</Texto></View>}
+    {x.busco && !eligiendo && <View style={{ position: 'absolute', right: 5, top: 5, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e5484d' }}><Icono nombre="heart" tamano={15} color="#fff" /></View>}
+    {x.n > 1 && !eligiendo && <View style={{ position: 'absolute', right: 5, top: 5, minWidth: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b8a60' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>×{x.n}</Texto></View>}
     <Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{nombreDeCarta(x.carta)}</Texto>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Texto tipo="chico" color="medio" estilo={{ flex: 1 }} numberOfLines={1}>{x.precio > 0 ? euros(x.precio) : ''}</Texto>{(x.idiomas || []).slice(0, 2).map((i) => <Bandera key={i} idioma={i} ancho={20} />)}</View>
   </Toque>
 })
 const pedirCartas = async (F) => { const [C, P] = await Promise.all([cartasPorClaves(F), preciosGuardados([...new Set(F.map((x) => x.card_id))])]); return { C, P } }
 const vale = (P, c, idioma) => valorDeCopia({ card_id: c.id, market: c.market, idioma: idioma || (c.market === 'JP' ? 'ja' : 'es'), variante: 'normal', cantidad: 1 }, P) || 0
-function Rejilla({ filas, arriba, vacio, cargando, refrescar }) {
+const NADA = []
+function Rejilla({ filas, arriba, vacio, cargando, refrescar, E, elegir = NADA }) {
   const p = usarParte('cambios'); const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
-  return <Vecinas L={filas.map((x) => x.carta)}><FlashList {...p} data={filas} numColumns={3} keyExtractor={(x) => x.clave} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: p.abajo }} refreshControl={refrescar && <Tirar onRefresh={refrescar} />} ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}>{arriba}</View>} ListEmptyComponent={cargando ? <Siluetas n={4} alto={130} /> : vacio} renderItem={({ item: x }) => <Casilla x={x} ancho={w} />} /></Vecinas>
+  const lista = <FlashList {...p} data={filas} numColumns={3} keyExtractor={(x) => x.clave} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: p.abajo }} refreshControl={refrescar && <Tirar onRefresh={refrescar} />} ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}>{arriba}</View>} ListEmptyComponent={cargando ? <Siluetas n={4} alto={130} /> : vacio} renderItem={({ item: x }) => <Casilla x={x} ancho={w} />} />
+  return <Vecinas L={filas.map((x) => x.carta)}>{E ? <Elegir E={E} items={elegir} lista={p.ref}>{lista}</Elegir> : lista}</Vecinas>
 }
 const CATALOGO = [{ id: 'WEST', texto: 'Occidental', bandera: 'occ' }, { id: 'JP', texto: 'Japonés', bandera: 'ja' }]
 const ORDEN = [{ id: 'nuevo', texto: 'Más recientes', icono: 'clock' }, { id: 'gente', texto: 'Más gente la da', icono: 'users' }, { id: 'caro', texto: 'Más caras', icono: 'trendingUp' }]
@@ -77,7 +83,7 @@ function Mercado({ deseos }) {
     arriba={<View style={{ paddingTop: 10 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en el mercado" /><FilaDeFiltros><Desplegable titulo="Catálogo" neutra opciones={CATALOGO} elegida={cat} alElegir={setCat} /><Desplegable titulo="Ordenar" opciones={ORDEN} elegida={orden} alElegir={setOrden} /><Desplegable titulo="Idioma" opciones={IDIOMAS} elegida={idioma} alElegir={setIdioma} /><Desplegable titulo="De quién" opciones={QUIEN} elegida={quien} alElegir={setQuien} /></FilaDeFiltros></View>} />
 }
 const ORDEN_MIO = [{ id: 'nuevo', texto: 'Últimas', icono: 'clock' }, { id: 'caras', texto: 'Más caras', icono: 'trendingUp' }, { id: 'baratas', texto: 'Más baratas', icono: 'coins' }, { id: 'az', texto: 'De la A a la Z', icono: 'listOrdered' }]
-function Mias({ L, vacio, extra, filtro, antes }) {
+function Mias({ L, vacio, extra, filtro, antes, E, que }) {
   const [orden, setOrden] = useState('nuevo'); const [cat, setCat] = useState(''); const [cual, setCual] = useState('')
   const q = useQuery({ queryKey: ['mias', L.map((x) => `${x.card_id}${x.idioma}`).join()], enabled: L.length > 0, queryFn: () => pedirCartas(L) })
   let filas = L.map((l) => { const carta = q.data?.C.get(claveDeLineaEnMercado(l)); return carta && { clave: String(l.id), l, carta, n: l.cambio || 0, idiomas: l.idioma ? [l.idioma] : [], precio: vale(q.data.P, carta, l.idioma), ...extra?.(l) } }).filter(Boolean)
@@ -85,21 +91,22 @@ function Mias({ L, vacio, extra, filtro, antes }) {
   if (cat) filas = filas.filter((x) => (x.carta.market || 'WEST') === cat)
   if (cual) filas = filas.filter((x) => filtro.vale(x, cual))
   if (orden !== 'nuevo') filas = [...filas].sort((a, b) => orden === 'caras' ? b.precio - a.precio : orden === 'baratas' ? a.precio - b.precio : nombreDeCarta(a.carta).localeCompare(nombreDeCarta(b.carta), 'es'))
-  return <Rejilla filas={filas} cargando={L.length > 0 && q.isPending} vacio={vacio}
-    arriba={<>{antes}<View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingHorizontal: M, paddingTop: 14 }}><Texto tipo="titulo">{num(L.length)} {L.length === 1 ? 'carta' : 'cartas'}</Texto><Texto color="medio">{suma > 0 ? euros(suma) : ''}</Texto></View><FilaDeFiltros><Desplegable titulo={filtro.titulo} opciones={filtro.opciones} elegida={cual} alElegir={setCual} /><Desplegable titulo="Ordenar" opciones={ORDEN_MIO} elegida={orden} alElegir={setOrden} /><Desplegable titulo="Catálogo" opciones={[{ id: '', texto: 'Los dos', icono: 'globe' }, ...CATALOGO]} elegida={cat} alElegir={setCat} /></FilaDeFiltros></>} />
+  const firma = filas.map((x) => x.clave).join(), elegir = useMemo(() => filas.map((x) => ({ k: x.clave, carta: x.carta, [que]: x.l })), [firma, L])
+  return <Rejilla filas={filas} E={E} elegir={elegir} cargando={L.length > 0 && q.isPending} vacio={vacio}
+    arriba={<>{antes}<View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingHorizontal: M, paddingTop: 14 }}><Texto tipo="titulo">{num(L.length)} {L.length === 1 ? 'carta' : 'cartas'}</Texto><Texto color="medio">{suma > 0 ? euros(suma) : ''}</Texto></View><FilaDeFiltros>{filas.length > 0 && <BotonDeElegir E={E} tamano={40} />}<Desplegable titulo={filtro.titulo} opciones={filtro.opciones} elegida={cual} alElegir={setCual} /><Desplegable titulo="Ordenar" opciones={ORDEN_MIO} elegida={orden} alElegir={setOrden} /><Desplegable titulo="Catálogo" opciones={[{ id: '', texto: 'Los dos', icono: 'globe' }, ...CATALOGO]} elegida={cat} alElegir={setCat} /></FilaDeFiltros></>} />
 }
-function Quiero({ deseos }) {
+function Quiero({ deseos, E }) {
   const yo = usarYo(); const q = useQuery({ queryKey: ['quien-tiene', yo], enabled: Boolean(yo), queryFn: () => quienTiene() })
   const da = useMemo(() => { const m = new Map(); for (const f of q.data || []) { if (!m.has(f.card_id)) m.set(f.card_id, []); m.get(f.card_id).push(f) } return m }, [q.data])
   const listas = usarListas().data || []
   if (!yo) return <SinCuenta icono="heart" titulo="Lo que buscas" texto="Entra y apunta las cartas que quieres: te diremos quién las da." />
-  return <Mias L={deseos || []} antes={<EnTiendas />} extra={(l) => { const g = da.get(l.card_id); return g ? { gente: g, personas: g.length } : null }} filtro={{ titulo: 'Cuáles', opciones: [{ id: '', texto: 'Todas', icono: 'layoutGrid' }, { id: 'da', texto: 'Alguien la da', icono: 'users' }, ...listas.map((l) => ({ id: l.id, texto: l.nombre, icono: 'folder' }))], vale: (x, cual) => (cual === 'da' ? Boolean(x.gente) : listas.find((l) => l.id === cual)?.dentro.includes(`${x.carta.id}|${x.carta.market || 'WEST'}`)) }} vacio={<Vacio icono="heart" titulo="Aún no buscas ninguna" texto="En una carta, toca «Quiero» y saldrá aquí." />} />
+  return <Mias E={E} que="deseo" L={deseos || []} antes={<EnTiendas />} extra={(l) => { const g = da.get(l.card_id); return g ? { gente: g, personas: g.length } : null }} filtro={{ titulo: 'Cuáles', opciones: [{ id: '', texto: 'Todas', icono: 'layoutGrid' }, { id: 'da', texto: 'Alguien la da', icono: 'users' }, ...listas.map((l) => ({ id: l.id, texto: l.nombre, icono: 'folder' }))], vale: (x, cual) => (cual === 'da' ? Boolean(x.gente) : listas.find((l) => l.id === cual)?.dentro.includes(`${x.carta.id}|${x.carta.market || 'WEST'}`)) }} vacio={<Vacio icono="heart" titulo="Aún no buscas ninguna" texto="En una carta, toca «Quiero» y saldrá aquí." />} />
 }
-function Doy({ doy }) {
+function Doy({ doy, E }) {
   const yo = usarYo(); const q = useQuery({ queryKey: ['quien-busca', yo], enabled: Boolean(yo), queryFn: () => quienBusca() })
   const busca = useMemo(() => { const m = new Map(); for (const f of q.data || []) { if (!m.has(f.card_id)) m.set(f.card_id, []); m.get(f.card_id).push(f) } return m }, [q.data])
   if (!yo) return <SinCuenta icono="gift" titulo="Lo que das" texto="Entra y marca las cartas que te sobran." />
-  return <Mias L={doy} extra={(l) => { const g = busca.get(l.card_id); return g ? { gente: g, personas: g.length } : null }} filtro={{ titulo: 'Cuáles', opciones: [{ id: '', texto: 'Todas', icono: 'layoutGrid' }, { id: 'busca', texto: 'Alguien la busca', icono: 'heart' }], vale: (x) => Boolean(x.gente) }} vacio={<Vacio icono="gift" titulo="Aún no das ninguna" texto="En una carta tuya, toca «Doy» y la verán los demás." />} />
+  return <Mias E={E} que="linea" L={doy} extra={(l) => { const g = busca.get(l.card_id); return g ? { gente: g, personas: g.length } : null }} filtro={{ titulo: 'Cuáles', opciones: [{ id: '', texto: 'Todas', icono: 'layoutGrid' }, { id: 'busca', texto: 'Alguien la busca', icono: 'heart' }], vale: (x) => Boolean(x.gente) }} vacio={<Vacio icono="gift" titulo="Aún no das ninguna" texto="En una carta tuya, toca «Doy» y la verán los demás." />} />
 }
 // ── Cruces: con quién, y lo que ya está en marcha ──
 const DE_TIPO = { cambio: ['Cambio', '#9d7bf5', 'arrowLeftRight'], compra: ['Te vende', '#34b67f', 'arrowDown'], venta: ['Te compra', '#e4b44a', 'coins'] }

@@ -27,9 +27,23 @@ async function pedirVersiones(carta) {
   const market = carta.market || 'WEST'
   const [filas, llena] = await Promise.all([versionesDeCartas([carta.id]), carta.variants && carta.rarity !== undefined ? carta : cartasPorIds([carta.id], market).then((m) => m.get(carta.id) || carta)])
   const c = { ...llena }; pegarVersiones([c], filas)
-  const todas = deCarta(c), reglas = await reglasDeVersiones(c.set_id, market)
-  // Sin mapas dentro: esto se guarda en el móvil como texto.
-  return { hay: filas.length > 0, todas, por: Object.fromEntries(IDIOMAS.map((i) => [i.id, versionesDelIdioma(todas, reglas, i.id, c.id).versiones.map(({ id, nombre }) => ({ id, nombre }))])) }
+  return armar(c, filas.length > 0, await reglasDeVersiones(c.set_id, market))
+}
+// Sin mapas dentro: esto se guarda en el móvil como texto.
+function armar(c, hay, reglas) {
+  const todas = deCarta(c)
+  return { hay, todas, por: Object.fromEntries(IDIOMAS.map((i) => [i.id, versionesDelIdioma(todas, reglas, i.id, c.id).versiones.map(({ id, nombre }) => ({ id, nombre }))])) }
+}
+// Las de muchas a la vez (1722), en dos preguntas por catálogo y no en dos por carta. Con mala señal, lo que ya se sabe.
+export async function versionesDeVarias(cartas) {
+  const out = new Map()
+  const todo = Promise.all([...new Set(cartas.map((c) => c.market || 'WEST'))].map(async (market) => {
+    const L = [...new Map(cartas.filter((c) => (c.market || 'WEST') === market).map((c) => [c.id, c])).values()], cortas = L.filter((c) => !c.variants || c.rarity === undefined).map((c) => c.id)
+    const [filas, llenas] = await Promise.all([versionesDeCartas(L.map((c) => c.id)), cortas.length ? cartasPorIds(cortas, market) : new Map()])
+    const C = L.map((c) => ({ ...(llenas.get(c.id) || c) })); pegarVersiones(C, filas); const con = new Set(filas.map((f) => f.card_id))
+    await Promise.all(C.map(async (c) => out.set(claveDeCarta(c.id, market), armar(c, con.has(c.id), await reglasDeVersiones(c.set_id, market)))))
+  }))
+  await Promise.race([todo.catch(() => {}), new Promise((r) => setTimeout(r, 8000))]); return out
 }
 // Con mala señal no se espera sin fin: a los cuatro segundos se pregunta con lo que ya se sabe.
 const consulta = (carta) => ({ queryKey: ['versiones-carta', carta?.market || 'WEST', carta?.id], retry: false, staleTime: (q) => (q.state?.data?.hay ? 12 * 36e5 : 0), queryFn: () => Promise.race([pedirVersiones(carta), new Promise((_, mal) => setTimeout(() => mal(new Error('tarda')), 4000))]) })

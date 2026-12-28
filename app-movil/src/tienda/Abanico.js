@@ -3,7 +3,8 @@
 import { useEffect } from 'react'
 import { Pressable, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated'
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay } from 'react-native-reanimated'
+import { muelle } from '../base/muelle'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 import { HAY_LECTOR } from '../../modules/lector'
@@ -24,7 +25,7 @@ const TINTA = '#08131c'
 
 function Entra({ i, children, estilo }) {
   const p = useSharedValue(0)
-  useEffect(() => { p.value = withDelay(i * 35, withSpring(1, { damping: 16, stiffness: 240 })) }, [])
+  useEffect(() => { p.value = withDelay(i * 35, muelle(1)) }, [])
   const st = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value * 1.4), transform: [{ translateY: (1 - p.value) * 90 }, { scale: 0.7 + p.value * 0.3 }] }))
   return <Animated.View style={[estilo, st]}>{children}</Animated.View>
 }

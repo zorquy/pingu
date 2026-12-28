@@ -38,14 +38,17 @@ function Gradeo({ v, poner }) {
 }
 
 // `corta` es la hoja de añadir, que ya ha preguntado la versión arriba.
-export function Copia({ v, poner, carta, sinCantidad, vale, corta }) {
+// `varias`: la de elegir varias (1722), que solo dice idioma, estado y cuántas de cada una.
+export function Copia({ v, poner, carta, sinCantidad: sinEllas, vale, corta, varias }) {
+  const sinCantidad = sinEllas || varias
   const t = usarTema(); const suyas = usarVersiones(carta, !corta).de(v.idioma), puesta = v.variante || 'normal', versiones = suyas.some((x) => x.id === puesta) ? suyas : [...suyas, { id: puesta, nombre: nombreDeVariante(puesta) }]; const gradeada = v.gradeo != null; const [masDatos, setMasDatos] = useState(!corta); const conNota = masDatos || Boolean(v.notas)
   return (
     <View>
       <Grupo titulo="Idioma">{IDIOMAS.filter((i) => idiomasDe(carta?.market || v.market).includes(i.id)).map((i) => <Elegible key={i.id} ancho={58} nombre={i.nombre} si={v.idioma === i.id} onPress={() => poner({ idioma: i.id })}><Bandera idioma={i.id} ancho={32} /></Elegible>)}</Grupo>
-      <Segmento opciones={[['no', 'Suelta'], ['si', 'Gradeada']]} elegida={gradeada ? 'si' : 'no'} alElegir={(x) => poner(x === 'si' ? { gradeo: v.gradeo || 'PSA 10' } : { gradeo: null })} estilo={{ marginHorizontal: M, marginBottom: 16 }} />
+      {!varias && <Segmento opciones={[['no', 'Suelta'], ['si', 'Gradeada']]} elegida={gradeada ? 'si' : 'no'} alElegir={(x) => poner(x === 'si' ? { gradeo: v.gradeo || 'PSA 10' } : { gradeo: null })} estilo={{ marginHorizontal: M, marginBottom: 16 }} />}
       {gradeada ? <Gradeo v={v} poner={poner} /> : <Grupo titulo={`Estado · ${estadoDe(v.estado)?.que || estadoDe(v.estado)?.nombre || ''}`}>{ESTADOS.map((e) => <Elegible key={e.id} ancho={58} nombre={e.nombre} si={v.estado === e.id} onPress={() => poner({ estado: e.id })}><Chapa estado={e.id} /></Elegible>)}</Grupo>}
       {!corta && versiones.length > 1 && <Grupo titulo="Versión">{versiones.map((x) => <Ficha key={x.id} texto={x.nombre} puesta={puesta === x.id} onPress={() => poner({ variante: x.id })} />)}</Grupo>}
+      {varias && <Cuantas nombre="De cada una" icono="cards" n={v.cantidad || 1} min={1} max={99} poner={(n) => poner({ cantidad: n })} />}
       {!sinCantidad && <Cuantas nombre="Tienes" icono="cards" n={v.cantidad || 1} min={1} poner={(n) => poner({ cantidad: n, cambio: Math.min(v.cambio || 0, n) })} />}
       {!sinCantidad && <Cuantas nombre="Das para cambiar" icono="arrowLeftRight" n={v.cambio || 0} max={v.cantidad || 1} poner={(n) => poner({ cambio: n })} />}
       {!sinCantidad && !masDatos && <Toque vibra="toque" onPress={() => setMasDatos(true)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, paddingHorizontal: M }}><Icono nombre="edit" tamano={20} color="medio" /><Texto color="medio">Lo que pagaste, tu valor o una nota</Texto></Toque>}

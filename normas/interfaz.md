@@ -978,3 +978,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   tienes.
 - **Un torneo con código sale en la lista como los demás** (1720), con su candado; lo que se pide es el código al apuntarse.
 - **No se ofrece un botón que la base no cumple** (1720): las mesas sin check-in las cierra el barredor cada minuto, así que no hay «esperar más».
+- **Los movimientos de la app salen de `base/muelle.js`** (1721), y ninguno rebota: PINGU los veía exagerados. Nada de `withSpring` ni `.springify()`
+  en otro sitio. `fiesta` es solo para completar una expansión, subir de nivel, un logro o ganar un torneo.
+- **Una lista de cartas de la app lleva `Elegir` + `usarEleccion`** (1722), con su botón de Seleccionar y su `BarraDeElegir`. El gesto no se crea de
+  nuevo a mitad (Android suelta el dedo), y lo que hace la barra se puede deshacer.
+- **Una variable no se llama como algo importado**: un `const E` tapó los euros y tiró Buscar entero.

@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Platform, View, useWindowDimensions } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import PagerView from './piezas/Paginas'
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import { muelle } from './base/muelle'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { M, Seccion, usarAcento, usarTema } from './base/tema'
 import { usarSesion } from './base/sesion'
@@ -31,7 +32,7 @@ export function Barra({ state, navigation, descriptors, insets }) {
 function BotonDeBarra({ nombre, puesto, onPress, n }) {
   const a = usarAcento(nombre)
   const p = useSharedValue(puesto ? 1 : 0)
-  useEffect(() => { p.value = withSpring(puesto ? 1 : 0, { damping: 17, stiffness: 260 }) }, [puesto])
+  useEffect(() => { p.value = muelle(puesto ? 1 : 0) }, [puesto])
   const pild = useAnimatedStyle(() => ({ opacity: p.value * 0.22, transform: [{ scaleX: 0.4 + p.value * 0.6 }] }))
   return (
     <Toque onPress={onPress} vibra="toque" hunde={0.92} accessibilityRole="tab" accessibilityLabel={nombre} accessibilityState={{ selected: puesto }} estilo={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
@@ -47,6 +48,7 @@ function BotonDeBarra({ nombre, puesto, onPress, n }) {
 
 // Lo que cada parte necesita de su sección: apartar la burbuja al bajar y volver arriba.
 const ContextoParte = createContext(null)
+export function usarFijar(si) { const c = useContext(ContextoParte); useEffect(() => { if (!si || !c) return; c.fijar(true); return () => c.fijar(false) }, [c, si]) }
 export function usarParte(id) {
   const c = useContext(ContextoParte)
   const lista = useRef(null)
@@ -78,7 +80,9 @@ export function SeccionDePartes({ nombre, partes, inicial: primera = 0, irA, Arr
   useEffect(() => { if (irA != null) { const n = partes.findIndex((p) => p.id === irA.id); if (n >= 0) poner(n) } }, [irA])
   // Tocar la sección en la que ya estás: arriba, y si ya estabas arriba, a la primera parte.
   useEffect(() => nav.addListener('tabPress', () => { if (!nav.isFocused()) return; if (!arriba.current.get(partes[i].id)?.() && i > 0) poner(0) }), [nav, i])
-  const contexto = useMemo(() => ({ apartar: (si) => { fuera.value = withTiming(si ? 1 : 0, { duration: 220 }) }, alVolverArriba: (id, fn) => { arriba.current.set(id, fn); return () => arriba.current.delete(id) } }), [])
+  // Mientras se eligen cartas, la burbuja deja su sitio a los botones y las partes no se pasan con el dedo (1722).
+  const [quieto, setQuieto] = useState(false); const fija = useRef(false)
+  const contexto = useMemo(() => ({ fijar: (si) => { fija.current = si; setQuieto(si); fuera.value = withTiming(si ? 1 : 0, { duration: 220 }) }, apartar: (si) => { if (fija.current) return; fuera.value = withTiming(si ? 1 : 0, { duration: 220 }) }, alVolverArriba: (id, fn) => { arriba.current.set(id, fn); return () => arriba.current.delete(id) } }), [])
   const cada = Math.min(ANCHO_PARTE, (width - 2 * M - 12) / partes.length)
   const burbuja = useAnimatedStyle(() => ({ opacity: 1 - fuera.value, transform: [{ translateY: fuera.value * 90 }] }))
   const pildora = useAnimatedStyle(() => ({ transform: [{ translateX: pos.value * cada }] }))
@@ -88,9 +92,9 @@ export function SeccionDePartes({ nombre, partes, inicial: primera = 0, irA, Arr
         <View style={{ flex: 1, backgroundColor: t.fondo, paddingTop: s.top }}>
           <Arriba titulo={partes[i].titulo || partes[i].texto} botones={partes[i].botones} />
           {arribas && partes.length > 1 && <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M, paddingBottom: 10 }}>{partes.map((p, n) => <Toque key={p.id} accessibilityRole="tab" accessibilityLabel={p.texto} accessibilityState={{ selected: i === n }} hunde={0.95} onPress={() => poner(n, true)} estilo={{ flex: 1, height: 44, borderRadius: 22, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: i === n ? a.color : t.caja }}><SuSena usarN={p.usarN} icono={p.icono} color={i === n ? a.tinta : 'medio'} /><Texto tipo="chico" numberOfLines={1} color={i === n ? a.tinta : 'texto'} maxFontSizeMultiplier={1.15} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{p.texto}</Texto></Toque>)}</View>}
-          <PagerView ref={pager} style={{ flex: 1 }} initialPage={inicial} offscreenPageLimit={1}
+          <PagerView ref={pager} style={{ flex: 1 }} initialPage={inicial} offscreenPageLimit={1} scrollEnabled={!quieto}
             onPageScroll={(e) => { pos.value = e.nativeEvent.position + e.nativeEvent.offset; const n = e.nativeEvent.position + (e.nativeEvent.offset > 0.02 ? 1 : 0); if (!vistas.has(n) && partes[n]) setVistas((v) => new Set([...v, n])) }}
-            onPageSelected={(e) => { const n = e.nativeEvent.position; pos.value = Platform.OS === 'web' ? withSpring(n, { damping: 22, stiffness: 280 }) : pos.value; if (n !== i) { setI(n); vibrar(); fuera.value = withTiming(0) } setVistas((v) => (v.has(n) ? v : new Set([...v, n]))) }}>
+            onPageSelected={(e) => { const n = e.nativeEvent.position; pos.value = Platform.OS === 'web' ? muelle(n) : pos.value; if (n !== i) { setI(n); vibrar(); fuera.value = withTiming(0) } setVistas((v) => (v.has(n) ? v : new Set([...v, n]))) }}>
             {partes.map((p, n) => <View key={p.id} style={{ flex: 1 }} collapsable={false}>{vistas.has(n) && <Guarda nombre={p.id}><p.Pantalla /></Guarda>}</View>)}
           </PagerView>
           {!arribas && partes.length > 1 && <Animated.View style={[{ position: 'absolute', bottom: sube, alignSelf: 'center', padding: 6, borderRadius: 32, flexDirection: 'row', backgroundColor: t.oscuro ? '#1c2a37' : '#ffffff', borderWidth: 1, borderColor: t.raya, boxShadow: '0 8px 24px rgba(0,0,0,.28)' }, burbuja]}>

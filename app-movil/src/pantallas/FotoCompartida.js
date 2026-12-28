@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
 import { Image } from 'expo-image'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated'
+import Animated, { FadeIn } from 'react-native-reanimated'
+import { aparecer } from '../base/muelle'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { HAY_HOJAS, HAY_LECTOR } from '../../modules/lector'
@@ -54,12 +55,12 @@ export default function FotoCompartida({ route, navigation }) {
     <Boton suave icono="search" texto="Ninguna: buscarla" onPress={() => navigation.replace('Buscar')} /></ScrollView>
   const a = Math.min(width * 0.36, 160)
   return <Seccion value="Colección"><KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 20, gap: 16 }}>
-    <Toque hunde={0.98} onPress={() => navigation.navigate('Carta', { id: c.id, market: mercado, carta: c })} accessibilityLabel={`Ver ${nombreDeCarta(c)}`} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 18, paddingHorizontal: M, paddingTop: 4 }}><Animated.View entering={ZoomIn.springify().damping(15)} style={{ borderRadius: a * 0.045, boxShadow: '0 14px 30px rgba(0,0,0,.45)' }}><Carta carta={c} ancho={a} calidad="high" /></Animated.View>
+    <Toque hunde={0.98} onPress={() => navigation.navigate('Carta', { id: c.id, market: mercado, carta: c })} accessibilityLabel={`Ver ${nombreDeCarta(c)}`} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 18, paddingHorizontal: M, paddingTop: 4 }}><Animated.View entering={aparecer()} style={{ borderRadius: a * 0.045, boxShadow: '0 14px 30px rgba(0,0,0,.45)' }}><Carta carta={c} ancho={a} calidad="high" /></Animated.View>
       <View style={{ flex: 1, gap: 4 }}><Texto tipo="grande" numberOfLines={2}>{nombreDeCarta(c)}</Texto><Texto color="medio" numberOfLines={2}>{nombreDeSet(c.tcg_sets || {})} · {c.local_id}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 10 }}><Bandera idioma={i} ancho={26} /><Texto tipo="grande" numberOfLines={1} estilo={{ flexShrink: 1 }}>{vale(i) ? euros(vale(i)) : p.isPending ? ' ' : 'Sin precio'}</Texto></View></View></Toque>
     <View style={{ marginHorizontal: M, padding: 16, borderRadius: 26, gap: 14, backgroundColor: j ? `${j.color}2e` : t.caja }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>¿Cuánto te piden?</Texto><TextInput value={pide} onChangeText={setPide} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.tenue} accessibilityLabel="Lo que te piden, en euros" style={{ width: 110, height: 52, borderRadius: 16, paddingHorizontal: 14, textAlign: 'right', fontSize: 22, fontFamily: LETRA.titulo, color: t.texto, backgroundColor: t.cajaAlta }} /><Texto tipo="titulo">€</Texto></View>
       {L.length > 1 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}><Texto tipo="chico" color="medio" estilo={{ marginRight: 2 }}>En</Texto>{L.map((id) => <Toque key={id} vibra="toque" accessibilityLabel={idiomaDe(id)?.nombre} accessibilityState={{ selected: id === i }} onPress={() => setIdioma(id)} estilo={{ width: 38, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: id === i ? t.cajaAlta : 'transparent', borderWidth: 2, borderColor: id === i ? t.texto : 'transparent' }}><Bandera idioma={id} ancho={22} /></Toque>)}</View>}
-      {j && <Animated.View key={j.id} entering={ZoomIn.springify().damping(15)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: j.color }}><Icono nombre={j.icono} tamano={24} color="#fff" /></View><View style={{ flex: 1 }}><Texto tipo="titulo">{j.texto}</Texto><Texto tipo="chico" color="medio">{j.pct ? `Un ${Math.abs(j.pct)} % ${j.pct < 0 ? 'menos' : 'más'} de lo que vale` : 'Justo lo que vale'}</Texto></View></Animated.View>}
+      {j && <Animated.View key={j.id} entering={aparecer()} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: j.color }}><Icono nombre={j.icono} tamano={24} color="#fff" /></View><View style={{ flex: 1 }}><Texto tipo="titulo">{j.texto}</Texto><Texto tipo="chico" color="medio">{j.pct ? `Un ${Math.abs(j.pct)} % ${j.pct < 0 ? 'menos' : 'más'} de lo que vale` : 'Justo lo que vale'}</Texto></View></Animated.View>}
     </View>
     <PreciosPorIdioma L={L.map((id) => [id, vale(id), enCardmarket(c, p.data, id)])} puesta={i} />
   </ScrollView>

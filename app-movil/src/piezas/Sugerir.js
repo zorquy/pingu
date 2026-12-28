@@ -2,7 +2,8 @@
 // nota que en la web (js/mi-coleccion/armonia.js), con las huellas que ya tiene la base.
 import { useMemo, useState } from 'react'
 import { View, useWindowDimensions } from 'react-native'
-import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated'
+import Animated, { FadeIn } from 'react-native-reanimated'
+import { recolocar } from '../base/muelle'
 import { useQuery } from '@tanstack/react-query'
 import { M, usarTema } from '../base/tema'
 import { usarLineas } from '../datos/coleccion'
@@ -39,7 +40,7 @@ export function Sugerir({ pagina, hueco, columnas, dentro, elegir }) {
   return <View style={{ gap: 14, paddingHorizontal: M, paddingTop: 4 }}>
     {paleta && <View accessibilityLabel="Los colores de la página" style={{ flexDirection: 'row', height: 30, borderRadius: 15, overflow: 'hidden' }}>{paleta.hex.map((h, i) => <View key={i} style={{ flex: Math.max(0.6, paleta.pesos[i] * 3), backgroundColor: h }} />)}</View>}
     <Trio opciones={[['las-dos', 'Las dos'], ['color', 'Color'], ['escena', 'Escena']]} elegida={modo} alElegir={setModo} />
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 12 }}>{L.slice(0, cuantas).map((s) => { const n = puntosDe(s.nota); return <Animated.View key={s.carta.id} layout={LinearTransition.springify().damping(20)} entering={FadeIn}><Toque accessibilityLabel={`${nombreDeCarta(s.carta)}, ${n} de 5`} onPress={() => elegir(s.carta)}><Carta carta={s.carta} ancho={w} /><View style={{ flexDirection: 'row', justifyContent: 'center', gap: 4, paddingTop: 7 }}>{[1, 2, 3, 4, 5].map((k) => <View key={k} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: k <= n ? '#e4b44a' : t.cajaAlta }} />)}</View></Toque></Animated.View> })}</View>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 12 }}>{L.slice(0, cuantas).map((s) => { const n = puntosDe(s.nota); return <Animated.View key={s.carta.id} layout={recolocar()} entering={FadeIn}><Toque accessibilityLabel={`${nombreDeCarta(s.carta)}, ${n} de 5`} onPress={() => elegir(s.carta)}><Carta carta={s.carta} ancho={w} /><View style={{ flexDirection: 'row', justifyContent: 'center', gap: 4, paddingTop: 7 }}>{[1, 2, 3, 4, 5].map((k) => <View key={k} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: k <= n ? '#e4b44a' : t.cajaAlta }} />)}</View></Toque></Animated.View> })}</View>
     {L.length > cuantas && <Toque onPress={() => setCuantas(cuantas + 18)} estilo={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><Texto tipo="fuerte" color="#e4b44a">Ver más</Texto></Toque>}
   </View>
 }

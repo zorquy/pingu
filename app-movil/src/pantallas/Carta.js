@@ -5,7 +5,8 @@ import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useQuery } from '@tanstack/react-query'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import Animated, { FadeIn, SensorType, interpolate, useAnimatedScrollHandler, useAnimatedSensor, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { FadeIn, SensorType, interpolate, useAnimatedScrollHandler, useAnimatedSensor, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated'
+import { latido, muelle } from '../base/muelle'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Share } from 'react-native'
@@ -98,7 +99,7 @@ export default function Carta({ route, navigation }) {
   const de = useSharedValue(i0)
   const act = useSharedValue(i0) // de cuál es el texto que hay debajo
   const rollo = useRef(null)
-  useEffect(() => { p.value = withSpring(1, { damping: 21, stiffness: 210, mass: 0.9 }) }, [])
+  useEffect(() => { p.value = muelle(1) }, [])
   useLayoutEffect(() => { act.value = i }, [i])
   const irse = () => navigation.goBack()
   const cerrar = () => { vibrar(); p.value = withTiming(0, { duration: desde ? 240 : 180 }, () => scheduleOnRN(irse)) }
@@ -107,22 +108,22 @@ export default function Carta({ route, navigation }) {
   const nativo = Gesture.Native()
   const dedo = Gesture.Pan().activeOffsetY(14).failOffsetX([-24, 24]).simultaneousWithExternalGesture(nativo)
     .onUpdate((e) => { if (baja.value <= 0) { tira.value = Math.max(0, e.translationY); tx.value = e.translationX } })
-    .onEnd((e) => { if (tira.value > 120 || (tira.value > 30 && e.velocityY > 900)) scheduleOnRN(cerrar); else { tira.value = withSpring(0, { damping: 20, stiffness: 240 }); tx.value = withSpring(0) } })
+    .onEnd((e) => { if (tira.value > 120 || (tira.value > 30 && e.velocityY > 900)) scheduleOnRN(cerrar); else { tira.value = muelle(0); tx.value = muelle(0) } })
   const pasar = (n) => { if (n === i) return; vibrar('toque'); rollo.current?.scrollTo({ y: 0, animated: false }); setI(n) }
   const ultima = L.length - 1
   const lado = Gesture.Pan().enabled(ultima > 0).activeOffsetX([-14, 14]).failOffsetY([-18, 18])
     .onStart(() => { de.value = Math.round(pos.value) })
     .onUpdate((e) => { const q = de.value - e.translationX / paso; pos.value = q < 0 ? q * 0.3 : q > ultima ? ultima + (q - ultima) * 0.3 : q })
-    .onEnd((e) => { const n = Math.max(0, Math.min(ultima, de.value + (e.translationX < -64 || e.velocityX < -600 ? 1 : e.translationX > 64 || e.velocityX > 600 ? -1 : 0))); pos.value = withSpring(n, { damping: 24, stiffness: 230, overshootClamping: true }); scheduleOnRN(pasar, n) })
+    .onEnd((e) => { const n = Math.max(0, Math.min(ultima, de.value + (e.translationX < -64 || e.velocityX < -600 ? 1 : e.translationX > 64 || e.velocityX > 600 ? -1 : 0))); pos.value = muelle(n); scheduleOnRN(pasar, n) })
   // Dos toques: a Quiero, con su corazón. Vale también si el segundo cae cuando aún se abría.
   const yo = usarYo(); const { data: deseos } = usarDeseos(); const quiero = usarQuiero()
   const late = useSharedValue(0)
-  const laQuiero = () => { if (!yo) return navigation.navigate('Entrar'); if (!carta) return; vibrar('bien'); late.value = 0; late.value = withSequence(withSpring(1, { damping: 9, stiffness: 260 }), withDelay(220, withTiming(0, { duration: 200 }))); if (!(deseos || []).some((d) => d.card_id === carta.id)) quiero.mutate({ carta }) }
+  const laQuiero = () => { if (!yo) return navigation.navigate('Entrar'); if (!carta) return; vibrar('bien'); late.value = 0; late.value = withSequence(withTiming(1, { duration: 200 }), withDelay(260, withTiming(0, { duration: 200 }))); if (!(deseos || []).some((d) => d.card_id === carta.id)) quiero.mutate({ carta }) }
   const [recien, setRecien] = useState(Boolean(desde)); const [mandar, setMandar] = useState(false)
   const alDos = useRef(null); alDos.current = () => { setRecien(false); laQuiero(); if (yo) setTimeout(cerrar, 640) }
   useEffect(() => { const r = setTimeout(() => setRecien(false), ES_RECIENTE); const q = alSegundoToque(() => alDos.current()); return () => { clearTimeout(r); q() } }, [])
   const dos = Gesture.Tap().numberOfTaps(2).onEnd((_, bien) => { if (bien) scheduleOnRN(laQuiero) })
-  const amor = useAnimatedStyle(() => ({ opacity: Math.min(1, late.value * 1.4), transform: [{ scale: 0.4 + late.value * 0.6 }] }))
+  const amor = useAnimatedStyle(() => ({ opacity: Math.min(1, late.value * 1.4), transform: [{ scale: 0.8 + late.value * 0.2 }] }))
   const g = useAnimatedSensor(SensorType.ROTATION, { interval: 33 })
   const base = useSharedValue(null)
   const fondo = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value) * (1 - Math.min(tira.value, 260) / 420) }))
@@ -233,8 +234,8 @@ function Pie({ carta, market, estilo, donde }) {
     <Animated.View style={[{ position: 'absolute', left: 0, right: 0, bottom: 0 }, estilo]}>
       <LinearGradient colors={[`${t.fondo}00`, t.fondo]} style={{ height: 26 }} />
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 12, backgroundColor: t.fondo }}>
-        <Toque accessibilityLabel={deseo ? 'Quitar de Quiero' : 'La quiero'} accessibilityState={{ selected: Boolean(deseo) }} vibra="golpe" onPress={con(() => { late.value = 0.6; late.value = withSpring(1, { damping: 7, stiffness: 320 }); quiero.mutate({ carta, deseo }) })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: deseo ? '#f472b62e' : t.caja }}><Animated.View style={corazon}><Icono nombre="heart" tamano={24} color={deseo ? '#f472b6' : 'texto'} /></Animated.View></Toque>
-        <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = withSpring(1, { damping: 12, stiffness: 160 }); const V = versiones.de(idiomaGuardado(market)); if (!mia && !carta.__variante && (versiones.mirando || V.length > 1)) return setAnadir('darla'); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: carta.__variante || V[0]?.id || 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
+        <Toque accessibilityLabel={deseo ? 'Quitar de Quiero' : 'La quiero'} accessibilityState={{ selected: Boolean(deseo) }} vibra="golpe" onPress={con(() => { late.value = latido(); quiero.mutate({ carta, deseo }) })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: deseo ? '#f472b62e' : t.caja }}><Animated.View style={corazon}><Icono nombre="heart" tamano={24} color={deseo ? '#f472b6' : 'texto'} /></Animated.View></Toque>
+        <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = muelle(1, { rigidez: 200 }); const V = versiones.de(idiomaGuardado(market)); if (!mia && !carta.__variante && (versiones.mirando || V.length > 1)) return setAnadir('darla'); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: carta.__variante || V[0]?.id || 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
         <Boton texto={mia ? 'Añadir otra' : 'La tengo'} icono="plus" vibra="golpe" onPress={con(() => setAnadir(true))} estilo={{ flex: 1, minHeight: 54, borderRadius: 27 }} />
       </View>
       <Anadir abierta={Boolean(anadir)} darla={anadir === 'darla'} alCerrar={() => setAnadir(false)} versiones={versiones} suyas={todas} {...{ carta, market, donde }} />

@@ -5,7 +5,8 @@ import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import Animated, { FadeIn, FadeInDown, LinearTransition, ZoomIn, interpolate, useAnimatedStyle, useSharedValue, cancelAnimation, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { FadeIn, interpolate, useAnimatedStyle, useSharedValue, cancelAnimation, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
+import { aparecer, latido, muelle, recolocar } from '../base/muelle'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -159,13 +160,13 @@ function Caro({ E, pub, mandar }) {
   const w = Math.min((width - 48) / 2, (height - 380) * PROPORCION)
   const x = useSharedValue(0)
   const [va, setVa] = useState(null)
-  const toca = async (q) => { setVa(q); x.value = withSequence(withTiming(q === 'mas' ? -26 : 26, { duration: 120 }), withSpring(0)); const e = await mandar({ respuesta: q }, 850); setVa(null); if (e) setEco(e) }
+  const toca = async (q) => { setVa(q); x.value = withSequence(withTiming(q === 'mas' ? -26 : 26, { duration: 120 }), muelle(0)); const e = await mandar({ respuesta: q }, 850); setVa(null); if (e) setEco(e) }
   // Se contesta también con el dedo: la carta hacia arriba (más cara) o hacia abajo (más barata).
-  const dedo = Gesture.Pan().onChange((e) => { x.value = e.translationY }).onEnd((e) => { if (Math.abs(x.value) > 80 || Math.abs(e.velocityY) > 900) scheduleOnRN(toca, x.value < 0 ? 'mas' : 'menos'); x.value = withSpring(0) })
+  const dedo = Gesture.Pan().onChange((e) => { x.value = e.translationY }).onEnd((e) => { if (Math.abs(x.value) > 80 || Math.abs(e.velocityY) > 900) scheduleOnRN(toca, x.value < 0 ? 'mas' : 'menos'); x.value = muelle(0) })
   const mueve = useAnimatedStyle(() => ({ transform: [{ translateY: x.value }] }))
   if (!b) return null
   const lado = (c, precio, bien) => <View style={{ alignItems: 'center', gap: 10, width: w }}><FotoReto src={c.foto} ancho={w} /><Texto tipo="chico" color="#fff" centro numberOfLines={2}>{c.name_es || c.name}</Texto><View style={{ height: 36, paddingHorizontal: 16, borderRadius: 18, justifyContent: 'center', backgroundColor: bien == null ? '#ffffff2e' : bien ? '#1f9d5b' : '#d64550' }}><Texto tipo="titulo" color="#fff">{precio == null ? '?' : bien == null ? euros(precio) : <Contando a={precio} />}</Texto></View></View>
-  return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.respuestas} n={5} /><Animated.View key={n} entering={FadeInDown.springify().damping(18)} style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>{lado(a, E.precios[n])}<GestureDetector gesture={dedo}><Animated.View style={mueve}>{lado(b, eco?.precio, eco ? eco.bien : null)}</Animated.View></GestureDetector></Animated.View><View style={{ paddingHorizontal: 16, gap: 10 }}><Texto centro color="#ffffffd9">¿La de la derecha es más cara o más barata?</Texto><View style={{ flexDirection: 'row', gap: 10 }}><Blanco texto="Más barata" icono="arrowDown" color="#be185d" latiendo={va === 'menos'} onPress={() => !eco && !va && toca('menos')} estilo={{ flex: 1, minHeight: 78 }} /><Blanco texto="Más cara" icono="abrir" color="#0d7a57" latiendo={va === 'mas'} onPress={() => !eco && !va && toca('mas')} estilo={{ flex: 1, minHeight: 78 }} /></View></View></View>
+  return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.respuestas} n={5} /><Animated.View key={n} entering={aparecer()} style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>{lado(a, E.precios[n])}<GestureDetector gesture={dedo}><Animated.View style={mueve}>{lado(b, eco?.precio, eco ? eco.bien : null)}</Animated.View></GestureDetector></Animated.View><View style={{ paddingHorizontal: 16, gap: 10 }}><Texto centro color="#ffffffd9">¿La de la derecha es más cara o más barata?</Texto><View style={{ flexDirection: 'row', gap: 10 }}><Blanco texto="Más barata" icono="arrowDown" color="#be185d" latiendo={va === 'menos'} onPress={() => !eco && !va && toca('menos')} estilo={{ flex: 1, minHeight: 78 }} /><Blanco texto="Más cara" icono="abrir" color="#0d7a57" latiendo={va === 'mas'} onPress={() => !eco && !va && toca('mas')} estilo={{ flex: 1, minHeight: 78 }} /></View></View></View>
 }
 function Ordena({ E, pub, mandar }) {
   const { width, height } = useWindowDimensions()
@@ -179,10 +180,10 @@ function Ordena({ E, pub, mandar }) {
 function FilaOrdena({ c, i, alto, mover, ancho, estado }) {
   const y = useSharedValue(0), z = useSharedValue(0)
   const paso = alto + 8
-  const dedo = Gesture.Pan().onStart(() => { z.value = 1; scheduleOnRN(vibrar, 'golpe') }).onChange((e) => { y.value = e.translationY }).onEnd(() => { const a = Math.max(0, Math.min(3, i + Math.round(y.value / paso))); if (a !== i) scheduleOnRN(mover, i, a); y.value = withSpring(0, { damping: 22, stiffness: 300 }); z.value = 0 })
+  const dedo = Gesture.Pan().onStart(() => { z.value = 1; scheduleOnRN(vibrar, 'golpe') }).onChange((e) => { y.value = e.translationY }).onEnd(() => { const a = Math.max(0, Math.min(3, i + Math.round(y.value / paso))); if (a !== i) scheduleOnRN(mover, i, a); y.value = muelle(0); z.value = 0 })
   const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { scale: withTiming(z.value ? 1.03 : 1, { duration: 120 }) }], zIndex: z.value ? 5 : 0 }))
   const dibujo = ancho * 1.02
-  return <GestureDetector gesture={dedo}><Animated.View layout={LinearTransition.springify().damping(20)} style={[{ width: ancho, height: alto, borderRadius: 24, overflow: 'hidden', backgroundColor: '#0d1a24', borderWidth: 3, borderColor: estado ? colorDe(estado) : 'transparent' }, st]}>
+  return <GestureDetector gesture={dedo}><Animated.View layout={recolocar()} style={[{ width: ancho, height: alto, borderRadius: 24, overflow: 'hidden', backgroundColor: '#0d1a24', borderWidth: 3, borderColor: estado ? colorDe(estado) : 'transparent' }, st]}>
     <FotoReto src={c.foto} ancho={dibujo} estilo={{ position: 'absolute', left: ancho * 0.12, top: -dibujo * 0.2 }} />
     <LinearGradient colors={estado ? [`${colorDe(estado)}`, `${colorDe(estado)}99`, `${colorDe(estado)}00`] : ['rgba(6,12,20,.95)', 'rgba(6,12,20,.55)', 'rgba(6,12,20,0)']} locations={[0, 0.45, 0.85]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', inset: 0 }} />
     <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 12 }}><FotoReto src={c.foto} ancho={(alto - 22) * PROPORCION} estilo={{ boxShadow: '0 6px 14px rgba(0,0,0,.5)' }} /><Texto tipo="titulo" color="#fff" numberOfLines={2} estilo={{ flex: 1 }}>{c.name_es || c.name}</Texto><View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(6,12,20,.72)' }}>{estado ? <Icono nombre={estado === 'bien' ? 'check' : 'x'} tamano={20} color="#fff" /> : <Icono nombre="moreHorizontal" tamano={20} color="#fff" />}</View></View></Animated.View></GestureDetector>
@@ -204,7 +205,7 @@ function Expa({ E, pub, mandar }) {
   if (!r) return null
   const toca = async (id) => { setVa(id); const e = await mandar({ set: id }, 800); setVa(null); if (e) setEco({ ...e, mia: id }) }
   const h = height - 430
-  return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.tira} n={5} /><Animated.View key={n} entering={FadeInDown.springify().damping(18)} style={{ alignItems: 'center' }}><FotoReto src={r.foto} ancho={Math.min(width * 0.62, h * PROPORCION)} /></Animated.View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>{r.opciones.map((o) => { const st = eco && (o.id === eco.buena ? 'bien' : o.id === eco.mia ? 'mal' : null); return <Blanco key={o.id} estado={st} latiendo={va === o.id} onPress={() => !eco && !va && toca(o.id)} estilo={{ width: (width - 42) / 2, minHeight: 92, flexDirection: 'column', gap: 6, paddingVertical: 10 }}>{lg(o) && !st && <Image source={lg(o)} blurRadius={22} style={{ position: 'absolute', left: -40, right: -40, top: -30, bottom: -30, opacity: 0.5 }} contentFit="cover" cachePolicy="memory-disk" />}{lg(o) && <Image source={lg(o)} style={{ width: '86%', height: 42 }} contentFit="contain" cachePolicy="memory-disk" />}<Texto tipo="nota" color="#fff" centro numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{o.name}</Texto></Blanco> })}</View></View>
+  return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.tira} n={5} /><Animated.View key={n} entering={aparecer()} style={{ alignItems: 'center' }}><FotoReto src={r.foto} ancho={Math.min(width * 0.62, h * PROPORCION)} /></Animated.View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>{r.opciones.map((o) => { const st = eco && (o.id === eco.buena ? 'bien' : o.id === eco.mia ? 'mal' : null); return <Blanco key={o.id} estado={st} latiendo={va === o.id} onPress={() => !eco && !va && toca(o.id)} estilo={{ width: (width - 42) / 2, minHeight: 92, flexDirection: 'column', gap: 6, paddingVertical: 10 }}>{lg(o) && !st && <Image source={lg(o)} blurRadius={22} style={{ position: 'absolute', left: -40, right: -40, top: -30, bottom: -30, opacity: 0.5 }} contentFit="cover" cachePolicy="memory-disk" />}{lg(o) && <Image source={lg(o)} style={{ width: '86%', height: 42 }} contentFit="contain" cachePolicy="memory-disk" />}<Texto tipo="nota" color="#fff" centro numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{o.name}</Texto></Blanco> })}</View></View>
 }
 function Parejas({ E, pub, mandar }) {
   const { width, height } = useWindowDimensions()
@@ -230,7 +231,7 @@ function CartaVuelta({ ancho, carta, hecha, onPress }) {
   const ult = useRef(carta)
   if (carta) ult.current = carta
   useEffect(() => { g.value = withTiming(carta ? 1 : 0, { duration: 280 }) }, [Boolean(carta)])
-  useEffect(() => { if (hecha) sal.value = withDelay(260, withSequence(withSpring(1.08), withSpring(1))) }, [hecha])
+  useEffect(() => { if (hecha) sal.value = withDelay(260, latido(1.04)) }, [hecha])
   const cara = useAnimatedStyle(() => ({ position: 'absolute', backfaceVisibility: 'hidden', transform: [{ perspective: 900 }, { rotateY: `${interpolate(g.value, [0, 1], [180, 360])}deg` }] }))
   const dorso = useAnimatedStyle(() => ({ backfaceVisibility: 'hidden', transform: [{ perspective: 900 }, { rotateY: `${interpolate(g.value, [0, 1], [0, 180])}deg` }] }))
   const caja = useAnimatedStyle(() => ({ transform: [{ scale: sal.value }] }))
@@ -269,7 +270,7 @@ function CartaDia({ E, pub, mandar }) {
   // Un solo árbol: si el campo cambiara de sitio al escribir, se cerraría el teclado.
   return <View style={{ flex: 1 }}>{arriba}{b.trim().length > 1 || set ? <Posibles b={b} set={set} dice={dice} /> : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 20, gap: 14 }}>
       <View style={{ alignItems: 'center' }}><FotoReto src={E.foto || pub.foto} ancho={w} /></View>
-      {P.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', paddingHorizontal: 16 }}>{P.map(([k, v]) => <Animated.View key={k} entering={ZoomIn} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, backgroundColor: '#ffffff26' }}><Texto tipo="nota" color="#ffffffb0">{PISTA[k]}</Texto><Texto tipo="fuerte" color="#fff">{String(v?.nombre || v)}</Texto></Animated.View>)}</View>}
+      {P.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', paddingHorizontal: 16 }}>{P.map(([k, v]) => <Animated.View key={k} entering={aparecer()} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, backgroundColor: '#ffffff26' }}><Texto tipo="nota" color="#ffffffb0">{PISTA[k]}</Texto><Texto tipo="fuerte" color="#fff">{String(v?.nombre || v)}</Texto></Animated.View>)}</View>}
       {ult && <Texto centro color="#ffffffd9">No era {ult.name_es || ult.name}. La foto se aclara.</Texto>}
   </ScrollView>}</View>
 }
@@ -292,8 +293,8 @@ function Final({ juego, libre, reta, dia, p, pub, navigation }) {
   const hoy = hoyDeEseReto(juego, usarHoyDeUnReto(juego, dia, !libre && juego !== 'parejas').data)
   useEffect(() => { if (yo && !libre) { releer(); mirarLogros(yo, null, releer) } vibrar(gano ? 'bien' : 'mal'); (async () => { if (siguiente) await prepararRetos([siguiente.juego]); await prepararRetos([juego], proxima) })() }, [])
   return <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: 16, padding: 20 }}>
-    {juego === 'silueta' && <Animated.View entering={ZoomIn.springify().damping(12)}><Pokemon dex={E.buena} tamano={Math.min(260, width * 0.66)} /></Animated.View>}
-    {c.data && <Animated.View entering={ZoomIn.springify().damping(14)}><Toque onPress={() => navigation.navigate('Carta', { id: c.data.id, market: 'WEST', carta: c.data })}><Carta carta={c.data} calidad="high" ancho={Math.min(230, width * 0.56)} /></Toque></Animated.View>}
+    {juego === 'silueta' && <Animated.View entering={aparecer()}><Pokemon dex={E.buena} tamano={Math.min(260, width * 0.66)} /></Animated.View>}
+    {c.data && <Animated.View entering={aparecer()}><Toque onPress={() => navigation.navigate('Carta', { id: c.data.id, market: 'WEST', carta: c.data })}><Carta carta={c.data} calidad="high" ancho={Math.min(230, width * 0.56)} /></Toque></Animated.View>}
     <Texto tipo="cifra" color="#fff" centro>{tira ? `${bien} de 5` : juego === 'silueta' ? nombreDex(E.buena) : juego === 'carta' ? (c.data?.name_es || c.data?.name || '') : juego === 'parejas' ? `${E.movimientos} movimientos` : gano ? '¡Bien!' : 'Otra vez será'}</Texto>
     {tira && <Puntos tira={tira} n={5} />}
     <Texto color="#ffffffd9" centro>{tira ? (bien === 5 ? '¡Pleno!' : gano ? 'Muy bien.' : 'A la próxima.') : gano ? (juego === 'parejas' ? '¡Todas las parejas!' : `A la ${['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'][intentos - 1] || 'última'}.`) : 'Prueba con otra.'}</Texto>

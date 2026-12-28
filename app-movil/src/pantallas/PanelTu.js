@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { Pressable, View, useWindowDimensions } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import { muelle } from '../base/muelle'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
@@ -26,8 +27,8 @@ export function PanelTu({ abierto, cerrar }) {
   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const nav = useNavigation(); const { perfil: p } = usarSesion()
   const { modo, ponerModo } = usarPreferencias(); const vivos = (usarTratos().data || []).filter(estaViva).length
   const [contar, setContar] = useState(false); const [montado, setMontado] = useState(false); const y = useSharedValue(-height)
-  useEffect(() => { if (abierto) { setMontado(true); y.value = -height * 0.8; y.value = withSpring(0, { damping: 23, stiffness: 230, mass: 0.9 }) } else if (montado) y.value = withTiming(-height, { duration: 230 }, (f) => { if (f) scheduleOnRN(setMontado, false) }) }, [abierto])
-  const dedo = Gesture.Pan().activeOffsetY([-10, 10]).onChange((e) => { y.value = Math.min(e.translationY > 0 ? e.translationY * 0.12 : 0, y.value + e.changeY) }).onEnd((e) => { if (y.value < -90 || e.velocityY < -800) scheduleOnRN(cerrar); else y.value = withSpring(0, { damping: 23, stiffness: 260 }) })
+  useEffect(() => { if (abierto) { setMontado(true); y.value = -height * 0.8; y.value = muelle(0) } else if (montado) y.value = withTiming(-height, { duration: 230 }, (f) => { if (f) scheduleOnRN(setMontado, false) }) }, [abierto])
+  const dedo = Gesture.Pan().activeOffsetY([-10, 10]).onChange((e) => { y.value = Math.min(e.translationY > 0 ? e.translationY * 0.12 : 0, y.value + e.changeY) }).onEnd((e) => { if (y.value < -90 || e.velocityY < -800) scheduleOnRN(cerrar); else y.value = muelle(0) })
   const caja = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] })), velo = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [-height * 0.7, 0], [0, 1], 'clamp') }))
   const hoja = <ContarFallo abierta={contar} cerrar={() => setContar(false)} />
   if (!montado) return hoja

@@ -9,6 +9,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { FadeIn, FadeInDown, FlipInYLeft, ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
+import { aparecer } from '../base/muelle'
 import { HAY_HOJAS, soltarFoto } from '../../modules/lector'
 import { FIRME, FORMAS, encajar, enPartes, idiomaDeLaHoja, ponerHoja, rejilla, repetidas } from '../base/hoja-de-album'
 import { M, Seccion, usarTema } from '../base/tema'
@@ -156,7 +157,7 @@ function Hueco({ c, f, i, foto, valor, hecha, onPress }) {
   if (!f) return null
   if (!f.carta) return <Toque onPress={onPress} disabled={hecha} accessibilityLabel={`Bolsillo ${i + 1}, vacío. Poner una carta`} estilo={caja}><View style={{ width: an, height: an / PROPORCION, borderRadius: 9, borderWidth: 2, borderStyle: 'dashed', borderColor: f.nada ? AMBAR : 'rgba(255,255,255,.35)', alignItems: 'center', justifyContent: 'center' }}>{!hecha && <Icono nombre={f.nada ? 'search' : 'plus'} tamano={22} color={f.nada ? AMBAR : 'rgba(255,255,255,.5)'} />}</View></Toque>
   return <Animated.View entering={FlipInYLeft.duration(300)} style={caja}><Toque hunde={0.95} onPress={onPress} accessibilityLabel={`${nombreDeCarta(f.carta)}${duda ? '. Sin aclarar' : ''}`} estilo={{ alignItems: 'center' }}><View style={{ borderRadius: 8, borderWidth: 3, borderColor: duda ? AMBAR : 'transparent' }}><Carta carta={f.carta} ancho={an - 6} /></View>
-    {duda && <Animated.View entering={ZoomIn} style={{ position: 'absolute', top: -7, right: -7, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: AMBAR }}><Texto tipo="fuerte" color="#2a1a04">?</Texto></Animated.View>}
+    {duda && <Animated.View entering={aparecer()} style={{ position: 'absolute', top: -7, right: -7, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: AMBAR }}><Texto tipo="fuerte" color="#2a1a04">?</Texto></Animated.View>}
     {hecha && <Animated.View entering={ZoomIn.delay(i * 40)} style={{ position: 'absolute', top: -7, right: -7, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: VERDE }}><Icono nombre="check" tamano={17} color="#fff" /></Animated.View>}
     {!duda && valor > 0 && <View style={{ position: 'absolute', bottom: 5, height: 24, paddingHorizontal: 9, borderRadius: 12, justifyContent: 'center', backgroundColor: 'rgba(5,9,13,.86)' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{euros(valor)}</Texto></View>}
   </Toque></Animated.View>

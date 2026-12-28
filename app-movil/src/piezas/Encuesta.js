@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { TextInput, View } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
-import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import { aparecer, muelle } from '../base/muelle'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { LETRA, M, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
@@ -42,7 +43,7 @@ export function Encuesta({ tema }) {
 }
 function Opcion({ r, visto, pct, gana, mia, marcada, multiple, tocar }) {
   const t = usarTema(); const a = usarAcento('Comunidad'); const p = useSharedValue(0)
-  useEffect(() => { p.value = withSpring(visto ? pct : 0, { damping: 18, stiffness: 120 }) }, [visto, pct])
+  useEffect(() => { p.value = muelle(visto ? pct : 0, { rigidez: 120 }) }, [visto, pct])
   const barra = useAnimatedStyle(() => ({ width: `${Math.max(0, p.value) * 100}%` }))
   return <Toque disabled={!tocar} hunde={0.985} onPress={tocar} accessibilityRole={multiple ? 'checkbox' : 'radio'} accessibilityState={{ checked: mia || marcada }} estilo={{ minHeight: 52, borderRadius: 16, overflow: 'hidden', justifyContent: 'center', backgroundColor: t.cajaAlta, borderWidth: 2, borderColor: mia || marcada ? a.color : 'transparent' }}>
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: a.color, opacity: gana ? 0.42 : 0.2 }, barra]} />
@@ -60,7 +61,7 @@ export function falloDeEncuesta(x) {
 }
 export function CrearEncuesta({ x, poner }) {
   const t = usarTema(); const letra = { fontSize: 16, fontFamily: LETRA.normal, color: t.texto, minHeight: 48, paddingHorizontal: 14, borderRadius: 15, backgroundColor: t.cajaAlta }
-  return <Animated.View entering={FadeInDown.springify().damping(20)} style={{ padding: 14, gap: 9, borderRadius: 22, backgroundColor: t.caja }}>
+  return <Animated.View entering={aparecer()} style={{ padding: 14, gap: 9, borderRadius: 22, backgroundColor: t.caja }}>
     <View style={{ flexDirection: 'row', alignItems: 'center' }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>Encuesta</Texto><Toque accessibilityLabel="Quitar la encuesta" onPress={() => poner(null)} estilo={{ width: 44, height: 40, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="x" tamano={20} color="medio" /></Toque></View>
     <TextInput value={x.pregunta} onChangeText={(pregunta) => poner({ ...x, pregunta })} maxLength={150} placeholder="La pregunta" placeholderTextColor={t.medio} style={{ ...letra, fontFamily: LETRA.fuerte }} />
     {x.etiquetas.map((v, i) => <TextInput key={i} value={v} onChangeText={(s) => poner({ ...x, etiquetas: x.etiquetas.map((y, k) => (k === i ? s : y)) })} maxLength={80} placeholder={`Opción ${i + 1}`} placeholderTextColor={t.medio} style={letra} />)}

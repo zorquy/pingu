@@ -31,7 +31,7 @@ export function PreguntarVersiones({ fichas, alAcabar, alCerrar, tienes }) {
   const L = fichas || u || [], quedan = L.filter((f) => !dichas[f.id]), f = quedan[0] || L[L.length - 1]
   const decir = (d) => (L.every((x) => d[x.id]) ? alAcabar(d) : setDichas(d))
   return <Hoja abierta={Boolean(fichas?.length)} alCerrar={alCerrar} titulo="¿Cuál tienes?" pie={quedan.length > 1 ? <Boton suave ancho texto={`Las ${quedan.length}, en su versión corriente`} onPress={() => decir({ ...dichas, ...Object.fromEntries(quedan.map((x) => [x.id, versionCorriente(x.versiones)])) })} /> : null}>{f && <View style={{ gap: 18, paddingBottom: 6 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: M }}><Carta carta={f.carta} ancho={74} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="titulo" numberOfLines={2}>{nombreDeCarta(f.carta)}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{nombreDeSet(f.carta.tcg_sets || {})} · {f.carta.local_id}</Texto>{L.length > 1 && <Texto tipo="chico" color="medio">{L.length - quedan.length + 1} de {L.length}</Texto>}</View></View>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: M }}><Carta carta={f.carta} ancho={74} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="titulo" numberOfLines={2}>{nombreDeCarta(f.carta)}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{[nombreDeSet(f.carta.tcg_sets || {}), f.carta.local_id].filter(Boolean).join(' · ')}</Texto>{L.length > 1 && <Texto tipo="chico" color="medio">{L.length - quedan.length + 1} de {L.length}</Texto>}</View></View>
     <CualVersion versiones={f.versiones} tienes={tienes && ((v) => tienes(f.carta, v))} elegir={(v) => decir({ ...dichas, [f.id]: v })} />
   </View>}</Hoja>
 }
