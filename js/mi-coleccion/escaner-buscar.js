@@ -6,7 +6,7 @@ import { formasDeNumero } from './escaner-leer.js'
 // Buscar lo leído: por número y total; si la carta no lleva total, por el código
 // de su expansión; y si no hay ni eso, por el nombre con ese número.
 export async function buscarLeida(leido, { columnas, mercado = 'WEST', db = supabase } = {}) {
-  const market = leido.idioma ? (leido.idioma === 'ja' ? 'JP' : 'WEST') : mercado
+  const market = leido.idioma ? (['ja', 'zh', 'ko'].includes(leido.idioma) ? 'JP' : 'WEST') : mercado
   const formas = formasDeNumero(leido.numero)
   if (!formas.length) return []
   const conSet = columnas.replace('tcg_sets(', 'tcg_sets!inner(card_count_official,')

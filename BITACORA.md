@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (965) — PINGU-Claude (1729 — Miniaturas que no cargaban, y cartas chinas en el escáner)
+
+- **Fotos japonesas ligeras (web PC, móvil y apps)**: 81 expansiones iban a la foto grande de TCGGO; ahora van primero a la pequeña de TCGdex
+  (`LIGERAS_JP` y `rutaLigeraJaponesa` en `js/escaneo-carta.js`). En la app, SV9a pasa de ~1,7 MB por foto a 27 KB.
+- **App**: una descarga que se cuelga se vuelve a pedir (`piezas/Carta.js`) y el hueco dice qué carta es. El escáner ya no espera a la base para
+  enseñar lo reconocido: a los 2,5 s sale con lo que hay y luego se rellena.
+- **Cartas chinas y coreanas en el escáner**: el catálogo no las tiene; se propone la japonesa (mismo dibujo) con su idioma puesto.
+  Lector de Android (Kotlin) y de iPhone (Swift), `escaner-decidir.js`, `idioma-de-texto.js`.
+- Ficheros: los de arriba, `Camara.js`, `Escaner.js`, `js/mi-coleccion/escaner-buscar.js`. `test-tanda-1729.mjs`.
+- **Sin probar en un móvil**: aquí no hay emulador (sin KVM) y el Swift no se ha compilado. Antes de dar la 124: abrirla y escanear una china.
+- Pendiente: que PINGU elija en la propuesta de versiones y escáner; el prototipo está en `pruebas`, `pendiente/prototipo-versiones.patch`.
+
 ## 2026-12-28 (964) — PINGU-Claude (1728 — Web PC: el botón de añadir ya no tapa las versiones)
 
 - Con la carta al lado (PC grande), «Añadir Metal» caía encima de la fila de versiones: las dos cosas llevaban la misma fila de la rejilla, que era

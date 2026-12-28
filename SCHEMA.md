@@ -108572,6 +108572,23 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1729 — Miniaturas ligeras y cartas chinas en el escáner
+
+**Fotos.** De 60 cartas japonesas al azar, 49 salían de TCGGO con 768 KB de media (hasta 2,2 MB); las occidentales de TCGdex pesan 18 KB. TCGdex tiene la
+foto japonesa de muchos sets aunque `image_path` esté vacío, en `ja/<SERIE>/<SET>/<NNN>/low.webp`. `LIGERAS_JP` es la lista de los 81 en los que se
+comprobó que el dibujo coincide (540 iguales de 561 con foto); `m1s_ja`, `swsh6h_ja` y `swsh1h_ja` quedan fuera porque no coincide. Si falla, sigue TCGGO.
+Solo números, con tres cifras. Sin migración: la ruta se deduce al pintar.
+
+**Descargas colgadas.** El cliente HTTP de React Native no caduca nunca (los tres topes a 0), así que con mala señal no había `onError` y el hueco quedaba
+vacío. `Carta` mira si llega algo (`onProgress`): sin nada en 12, 20 y 30 s pide otra vez LA MISMA (`key`), y solo después la siguiente. Pasar antes a otra
+fuente empeoraba: la siguiente pesa más. Agotada la cadena, vuelve a empezar al recuperar la señal (`onlineManager`).
+
+**Chino y coreano.** El dibujo empata con la occidental y sin leer el número ganaba ella. Con 40 cartas de Taiwán, sin número: 9 bien y 14 mal dadas por
+seguras; ahora 31 y 0, y la buena entre las propuestas en las 40 (medido con imágenes limpias y otro lector, no con el del móvil). Cambia: (1) si las dos
+gemelas están a menos de 0,12, la primera lectura se hace con el lector asiático; (2) `idiomaDeTexto` distingue zh (chino sin kana) y ko (hangul);
+(3) `idiomaDe` pone ese idioma a la carta del catálogo japonés; (4) sin nada leído y con la gemela cerca no se da por segura (`aciegas`).
+Una carta que solo salió en China sigue sin aparecer: no está en el catálogo.
+
 ## Tanda 1728 — La carta al lado: el botón, debajo de las versiones
 
 `mi-coleccion.css` pone `#mcEdVersiones` y `#mcEdAcciones` en `grid-row: 2` desde 761 px, porque en el pop-up el botón va suelto (absoluto) debajo de

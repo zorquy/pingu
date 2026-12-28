@@ -53,12 +53,13 @@ export function mirador({ codigos = [], promos = [], idioma = '' } = {}) {
   }
 }
 
+export const ASIATICOS = ['ja', 'zh', 'ko'], esAsiatico = (l) => ASIATICOS.includes(l)
 export function juzgar(e, idioma = '') {
   const lengua = lenguaDe(e.P)
   const [cod] = mejor(e.codigos), N = [...e.numeros].map(([k, n]) => { const [num, total] = k.split('/'); return { F: new Set(formasDeNumero(num)), total: Number(total) || 0, n } })
-  const enJp = idioma ? idioma === 'ja' : lengua.idioma === 'ja' ? true : lengua.segura ? false : null
+  const enJp = idioma ? esAsiatico(idioma) : esAsiatico(lengua.idioma) ? true : lengua.segura ? false : null
   const T = [...e.V, ...(e.N || []).filter((x) => !e.V.some((y) => y.c.id === x.c.id && y.c.market === x.c.market))]
-  const R = T.filter(({ c }) => !idioma || (c.market === 'JP') === (idioma === 'ja')).map(({ c, s }) => {
+  const R = T.filter(({ c }) => !idioma || (c.market === 'JP') === esAsiatico(idioma)).map(({ c, s }) => {
     let p = s, casa = false
     const t = c.tcg_sets?.card_count_official
     // De los números leídos, el que mejor le va a esta carta; si se ha leído más veces, pesa más.
@@ -77,7 +78,9 @@ export function juzgar(e, idioma = '') {
   }).sort((a, b) => b.p - a.p)
   const [a, b] = R
   if (!a) return { carta: null, otras: [], segura: false, idioma: null, fuerza: 0 }
-  const segura = a.p - (b?.p ?? 0) >= SEPARA && (a.s >= PARECE || a.casa)
+  // Con su gemela del otro catálogo igual de parecida, decide el texto: hasta leer algo no se da por buena (1729).
+  const gemela = R.some((x) => (x.c.market === 'JP') !== (a.c.market === 'JP') && a.s - x.s < 0.12), aciegas = !idioma && gemela && !e.leidas && Date.now() - e.desde < 1500
+  const segura = !aciegas && a.p - (b?.p ?? 0) >= SEPARA && (a.s >= PARECE || a.casa)
   // Si no es segura, las que quedan cerca: son las que se enseñan.
   const otras = R.slice(1).filter((x) => a.p - x.p < 0.2).slice(0, 5).map((x) => x.c)
   const [num, veces] = mejor(e.numeros)
@@ -87,8 +90,8 @@ export function juzgar(e, idioma = '') {
 // El idioma de ESTA carta: las japonesas, en japonés; las demás, lo que diga el texto, y sabiendo
 // ya cuál es, también cómo se llama en cada idioma.
 function idiomaDe(c, lengua, e) {
-  if (c.market === 'JP') return { idioma: 'ja', idiomaSeguro: true }
-  const P = { ...e.P }; delete P.ja
+  if (c.market === 'JP') return { idioma: ASIATICOS.find((l) => l !== 'ja' && l === lengua.idioma) || 'ja', idiomaSeguro: true }
+  const P = { ...e.P }; for (const l of ASIATICOS) delete P[l]
   const es = c.name_es, en = c.name_en || c.name
   if (es && en && parecido(es, en) < 0.75) for (const n of e.nombres) { const x = parecido(n, es), y = parecido(n, en); if (Math.max(x, y) > 0.7 && Math.abs(x - y) > 0.2) P[x > y ? 'es' : 'en'] = (P[x > y ? 'es' : 'en'] || 0) + 1.5 }
   const l = lenguaDe(P)

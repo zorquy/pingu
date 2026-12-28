@@ -29,7 +29,13 @@ import { elegir } from '../../../js/mi-coleccion/escaner-leer.js'
 // La fila que trae el móvil basta para saber cuál es; su foto y lo demás, de la base. Se piden en
 // cuanto asoma, y sin cobertura se queda con lo que hay.
 const FICHAS = new Map()
-async function traer(cartas) {
+// Lo que el móvil sabe de ella, sin foto: la base aún no ha contestado.
+export const sinFicha = (c) => Boolean(c) && !('image_path' in c)
+// Con mala señal la base puede no contestar nunca, y la carta reconocida no salía hasta entonces (1729): se espera un
+// poco y, si no, sale con lo que hay; quien la pinta la rellena después (`sinFicha`).
+const ESPERA = 2500
+const traer = (cartas) => Promise.race([fichasDe(cartas), new Promise((r) => setTimeout(() => r(cartas.map((c) => FICHAS.get(c.id) || c)), ESPERA))])
+export async function fichasDe(cartas) {
   const faltan = cartas.filter((c) => !FICHAS.has(c.id)).map((c) => c.id)
   if (faltan.length) {
     const { data } = await supabase.from('tcg_cards').select(COLUMNAS_CARTA).in('id', faltan)

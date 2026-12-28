@@ -25,9 +25,20 @@ object Lectores {
   private var latino: TextRecognizer? = null
   private var japones: TextRecognizer? = null
 
+  // CON QUÉ OJOS SE LEE. Si la carta que más se le parece es japonesa, con el lector asiático, que lee también letras
+  // latinas. Y si es occidental pero su gemela japonesa se le parece casi igual, el dibujo no decide y hay que leer con los
+  // dos: una carta china leída solo con el latino no dice nada, y salía la occidental con toda seguridad (1729).
+  private const val GEMELA = 0.12f
+  fun mercado(p: Huellas.Parecida): String = p.fila.split('\t').getOrNull(1) ?: ""
+  fun lenguaDe(p: List<Huellas.Parecida>, tambienAsiatico: Boolean): String {
+    val a = p.firstOrNull() ?: return ""
+    if (mercado(a) == "JP") return "ja"
+    return if (tambienAsiatico && p.any { mercado(it) == "JP" && a.parecido - it.parecido < GEMELA }) "ja" else ""
+  }
+
   @Synchronized
   fun para(idioma: String): TextRecognizer =
-    if (idioma == "ja") japones ?: TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build()).also { japones = it }
+    if (idioma == "ja" || idioma == "zh") japones ?: TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build()).also { japones = it }
     else latino ?: TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).also { latino = it }
 
   fun lineas(t: Text, ancho: Int, alto: Int, altura: (Double) -> Double): List<Map<String, Any>> =

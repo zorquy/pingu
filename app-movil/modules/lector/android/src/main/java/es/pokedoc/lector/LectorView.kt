@@ -108,7 +108,8 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
   private var sinCarta = 0
   private var distintas = 0
   private var serie = 0
-  private var turno = 0
+  // Las lecturas de esta carta: empieza por la carta entera, que es la que dice el idioma.
+  private var lecturas = 0
   private var retrato: Pair<Int, String>? = null
   private val sesion = System.currentTimeMillis()
 
@@ -135,7 +136,7 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
     val w = mw * width / e * Huellas.ALREDEDOR
     val m = Huellas.buscarCarta(foto, RectF(cx - w / 2, cy - w * 2 / 3, cx + w / 2, cy + w * 2 / 3))
     if (m.hay < 0) {
-      if (++sinCarta == SIN_CARTA) { media = null; cuantas = 0; serie++ }
+      if (++sinCarta == SIN_CARTA) { media = null; cuantas = 0; lecturas = 0; serie++ }
       onVisto(mapOf("hay" to false, "serie" to serie, "ms" to (System.currentTimeMillis() - ahora).toInt()))
       return
     }
@@ -153,7 +154,7 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
       if (s < OTRA_CARTA) {
         // Un fotograma movido tampoco se parece: hacen falta dos seguidos para que sea otra.
         if (++distintas < 2) return
-        media = null; cuantas = 0; serie++
+        media = null; cuantas = 0; lecturas = 0; serie++
       }
     }
     distintas = 0
@@ -165,8 +166,8 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
     onVisto(mapOf("hay" to true, "serie" to serie, "vistas" to cuantas, "esquinas" to esq, "parecidas" to v.map { mapOf("fila" to it.fila, "parecido" to it.parecido.toDouble()) }, "ms" to (System.currentTimeMillis() - ahora).toInt()))
     if (!ocupado.compareAndSet(false, true)) return
     // Un turno, la carta entera (el idioma y el nombre); al otro, el número y el nombre ampliados.
-    val toda = turno++ % 2 == 0; val s = serie
-    val lengua = if (idioma.isNotEmpty()) idioma else if (v.firstOrNull()?.fila?.split('\t')?.getOrNull(1) == "JP") "ja" else ""
+    val k = lecturas++; val toda = k % 2 == 0; val s = serie
+    val lengua = if (idioma.isNotEmpty()) idioma else Lectores.lenguaDe(v, k % 4 < 2)
     var tira: Bitmap? = null
     try {
       tira = Lectores.hoja(foto, m.esquinas, toda, girada)

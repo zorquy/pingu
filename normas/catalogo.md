@@ -553,6 +553,8 @@
   Drampa del McDonald's 2024 salía con el dorso en /carta porque el servidor no pedía
   `image_tcggo` ni `serie_id`. Los ataques sin nombre de TCGdex en español se completan
   con el inglés (`completarNombres`).
+- **Una japonesa sin `image_path` puede tener foto ligera en TCGdex** (1729): `LIGERAS_JP` en `js/escaneo-carta.js`. Un set nuevo entra en la lista solo
+  tras MIRAR que el dibujo coincide: hay tres que llevan las fotos cambiadas. Y mira lo que pesa una fuente antes de ponerla delante.
 - **La cadena de escaneos va TCGdex → TCGGO → Scrydex → Limitless →
   pokemontcg** (tanda 660; Scrydex iba primero desde la 509 y se dio de
   baja en la 641). Una fuente que ya no se paga no va delante de las que

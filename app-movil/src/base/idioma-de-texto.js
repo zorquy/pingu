@@ -18,6 +18,11 @@ export function idiomaDeTexto(lineas) {
   const P = Object.fromEntries(Object.keys(V).map((l) => [l, 0])); const t = lineas.map((l) => l.texto).join(' ')
   const kana = (t.match(/[\u3040-\u30ff]/g) || []).length
   if (kana >= 4) P.ja = kana
+  // Chino: caracteres chinos y ni un kana (un texto japonés de verdad no pasa de dos renglones sin alguno). Coreano: hangul.
+  // El catálogo no tiene esas cartas, pero su edición es la asiática: el mismo dibujo y casi siempre el número de la japonesa.
+  const han = (t.match(/[\u4e00-\u9fff]/g) || []).length, hangul = (t.match(/[\uac00-\ud7af]/g) || []).length
+  if (han >= 8 && kana * 12 < han) P.zh = han / 2
+  if (hangul >= 4) P.ko = hangul
   const T = plano(t).match(/[a-z]{2,}/g) || []
   for (const w of T) {
     let L = DE.get(w), k = w.length >= 6 ? 2 : w.length >= 4 ? 1 : 0.5

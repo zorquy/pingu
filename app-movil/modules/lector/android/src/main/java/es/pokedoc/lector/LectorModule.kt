@@ -74,11 +74,14 @@ class LectorModule : Module() {
 
   // Qué pone la carta, y lo que ya se sabe de su dibujo.
   private fun leer(ctx: Context, foto: Bitmap, m: Fotos.Vista, idioma: String): Map<String, Any> {
-    val lengua = if (idioma.isNotEmpty()) idioma else if (m.parecidas.firstOrNull()?.fila?.split('\t')?.getOrNull(1) == "JP") "ja" else ""
-    val lector = Lectores.para(lengua); val L = mutableListOf<Map<String, Any>>(); var retrato = ""
-    for (toda in listOf(true, false)) {
+    val L = mutableListOf<Map<String, Any>>(); var retrato = ""
+    // Entera, con los dos lectores si el dibujo no decide entre la occidental y su gemela japonesa; la franja, con el suyo.
+    val suya = if (idioma.isNotEmpty()) idioma else Lectores.lenguaDe(m.parecidas, false)
+    val enteras = (if (idioma.isNotEmpty()) listOf(idioma) else listOf(Lectores.lenguaDe(m.parecidas, true), suya)).distinct()
+    for ((toda, lengua) in enteras.map { true to it } + (false to suya)) {
+      val lector = Lectores.para(lengua)
       val h = Lectores.hoja(foto, m.esquinas, toda, m.girada)
-      if (toda) retrato = Lectores.guardar(ctx, h, "foto-${System.currentTimeMillis()}")
+      if (toda && retrato.isEmpty()) retrato = Lectores.guardar(ctx, h, "foto-${System.currentTimeMillis()}")
       val t = Tasks.await(lector.process(InputImage.fromBitmap(h, 0)))
       L += Lectores.lineas(t, h.width, h.height) { if (toda) it else Lectores.alturaEnLaCarta(it) }; h.recycle()
     }

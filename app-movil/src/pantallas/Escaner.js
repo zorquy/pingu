@@ -14,7 +14,8 @@ import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Bandera, idiomasDe } from '../piezas/Bandera'
 import { Carta, PROPORCION } from '../piezas/Carta'
-import { Camara, cartaDeFoto, usarPistas } from '../piezas/Camara'
+import { ASIATICOS } from '../base/escaner-decidir'
+import { Camara, cartaDeFoto, usarPistas, fichasDe, sinFicha } from '../piezas/Camara'
 import { Hoja } from '../piezas/Hoja'
 import { Boton, Fila, Vacio } from '../piezas/base'
 import { Copia } from '../piezas/Copia'
@@ -55,12 +56,19 @@ export default function Escaner({ navigation, route }) {
   const meter = (f) => { anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: f.variante, cantidad: f.cantidad }); cambiar(f.id, { hecha: true }) }
   const pedirPrecio = (id, carta) => { alMirar(carta, (c) => cambiar(id, c)); preciosGuardados([carta.id]).then((P) => cambiar(id, { P }), () => {}) }
   const alCarta = (x) => {
-    const f = { ...x, idioma: x.idioma || ((x.carta.market || 'WEST') === 'JP' ? 'ja' : ultimo.current), estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 }
+    const f = { ...x, idioma: x.idioma || ((x.carta.market || 'WEST') === 'JP' ? 'ja' : ASIATICOS.includes(ultimo.current) ? 'es' : ultimo.current), estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 }
     if (x.idiomaSeguro) ultimo.current = f.idioma
     setDuda(null); setVuela(x.carta); vuelo.value = 0; vuelo.value = withTiming(1, { duration: 380 }); setTimeout(() => setVuela((v) => (v === x.carta ? null : v)), 390)
     setL((l) => [f, ...l]); pedirPrecio(f.id, x.carta)
   }
   const alIdioma = (id, i) => { ultimo.current = i; setL((x) => x.map((y) => (y.id === id && !y.hecha && !y.tocado ? { ...y, idioma: i, idiomaSeguro: true } : y))) }
+  // La base tardó en contestar y salió sin foto: en cuanto conteste, se rellena (y las parecidas de «O una de estas»).
+  const flacas = L.filter((f) => [f.carta, ...(f.otras || [])].some(sinFicha)), fila = flacas.map((f) => f.id).join()
+  useEffect(() => {
+    if (!fila) return undefined
+    const ir = () => flacas.forEach((f) => fichasDe([f.carta, ...(f.otras || [])]).then(([carta, ...otras]) => !sinFicha(carta) && cambiar(f.id, (y) => (y.carta.id === carta.id ? { carta, otras: otras.filter((o) => !sinFicha(o)) } : {}))).catch(() => {}))
+    let k = 0; ir(); const r = setInterval(() => (++k > 6 ? clearInterval(r) : ir()), 8000); return () => clearInterval(r)
+  }, [fila])
   // Si viene del QR del ordenador, no se guarda nada aquí: las cartas salen allí y se añaden allí.
   const pc = usarElOrdenador(route?.params?.para, L, { quitar: (id) => setL((x) => x.filter((y) => String(y.id) !== id)), hecha: (id) => setL((x) => x.map((y) => (String(y.id) === id ? { ...y, hecha: true } : y))) })
   // «Añadir solas»: con un momento para que se lea el idioma, que a veces llega después.
@@ -102,7 +110,7 @@ export default function Escaner({ navigation, route }) {
     <Hoja abierta={ajustes} alCerrar={() => setAjustes(false)} titulo="Escáner"><View>
       <Fila titulo="Añadir solas" debajo="Cada carta entra al reconocerla, en su versión corriente" izquierda={<Icono nombre="zap" tamano={26} color="medio" />} derecha={<Switch accessibilityLabel="Añadir solas" value={solas} onValueChange={(v) => { setSolas(v); guardar(CLAVE_SOLAS, v ? '1' : '0') }} trackColor={{ true: '#0b8a60', false: '#33424f' }} thumbColor="#fff" />} />
       <Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M, marginTop: 16, marginBottom: 4 }}>Todas en este idioma</Texto>
-      {[{ id: '', nombre: 'El que ponga la carta' }, ...IDIOMAS.filter((i) => ['es', 'en', 'ja', 'fr', 'de', 'it', 'pt'].includes(i.id))].map((i) => <Fila key={i.id} titulo={i.nombre} izquierda={i.id ? <Bandera idioma={i.id} ancho={34} /> : <Icono nombre="sparkles" tamano={26} color="medio" />} derecha={i.id === idioma && <Icono nombre="check" color="bien" />} onPress={() => { setIdioma(i.id); guardar(CLAVE_IDIOMA, i.id); setAjustes(false); vibrar() }} />)}
+      {[{ id: '', nombre: 'El que ponga la carta' }, ...IDIOMAS.filter((i) => ['es', 'en', 'ja', 'zh', 'ko', 'fr', 'de', 'it', 'pt'].includes(i.id))].map((i) => <Fila key={i.id} titulo={i.nombre} izquierda={i.id ? <Bandera idioma={i.id} ancho={34} /> : <Icono nombre="sparkles" tamano={26} color="medio" />} derecha={i.id === idioma && <Icono nombre="check" color="bien" />} onPress={() => { setIdioma(i.id); guardar(CLAVE_IDIOMA, i.id); setAjustes(false); vibrar() }} />)}
     </View></Hoja>
     <Hoja abierta={todasAbierta && !toca} alCerrar={() => setTodasAbierta(false)} titulo={`${n} ${n === 1 ? 'carta' : 'cartas'}${total > 0 ? ` · ${euros(total)}` : ''}`} pie={!pc && quedan.length > 0 && <Boton ancho icono="plus" vibra={null} texto={quedan.length === 1 ? 'Añadirla' : `Añadir las ${quedan.length}`} onPress={todas} />}>
       <View>{L.map((f) => <Fila key={f.id} izquierda={<Carta carta={f.carta} ancho={44} />} titulo={nombreDeCarta(f.carta)} debajo={`${nombreDeSet(f.carta.tcg_sets || {})} · ${numeroDe(f.carta)}`} derecha={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}><Bandera idioma={f.idioma} ancho={24} /><Texto tipo="fuerte">{valor(f) ? euros(valor(f)) : ''}</Texto>{f.hecha && <Icono nombre="check" color="bien" />}</View>} onPress={() => setToca(f.id)} />)}</View>

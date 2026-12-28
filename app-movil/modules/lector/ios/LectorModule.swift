@@ -67,17 +67,26 @@ enum Hoja { static let hilo = DispatchQueue(label: "es.pokedoc.lector.hoja"); st
 
 enum Lector {
   static func contar(_ f: CIImage, _ v: Huellas.Vista, idioma: String) -> [String: Any] {
-    let lengua = !idioma.isEmpty ? idioma : lenguaDe(v.parecidas)
+    // Entera, con los dos lectores si el dibujo no decide entre la occidental y su gemela japonesa; la franja, con el suyo.
+    let suya = !idioma.isEmpty ? idioma : lenguaDe(v.parecidas), primera = !idioma.isEmpty ? idioma : lenguaDe(v.parecidas, tambienAsiatico: true)
+    let vueltas: [(Bool, String)] = [(true, primera)] + (primera == suya ? [] : [(true, suya)]) + [(false, suya)]
     var lineas: [[String: Any]] = [], retrato = ""
-    for toda in [true, false] { if let h = hoja(f, v.esquinas, toda: toda, girada: v.girada) { if toda { retrato = guardar(h, "foto-\(Int(Date().timeIntervalSince1970 * 1000))") }; lineas += leer(h, idioma: lengua) { toda ? $0 : alturaEnLaCarta($0) } } }
+    for (toda, lengua) in vueltas { if let h = hoja(f, v.esquinas, toda: toda, girada: v.girada) { if toda, retrato.isEmpty { retrato = guardar(h, "foto-\(Int(Date().timeIntervalSince1970 * 1000))") }; lineas += leer(h, idioma: lengua) { toda ? $0 : alturaEnLaCarta($0) } } }
     return ["lineas": lineas, "parecidas": lista(v.parecidas), "hay": v.hay, "foto": retrato, "esquinas": v.esquinas.flatMap { [Double($0.x / f.extent.width), Double($0.y / f.extent.height)] }]
   }
   static let idiomas: [String: [String]] = [
     "es": ["es-ES", "en-US"], "en": ["en-US"], "fr": ["fr-FR", "en-US"], "de": ["de-DE", "en-US"],
-    "it": ["it-IT", "en-US"], "pt": ["pt-BR", "en-US"], "ja": ["ja-JP", "en-US"],
+    "it": ["it-IT", "en-US"], "pt": ["pt-BR", "en-US"], "ja": ["ja-JP", "en-US"], "zh": ["zh-Hant", "zh-Hans", "en-US"], "ko": ["ko-KR", "en-US"],
     "": ["en-US", "es-ES", "fr-FR", "de-DE", "it-IT", "pt-BR"]
   ]
-  static func lenguaDe(_ p: [Huellas.Parecida]) -> String { (p.first?.fila.split(separator: "\t", omittingEmptySubsequences: false).dropFirst().first).map { $0 == "JP" ? "ja" : "" } ?? "" }
+  static func esJaponesa(_ p: Huellas.Parecida) -> Bool { p.fila.split(separator: "\t", omittingEmptySubsequences: false).dropFirst().first == "JP" }
+  // Si es occidental pero su gemela japonesa se le parece casi igual, el dibujo no decide: hay que leer con los dos lectores,
+  // porque una carta china leída solo con el latino no dice nada y salía la occidental con toda seguridad (1729).
+  static func lenguaDe(_ p: [Huellas.Parecida], tambienAsiatico: Bool = false) -> String {
+    guard let a = p.first else { return "" }
+    if esJaponesa(a) { return "ja" }
+    return tambienAsiatico && p.contains { esJaponesa($0) && a.parecido - $0.parecido < 0.12 } ? "ja" : ""
+  }
   static func lista(_ p: [Huellas.Parecida]) -> [[String: Any]] { p.map { ["fila": $0.fila, "parecido": Double($0.parecido)] } }
 
   // Lo que se lee, ya enderezado: entera, o la franja del nombre y la del número ampliadas (Lectores.kt).
@@ -156,7 +165,7 @@ class LectorView: ExpoView, AVCaptureVideoDataOutputSampleBufferDelegate {
   private let letras = DispatchQueue(label: "es.pokedoc.lector.letras")
   private var leyendoLetras = false
   private var media: [Float]?
-  private var cuantas = 0, sinCarta = 0, distintas = 0, serie = 0, turno = 0
+  private var cuantas = 0, sinCarta = 0, distintas = 0, serie = 0, lecturas = 0
   private var ultima = Date.distantPast
   private var retratada = -1, retrato = ""
   private let sesionId = Int(Date().timeIntervalSince1970)
@@ -233,7 +242,7 @@ class LectorView: ExpoView, AVCaptureVideoDataOutputSampleBufferDelegate {
     let m = H.buscarCarta(foto, CGRect(x: cx - w / 2, y: cy - w * 2 / 3, width: w, height: w * 4 / 3))
     if m.hay < 0 {
       sinCarta += 1
-      if sinCarta == 3 { media = nil; cuantas = 0; serie += 1 }
+      if sinCarta == 3 { media = nil; cuantas = 0; lecturas = 0; serie += 1 }
       onVisto(["hay": false, "serie": serie, "ms": ms()])
       return
     }
@@ -247,7 +256,7 @@ class LectorView: ExpoView, AVCaptureVideoDataOutputSampleBufferDelegate {
     if let a = media, zip(a, h).reduce(0, { $0 + $1.0 * $1.1 }) < 0.55 {
       distintas += 1
       if distintas < 2 { return }
-      media = nil; cuantas = 0; serie += 1
+      media = nil; cuantas = 0; lecturas = 0; serie += 1
     }
     distintas = 0
     let k = Float(min(cuantas, 6))
@@ -258,7 +267,8 @@ class LectorView: ExpoView, AVCaptureVideoDataOutputSampleBufferDelegate {
     onVisto(["hay": true, "serie": serie, "vistas": cuantas, "esquinas": esq, "parecidas": Lector.lista(v), "ms": ms()])
     if leyendoLetras { return }
     leyendoLetras = true
-    let toda = turno % 2 == 0, s = serie, lengua = idioma.isEmpty ? Lector.lenguaDe(v) : idioma; turno += 1
+    // Las lecturas de esta carta: empieza por la carta entera, que es la que dice el idioma.
+    let toda = lecturas % 2 == 0, s = serie, lengua = idioma.isEmpty ? Lector.lenguaDe(v, tambienAsiatico: lecturas % 4 < 2) : idioma; lecturas += 1
     // La hoja se saca aquí, con la foto aún viva; leerla va aparte y no para la cámara.
     let hoja = Lector.hoja(foto, m.esquinas, toda: toda, girada: girada)
     letras.async {

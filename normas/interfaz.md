@@ -988,3 +988,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Cada versión que se sube a Google Play lleva un `versionCode` mayor** (1724) y va firmada con la clave de subida de PINGU, que no se guarda en el
   repo ni en un registro de GitHub (son públicos). Un APK suelto y el de Google Play
   no se instalan uno encima del otro: Google firma con la suya.
+- **En Android una descarga no caduca sola** (1729): ni `onError` ni nada. Todo lo que espere a la red lleva su tope, y al cumplirse se pide otra vez lo
+  mismo antes de pasar a algo más pesado. Lo reconocido por el escáner no espera a la base: sale y luego se rellena.
+- **Una carta china o coreana es, en el catálogo, la japonesa con otro idioma** (1729). El escáner no da por segura una carta si su gemela del otro
+  catálogo se parece casi igual y aún no ha leído nada.
