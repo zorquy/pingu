@@ -1,0 +1,167 @@
+diff --git a/app-movil/src/tienda/Mostrador.js b/app-movil/src/tienda/Mostrador.js
+index f1e6b45f..778e3d46 100644
+--- a/app-movil/src/tienda/Mostrador.js
++++ b/app-movil/src/tienda/Mostrador.js
+@@ -153,11 +153,16 @@ function DelCatalogo({ C, ponerEntrada, sinPagar, sellado, meterLote }) {
+   const { sets } = usarSets(cual === 'JP' ? 'JP' : 'WEST'); const nombres = useMemo(() => new Map(sets.map((x) => [x.id, nombreDeSet(x)])), [sets])
+   const s = useQuery({ queryKey: ['buscar-sellado', tb.toLowerCase()], enabled: cual === 'sellado' && tb.length > 1, staleTime: 6e5, queryFn: async () => { const [x, y] = await Promise.all(['WEST', 'JP'].map((mercado) => buscarProductos(tb, { mercado, limite: 40 }))); if (x.error) throw x.error; return [...(x.data || []), ...(y.data || [])] } })
+   const L = tb.length > 1 ? (cual === 'sellado' ? (s.data || []).map((p) => ({ producto: p, id: `p${p.id}` })) : deNuevaAVieja(q.data || [], sets).map((c) => ({ carta: c, id: `${c.id}${c.market}` }))) : []
++  // Antes de escribir, el sellado enseña lo último que ha salido: es lo que más entra en una tienda.
++  const nuevos = useQuery({ queryKey: ['sellado-nuevo'], enabled: cual === 'sellado' && tb.length < 2, staleTime: 36e5, queryFn: async () => { const r = await supabase.from('tcg_products').select('*').eq('market', 'WEST').not('image', 'is', null).not('cm_lowest', 'is', null).lte('release_date', new Date().toLocaleDateString('sv')).order('release_date', { ascending: false }).limit(24); if (r.error) throw r.error; return r.data } })
++  const ids = L.filter((x) => x.carta).slice(0, 60).map((x) => x.carta.id).join()
++  const quieren = useQuery({ queryKey: ['tienda-quieren', ids], enabled: Boolean(ids), staleTime: 6e5, queryFn: async () => { const r = await supabase.rpc('tienda_quieren', { p_cards: ids.split(',') }); return new Map((r.data || []).map((x) => [x.card_id, x.quieren])) } })
++  const V = L.length || tb.length > 1 || cual !== 'sellado' ? L : (nuevos.data || []).map((p) => ({ producto: p, id: `p${p.id}` }))
+   const lleva = (x) => C.L.filter((l) => (x.carta ? l.carta?.id === x.carta.id && l.market === (x.carta.market || 'WEST') : l.product_id === x.producto.id)).reduce((n, l) => n + l.unidades, 0)
+-  const cab = <View style={{ gap: 12, paddingBottom: 12, marginLeft: -12, marginRight: -2 }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: 12 }}>{[['WEST', 'Occidental', 'occ'], ['JP', 'Japonés', 'ja'], ['sellado', 'Sellado', null]].map(([k, x, i]) => { const si = cual === k; return <Toque key={k} vibra="toque" accessibilityState={{ selected: si }} onPress={() => setCual(k)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: si ? a.color : t.caja }}>{i ? <Bandera idioma={i} ancho={22} /> : <Icono nombre="package" tamano={17} color={si ? a.tinta : t.texto} />}<Texto tipo="chico" color={si ? a.tinta : 'texto'} estilo={{ fontFamily: LETRA.fuerte }}>{x}</Texto></Toque> })}{!sinPagar && <Ficha texto="Un lote" icono="layers" onPress={meterLote} />}</Deslizable></View>
+-  return <View style={{ flex: 1, gap: 12 }}><Campo valor={b} alCambiar={setB} pista="Nombre o número" aCamara={() => ponerEntrada('camara')} /><FlashList data={L} extraData={C.L} numColumns={3} keyExtractor={(x) => x.id} keyboardShouldPersistTaps="handled" ListHeaderComponent={cab} contentContainerStyle={{ paddingLeft: 12, paddingRight: 2, paddingBottom: 170 }}
++  const cab = <View style={{ gap: 12, paddingBottom: 12, marginLeft: -12, marginRight: -2 }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: 12 }}>{[['WEST', 'Occidental', 'occ'], ['JP', 'Japonés', 'ja'], ['sellado', 'Sellado', null]].map(([k, x, i]) => { const si = cual === k; return <Toque key={k} vibra="toque" accessibilityState={{ selected: si }} onPress={() => setCual(k)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: si ? a.color : t.caja }}>{i ? <Bandera idioma={i} ancho={22} /> : <Icono nombre="package" tamano={17} color={si ? a.tinta : t.texto} />}<Texto tipo="chico" color={si ? a.tinta : 'texto'} estilo={{ fontFamily: LETRA.fuerte }}>{x}</Texto></Toque> })}{!sinPagar && <Ficha texto="Un lote" icono="layers" onPress={meterLote} />}</Deslizable>{V !== L && V.length > 0 && <Texto tipo="titulo" estilo={{ paddingHorizontal: 12 }}>Lo último</Texto>}</View>
++  return <View style={{ flex: 1, gap: 12 }}><Campo valor={b} alCambiar={setB} pista="Nombre o número" aCamara={() => ponerEntrada('camara')} /><FlashList data={V} extraData={[C.L, quieren.data]} numColumns={3} keyExtractor={(x) => x.id} keyboardShouldPersistTaps="handled" ListHeaderComponent={cab} contentContainerStyle={{ paddingLeft: 12, paddingRight: 2, paddingBottom: 170 }}
+     ListEmptyComponent={tb.length < 2 ? <Vacio icono="search" titulo={sinPagar ? '¿Qué metes?' : '¿Qué te traen?'} texto={HAY_LECTOR ? 'Escribe el nombre, o toca la cámara y pásalas por delante.' : 'Escribe el nombre o el número.'} /> : q.isPending && s.isPending ? <Siluetas n={5} alto={90} /> : <Vacio icono="search" titulo="No sale ninguna" texto="Prueba con menos letras, o en el otro catálogo." />}
+-    renderItem={({ item: x }) => { const n = lleva(x); return <Toque vibra="toque" onPress={() => C.meter(x)} accessibilityLabel={nombreDeLinea(x)} estilo={{ width: w, marginRight: 10, marginBottom: 14, gap: 5 }}><View><Dibujo x={x} ancho={w} />{n > 0 && <><View style={{ position: 'absolute', inset: 0, borderRadius: 6, borderWidth: 3, borderColor: a.color }} /><Animated.View entering={ZoomIn.duration(130)} style={{ position: 'absolute', right: 6, top: 6, minWidth: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}>{n > 1 ? <Texto tipo="chico" color={a.tinta}>{n}</Texto> : <Icono nombre="check" tamano={17} color={a.tinta} />}</Animated.View></>}</View><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: LETRA.fuerte }}>{nombreDeLinea(x)}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{x.carta ? [x.carta.local_id, nombres.get(x.carta.set_id)].filter(Boolean).join(' · ') : 'Sellado'}</Texto></Toque> }} /></View>
++    renderItem={({ item: x }) => { const n = lleva(x); return <Toque vibra="toque" onPress={() => C.meter(x)} accessibilityLabel={nombreDeLinea(x)} estilo={{ width: w, marginRight: 10, marginBottom: 14, gap: 5 }}><View><Dibujo x={x} ancho={w} />{n > 0 && <><View style={{ position: 'absolute', inset: 0, borderRadius: 6, borderWidth: 3, borderColor: a.color }} /><Animated.View entering={ZoomIn.duration(130)} style={{ position: 'absolute', right: 6, top: 6, minWidth: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}>{n > 1 ? <Texto tipo="chico" color={a.tinta}>{n}</Texto> : <Icono nombre="check" tamano={17} color={a.tinta} />}</Animated.View></>}</View><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: LETRA.fuerte }}>{nombreDeLinea(x)}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{x.carta ? [x.carta.local_id, nombres.get(x.carta.set_id)].filter(Boolean).join(' · ') : 'Sellado'}</Texto>{x.carta && quieren.data?.get(x.carta.id) > 0 && <View style={{ position: 'absolute', left: 5, top: 5, flexDirection: 'row', alignItems: 'center', gap: 4, height: 25, paddingHorizontal: 8, borderRadius: 13, backgroundColor: 'rgba(8,16,24,.88)' }}><Icono nombre="heart" tamano={13} color="#f16da4" /><Texto tipo="nota" color="#fff" estilo={{ fontFamily: LETRA.fuerte }}>{quieren.data.get(x.carta.id)}</Texto></View>}</Toque> }} /></View>
+ }
+ // Lo de abajo: lo que llevas y el botón grande. Con el teclado abierto sube con él.
+ function Pie({ L, n, total, color, pct, abrir, texto, icono, listo, ajustar }) {
+diff --git a/app-movil/src/tienda/Panel.js b/app-movil/src/tienda/Panel.js
+index 0f03e0b7..6d1dc4f4 100644
+--- a/app-movil/src/tienda/Panel.js
++++ b/app-movil/src/tienda/Panel.js
+@@ -20,7 +20,7 @@ import { Texto } from '../piezas/Texto'
+ import { Tirar } from '../piezas/Tirar'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { comparacion } from '../../../js/tiendas-puro.js'
+-import { conDibujo, pedirFiltro, quitarProblema, releer, usarBuscan, usarCaja, usarCifras, usarFicha, usarHacer, usarHoy, usarPendientes, usarPlan, usarProblemas, usarVentas } from './datos'
++import { conDibujo, pedirFiltro, quitarProblema, releer, usarBuscan, usarCaja, usarCifras, usarFicha, usarHacer, usarHoy, usarPendientes, usarPlan, usarProblemas, usarCompras, usarVentas } from './datos'
+ import { AZUL, CampoDePrecio, Dibujo, E, LineaDe, ORO, PAGO, ROJO, ROSA, Segmento, Titulo, VERDE, dia, hora, nombreDeLinea, setDeLinea } from './piezas'
+ import { Recibo } from './Recibo'
+ 
+@@ -89,14 +89,15 @@ function Demanda({ L }) {
+ 
+ const PER_VENTAS = [['hoy', 'Hoy'], ['semana', '7 días'], ['mes', 'Mes'], ['anio', 'Año'], ['todo', 'Todo']]
+ export function Ventas() {
+-  const p = usarParte('ventas'); const t = usarTema(); const [per, setPer] = useState('mes'); const q = usarVentas(per); const [abre, setAbre] = useState(null)
++  const p = usarParte('ventas'); const t = usarTema(); const [per, setPer] = useState('mes'); const [que, setQue] = useState('ventas'); const deC = que === 'compras'; const qv = usarVentas(per), qc = usarCompras(per, deC); const q = deC ? qc : qv; const [abre, setAbre] = useState(null)
+   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
+   const s = q.data?.sumas; let antes = ''
+   return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo, paddingTop: 6 }} refreshControl={<Tirar onRefresh={releer} />}>
++    <Segmento opciones={[['ventas', 'Vendido'], ['compras', 'Comprado']]} elegida={que} alElegir={setQue} estilo={{ marginHorizontal: M, marginBottom: 10 }} />
+     <Segmento opciones={PER_VENTAS} elegida={per} alElegir={setPer} estilo={{ marginHorizontal: M }} />
+     {!q.data ? <Siluetas n={7} /> : <>
+-      <FilaDeCifras estilo={{ marginTop: 14 }} datos={[[E(s.importe), 'vendido'], [String(q.data.tickets.length), q.data.tickets.length === 1 ? 'venta' : 'ventas'], [E(s.beneficio), 'ganado', null]]} />
+-      {q.data.tickets.length ? q.data.tickets.map((x) => { const d = dia(x.el), cab = d !== antes; antes = d; const n = x.filas.reduce((a, f) => a + f.unidades, 0), total = x.filas.reduce((a, f) => a + f.unidades * Number(f.precio), 0); return <View key={x.ticket}>{cab && <Titulo x={d.charAt(0).toUpperCase() + d.slice(1)} />}<Toque hunde={0.985} onPress={() => setAbre(x)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 74, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya }}><View style={{ width: 62, flexDirection: 'row' }}>{x.filas.slice(0, 3).map((f, i) => <View key={f.id} style={{ marginLeft: i ? -30 : 0 }}><Dibujo x={f} ancho={42} /></View>)}</View><View style={{ flex: 1, gap: 3 }}><Texto tipo="fuerte" numberOfLines={1}>{x.filas.length === 1 ? nombreDeLinea(x.filas[0]) : `${n} cartas`}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icono nombre={(PAGO[x.pago] || PAGO.sin)[0]} tamano={15} color="medio" /><Texto tipo="chico" color="medio">{hora(x.el)}{x.donde && x.donde !== 'mostrador' ? ` · ${{ cardmarket: 'Cardmarket', evento: 'Evento', pokedoc: 'PokeDoc', otro: 'Otro' }[x.donde] || x.donde}` : ''}</Texto></View></View><Texto tipo="titulo">{E(total)}</Texto></Toque></View> }) : <Vacio icono="receipt" titulo="Aún no hay ventas aquí" texto="Las del mostrador y las de PokeDoc salen en esta lista." />}</>}
++      <FilaDeCifras estilo={{ marginTop: 14 }} datos={deC ? [[E(s.importe), 'pagado'], [String(q.data.tickets.length), q.data.tickets.length === 1 ? 'compra' : 'compras'], [s.cm > 0 ? `${Math.round((100 * s.importe_con_cm) / s.cm)} %` : '—', 'de su valor']] : [[E(s.importe), 'vendido'], [String(q.data.tickets.length), q.data.tickets.length === 1 ? 'venta' : 'ventas'], [E(s.beneficio), 'ganado', null]]} />
++      {q.data.tickets.length ? q.data.tickets.map((x) => { const d = dia(x.el), cab = d !== antes; antes = d; const n = x.filas.reduce((a, f) => a + f.unidades, 0), total = x.filas.reduce((a, f) => a + f.unidades * Number(f.precio), 0); return <View key={x.ticket}>{cab && <Titulo x={d.charAt(0).toUpperCase() + d.slice(1)} />}<Toque hunde={0.985} disabled={deC} onPress={() => setAbre(x)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 74, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya }}><View style={{ width: 62, flexDirection: 'row' }}>{x.filas.slice(0, 3).map((f, i) => <View key={f.id} style={{ marginLeft: i ? -30 : 0 }}><Dibujo x={f} ancho={42} /></View>)}</View><View style={{ flex: 1, gap: 3 }}><Texto tipo="fuerte" numberOfLines={1}>{x.filas.length === 1 ? nombreDeLinea(x.filas[0]) : `${n} cartas`}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icono nombre={(PAGO[x.pago] || PAGO.sin)[0]} tamano={15} color="medio" /><Texto tipo="chico" color="medio">{hora(x.el)}{x.donde && x.donde !== 'mostrador' ? ` · ${{ cardmarket: 'Cardmarket', evento: 'Evento', pokedoc: 'PokeDoc', otro: 'Otro' }[x.donde] || x.donde}` : ''}</Texto></View></View><Texto tipo="titulo">{E(total)}</Texto></Toque></View> }) : <Vacio icono="receipt" titulo="Aún no hay ventas aquí" texto="Las del mostrador y las de PokeDoc salen en esta lista." />}</>}
+     <LaVenta x={abre} cerrar={() => setAbre(null)} />
+   </ScrollView>
+ }
+diff --git a/app-movil/src/tienda/Stock.js b/app-movil/src/tienda/Stock.js
+index 2ad0223e..9de54937 100644
+--- a/app-movil/src/tienda/Stock.js
++++ b/app-movil/src/tienda/Stock.js
+@@ -6,7 +6,7 @@ import { FlashList } from '@shopify/flash-list'
+ import { Image } from 'expo-image'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { useNavigation } from '@react-navigation/native'
+-import { usarParte } from '../navegacion'
++import { ALTO_BARRA, usarParte } from '../navegacion'
+ import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { usarYo } from '../base/sesion'
+@@ -45,6 +45,7 @@ const dias = (x) => Math.floor((Date.now() - new Date(x.entro_el).getTime()) / 8
+ 
+ export function Stock() {
+   const p = usarParte('stock'); const t = usarTema(); const nav = useNavigation(); const [b, setB] = useState(''); const tb = usarRetardo(b, 260); const [f, setF] = useState({}); const [orden, setOrden] = useState('recientes'); const [linea, setLinea] = useState(null); const a = usarAcento()
++  const [varias, setVarias] = useState(null); const marcar = (id) => setVarias((v) => { const n = new Set(v || []); n.has(id) ? n.delete(id) : n.add(id); return n })
+   const campo = useRef(null); const [mete, setMete] = useState(false); const lotes = usarPendientes().data?.lotes || 0
+   // `buscar`: la lupa de arriba, que deja el cursor puesto también si ya estabas aquí.
+   usarFiltroPedido((x) => { if (x.buscar) return campo.current?.focus(); setF(x); setB('') })
+@@ -55,12 +56,23 @@ export function Stock() {
+   const irYCerrar = (...x) => { setMete(false); setTimeout(() => nav.navigate(...x), 160) }
+   const cab = <View style={{ paddingBottom: 4 }}>
+     <FilaDeFiltros><Desplegable titulo="Ordenar" opciones={ORDEN} elegida={orden} alElegir={setOrden} />{lugares.length > 0 && <Desplegable titulo="Dónde está" opciones={[{ id: '', texto: 'Dónde', icono: 'mapPin' }, ...lugares.map(([x, n]) => ({ id: x, texto: `${x} · ${n}`, corto: x, icono: 'mapPin' }))]} elegida={f.ubicacion?.[0] || ''} alElegir={(x) => setF(({ ubicacion, ...r }) => (x ? { ...r, ubicacion: [x] } : r))} />}{RAPIDOS.map(([x, y, i]) => <Ficha key={x} texto={x} icono={i} puesta={igual(f, y)} onPress={() => setF(igual(f, y) ? {} : y)} />)}</FilaDeFiltros>
+-    {s && d.total > 0 && <View style={{ flexDirection: 'row', paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio" estilo={{ flex: 1 }} numberOfLines={1}>{d.total} {d.total === 1 ? 'línea' : 'líneas'} · {E(Math.round(s.precio))} a tu precio</Texto>{margen != null && <Texto tipo="chico" color={margen < 0 ? 'mal' : 'bien'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{margen > 0 ? '+' : ''}{margen} %</Texto>}</View>}</View>
++    {s && d.total > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio" estilo={{ flex: 1 }} numberOfLines={1}>{d.total} {d.total === 1 ? 'línea' : 'líneas'} · {E(Math.round(s.precio))} a tu precio</Texto>{margen != null && <Texto tipo="chico" color={margen < 0 ? 'mal' : 'bien'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{margen > 0 ? '+' : ''}{margen} %</Texto>}<Toque vibra="toque" onPress={() => setVarias(varias ? null : new Set())} estilo={{ height: 36, marginLeft: 10, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center', backgroundColor: t.caja }}><Texto tipo="chico" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{varias ? 'Listo' : 'Elegir'}</Texto></Toque></View>}</View>
+   return <View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: M }}><View style={{ flex: 1 }}><CampoDeBuscar campo={campo} valor={b} alCambiar={setB} pista="Nombre o número" /></View><Bola icono="plus" nombre="Meter en el stock" tamano={48} fondo={a.color} color={a.tinta} onPress={() => setMete(true)} estilo={{ marginLeft: -6 }} /></View>
+-    <FlashList {...p} data={L} keyExtractor={(x) => x.id} ListHeaderComponent={cab} contentContainerStyle={{ paddingBottom: p.abajo + 40, paddingTop: 4 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={releer} />}
++    <FlashList {...p} data={L} extraData={varias} keyExtractor={(x) => x.id} ListHeaderComponent={cab} contentContainerStyle={{ paddingBottom: p.abajo + 40, paddingTop: 4 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={releer} />}
+     ListEmptyComponent={q.isPending ? <Siluetas n={7} /> : d?.en_stock === 0 ? <Vacio icono="package" titulo="Tu stock está vacío" texto="Pasa tus cartas por la cámara o búscalas en el catálogo." boton="Pasar cartas" onPress={() => nav.navigate('EntrarStock')} /> : <Vacio icono="search" titulo="Nada que case" texto="Prueba con menos letras o quita los filtros." boton="Quitar filtros" onPress={() => { setF({}); setB('') }} />}
+-    renderItem={({ item: x }) => <LineaDe x={x} onPress={() => setLinea(x)} onLongPress={() => x.unidades > 0 && abrirVenta(nav, [x])} derecha={<View style={{ alignItems: 'flex-end', gap: 3 }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>{x.en_oferta && <Texto tipo="chico" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(x.precio)}</Texto>}<Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{x.precio == null ? 'Sin precio' : E(x.en_oferta ? x.oferta_precio : x.precio)}</Texto></View><Nota x={x} /></View>} />} />
+-    <Hoja abierta={mete} alCerrar={() => setMete(false)} titulo="Meter en el stock"><View>{[['search', 'Buscarlas o escanearlas', 'De una en una o varias seguidas', ['EntrarStock']], ['layoutGrid', 'Por expansión', 'Tocas las que tienes', ['CatalogoDeTienda']], ['package', 'Producto sellado', 'Sobres, cajas y latas', ['EntrarStock', { sellado: true }]], ['layers', 'Lotes', lotes ? `${lotes} por desglosar` : 'Muchas cartas de golpe', ['LotesDeTienda']]].map(([i, x, y, r]) => <Fila key={x} titulo={x} debajo={y} izquierda={<Icono nombre={i} color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} onPress={() => irYCerrar(...r)} />)}</View></Hoja><LaLinea linea={linea} cerrar={() => setLinea(null)} /></View>
++    renderItem={({ item: x }) => <LineaDe x={x} elige={Boolean(varias)} puesta={varias?.has(x.id)} onPress={() => (varias ? marcar(x.id) : setLinea(x))} onLongPress={() => x.unidades > 0 && abrirVenta(nav, [x])} derecha={<View style={{ alignItems: 'flex-end', gap: 3 }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>{x.en_oferta && <Texto tipo="chico" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(x.precio)}</Texto>}<Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{x.precio == null ? 'Sin precio' : E(x.en_oferta ? x.oferta_precio : x.precio)}</Texto></View><Nota x={x} /></View>} />} />
++    <Hoja abierta={mete} alCerrar={() => setMete(false)} titulo="Meter en el stock"><View>{[['search', 'Buscarlas o escanearlas', 'De una en una o varias seguidas', ['EntrarStock']], ['layoutGrid', 'Por expansión', 'Tocas las que tienes', ['CatalogoDeTienda']], ['package', 'Producto sellado', 'Sobres, cajas y latas', ['EntrarStock', { sellado: true }]], ['layers', 'Lotes', lotes ? `${lotes} por desglosar` : 'Muchas cartas de golpe', ['LotesDeTienda']]].map(([i, x, y, r]) => <Fila key={x} titulo={x} debajo={y} izquierda={<Icono nombre={i} color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} onPress={() => irYCerrar(...r)} />)}</View></Hoja><LaLinea linea={linea} cerrar={() => setLinea(null)} />{varias && <DeVarias ids={[...varias]} L={L} todas={() => setVarias(varias.size === L.length ? new Set() : new Set(L.map((x) => x.id)))} cerrar={() => setVarias(null)} />}</View>
++}
++// Varias a la vez, como en el ordenador: precio según el mercado, enseñar, esconder o venderlas juntas.
++function DeVarias({ ids, L, todas, cerrar }) {
++  const t = usarTema(); const s = useSafeAreaInsets(); const nav = useNavigation(); const [precio, setPrecio] = useState(false); const [pct, setPct] = useState(0); const F = L.filter((x) => ids.includes(x.id)), n = F.length
++  const queda = F.reduce((a, x) => a + (Number(x.cm) > 0 ? Math.round(x.cm * (100 + pct)) / 100 : x.precio || 0) * x.unidades, 0)
++  const poner = usarHacer(async () => { const r = await supabase.rpc('tienda_stock_precio_bloque', { p_ids: ids, p_pct: pct, p_redondeo: 'centimo' }); if (r.error) throw r.error; await supabase.rpc('tienda_poner_a_la_venta', { p_ids: ids, p_precio: null }); return r.data }, 'Precios puestos')
++  const ver = usarHacer(async (si) => { const r = await supabase.from('tienda_stock').update({ visible: si }).in('id', ids).select('id'); if (r.error) throw r.error }, 'Hecho')
++  const B = ({ i, x, f }) => <Toque vibra="toque" disabled={!n} onPress={f} estilo={{ flex: 1, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: t.cajaAlta, opacity: n ? 1 : 0.45 }}><Icono nombre={i} tamano={20} /><Texto tipo="nota">{x}</Texto></Toque>
++  return <><View style={{ position: 'absolute', left: 10, right: 10, bottom: ALTO_BARRA + s.bottom + 30, borderRadius: 26, padding: 12, gap: 10, backgroundColor: t.caja, borderWidth: 1, borderColor: t.raya, boxShadow: '0 10px 30px rgba(0,0,0,.45)' }}><View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 6 }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>{n === 1 ? '1 elegida' : `${n} elegidas`}</Texto><Toque onPress={todas} estilo={{ paddingHorizontal: 12, height: 36, justifyContent: 'center' }}><Texto tipo="chico" color="medio">{n === L.length ? 'Ninguna' : 'Todas'}</Texto></Toque><Bola icono="x" nombre="Dejar de elegir" tamano={36} fondo={t.cajaAlta} onPress={cerrar} /></View>
++    <View style={{ flexDirection: 'row', gap: 8 }}><B i="tag" x="Precio" f={() => setPrecio(true)} /><B i="eye" x="Enseñar" f={() => ver.mutate(true)} /><B i="eyeOff" x="Esconder" f={() => ver.mutate(false)} /><B i="wallet" x="Vender" f={() => abrirVenta(nav, F.filter((x) => x.unidades > 0))} /></View></View>
++    <Hoja abierta={precio} alCerrar={() => setPrecio(false)} titulo={`Precio de ${n === 1 ? '1 línea' : `${n} líneas`}`} pie={<Grande texto={`Poner · ${E(queda)}`} icono="tag" onPress={() => { setPrecio(false); cerrar(); poner.mutate() }} />}><View style={{ gap: 14 }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{[[-10, '−10 %'], [-5, '−5 %'], [0, 'Mercado'], [5, '+5 %'], [10, '+10 %']].map(([k, x]) => <Ficha key={k} texto={x} puesta={pct === k} onPress={() => setPct(k)} />)}</Deslizable>{F.slice(0, 4).map((x) => <LineaDe key={x.id} x={x} derecha={<View style={{ alignItems: 'flex-end' }}><Texto tipo="nota" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(x.precio)}</Texto><Texto tipo="titulo">{Number(x.cm) > 0 ? E(Math.round(x.cm * (100 + pct)) / 100) : E(x.precio)}</Texto></View>} />)}{n > 4 && <Texto tipo="chico" color="medio" centro>y {n - 4} más</Texto>}</View></Hoja></>
+ }
+ // Una sola cosa por línea, la que más importa.
+ function Nota({ x }) {
+diff --git a/app-movil/src/tienda/datos.js b/app-movil/src/tienda/datos.js
+index 09172c53..5110326f 100644
+--- a/app-movil/src/tienda/datos.js
++++ b/app-movil/src/tienda/datos.js
+@@ -73,6 +73,11 @@ export function usarCaja(periodo = 'hoy') {
+     return { cuenta: cuentaDeCaja(V, C, X), ventas: V, compras: C, cambios: X }
+   } })
+ }
++// Lo que has comprado, en los mismos montones que las ventas.
++export function usarCompras(periodo, si) {
++  const yo = usarYo(); const r = rangoDePeriodo(periodo)
++  return useQuery({ queryKey: [K, yo, 'compras', periodo, r.desde], enabled: si, placeholderData: keepPreviousData, queryFn: async () => { const d = await llamar('tienda_compras_lista', { p_filtros: { desde: r.desde, hasta: r.hasta }, p_desde: 0, p_cuantas: 400 }); const F = await conDibujo(d.filas || []); const T = new Map(); for (const f of F) { const g = T.get(f.ticket) || { ticket: f.ticket, el: f.comprada_el, pago: f.pago, cliente: f.cliente, filas: [] }; g.filas.push({ ...f, precio: f.coste }); T.set(f.ticket, g) } return { ...d, tickets: [...T.values()] } } })
++}
+ // Las ventas en montones: cada cobro, con lo que llevaba.
+ export function usarVentas(periodo) {
+   const yo = usarYo(); const r = rangoDePeriodo(periodo)
+diff --git a/app-movil/src/tienda/piezas.js b/app-movil/src/tienda/piezas.js
+index 05f6a9d1..c91ce9a4 100644
+--- a/app-movil/src/tienda/piezas.js
++++ b/app-movil/src/tienda/piezas.js
+@@ -28,9 +28,10 @@ export const Marcas = ({ x, sinVersion }) => <View style={{ flexDirection: 'row'
+ export function Dibujo({ x, ancho, calidad }) {
+   return x.carta ? <Carta carta={x.carta} ancho={ancho} calidad={calidad} /> : <FotoProducto src={x.producto?.image} estilo={{ width: ancho, height: ancho / 0.716, borderRadius: Math.max(5, ancho * 0.06), padding: ancho * 0.05 }} />
+ }
+-export function LineaDe({ x, derecha, onPress, onLongPress, puesta, debajo }) {
++export function LineaDe({ x, derecha, onPress, onLongPress, puesta, elige, debajo }) {
+   const t = usarTema(); const a = usarAcento()
+   return <Toque hunde={0.985} onPress={onPress} onLongPress={onLongPress} disabled={!onPress} accessibilityState={{ selected: Boolean(puesta) }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingVertical: 8, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya, opacity: x.unidades === 0 ? 0.55 : 1 }}>
++    {elige && <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: puesta ? 0 : 2, borderColor: t.tenue, backgroundColor: puesta ? a.color : 'transparent' }}>{puesta && <Icono nombre="check" tamano={17} color={a.tinta} />}</View>}
+     <View><Dibujo x={x} ancho={44} />{puesta && <View style={{ position: 'absolute', inset: 0, borderRadius: 5, borderWidth: 2, borderColor: a.color }} />}</View>
+     <View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(x)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>{(x.idioma || x.estado || x.gradeo || x.product_id) && <Marcas x={x} />}{!!debajo && <Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flexShrink: 1 }}>{debajo}</Texto>}</View></View>{derecha}
+   </Toque>
+diff --git a/js/tienda-stock.js b/js/tienda-stock.js
+index df36e96b..b651caf1 100644
+--- a/js/tienda-stock.js
++++ b/js/tienda-stock.js
+@@ -643,18 +643,22 @@ async function abrirAnadir() {
+   const buscar = async () => {
+     const q = d.querySelector('#tdsAnadirQ').value.trim()
+     const mio = ++n
+-    if (q.length < 2) {
++    // El sellado enseña lo último que ha salido antes de escribir: es lo que más entra en una tienda.
++    const loUltimo = que === 'sellado' && q.length < 2
++    if (q.length < 2 && !loUltimo) {
+       lista.innerHTML = '<p class="tds-nota">Escribe al menos dos letras.</p>'
+       return
+     }
+     lista.innerHTML = '<p class="tds-nota">Buscando…</p>'
+     try {
+       if (que === 'sellado') {
+-        const r = await buscarProductos(q, { limite: 30 })
++        const r = loUltimo
++          ? await supabase.from('tcg_products').select('*').eq('market', 'WEST').not('image', 'is', null).not('cm_lowest', 'is', null).lte('release_date', new Date().toLocaleDateString('sv')).order('release_date', { ascending: false }).limit(24)
++          : await buscarProductos(q, { limite: 30 })
+         if (mio !== n) return
+         if (r.error) throw r.error
+         const productos = r.data || []
+-        lista.innerHTML = productos.length ? productos.map((p) => `<button type="button" class="tds-resultado" data-producto="${escapeHtml(String(p.id))}"><span class="tds-foto-caja tds-foto-caja-producto">${p.image ? `<img src="${escapeHtml(p.image)}" alt="" width="40" height="40" loading="lazy" class="tds-foto" onerror="this.remove()" />` : ''}</span><span><strong>${escapeHtml(p.name)}</strong><small>Sellado${p.lang ? ` · ${escapeHtml(String(p.lang).toUpperCase())}` : ''}</small></span></button>`).join('') : '<p class="tds-nota">No sale ningún producto con eso.</p>'
++        lista.innerHTML = productos.length ? (loUltimo ? '<h3 class="tds-ultimo">Lo último</h3>' : '') + productos.map((p) => `<button type="button" class="tds-resultado" data-producto="${escapeHtml(String(p.id))}"><span class="tds-foto-caja tds-foto-caja-producto">${p.image ? `<img src="${escapeHtml(p.image)}" alt="" width="40" height="40" loading="lazy" class="tds-foto" onerror="this.remove()" />` : ''}</span><span><strong>${escapeHtml(p.name)}</strong><small>Sellado${p.lang ? ` · ${escapeHtml(String(p.lang).toUpperCase())}` : ''}</small></span></button>`).join('') : '<p class="tds-nota">No sale ningún producto con eso.</p>'
+         for (const p of productos) est.productos.set(String(p.id), p)
+         return
+       }

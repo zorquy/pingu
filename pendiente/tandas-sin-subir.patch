@@ -1,7 +1,7 @@
 From 93e6a4d9ca1680fe90f8e1558372d8e497fcc1d1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 12:36:21 +0000
-Subject: [PATCH 1/4] =?UTF-8?q?1727=20=E2=80=94=20App=20Android=20123:=20l?=
+Subject: [PATCH 1/5] =?UTF-8?q?1727=20=E2=80=94=20App=20Android=20123:=20l?=
  =?UTF-8?q?a=20ronda,=20sin=20servicio=20en=20primer=20plano?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -463,7 +463,7 @@ index ae31137c..54bf0c68 100644
 From aa03112fb2ba3f7b6e498e27c5f93e7f0d0b52f1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 20:31:56 +0000
-Subject: [PATCH 2/4] =?UTF-8?q?1728:=20el=20bot=C3=B3n=20de=20a=C3=B1adir?=
+Subject: [PATCH 2/5] =?UTF-8?q?1728:=20el=20bot=C3=B3n=20de=20a=C3=B1adir?=
  =?UTF-8?q?=20ya=20no=20tapa=20las=20versiones=20con=20la=20carta=20al=20l?=
  =?UTF-8?q?ado?=
 MIME-Version: 1.0
@@ -621,7 +621,7 @@ index 073479b8..5b58ce34 100644
 From 7019473f7733b47c27b1136b4fcf721ee43b165d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 20:52:44 +0000
-Subject: [PATCH 3/4] =?UTF-8?q?1729:=20fotos=20japonesas=20ligeras,=20desc?=
+Subject: [PATCH 3/5] =?UTF-8?q?1729:=20fotos=20japonesas=20ligeras,=20desc?=
  =?UTF-8?q?argas=20que=20se=20colgaban=20y=20cartas=20chinas=20en=20el=20e?=
  =?UTF-8?q?sc=C3=A1ner?=
 MIME-Version: 1.0
@@ -1128,7 +1128,7 @@ index 5b58ce34..2618df9e 100644
 From 560004e5338e1f1a6e50089122c68cbbb91f4fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 21:03:56 +0000
-Subject: [PATCH 4/4] =?UTF-8?q?1730:=20buscar=20por=20versi=C3=B3n=20(web?=
+Subject: [PATCH 4/5] =?UTF-8?q?1730:=20buscar=20por=20versi=C3=B3n=20(web?=
  =?UTF-8?q?=20y=20app),=20versiones=20en=20la=20carta=20y=20esc=C3=A1ner?=
  =?UTF-8?q?=20de=20una=20en=20una?=
 MIME-Version: 1.0
@@ -1914,6 +1914,1011 @@ index 2618df9e..2b54dfd5 100644
      { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Las cartas japonesas cargan mucho antes", "texto": "Las fotos de 81 expansiones japonesas pesan ahora mucho menos, así que salen antes y gastan menos datos.", "enlace": "/cartas?catalogo=JP" },
      { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Las versiones de una carta, otra vez a la vista", "texto": "En el ordenador, el botón de añadir tapaba las versiones de la carta (1.ª edición, Metal…). Ya se ven y puedes elegir.", "enlace": "/mi-coleccion?ver=cartas" },
      { "fecha": "2026-12-28", "tipo": "nuevo", "titulo": "Marca varias cartas arrastrando", "texto": "En el móvil, mantén una carta y arrastra el dedo. En el ordenador, pulsa Seleccionar y dibuja un rectángulo, o usa Mayúsculas y clic.", "enlace": "/mi-coleccion?ver=cartas" },
+-- 
+2.43.0
+
+
+From d87bbea8541d68b6f217d92c5be146756034aca4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 21:20:19 +0000
+Subject: [PATCH 5/5] 1731: repaso de tiendas: el sellado, a tu precio y en su
+ idioma
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+En la app no se podía escribir el precio al comprar o meter en stock, y un
+sellado sin precio de mercado quedaba escondido. Ponerle precio a algo de
+«Por poner» lo saca a la venta (web y apps), el sellado lleva su idioma, la
+ficha de un sellado en /cartas tiene «Tu precio», las visitas a una tienda
+desde la app cuentan y las fotos de producto ya no van sobre blanco en oscuro.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                               | 14 +++++++
+ SCHEMA.md                                 | 19 ++++++++++
+ app-movil/src/enlaces.js                  |  2 +-
+ app-movil/src/pantallas/Buscar.js         |  3 +-
+ app-movil/src/pantallas/Cartas.js         |  3 +-
+ app-movil/src/pantallas/Mensajes.js       |  3 +-
+ app-movil/src/pantallas/Producto.js       |  5 ++-
+ app-movil/src/pantallas/ProductosDeSet.js |  3 +-
+ app-movil/src/pantallas/Tienda.js         | 10 +++++
+ app-movil/src/pantallas/Tiendas.js        |  3 +-
+ app-movil/src/piezas/FotoProducto.js      | 11 ++++++
+ app-movil/src/piezas/Pedido.js            |  5 ++-
+ app-movil/src/tienda/EntrarStock.js       | 34 ++++++++++-------
+ app-movil/src/tienda/Mostrador.js         | 18 +++++----
+ app-movil/src/tienda/Panel.js             |  2 +-
+ app-movil/src/tienda/Stock.js             | 15 +++++---
+ app-movil/src/tienda/datos.js             |  5 ++-
+ app-movil/src/tienda/lineas.js            | 12 ++++--
+ app-movil/src/tienda/piezas.js            | 12 ++++--
+ css/tienda.css                            |  9 +++++
+ js/mensajes-oferta.js                     |  2 +-
+ js/mi-coleccion/datos.js                  |  3 ++
+ js/mi-coleccion/productos.js              | 44 +++++++++++++++++++---
+ js/perfil-tienda.js                       |  3 +-
+ js/productos.js                           | 12 ++++++
+ js/tienda-comprar.js                      | 12 ++++--
+ js/tienda-pedido.js                       |  2 +-
+ js/tienda-stock.js                        | 45 ++++++++++++++++++-----
+ normas/tiendas.md                         |  6 +++
+ novedades.json                            |  1 +
+ 30 files changed, 251 insertions(+), 67 deletions(-)
+ create mode 100644 app-movil/src/piezas/FotoProducto.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index d271f5e9..78ece8b7 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-28 (967) — PINGU-Claude (1731 — Repaso de tiendas: el sellado se vende a tu precio, y productos en oscuro)
++
++- **App, fallo gordo**: al comprar o meter en stock no se podía escribir el precio (el teclado se cerraba tras la primera cifra) y un sellado
++  sin precio de mercado se quedaba escondido. Ahora cada línea lleva su precio (`tienda/EntrarStock.js`, `Mostrador.js`, `Stock.js`, `datos.js`).
++- **Web y apps**: ponerle precio a algo de «Por poner» lo saca a la venta; el sellado lleva su idioma, que antes entraba siempre como inglés
++  (`js/tienda-stock.js`, `tienda-comprar.js`, `productos.js`, `perfil-tienda.js`, `tienda-pedido.js`, `mensajes-oferta.js`, `css/tienda.css`,
++  `tienda/lineas.js`, `piezas.js`, `piezas/Pedido.js`).
++- **Web, /cartas de una tienda**: la ficha de un sellado tiene «Tu precio» (`js/mi-coleccion/productos.js`, `datos.js`).
++- **App**: las visitas a una tienda no se contaban (`pantallas/Tienda.js`, `enlaces.js`) y las fotos de producto ya no van sobre blanco en
++  oscuro (`piezas/FotoProducto.js`, nuevo). En la web ya iban bien.
++- `test-tanda-1731.mjs` y `herramientas/app-movil/campos-dentro.mjs`. Sin SQL.
++- **Sin probar en un móvil.** La parte de la app va en la 124.
++- Pendiente: los sellados ya apuntados siguen como inglés hasta que cada tienda los corrija; propuesta de lo que le falta a la app de tienda.
++
+ ## 2026-12-28 (966) — PINGU-Claude (1730 — Versiones en el buscador y en la carta, y escáner de una en una)
+ 
+ - **Buscar por versión (web PC, móvil y apps)**: «charizard metal», «charizard 1.ª edición», «eevee master ball» enseñan solo esa versión, con su
+diff --git a/SCHEMA.md b/SCHEMA.md
+index dc5ed033..a9199e5e 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,25 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1731 — El sellado de las tiendas: precio, idioma y foto
++
++**El campo que se cerraba.** En `AjustarCompra` el campo del dinero (`Dinero`) se declaraba DENTRO de la hoja. Para React eso es una pieza nueva
++en cada pintado: desmonta el campo, se pierde el foco y solo entra la primera cifra. Fuera, y `campos-dentro.mjs` busca la familia entera.
++
++**El precio, línea a línea.** `EntrarStock` solo ofrecía porcentajes sobre el mercado; lo que no tenía mercado acababa en «Por poner» sin decirlo.
++Cada línea trae su `CampoDePrecio`; el porcentaje rellena las que no se han tocado. «Sin precio» se elige aparte.
++
++**Poner precio es poner a la venta.** `tienda_stock.por_poner` solo lo quitaba `tienda_poner_a_la_venta`; editar el precio dejaba la línea oculta y
++sin poder cobrarse. Web y app la llaman tras guardar (en `escribirStock`, antes). La función solo toca las que esperaban.
++
++**El idioma del sellado.** Se guardaba `lang` del catálogo, que en occidental es siempre `en`. Ahora se elige (`idiomasDeProducto`) y se recuerda
++en `pokedoc-prod-idioma`; el precio de Cardmarket es el de ese idioma. Los apuntados antes no se corrigen solos: nadie sabe cuáles eran.
++
++**La foto de producto.** Llegan transparentes (30 de 30 miradas), así que el fondo lo pone la pantalla: `FotoProducto`/`fondoDeFoto(t)`, blanco en
++claro y `cajaAlta` en oscuro.
++
++**La visita desde la app.** `tienda_contar_visita` solo la llamaba la web. Una por móvil y día; `qr` si el enlace trae `utm_source=qr`.
++
+ ## Tanda 1730 — La versión, en el buscador y en la carta; el escáner de una en una
+ 
+ **La versión escrita.** `versionEnBusqueda(texto)` (`js/version-dicha.js`) separa «charizard metal» en resto y versión. Solo cuenta cuando lo escrito
+diff --git a/app-movil/src/enlaces.js b/app-movil/src/enlaces.js
+index d02ccda8..6499aade 100644
+--- a/app-movil/src/enlaces.js
++++ b/app-movil/src/enlaces.js
+@@ -58,7 +58,7 @@ export function pantallaDe(url, tienda = esTienda) {
+   if (p[0] === 'usuario' && p[1] && q.get('cambio')) return ['EnPersona', { username: p[1] }]
+   if (p[0] === 'escaner') return ['Escaner', { para: q.get('para') }]
+   // Una carta en el enlace de alguien es siempre la de una tienda (`tienda_la_tiene`).
+-  if ((p[0] === 'usuario' && p[1] && q.get('carta')) || (p[0] === 'tiendas' && p[1])) return ['Tienda', { username: p[1], ...(q.get('carta') && { carta: q.get('carta') }) }]
++  if ((p[0] === 'usuario' && p[1] && q.get('carta')) || (p[0] === 'tiendas' && p[1])) return ['Tienda', { username: p[1], ...(q.get('carta') && { carta: q.get('carta') }), ...(q.get('utm_source') === 'qr' && { qr: true }) }]
+   if (p[0] === 'perfil' && q.get('ver') === 'logros') return ['Logros']
+   if (p[0] === 'perfil') return miUsuario && !q.get('sugerencias') ? ['Persona', { username: miUsuario }] : null
+   if (p[0] === 'usuario' && p[1]) return ['Persona', { username: p[1] }]
+diff --git a/app-movil/src/pantallas/Buscar.js b/app-movil/src/pantallas/Buscar.js
+index f6592a78..1059bb65 100644
+--- a/app-movil/src/pantallas/Buscar.js
++++ b/app-movil/src/pantallas/Buscar.js
+@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { keepPreviousData, useQuery } from '@tanstack/react-query'
+ import Almacen from 'expo-sqlite/kv-store'
+ import { M, Seccion, usarAcento, usarTema } from '../base/tema'
++import { FotoProducto } from '../piezas/FotoProducto'
+ import { supabase } from '../base/supabase'
+ import { Texto } from '../piezas/Texto'
+ import { Toque } from '../piezas/Toque'
+@@ -75,7 +76,7 @@ export default function Buscar({ navigation }) {
+           <OrdenDeCartas f={f} poner={setF} sin="Ordenar" estilo={[mando, { backgroundColor: t.caja }]} letra={letra} />
+           <Toque accessibilityLabel="Filtros" vibra="toque" onPress={() => setHoja(true)} estilo={[mando, { backgroundColor: puestos ? a.color : t.caja }]}><Icono nombre="sliders" tamano={15} color={puestos ? a.tinta : 'texto'} /><Texto tipo="chico" color={puestos ? a.tinta : 'texto'} estilo={letra}>{puestos ? String(puestos) : 'Filtros'}</Texto></Toque>
+         </View>{dicha && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: M, marginBottom: 14 }}><Version id={dicha} tamano={18} /><Texto tipo="chico" color="medio">Solo la versión {nombreDeVariante(dicha)}</Texto></View>}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, rowGap: 16, paddingHorizontal: M }}><Vecinas L={ver}>{ver.map((c) => <CartaConPrecio key={`${c.id}|${c.market}|${c.__variante || ''}`} carta={c} versiones={separar ? 0 : cuantas(c)} ancho={w} precio={precioDe(c)} debajo={c.__variante && cuantas(c) > 1 ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 18 }}><Version id={c.__variante} tamano={14} /><Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flex: 1 }}>{c.__nombre}</Texto></View> : `${c.tcg_sets?.tcg_online_code || c.set_id.toUpperCase()} · ${c.local_id}`} />)}</Vecinas></View></> : !S.length && !sellado.length && !O?.g.length && !O?.p.length && !O?.f.length && <Vacio icono="search" titulo="Nada con ese nombre" />}
+-        {sellado.length > 0 && <><Tramo titulo="Sellado" estilo={{ marginBottom: 0 }} />{sellado.map((x) => { const v = precioDeProducto(x); return <Fila key={x.id} izquierda={<View style={{ width: 58, height: 58, borderRadius: 14, padding: 5, backgroundColor: '#fff' }}><Image source={x.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" /></View>} titulo={x.name} lineas={2} debajo={nombreDeTipo(x.tipo)} derecha={v ? <Texto tipo="fuerte">{E(v.valor)}</Texto> : null} onPress={() => navigation.navigate('Producto', { producto: x })} /> })}</>}
++        {sellado.length > 0 && <><Tramo titulo="Sellado" estilo={{ marginBottom: 0 }} />{sellado.map((x) => { const v = precioDeProducto(x); return <Fila key={x.id} izquierda={<FotoProducto src={x.image} estilo={{ width: 58, height: 58, borderRadius: 14, padding: 5 }} />} titulo={x.name} lineas={2} debajo={nombreDeTipo(x.tipo)} derecha={v ? <Texto tipo="fuerte">{E(v.valor)}</Texto> : null} onPress={() => navigation.navigate('Producto', { producto: x })} /> })}</>}
+         {O?.p.length > 0 && <><Tramo titulo="Gente" estilo={{ marginBottom: 0 }} />{O.p.map((x) => <Fila key={x.id} izquierda={<Avatar perfil={x} />} titulo={nombreDe(x)} debajo={`@${x.username}`} onPress={() => navigation.navigate('Persona', { username: x.username, id: x.id, perfil: x })} />)}</>}
+         {O?.g.length > 0 && <><Tramo titulo="Guías y noticias" estilo={{ marginBottom: 0 }} />{O.g.map((x) => <Fila key={x.id} izquierda={x.cover_image ? <Image source={x.cover_image} style={{ width: 64, height: 46, borderRadius: 12 }} contentFit="cover" /> : <Icono nombre="bookOpen" tamano={24} color="medio" />} titulo={x.title} lineas={2} onPress={() => navigation.navigate('Guia', { slug: x.slug, previa: x })} />)}</>}
+         {O?.f.length > 0 && <><Tramo titulo="En el foro" estilo={{ marginBottom: 0 }} />{O.f.map((x) => <Fila key={x.id} izquierda={<Icono nombre="messageSquare" tamano={24} color="medio" />} titulo={x.title} lineas={2} onPress={() => navigation.navigate('Tema', { id: x.id, titulo: x.title })} />)}</>}
+diff --git a/app-movil/src/pantallas/Cartas.js b/app-movil/src/pantallas/Cartas.js
+index 97919a38..13326274 100644
+--- a/app-movil/src/pantallas/Cartas.js
++++ b/app-movil/src/pantallas/Cartas.js
+@@ -9,6 +9,7 @@ import { useNavigation } from '@react-navigation/native'
+ import { keepPreviousData, useQuery } from '@tanstack/react-query'
+ import { usarParte } from '../navegacion'
+ import { M, usarAcento, usarTema } from '../base/tema'
++import { FotoProducto } from '../piezas/FotoProducto'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { lanzar } from '../base/datos'
+@@ -137,5 +138,5 @@ function Productos() {
+   return <FlashList {...p} data={mio ? (mis.data || []).filter((x) => !tb || x.name.toLowerCase().includes(tb.toLowerCase())) : q.data || []} extraData={cuantos} numColumns={2} keyboardShouldPersistTaps="handled" keyExtractor={(x) => String(x.id)} contentContainerStyle={{ paddingBottom: p.abajo, paddingLeft: M, paddingRight: M - 12 }}
+     ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 12) }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca una caja, una lata…" /><FilaDeFiltros><Ficha texto="Tengo" n={cuantos.size || null} icono="check" puesta={mio} onPress={() => setTipo(mio ? '' : 'mios')} /><Desplegable titulo="Catálogo" neutra opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} />{TIPOS.map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={tipo === k} onPress={() => setTipo(k)} />)}</FilaDeFiltros></View>}
+     ListEmptyComponent={(mio ? mis.isPending && suyo.length > 0 : q.isPending) ? <Siluetas n={4} alto={180} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="package" titulo={mio ? 'Aún no tienes sellado' : 'Nada por aquí'} texto={mio ? 'Abre una caja o un sobre y toca «Lo tengo».' : undefined} />}
+-    renderItem={({ item: x }) => <Toque onPress={() => nav.navigate('Producto', { producto: x })} accessibilityLabel={x.name} estilo={{ width: w, marginRight: 12, marginBottom: 12, borderRadius: 22, padding: 12, gap: 8, backgroundColor: t.caja }}><View style={{ height: 124, borderRadius: 14, backgroundColor: '#fff', padding: 8 }}><Image source={x.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" /></View><Texto tipo="chico" numberOfLines={2} estilo={{ height: 38 }}>{x.name}</Texto><Texto tipo="titulo">{x.cm_lowest_es || x.cm_lowest ? euros(x.cm_lowest_es || x.cm_lowest) : 'Sin precio'}</Texto>{cuantos.get(x.id) > 0 && <View style={{ position: 'absolute', right: 8, top: 8, minWidth: 28, height: 28, paddingHorizontal: 8, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e4b44a' }}><Texto tipo="chico" color="#08131c" estilo={{ fontFamily: 'Inter_700Bold' }}>{cuantos.get(x.id)}</Texto></View>}</Toque>} />
++    renderItem={({ item: x }) => <Toque onPress={() => nav.navigate('Producto', { producto: x })} accessibilityLabel={x.name} estilo={{ width: w, marginRight: 12, marginBottom: 12, borderRadius: 22, padding: 12, gap: 8, backgroundColor: t.caja }}><FotoProducto src={x.image} estilo={{ height: 124, borderRadius: 14, padding: 8 }} /><Texto tipo="chico" numberOfLines={2} estilo={{ height: 38 }}>{x.name}</Texto><Texto tipo="titulo">{x.cm_lowest_es || x.cm_lowest ? euros(x.cm_lowest_es || x.cm_lowest) : 'Sin precio'}</Texto>{cuantos.get(x.id) > 0 && <View style={{ position: 'absolute', right: 8, top: 8, minWidth: 28, height: 28, paddingHorizontal: 8, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e4b44a' }}><Texto tipo="chico" color="#08131c" estilo={{ fontFamily: 'Inter_700Bold' }}>{cuantos.get(x.id)}</Texto></View>}</Toque>} />
+ }
+diff --git a/app-movil/src/pantallas/Mensajes.js b/app-movil/src/pantallas/Mensajes.js
+index 4e39b55a..3fbc5638 100644
+--- a/app-movil/src/pantallas/Mensajes.js
++++ b/app-movil/src/pantallas/Mensajes.js
+@@ -11,6 +11,7 @@ import { useNavigation } from '@react-navigation/native'
+ import { useHeaderHeight } from '@react-navigation/elements'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
++import { fondoDeFoto } from '../piezas/FotoProducto'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { lanzar } from '../base/datos'
+@@ -100,5 +101,5 @@ function Reacciones({ L, onPress }) {
+ // Una carta o un producto mandado en el hilo: con su foto, y al tocarla se abre.
+ function CartaDeMensaje({ x, A, alMantener }) {
+   const t = usarTema(); const nav = useNavigation(); const carta = x.card_id && A.c.get(claveDeCarta(x.card_id, x.market)), caja = x.product_id && A.p.get(Number(x.product_id))
+-  return <Toque hunde={0.98} onLongPress={alMantener} onPress={() => (carta ? nav.navigate('Carta', { id: carta.id, market: carta.market, carta }) : caja && nav.navigate('Producto', { producto: caja }))} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, width: 268, padding: 10, borderRadius: 20, marginBottom: 4, backgroundColor: t.caja }}>{carta ? <Carta carta={carta} ancho={62} /> : <View style={{ width: 62, height: 86, borderRadius: 8, padding: 5, backgroundColor: caja ? '#fff' : t.cajaAlta }}>{caja && <Image source={caja.image} style={{ flex: 1 }} contentFit="contain" />}</View>}<View style={{ flex: 1, gap: 6 }}><Texto tipo="fuerte" numberOfLines={2}>{x.nombre || 'Una carta'}</Texto>{x.idioma && <Marcas x={{ ...x, product_id: x.product_id || null }} sinVersion />}{x.precio > 0 && <Texto tipo="titulo">{E(x.precio)}</Texto>}</View></Toque>
++  return <Toque hunde={0.98} onLongPress={alMantener} onPress={() => (carta ? nav.navigate('Carta', { id: carta.id, market: carta.market, carta }) : caja && nav.navigate('Producto', { producto: caja }))} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, width: 268, padding: 10, borderRadius: 20, marginBottom: 4, backgroundColor: t.caja }}>{carta ? <Carta carta={carta} ancho={62} /> : <View style={{ width: 62, height: 86, borderRadius: 8, padding: 5, backgroundColor: caja ? fondoDeFoto(t) : t.cajaAlta }}>{caja && <Image source={caja.image} style={{ flex: 1 }} contentFit="contain" />}</View>}<View style={{ flex: 1, gap: 6 }}><Texto tipo="fuerte" numberOfLines={2}>{x.nombre || 'Una carta'}</Texto>{x.idioma && <Marcas x={{ ...x, product_id: x.product_id || null }} sinVersion />}{x.precio > 0 && <Texto tipo="titulo">{E(x.precio)}</Texto>}</View></Toque>
+ }
+diff --git a/app-movil/src/pantallas/Producto.js b/app-movil/src/pantallas/Producto.js
+index 65e0f732..3e51ab3c 100644
+--- a/app-movil/src/pantallas/Producto.js
++++ b/app-movil/src/pantallas/Producto.js
+@@ -10,6 +10,7 @@ import { lanzar } from '../base/datos'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { M, Seccion, usarTema } from '../base/tema'
++import { FotoProducto, fondoDeFoto } from '../piezas/FotoProducto'
+ import { usarPonerSellado, usarSellado } from '../datos/sellado'
+ import { BotonDeCabecera } from '../navegacion'
+ import { Bandera } from '../piezas/Bandera'
+@@ -25,7 +26,7 @@ import { idiomaDe } from '../../../js/cardmarket.js'
+ import { productosPorIds } from '../../../js/productos-valor.js'
+ import { cuentaDelPack, enlaceCardmarketDeProducto, enlaceTcgplayerDeProducto, esPreventa, idiomasDeProducto, nombreDeIdioma, nombreDeTipo, pagadoDeLineas, precioDeProducto, preciosPorIdioma, relacionConPvp, rutaDeProducto, tipoDeProducto } from '../../../js/productos.js'
+ 
+-const Miniatura = ({ src, n }) => <View style={{ width: 54, height: 54, borderRadius: 14, padding: 5, backgroundColor: '#fff' }}>{!!src && <Image source={src} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" />}{n > 1 && <View style={{ position: 'absolute', right: -5, top: -5, minWidth: 24, height: 22, paddingHorizontal: 5, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e4b44a' }}><Texto tipo="nota" color="#08131c" estilo={{ fontFamily: 'Inter_700Bold' }}>×{n}</Texto></View>}</View>
++const Miniatura = ({ src, n }) => <View style={{ width: 54, height: 54, borderRadius: 14, padding: 5, backgroundColor: fondoDeFoto(usarTema()) }}>{!!src && <Image source={src} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" />}{n > 1 && <View style={{ position: 'absolute', right: -5, top: -5, minWidth: 24, height: 22, paddingHorizontal: 5, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e4b44a' }}><Texto tipo="nota" color="#08131c" estilo={{ fontFamily: 'Inter_700Bold' }}>×{n}</Texto></View>}</View>
+ const Paso = ({ icono, nombre, onPress }) => <Toque accessibilityLabel={nombre} vibra="toque" hunde={0.85} onPress={onPress} estilo={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={icono} tamano={19} color="medio" /></Toque>
+ 
+ export default function Producto({ route, navigation }) {
+@@ -45,7 +46,7 @@ export default function Producto({ route, navigation }) {
+   if (!f.name) return q.isPending ? <Siluetas n={3} alto={160} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="package" titulo="Ese producto ya no está" />
+   return <Seccion value="Colección"><View style={{ flex: 1 }}>
+     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: s.bottom + 110 }}>
+-      <View style={{ marginHorizontal: M, height: width * 0.72, borderRadius: 28, padding: 22, backgroundColor: '#fff' }}><Image source={f.image} style={{ flex: 1 }} contentFit="contain" /></View>
++      <FotoProducto src={f.image} estilo={{ marginHorizontal: M, height: width * 0.72, borderRadius: 28, padding: 22 }} />
+       <View style={{ paddingHorizontal: M, paddingTop: 16, gap: 5 }}><Texto tipo="grande">{f.name}</Texto><Texto color="medio">{[nombreDeTipo(f.tipo), f.release_date && `${esPreventa(f) ? 'Sale' : 'Salió'} el ${new Date(`${f.release_date}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}`].filter(Boolean).join(' · ')}</Texto></View>
+       <View style={{ marginHorizontal: M, marginTop: 16, borderRadius: 26, overflow: 'hidden', backgroundColor: t.caja }}>
+         <View style={{ paddingHorizontal: 18, paddingTop: 16 }}><Texto tipo="chico" color="medio">{p ? `El más barato en ${p.donde}` : 'En Cardmarket'}</Texto><Texto tipo="cifra">{p ? E(p.valor) : 'Sin precio'}</Texto>{f.cm_avg30 > 0 && <Texto tipo="chico" color="medio">Media de 30 días: {E(f.cm_avg30)}</Texto>}{f.pvp_eur != null && <Texto tipo="chico" color="medio">PVP {E(f.pvp_eur)}{pvp ? ` · ${pvp.texto}` : ''}</Texto>}</View>
+diff --git a/app-movil/src/pantallas/ProductosDeSet.js b/app-movil/src/pantallas/ProductosDeSet.js
+index 2186d861..b47c98e6 100644
+--- a/app-movil/src/pantallas/ProductosDeSet.js
++++ b/app-movil/src/pantallas/ProductosDeSet.js
+@@ -4,6 +4,7 @@ import { View, useWindowDimensions } from 'react-native'
+ import { FlashList } from '@shopify/flash-list'
+ import { Image } from 'expo-image'
+ import { M, Seccion, usarTema } from '../base/tema'
++import { fondoDeFoto } from '../piezas/FotoProducto'
+ import { Tirar } from '../piezas/Tirar'
+ import { Texto } from '../piezas/Texto'
+ import { Toque } from '../piezas/Toque'
+@@ -27,5 +28,5 @@ export default function ProductosDeSet({ route, navigation }) {
+   return <Seccion value="Colección"><FlashList data={L} numColumns={2} keyExtractor={(x) => String(x.p.id)} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />}
+     ListHeaderComponent={tipos.length > 1 ? <FilaDeFiltros><Ficha texto="Todo" n={T.length} puesta={!tipo} onPress={() => setTipo('')} />{tipos.map((x) => <Ficha key={x} texto={nombreDeTipo(x)} puesta={tipo === x} onPress={() => setTipo(tipo === x ? '' : x)} />)}</FilaDeFiltros> : null}
+     ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={4} alto={170} /> : <Vacio icono="package" titulo="Aún no hay productos" texto="Cuando tengamos los de esta expansión, saldrán aquí." />}
+-    renderItem={({ item: { p, precio }, index }) => <View style={{ width: w, marginLeft: index % 2 ? 6 : M, marginBottom: 18 }}><Toque onPress={() => navigation.navigate('Producto', { producto: p })} accessibilityLabel={`${p.name}${precio ? `, ${E(precio)}` : ''}`} estilo={{ gap: 7 }}><View style={{ height: w, borderRadius: 22, padding: 14, backgroundColor: '#fff' }}>{!!(p.image_tcggo || p.image) && <Image source={p.image_tcggo || p.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" recyclingKey={String(p.id)} />}{mios.get(p.id) > 0 && <View style={{ position: 'absolute', right: 8, top: 8, minWidth: 28, height: 28, paddingHorizontal: 8, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b7a56' }}><Texto tipo="fuerte" color="#fff">{mios.get(p.id)}</Texto></View>}</View><Texto tipo="chico" numberOfLines={2}>{p.name}</Texto><Texto tipo="fuerte" color={precio ? 'texto' : 'medio'}>{precio ? E(precio) : 'Sin precio'}</Texto></Toque></View>} /></Seccion>
++    renderItem={({ item: { p, precio }, index }) => <View style={{ width: w, marginLeft: index % 2 ? 6 : M, marginBottom: 18 }}><Toque onPress={() => navigation.navigate('Producto', { producto: p })} accessibilityLabel={`${p.name}${precio ? `, ${E(precio)}` : ''}`} estilo={{ gap: 7 }}><View style={{ height: w, borderRadius: 22, padding: 14, backgroundColor: fondoDeFoto(t) }}>{!!(p.image_tcggo || p.image) && <Image source={p.image_tcggo || p.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" recyclingKey={String(p.id)} />}{mios.get(p.id) > 0 && <View style={{ position: 'absolute', right: 8, top: 8, minWidth: 28, height: 28, paddingHorizontal: 8, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b7a56' }}><Texto tipo="fuerte" color="#fff">{mios.get(p.id)}</Texto></View>}</View><Texto tipo="chico" numberOfLines={2}>{p.name}</Texto><Texto tipo="fuerte" color={precio ? 'texto' : 'medio'}>{precio ? E(precio) : 'Sin precio'}</Texto></Toque></View>} /></Seccion>
+ }
+diff --git a/app-movil/src/pantallas/Tienda.js b/app-movil/src/pantallas/Tienda.js
+index ba9aeb8e..c5ec82dc 100644
+--- a/app-movil/src/pantallas/Tienda.js
++++ b/app-movil/src/pantallas/Tienda.js
+@@ -28,6 +28,15 @@ import { cartasPorClaves, claveDeCarta } from '../../../js/mi-coleccion/datos.js
+ import { findOrCreateConversation } from '../../../js/messages.js'
+ import { euros } from '../../../js/cardmarket.js'
+ 
++// Las visitas al escaparate, para el Panel de la tienda: una por móvil y día, como en la web. Desde la app no se
++// contaba ninguna (1731). `qr`: quien llega por el código de su mostrador.
++function contarVisita(id, qr) {
++  const clave = `pd-visto-tienda-${id}`, hoy = new Date().toLocaleDateString('sv')
++  if (globalThis.localStorage?.getItem(clave) === hoy) return
++  globalThis.localStorage?.setItem(clave, hoy)
++  supabase.rpc('tienda_contar_visita', { p_tienda: id, p_qr: Boolean(qr) }).then(() => {}, () => {})
++}
++
+ // Desde un enlace solo se sabe su nombre de usuario.
+ export default function Tienda(props) {
+   const { id, username } = props.route.params
+@@ -43,6 +52,7 @@ function LaTienda({ route, navigation }) {
+   const t = usarTema(); const s = useSafeAreaInsets(); const yo = usarYo(); const { width } = useWindowDimensions(); const w = (width - 2 * M - 12) / 2
+   const [sec, setSec] = useState(buscas ? 'lista' : ''); const [b, setB] = useState(''); const tb = usarRetardo(b, 300)
+   useLayoutEffect(() => navigation.setOptions({ title: '' }), [])
++  useEffect(() => { if (id !== yo) contarVisita(id, route.params.qr) }, [id, yo])
+   const q = useInfiniteQuery({ queryKey: ['tienda', id, sec, tb], placeholderData: keepPreviousData, initialPageParam: 0, getNextPageParam: (u, P) => { const n = P.reduce((a, x) => a + (x?.filas.length || 0), 0); return u && n < u.total ? n : undefined }, queryFn: async ({ pageParam }) => { const d = lanzar(await supabase.rpc('tienda_escaparate', { p_tienda: id, p_filtros: { ...(sec === 'lista' ? { de_tu_lista: true } : sec ? { seccion: sec } : {}), ...(tb ? { q: tb } : {}) }, p_orden: 'recientes', p_desde: pageParam, p_cuantas: 40 })); return d ? conSuCarta(d) : null } })
+   const d = q.data?.pages[0]; const L = useMemo(() => (q.data?.pages || []).flatMap((x) => x?.filas || []), [q.data])
+   const pr = useQuery({ queryKey: ['tienda-productos', L.filter((x) => x.product_id).map((x) => x.product_id).join()], enabled: L.some((x) => x.product_id), queryFn: async () => new Map(lanzar(await supabase.from('tcg_products').select('*').in('id', L.filter((x) => x.product_id).map((x) => x.product_id))).map((x) => [x.id, x])) })
+diff --git a/app-movil/src/pantallas/Tiendas.js b/app-movil/src/pantallas/Tiendas.js
+index 8568e402..cdaf9a0e 100644
+--- a/app-movil/src/pantallas/Tiendas.js
++++ b/app-movil/src/pantallas/Tiendas.js
+@@ -7,6 +7,7 @@ import { useNavigation } from '@react-navigation/native'
+ import { useQuery } from '@tanstack/react-query'
+ import { usarParte } from '../navegacion'
+ import { M, usarTema } from '../base/tema'
++import { FotoProducto } from '../piezas/FotoProducto'
+ import { supabase } from '../base/supabase'
+ import { lanzar } from '../base/datos'
+ import { Texto } from '../piezas/Texto'
+@@ -24,7 +25,7 @@ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+ 
+ // Las cartas y los productos de una lista de fichas de stock.
+ const conDibujo = async (F) => { const cs = F.filter((x) => x.card_id), ps = [...new Set(F.map((x) => x.product_id).filter(Boolean))]; const [C, P] = await Promise.all([cs.length ? cartasPorClaves(cs) : new Map(), ps.length ? supabase.from('tcg_products').select('id,name,image').in('id', ps).then((r) => r.data || []) : []]); return F.map((x) => ({ ...x, carta: x.card_id ? C.get(`${x.card_id}|${x.market || 'WEST'}`) : null, producto: P.find((p) => p.id === x.product_id) })).filter((x) => x.carta || x.producto) }
+-const Dibujo = ({ x, ancho }) => x.carta ? <Carta carta={x.carta} ancho={ancho} /> : <View style={{ width: ancho, height: ancho / 0.716, borderRadius: 10, padding: 5, backgroundColor: '#fff' }}><Image source={x.producto?.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" /></View>
++const Dibujo = ({ x, ancho }) => x.carta ? <Carta carta={x.carta} ancho={ancho} /> : <FotoProducto src={x.producto?.image} estilo={{ width: ancho, height: ancho / 0.716, borderRadius: 10, padding: 5 }} />
+ const Precio = ({ x }) => { const p = Number(x.precio_antes) > 0; return <View style={{ position: 'absolute', left: 5, bottom: 5, paddingHorizontal: 8, height: 25, borderRadius: 13, justifyContent: 'center', backgroundColor: p ? '#e5484d' : 'rgba(8,16,24,.88)' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{euros(x.precio)}</Texto></View> }
+ const usarAgenda = () => useQuery({ queryKey: ['agenda-tiendas'], queryFn: async () => { const d = lanzar(await supabase.rpc('tiendas_agenda', { p_cuantas: 50 })); const F = await conDibujo(d.tiendas.flatMap((s) => (s.destacadas || []).map((x) => ({ ...x, de: s.user_id })))); return { ...d, tiendas: d.tiendas.map((s) => ({ ...s, id: s.user_id, vista: F.filter((x) => x.de === s.user_id) })) } } })
+ export default function Tiendas() {
+diff --git a/app-movil/src/piezas/FotoProducto.js b/app-movil/src/piezas/FotoProducto.js
+new file mode 100644
+index 00000000..332cc890
+--- /dev/null
++++ b/app-movil/src/piezas/FotoProducto.js
+@@ -0,0 +1,11 @@
++// La foto de un sellado (1731). Llegan con el fondo transparente, así que el recuadro es del color del tema: en
++// oscuro, un blanco puro deslumbraba en medio de la pantalla. Todas las pantallas la pintan con esta pieza.
++import { View } from 'react-native'
++import { Image } from 'expo-image'
++import { usarTema } from '../base/tema'
++
++export const fondoDeFoto = (t) => (t.oscuro ? t.cajaAlta : '#fff')
++export function FotoProducto({ src, estilo, children }) {
++  const t = usarTema()
++  return <View style={[{ backgroundColor: fondoDeFoto(t) }, estilo]}>{!!src && <Image source={src} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" />}{children}</View>
++}
+diff --git a/app-movil/src/piezas/Pedido.js b/app-movil/src/piezas/Pedido.js
+index 722a51d4..2fc8bd89 100644
+--- a/app-movil/src/piezas/Pedido.js
++++ b/app-movil/src/piezas/Pedido.js
+@@ -19,6 +19,7 @@ import { CampoDePrecio, E } from './dinero'
+ import { Hoja } from './Hoja'
+ import { Icono } from './Icono'
+ import { Senas } from './Senas'
++import { Bandera } from './Bandera'
+ import { Texto } from './Texto'
+ import { Toque, vibrar } from './Toque'
+ import { MAX_LINEAS, alDia, cuantas, cuentaDelPedido, nCartas, poner, quitar, sePuedePedir } from '../../../js/tienda-pedido-puro.js'
+@@ -111,7 +112,7 @@ export function HojaDePedido({ abierta, cerrar, pedido, tienda, nombre, escribir
+   </View>
+   return <Hoja abierta={abierta} alCerrar={cerrar} titulo={`Tu pedido a ${nombre}`} pie={pie}><View style={{ paddingHorizontal: M, gap: 14 }}>
+     {antes && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, borderRadius: 22, backgroundColor: t.caja }}><Icono nombre="package" color="medio" /><Texto tipo="chico" estilo={{ flex: 1 }}>{antes.cartas === 1 ? 'Ya tienes una carta pedida' : `Ya tienes ${antes.cartas} cartas pedidas`} sin contestar ({E(antes.precio)})</Texto><Boton suave texto="Juntarlo" onPress={juntar} estilo={{ minHeight: 44, paddingHorizontal: 16, backgroundColor: t.cajaAlta }} /></View>}
+-    <View>{L.map((l) => <Animated.View key={l.id} layout={LinearTransition.duration(180)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderColor: t.raya }}><Dibujo x={l} ancho={46} /><View style={{ flex: 1, gap: 6 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(l)}</Texto>{l.product_id ? <Texto tipo="nota" color="medio">Sellado</Texto> : <Senas x={l} />}</View><Texto tipo="fuerte">{E(l.precio * l.n)}</Texto>
++    <View>{L.map((l) => <Animated.View key={l.id} layout={LinearTransition.duration(180)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, borderBottomWidth: 1, borderColor: t.raya }}><Dibujo x={l} ancho={46} /><View style={{ flex: 1, gap: 6 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(l)}</Texto>{l.product_id ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Bandera idioma={l.idioma} ancho={20} /><Texto tipo="nota" color="medio">Sellado</Texto></View> : <Senas x={l} />}</View><Texto tipo="fuerte">{E(l.precio * l.n)}</Texto>
+       <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: -10 }}>{l.unidades > 1 && l.n > 0 ? <><Mueve nombre={l.n === 1 ? `Quitar ${nombreDeLinea(l)}` : 'Una menos'} icono={l.n === 1 ? 'x' : 'minus'} onPress={() => mover(l.id, l.n - 1)} /><Texto tipo="fuerte">{l.n}</Texto><Mueve nombre="Una más" icono="plus" no={l.n >= l.unidades} onPress={() => mover(l.id, l.n + 1)} /></> : <Mueve nombre={`Quitar ${nombreDeLinea(l)}`} icono="x" onPress={() => mover(l.id, 0)} />}</View></Animated.View>)}</View>
+     <View style={{ flexDirection: 'row', gap: 10 }}><Elige si={envio === 'correo'} icono="package" titulo="Por correo" sub={`Un envío · ${E(cuentaDelPedido(L, { envio: 'correo', total: total || null }).envio)}`} onPress={() => pedido.cambiar(() => ({ envio: 'correo' }))} /><Elige si={envio === 'mano'} icono="mapPin" titulo="En mano" sub="Quedáis y listo" onPress={() => pedido.cambiar(() => ({ envio: 'mano' }))} /></View>
+     <View style={{ flexDirection: 'row', gap: 10 }}>{pagos.map(([p, y]) => <Elige key={p} si={pago === p} no={p === 'efectivo' && envio === 'correo'} icono={ICONO_PAGO[p]} titulo={y} sub={p === 'efectivo' ? 'Al recogerlo' : 'Al aceptar'} onPress={() => pedido.cambiar(() => ({ pago: p }))} />)}</View>
+@@ -124,7 +125,7 @@ export const nombreDePedido = (o) => `Pedido de ${nCartas(o.cartas)}`
+ 
+ export function LineasDePedido({ o, estilo }) {
+   const t = usarTema(); const contesta = o.soy !== 'comprador' && o.estado === 'abierta'
+-  return <View style={estilo}>{o.lineas.map((l, i) => { const falta = contesta && !l.quitada && l.quedan < l.unidades; return <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderColor: t.raya, opacity: l.quitada ? 0.55 : 1 }}><Dibujo x={l} ancho={40} /><View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={1} estilo={l.quitada && { textDecorationLine: 'line-through' }}>{nombreDeLinea(l)}{l.unidades > 1 ? ` × ${l.unidades}` : ''}</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 7 }}>{l.product_id ? <Texto tipo="nota" color="medio">Sellado</Texto> : <Senas x={l} />}{(l.quitada || falta) && <Texto tipo="nota" color={falta ? 'mal' : 'medio'}>{l.quitada ? 'Ya no la tenía' : l.quedan > 0 ? `Solo te ${l.quedan === 1 ? 'queda 1' : `quedan ${l.quedan}`}` : 'Ya no te queda'}</Texto>}</View></View><Texto tipo="fuerte" color={l.quitada ? 'medio' : 'texto'} estilo={l.quitada && { textDecorationLine: 'line-through' }}>{E(l.precio_tienda * l.unidades)}</Texto></View> })}</View>
++  return <View style={estilo}>{o.lineas.map((l, i) => { const falta = contesta && !l.quitada && l.quedan < l.unidades; return <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderColor: t.raya, opacity: l.quitada ? 0.55 : 1 }}><Dibujo x={l} ancho={40} /><View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={1} estilo={l.quitada && { textDecorationLine: 'line-through' }}>{nombreDeLinea(l)}{l.unidades > 1 ? ` × ${l.unidades}` : ''}</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 7 }}>{l.product_id ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Bandera idioma={l.idioma} ancho={20} /><Texto tipo="nota" color="medio">Sellado</Texto></View> : <Senas x={l} />}{(l.quitada || falta) && <Texto tipo="nota" color={falta ? 'mal' : 'medio'}>{l.quitada ? 'Ya no la tenía' : l.quedan > 0 ? `Solo te ${l.quedan === 1 ? 'queda 1' : `quedan ${l.quedan}`}` : 'Ya no te queda'}</Texto>}</View></View><Texto tipo="fuerte" color={l.quitada ? 'medio' : 'texto'} estilo={l.quitada && { textDecorationLine: 'line-through' }}>{E(l.precio_tienda * l.unidades)}</Texto></View> })}</View>
+ }
+ 
+ // Lo que contesta la tienda a un pedido. Si de alguna ya no le queda, lo primero es quitarla: aceptar no se podría.
+diff --git a/app-movil/src/tienda/EntrarStock.js b/app-movil/src/tienda/EntrarStock.js
+index e95476cb..211f2e5b 100644
+--- a/app-movil/src/tienda/EntrarStock.js
++++ b/app-movil/src/tienda/EntrarStock.js
+@@ -1,39 +1,47 @@
+ // METER CARTAS EN EL STOCK, o sacar las de un lote: el mismo sitio de elegir que al comprar. Al
+-// acabar, de un lote van a «Por poner»; las demás entran con el precio que digas de una vez.
++// acabar, de un lote van a «Por poner»; las demás entran con SU precio: sale el del mercado y encima se escribe el tuyo,
++// línea a línea (1731: solo se podía elegir un tanto por ciento, y un producto sin precio de mercado no salía a la venta).
+ import { useEffect, useState } from 'react'
+ import { View } from 'react-native'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { HAY_LECTOR } from '../../modules/lector'
+-import { Seccion, usarTema } from '../base/tema'
++import { M, Seccion, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { avisar } from '../base/avisar'
+ import { Hoja } from '../piezas/Hoja'
+ import { Texto } from '../piezas/Texto'
+-import { vibrar } from '../piezas/Toque'
+-import { Boton, Fila } from '../piezas/base'
+-import { Icono } from '../piezas/Icono'
++import { Toque, vibrar } from '../piezas/Toque'
++import { Ficha } from '../piezas/base'
++import { Deslizable } from '../piezas/Deslizable'
+ import { precioSugerido } from '../../../js/tiendas-puro.js'
+ import { mensajeDe, releer } from './datos'
+-import { guardar, leerDe, paraLaBase, usarLineasDeCompra, valeDe } from './lineas'
++import { guardar, leerDe, paraLaBase, recordarIdiomaSellado, usarLineasDeCompra, valeDe } from './lineas'
+ import { Elegir } from './Mostrador'
+-import { Bola, E } from './piezas'
++import { Bola, CampoDePrecio, Dibujo, E, Grande, IdiomaDeSellado, Marcas, nombreDeLinea } from './piezas'
+ 
+ export default function EntrarStock({ route, navigation }) {
+-  const lote = route.params?.lote; const t = usarTema(); const s = useSafeAreaInsets(); const yo = usarYo(); const C = usarLineasDeCompra(100); const [entrada, setEntrada] = useState(() => (HAY_LECTOR ? leerDe('pd-mostrador-entrada', ['buscar', 'camara'], 'buscar') : 'buscar')); const [como, setComo] = useState(false); const [va, setVa] = useState(false)
++  const lote = route.params?.lote; const t = usarTema(); const s = useSafeAreaInsets(); const yo = usarYo(); const C = usarLineasDeCompra(100); const [entrada, setEntrada] = useState(() => (HAY_LECTOR && !route.params?.sellado ? leerDe('pd-mostrador-entrada', ['buscar', 'camara'], 'buscar') : 'buscar')); const [como, setComo] = useState(false); const [pct, setPct] = useState(() => Number(leerDe('pd-tienda-meter-pct', ['0', '-5', '10', '20'], '0'))); const [va, setVa] = useState(false)
+   // Desde una expansión, con las que se han marcado ya puestas.
+   useEffect(() => { for (const carta of route.params?.cartas || []) C.meter({ carta }) }, [])
+   const poner = (x) => { setEntrada(x); guardar('pd-mostrador-entrada', x) }
+   const desglosar = async () => { setVa(true); try { const r = await supabase.rpc('tienda_lote_desglosar', { p_lote: lote.id, p_lineas: paraLaBase(C.L, 100) }); if (r.error) throw r.error; releer(); vibrar('bien'); avisar('Lote desglosado: están en Por poner'); navigation.goBack() } catch (e) { vibrar('mal'); avisar(mensajeDe(e, 'No se ha podido desglosar'), 'error'); setVa(false) } }
+-  const meter = async (pct) => {
++  // Lo escrito a mano manda; si no, el del mercado con el tanto por ciento elegido.
++  const precioDe = (l) => (l.precio != null ? l.precio : valeDe(l) != null ? precioSugerido(valeDe(l), pct, 'centimo') : null)
++  const con = C.L.filter((l) => precioDe(l) != null).length, suma = C.L.reduce((a, l) => a + (precioDe(l) || 0) * l.unidades, 0)
++  const meter = async (conPrecio) => {
+     setComo(false); setVa(true)
+-    const F = C.L.map((l) => { const v = valeDe(l), precio = pct == null || v == null ? null : precioSugerido(v, pct, 'centimo'); return { tienda_id: yo, market: l.market, ...(l.carta ? { card_id: l.carta.id, idioma: l.idioma, estado: l.gradeo ? 'NM' : l.estado, variante: l.variante, gradeo: l.gradeo || null } : { product_id: Number(l.product_id), idioma: l.idioma, estado: 'sellado', variante: 'normal', gradeo: null }), unidades: l.unidades, precio, valorado: v, por_poner: precio == null, visible: precio != null } })
++    const F = C.L.map((l) => { const v = valeDe(l), precio = conPrecio ? precioDe(l) : null; return { tienda_id: yo, market: l.market, ...(l.carta ? { card_id: l.carta.id, idioma: l.idioma, estado: l.gradeo ? 'NM' : l.estado, variante: l.variante, gradeo: l.gradeo || null } : { product_id: Number(l.product_id), idioma: l.idioma, estado: 'sellado', variante: 'normal', gradeo: null }), unidades: l.unidades, coste: l.coste ?? null, precio, valorado: v, por_poner: precio == null, visible: precio != null } })
+     try { const r = await supabase.from('tienda_stock').insert(F).select('id'); if (r.error) throw r.error; releer(); vibrar('bien'); const sin = F.filter((x) => x.por_poner).length; avisar(`${F.length === 1 ? 'Dentro' : `${F.length} dentro`}${sin ? `. ${sin === 1 ? 'Una espera' : `${sin} esperan`} precio en Por poner` : ''}`); navigation.goBack() } catch (e) { vibrar('mal'); avisar(mensajeDe(e), 'error'); setVa(false) }
+   }
+-  const camara = entrada === 'camara'; const vale = C.L.reduce((a, l) => a + (valeDe(l) || 0) * l.unidades, 0)
++  const camara = entrada === 'camara'
+   return <Seccion value="Tienda"><View style={{ flex: 1, backgroundColor: t.fondo, paddingTop: camara ? 0 : s.top }}>
+-    <Elegir que="comprar" sellado={route.params?.sellado} C={C} pct={100} sinPagar entrada={entrada} ponerEntrada={poner} listo={() => (lote ? desglosar() : setComo(true))} textoListo={va ? 'Guardando…' : lote ? 'Terminar' : 'Meterlas'} iconoListo="check" />
++    <Elegir que="comprar" sellado={route.params?.sellado} C={C} pct={100} sinPagar conCoste={!lote} entrada={entrada} ponerEntrada={poner} listo={() => (lote ? desglosar() : setComo(true))} textoListo={va ? 'Guardando…' : lote ? 'Terminar' : 'Meterlas'} iconoListo="check" />
+     <View style={{ position: 'absolute', left: 12, right: 12, top: s.top + 6, flexDirection: 'row', alignItems: 'center', gap: 12 }}><Bola icono="x" nombre="Cerrar" fondo={camara ? 'rgba(0,0,0,.5)' : t.caja} color={camara ? '#fff' : t.texto} onPress={navigation.goBack} /><Texto tipo="titulo" numberOfLines={1} color={camara ? '#fff' : 'texto'} estilo={{ flex: 1 }}>{lote ? `Lote de ${E(lote.coste)}${lote.cartas ? ` · ${C.L.reduce((a, l) => a + l.unidades, 0)} de ${lote.cartas}` : ''}` : 'Meter en el stock'}</Texto></View>
+-    <Hoja abierta={como} alCerrar={() => setComo(false)} titulo="¿A qué precio?" pie={<Boton suave ancho texto="Sin precio: ya lo pondré" onPress={() => meter(null)} />}><View>{[[0, 'Como el mercado'], [-5, 'Un 5 % por debajo'], [10, 'Un 10 % por encima'], [20, 'Un 20 % por encima']].map(([k, x]) => <Fila key={k} titulo={x} debajo={vale > 0 ? `${E(vale * (1 + k / 100))} en total` : undefined} izquierda={<Icono nombre={k < 0 ? 'arrowDown' : k ? 'trendingUp' : 'target'} color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} onPress={() => meter(k)} />)}</View></Hoja>
++    <Hoja abierta={como} alCerrar={() => setComo(false)} titulo={C.L.length === 1 ? '¿A qué precio la vendes?' : '¿A qué precio las vendes?'} pie={<View style={{ gap: 4 }}><Grande texto={con ? `A la venta · ${E(suma)}` : 'Escribe un precio'} icono="tag" desactivado={!con} onPress={() => meter(true)} /><Toque vibra="toque" onPress={() => meter(false)} estilo={{ height: 46, alignItems: 'center', justifyContent: 'center' }}><Texto tipo="fuerte" color="medio">Sin precio: ya lo pondré</Texto></Toque></View>}>
++      <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M, paddingBottom: 6 }}>{[[0, 'Como el mercado'], [-5, '−5 %'], [10, '+10 %'], [20, '+20 %']].map(([k, x]) => <Ficha key={k} texto={x} puesta={pct === k} onPress={() => { setPct(k); guardar('pd-tienda-meter-pct', k) }} />)}</Deslizable>
++      {C.L.map((l) => { const p = precioDe(l); return <View key={l.clave} style={{ paddingVertical: 9, marginHorizontal: M, gap: 10, borderBottomWidth: 1, borderColor: t.raya }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Dibujo x={l} ancho={42} /><View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={2}>{nombreDeLinea(l)}{l.unidades > 1 ? ` × ${l.unidades}` : ''}</Texto><Marcas x={l} /></View><View style={{ minWidth: 104, height: 50, borderRadius: 18, justifyContent: 'center', paddingHorizontal: 10, backgroundColor: t.caja, borderWidth: 1.5, borderColor: p == null ? t.ambar || '#e4b44a' : 'transparent' }}><CampoDePrecio valor={p} pista="¿?" nombre={`Precio de ${nombreDeLinea(l)}`} alCambiar={(x) => C.cambiar(l.clave, { precio: x })} /></View></View>{l.producto && C.L.length < 4 && <View style={{ marginHorizontal: -M }}><IdiomaDeSellado producto={l.producto} idioma={l.idioma} poner={(i) => { recordarIdiomaSellado(i); C.cambiar(l.clave, { idioma: i }) }} /></View>}</View> })}
++      {con > 0 && con < C.L.length && <Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M, paddingTop: 12 }}>{C.L.length - con === 1 ? 'La que no tiene precio espera' : 'Las que no tienen precio esperan'} en Por poner.</Texto>}
++    </Hoja>
+   </View></Seccion>
+ }
+diff --git a/app-movil/src/tienda/Mostrador.js b/app-movil/src/tienda/Mostrador.js
+index 31283808..f1e6b45f 100644
+--- a/app-movil/src/tienda/Mostrador.js
++++ b/app-movil/src/tienda/Mostrador.js
+@@ -37,8 +37,8 @@ import { buscarProductos } from '../../../js/productos-valor.js'
+ import { notasDeCasa } from '../../../js/mi-coleccion/gradeo.js'
+ import { PAGOS_COMPRA, PAGOS_VENTA, PCT_CAMBIO, cuentaDeCambio, cuentaDeCompra, cuentaDeMostrador, pctConPaso, precioCobrado, repartirTotal, skuDe } from '../../../js/tiendas-puro.js'
+ import { lineaDeVenta, mensajeDe, releer, usarVender, usarVendible } from './datos'
+-import { guardar, leerDe, leerPct, paraLaBase, usarLineasDeCompra, valeDe } from './lineas'
+-import { AZUL, Bola, CampoDePrecio, Dibujo, E, Grande, LineaDe, Marcas, ORO, PAGO, Segmento, nombreDeLinea } from './piezas'
++import { guardar, leerDe, leerPct, paraLaBase, recordarIdiomaSellado, usarLineasDeCompra, valeDe } from './lineas'
++import { AZUL, Bola, CampoDePrecio, Dibujo, E, Grande, IdiomaDeSellado, LineaDe, Marcas, ORO, PAGO, Segmento, nombreDeLinea } from './piezas'
+ import { subirFotoDeLote } from './fotos'
+ import { Recibo } from './Recibo'
+ import { medias } from './medias'
+@@ -79,7 +79,7 @@ export default function Mostrador({ route, navigation }) {
+ 
+ // ── Elegir cartas: de tu stock (vender) o de todo el catálogo (comprar) ──
+ // `que`: 'vender' o 'comprar'. Lo usa también EntrarStock, con `que = 'comprar'` y sin precios de compra.
+-export function Elegir({ que, V, vender, setV, C, pct, ponerPct, entrada, ponerEntrada, listo, textoListo, iconoListo, color, sinPagar, sellado, conLote }) {
++export function Elegir({ que, V, vender, setV, C, pct, ponerPct, entrada, ponerEntrada, listo, textoListo, iconoListo, color, sinPagar, conCoste, sellado, conLote }) {
+   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const esVenta = que === 'vender'
+   const [abre, setAbre] = useState(false); const [linea, setLinea] = useState(null); const [dice, setDice] = useState({ t: 'Pon la carta delante' }); const [luz, setLuz] = useState(null); const [duda, setDuda] = useState(null)
+   // Un lote se mete preguntando ya por cuánto: suelto, se quedaba a 0 € abajo sin que se viera.
+@@ -114,7 +114,7 @@ export function Elegir({ que, V, vender, setV, C, pct, ponerPct, entrada, ponerE
+       : <View style={{ flex: 1, paddingTop: 62 }}>{esVenta ? <DelStock {...{ stock, V, setV, vender, ponerEntrada }} /> : <DelCatalogo {...{ C, ponerEntrada, sinPagar, sellado, meterLote }} />}</View>}
+     {L.length > 0 && <Pie {...{ L, n, total, color }} pct={!esVenta && !sinPagar ? pct : null} ajustar={!esVenta && !sinPagar ? setLinea : null} abrir={() => setAbre(true)} texto={textoListo} icono={iconoListo} listo={seguir} />}
+     <Hoja abierta={abre && !linea} alCerrar={() => setAbre(false)} titulo={`${cuantas(L, n)} · ${E(total)}`}><View>{!esVenta && !sinPagar && <Porcentaje pct={pct} poner={ponerPct} />}{L.map((l) => (esVenta ? <DeVenta key={l.id} l={l} abrir={() => setLinea(l)} /> : <DeCompra key={l.clave} l={l} sinPagar={sinPagar} abrir={() => setLinea(l)} />))}</View></Hoja>
+-    {esVenta ? <AjustarVenta l={V.find((x) => x.id === linea?.id)} cerrar={() => setLinea(null)} cambiar={(c) => setV((x) => x.map((y) => (y.id === linea.id ? { ...y, ...c } : y)))} quitar={() => { setV((x) => x.filter((y) => y.id !== linea.id)); setLinea(null) }} /> : <AjustarCompra l={C.L.find((x) => x.clave === linea?.clave)} sinPagar={sinPagar} cerrar={() => setLinea(null)} cambiar={(c) => C.cambiar(linea.clave, c)} quitar={() => { C.quitar(linea.clave); setLinea(null) }} />}
++    {esVenta ? <AjustarVenta l={V.find((x) => x.id === linea?.id)} cerrar={() => setLinea(null)} cambiar={(c) => setV((x) => x.map((y) => (y.id === linea.id ? { ...y, ...c } : y)))} quitar={() => { setV((x) => x.filter((y) => y.id !== linea.id)); setLinea(null) }} /> : <AjustarCompra l={C.L.find((x) => x.clave === linea?.clave)} sinPagar={sinPagar} conCoste={conCoste} cerrar={() => setLinea(null)} cambiar={(c) => C.cambiar(linea.clave, c)} quitar={() => { C.quitar(linea.clave); setLinea(null) }} />}
+   </View>
+ }
+ const DeVenta = ({ l, abrir }) => <LineaDe x={{ ...l, unidades: 1 }} debajo={l.ubicacion} onPress={abrir} derecha={<View style={{ alignItems: 'flex-end' }}>{l.cobrar != null && l.cobrar !== l.lista && <Texto tipo="nota" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(l.lista)}</Texto>}<Texto tipo="titulo" color={precioCobrado(l) == null ? 'ambar' : 'texto'}>{precioCobrado(l) == null ? 'Ponle precio' : E(precioCobrado(l))}</Texto>{l.vender > 1 && <Texto tipo="nota" color="medio">×{l.vender}</Texto>}</View>} />
+@@ -182,16 +182,18 @@ function AjustarVenta({ l, cerrar, cambiar, quitar }) {
+     {v.lista > 0 && <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M }}>{[5, 10, 15, 20].map((k) => { const x = Math.round(v.lista * (100 - k)) / 100; return <Toque key={k} vibra="toque" onPress={() => cambiar({ cobrar: x })} estilo={{ flex: 1, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: v.cobrar === x ? 'rgba(60,200,192,.3)' : t.caja }}><Texto tipo="fuerte">−{k} %</Texto></Toque> })}</View>}
+     {v.unidades > 1 && <Unidades n={v.vender} max={v.unidades} poner={(n) => cambiar({ vender: n })} />}</View></Hoja>
+ }
+-function AjustarCompra({ l, cerrar, cambiar, quitar, sinPagar }) {
++// Fuera de la hoja a propósito: definida dentro, cada pintado la hacía nueva, el teclado se cerraba tras la primera
++// cifra y no se podía escribir un precio (1731). Lo vigila `campos-dentro.mjs`.
++const Dinero = ({ x, n, poner, clave }) => { const t = usarTema(); return <View style={{ flex: 1, borderRadius: 22, paddingVertical: 12, backgroundColor: t.caja, alignItems: 'center', gap: 4 }}><Texto tipo="nota" color="medio">{x}</Texto><CampoDePrecio key={`${clave}${x}`} valor={n} pista="¿?" alCambiar={poner} nombre={x} /></View> }
++function AjustarCompra({ l, cerrar, cambiar, quitar, sinPagar, conCoste }) {
+   const v = usarUltima(l); const t = usarTema(); const [casa, setCasa] = useState(null); if (!v) return null
+   const g = v.gradeo ? v.gradeo.split(' ')[0] : null
+   const foto = async (cam) => { const r = await (cam ? Fotos.requestCameraPermissionsAsync().then((p) => (p.granted ? Fotos.launchCameraAsync({ quality: 0.7 }) : null)) : Fotos.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 })); const f = r?.assets?.[0]; if (f) cambiar({ foto: f, rutaFoto: null }) }
+-  const Dinero = ({ x, n, poner, pista }) => <View style={{ flex: 1, borderRadius: 22, paddingVertical: 12, backgroundColor: t.caja, alignItems: 'center', gap: 4 }}><Texto tipo="nota" color="medio">{x}</Texto><CampoDePrecio key={`${v.clave}${x}`} valor={n} pista={pista} alCambiar={poner} nombre={x} /></View>
+   return <Hoja abierta={Boolean(l)} alCerrar={cerrar} titulo={v.lote ? 'Lote' : nombreDeLinea(v)} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave icono="trash" texto="Quitar" onPress={quitar} estilo={{ flex: 1 }} /><Boton texto="Listo" onPress={cerrar} estilo={{ flex: 1 }} /></View>}><View style={{ gap: 16 }}>
+-    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}><Dinero x="Vale" n={v.vale ?? v.cm} pista="¿?" poner={(x) => cambiar({ vale: x })} />{!sinPagar && <Dinero x="Pagas" n={v.pagas} pista="¿?" poner={(x) => cambiar({ pagas: x, tocado: x != null })} />}</View>
++    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}><Dinero clave={v.clave} x={conCoste ? 'Tu precio' : 'Vale'} n={conCoste ? v.precio ?? valeDe(v) : v.vale ?? v.cm} poner={(x) => cambiar(conCoste ? { precio: x } : { vale: x })} />{!sinPagar && <Dinero clave={v.clave} x="Pagas" n={v.pagas} poner={(x) => cambiar({ pagas: x, tocado: x != null })} />}{conCoste && <Dinero clave={v.clave} x="Te costó" n={v.coste} poner={(x) => cambiar({ coste: x })} />}</View>
+     {v.lote ? <><View style={{ paddingHorizontal: M, flexDirection: 'row', alignItems: 'center' }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>Cuántas cartas son</Texto><CampoDePrecio key={v.clave} valor={v.cartas} sufijo="" pista="unas…" alCambiar={(x) => cambiar({ cartas: x ? Math.round(x) : null })} nombre="Cuántas cartas" /></View>
+       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, alignItems: 'center' }}>{v.foto && <Image source={v.foto.uri} style={{ width: 72, height: 72, borderRadius: 14 }} contentFit="cover" />}<Boton suave icono="camera" texto="Hacer una foto" onPress={() => foto(true)} estilo={{ flex: 1 }} /><Boton suave icono="image" onPress={() => foto(false)} /></View><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>Lo sacas carta a carta cuando tengas un rato: en Stock, toca el + y entra en Lotes.</Texto></>
+-      : <>{v.carta && !v.gradeo && <Copia v={v} carta={v.carta} sinCantidad poner={(c) => cambiar(c.idioma ? { ...c, idiomaSeguro: true } : c)} />}
++      : <>{v.producto && <IdiomaDeSellado producto={v.producto} idioma={v.idioma} poner={(i) => { recordarIdiomaSellado(i); cambiar({ idioma: i }) }} />}{v.carta && !v.gradeo && <Copia v={v} carta={v.carta} sinCantidad poner={(c) => cambiar(c.idioma ? { ...c, idiomaSeguro: true } : c)} />}
+         {v.carta && <View style={{ gap: 9 }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}><Ficha texto="Sin gradear" puesta={!v.gradeo} onPress={() => { setCasa(null); cambiar({ gradeo: null }) }} />{['PSA', 'BGS', 'CGC'].map((c) => <Ficha key={c} texto={c} icono="medal" puesta={g === c} onPress={() => { setCasa(c); cambiar({ gradeo: `${c} ${notasDeCasa(c)[0]}` }) }} />)}</Deslizable>{(g || casa) && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{notasDeCasa(g || casa).slice(0, 12).map((n) => <Ficha key={n} texto={n} puesta={v.gradeo === `${g} ${n}`} onPress={() => cambiar({ gradeo: `${g} ${n}` })} />)}</Deslizable>}</View>}
+         <Unidades n={v.unidades} poner={(n) => cambiar({ unidades: n })} /></>}
+   </View></Hoja>
+diff --git a/app-movil/src/tienda/Panel.js b/app-movil/src/tienda/Panel.js
+index b0bacff2..0f03e0b7 100644
+--- a/app-movil/src/tienda/Panel.js
++++ b/app-movil/src/tienda/Panel.js
+@@ -140,7 +140,7 @@ export function Cifras() {
+       {V.length > 1 && <><Titulo x="Lo que vale tu stock" /><View style={{ paddingHorizontal: M }}><Texto tipo="grande">{E(V.at(-1).valor)}</Texto><Grafica puntos={V} ancho={width - 2 * M} alto={130} color={VERDE} suelo={0.1} /></View></>}
+       {d.cartas.length > 0 && <><Titulo x="Lo que más vendes" />{d.cartas.map((x, i) => <LineaDe key={i} x={{ ...x, unidades: 1, idioma: null, estado: null }} debajo={setDeLinea(x)} derecha={<View style={{ alignItems: 'flex-end' }}><Texto tipo="fuerte">{E(x.importe)}</Texto><Texto tipo="nota" color="medio">×{x.unidades}</Texto></View>} />)}</>}
+       {d.sets?.length > 0 && <><Titulo x="Por expansión" /><View style={{ marginHorizontal: M, gap: 12 }}>{d.sets.map((s) => <View key={`${s.set_id}${s.market}`} style={{ gap: 6 }}><View style={{ flexDirection: 'row' }}><Texto estilo={{ flex: 1 }} numberOfLines={1}>{s.nombre || 'Sellado'}</Texto><Texto tipo="fuerte">{E(s.importe)}</Texto></View><View style={{ height: 8, borderRadius: 4, backgroundColor: t.caja }}><View style={{ height: 8, borderRadius: 4, width: `${Math.max(3, (100 * s.importe) / d.sets[0].importe)}%`, backgroundColor: '#3cc8c0' }} /></View></View>)}</View></>}
+-      {d.quietas?.lineas > 0 && <><Titulo x="No se mueve" /><Texto tipo="chico" color="medio" estilo={{ marginHorizontal: M, marginBottom: 10 }}>{d.quietas.unidades} unidades, {E(d.quietas.valor)} parados más de 90 días</Texto><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{d.quietasL.map((x) => <View key={x.id} style={{ width: 88, gap: 6 }}><Dibujo x={x} ancho={88} /><Texto tipo="fuerte">{E(x.precio)}</Texto></View>)}</Deslizable></>}
++      {d.quietas?.lineas > 0 && <><Titulo x="No se mueve" /><Texto tipo="chico" color="medio" estilo={{ marginHorizontal: M, marginBottom: 10 }}>{d.quietas.unidades} {d.quietas.unidades === 1 ? 'unidad' : 'unidades'}, {E(d.quietas.valor)} {d.quietas.unidades === 1 ? 'parada' : 'paradas'} más de 90 días</Texto><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{d.quietasL.map((x) => <View key={x.id} style={{ width: 88, gap: 6 }}><Dibujo x={x} ancho={88} /><Texto tipo="fuerte">{E(x.precio)}</Texto></View>)}</Deslizable></>}
+       {b.data?.length > 0 && <><Titulo x="Lo buscan y no lo tienes" /><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{b.data.map((x) => <View key={`${x.card_id}${x.market}`} style={{ width: 96, gap: 5 }}><Dibujo x={x} ancho={96} /><Texto tipo="chico" color="medio">{x.quieren} la buscan</Texto>{x.cardmarket > 0 && <Texto tipo="nota" color="medio">{E(x.cardmarket)}</Texto>}</View>)}</Deslizable></>}
+       {!d.cartas.length && <Vacio icono="trendingUp" titulo="Aún sin ventas en este tiempo" texto="Prueba con Año, o vende desde el Mostrador." />}
+     </>}
+diff --git a/app-movil/src/tienda/Stock.js b/app-movil/src/tienda/Stock.js
+index 5f99a80c..2ad0223e 100644
+--- a/app-movil/src/tienda/Stock.js
++++ b/app-movil/src/tienda/Stock.js
+@@ -26,7 +26,9 @@ import { Toque, vibrar } from '../piezas/Toque'
+ import { Boton, Fallo, Ficha, Fila, Siluetas, Vacio } from '../piezas/base'
+ import { elegirFoto } from '../piezas/foto'
+ import { compartirTexto } from '../piezas/compartir'
+-import { ESTADOS } from '../../../js/cardmarket.js'
++import { ESTADOS, idiomaDe } from '../../../js/cardmarket.js'
++import { idiomasDeProducto } from '../../../js/productos.js'
++import { Bandera, idiomasDe } from '../piezas/Bandera'
+ import { nombreDeSet } from '../../../js/catalogo-series.js'
+ import { cadenaDeEscaneo } from '../../../js/escaneo-carta.js'
+ import { nombreDeVariante } from '../../../js/mi-coleccion/variantes.js'
+@@ -54,11 +56,11 @@ export function Stock() {
+   const cab = <View style={{ paddingBottom: 4 }}>
+     <FilaDeFiltros><Desplegable titulo="Ordenar" opciones={ORDEN} elegida={orden} alElegir={setOrden} />{lugares.length > 0 && <Desplegable titulo="Dónde está" opciones={[{ id: '', texto: 'Dónde', icono: 'mapPin' }, ...lugares.map(([x, n]) => ({ id: x, texto: `${x} · ${n}`, corto: x, icono: 'mapPin' }))]} elegida={f.ubicacion?.[0] || ''} alElegir={(x) => setF(({ ubicacion, ...r }) => (x ? { ...r, ubicacion: [x] } : r))} />}{RAPIDOS.map(([x, y, i]) => <Ficha key={x} texto={x} icono={i} puesta={igual(f, y)} onPress={() => setF(igual(f, y) ? {} : y)} />)}</FilaDeFiltros>
+     {s && d.total > 0 && <View style={{ flexDirection: 'row', paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio" estilo={{ flex: 1 }} numberOfLines={1}>{d.total} {d.total === 1 ? 'línea' : 'líneas'} · {E(Math.round(s.precio))} a tu precio</Texto>{margen != null && <Texto tipo="chico" color={margen < 0 ? 'mal' : 'bien'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{margen > 0 ? '+' : ''}{margen} %</Texto>}</View>}</View>
+-  return <View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: M }}><View style={{ flex: 1 }}><CampoDeBuscar campo={campo} valor={b} alCambiar={setB} pista="Nombre o número" /></View><Bola icono="plus" nombre="Meter cartas" tamano={48} fondo={a.color} color={a.tinta} onPress={() => setMete(true)} estilo={{ marginLeft: -6 }} /></View>
++  return <View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: M }}><View style={{ flex: 1 }}><CampoDeBuscar campo={campo} valor={b} alCambiar={setB} pista="Nombre o número" /></View><Bola icono="plus" nombre="Meter en el stock" tamano={48} fondo={a.color} color={a.tinta} onPress={() => setMete(true)} estilo={{ marginLeft: -6 }} /></View>
+     <FlashList {...p} data={L} keyExtractor={(x) => x.id} ListHeaderComponent={cab} contentContainerStyle={{ paddingBottom: p.abajo + 40, paddingTop: 4 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={releer} />}
+     ListEmptyComponent={q.isPending ? <Siluetas n={7} /> : d?.en_stock === 0 ? <Vacio icono="package" titulo="Tu stock está vacío" texto="Pasa tus cartas por la cámara o búscalas en el catálogo." boton="Pasar cartas" onPress={() => nav.navigate('EntrarStock')} /> : <Vacio icono="search" titulo="Nada que case" texto="Prueba con menos letras o quita los filtros." boton="Quitar filtros" onPress={() => { setF({}); setB('') }} />}
+     renderItem={({ item: x }) => <LineaDe x={x} onPress={() => setLinea(x)} onLongPress={() => x.unidades > 0 && abrirVenta(nav, [x])} derecha={<View style={{ alignItems: 'flex-end', gap: 3 }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>{x.en_oferta && <Texto tipo="chico" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(x.precio)}</Texto>}<Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{x.precio == null ? 'Sin precio' : E(x.en_oferta ? x.oferta_precio : x.precio)}</Texto></View><Nota x={x} /></View>} />} />
+-    <Hoja abierta={mete} alCerrar={() => setMete(false)} titulo="Meter cartas"><View>{[['search', 'Buscarlas o escanearlas', 'De una en una o varias seguidas', ['EntrarStock']], ['layoutGrid', 'Por expansión', 'Tocas las que tienes', ['CatalogoDeTienda']], ['package', 'Producto sellado', 'Sobres, cajas y latas', ['EntrarStock', { sellado: true }]], ['layers', 'Lotes', lotes ? `${lotes} por desglosar` : 'Muchas cartas de golpe', ['LotesDeTienda']]].map(([i, x, y, r]) => <Fila key={x} titulo={x} debajo={y} izquierda={<Icono nombre={i} color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} onPress={() => irYCerrar(...r)} />)}</View></Hoja><LaLinea linea={linea} cerrar={() => setLinea(null)} /></View>
++    <Hoja abierta={mete} alCerrar={() => setMete(false)} titulo="Meter en el stock"><View>{[['search', 'Buscarlas o escanearlas', 'De una en una o varias seguidas', ['EntrarStock']], ['layoutGrid', 'Por expansión', 'Tocas las que tienes', ['CatalogoDeTienda']], ['package', 'Producto sellado', 'Sobres, cajas y latas', ['EntrarStock', { sellado: true }]], ['layers', 'Lotes', lotes ? `${lotes} por desglosar` : 'Muchas cartas de golpe', ['LotesDeTienda']]].map(([i, x, y, r]) => <Fila key={x} titulo={x} debajo={y} izquierda={<Icono nombre={i} color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} onPress={() => irYCerrar(...r)} />)}</View></Hoja><LaLinea linea={linea} cerrar={() => setLinea(null)} /></View>
+ }
+ // Una sola cosa por línea, la que más importa.
+ function Nota({ x }) {
+@@ -75,7 +77,9 @@ export function LaLinea({ linea, cerrar }) {
+   const x = u ? { ...u, ...c } : null; const fotos = usarFotosDeLinea(u?.id && !u.product_id ? u.id : null); const yo = usarYo()
+   const { sets } = usarSets(u?.market === 'JP' ? 'JP' : 'WEST')
+   const quitar = usarHacer(async () => { const r = await supabase.from('tienda_stock').delete().eq('id', x.id); if (r.error) throw r.error }, 'Quitada del stock')
+-  const poner = (y) => { setC((z) => ({ ...z, ...y })); cambiar.mutate({ id: x.id, ...y }) }
++  // Ponerle precio (o enseñar) a algo que esperaba en «Por poner» ES ponerlo a la venta. Antes se guardaba el precio y
++  // seguía esperando: ni salía en la tienda ni dejaba venderlo en el Mostrador (1731).
++  const poner = (y) => { setC((z) => ({ ...z, ...y })); cambiar.mutate({ id: x.id, aLaVenta: y.precio != null || (y.visible && x.precio != null), ...y }, { onSuccess: (sale) => sale && setC((z) => ({ ...z, visible: true })) }) }
+   if (!x) return null
+   const cm = Number(x.cm) || 0, oferta = ofertaDe(x), g = x.precio != null && x.coste != null ? Math.round(((oferta?.precio ?? x.precio) - x.coste) * 100) / 100 : null
+   const paso = x.precio >= 200 ? 10 : x.precio >= 50 ? 5 : x.precio >= 10 ? 1 : 0.5
+@@ -97,6 +101,7 @@ export function LaLinea({ linea, cerrar }) {
+     {mas === 'oferta' && x.precio > 0 && <View style={{ marginHorizontal: M, borderRadius: 22, padding: 14, backgroundColor: t.caja, gap: 10 }}><Texto tipo="chico" color="medio">Una semana, con el precio de antes tachado</Texto><View style={{ flexDirection: 'row', gap: 8 }}>{[10, 15, 20, 30].map((k) => <Toque key={k} vibra="toque" onPress={() => { poner({ oferta_precio: precioRebajado(x.precio, k), oferta_hasta: new Date(Date.now() + 7 * 864e5).toISOString() }); setMas(null) }} estilo={{ flex: 1, height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: t.cajaAlta }}><Texto tipo="fuerte">−{k} %</Texto><Texto tipo="nota" color="medio">{E(precioRebajado(x.precio, k))}</Texto></Toque>)}</View></View>}
+     {mas === 'mas' && <View style={{ marginHorizontal: M, borderRadius: 22, backgroundColor: t.caja, padding: 14, gap: 14 }}>
+       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icono nombre="mapPin" tamano={20} color="medio" /><View style={{ flex: 1 }}><CampoDeSitio valor={x.ubicacion} alAcabar={(v) => v !== (x.ubicacion || '') && poner({ ubicacion: v || null })} /></View></View>
++      <View style={{ gap: 8 }}><Texto tipo="chico" color="medio">Idioma</Texto><Deslizable contentContainerStyle={{ gap: 7 }}>{(x.product_id ? idiomasDeProducto({ market: x.market }) : idiomasDe(x.market)).map((i) => <Toque key={i} vibra="toque" accessibilityLabel={idiomaDe(i)?.nombre || i} accessibilityState={{ selected: x.idioma === i }} onPress={() => x.idioma !== i && poner({ idioma: i })} estilo={{ width: 54, height: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: x.idioma === i ? a.color : 'transparent', backgroundColor: t.cajaAlta }}><Bandera idioma={i} ancho={27} /></Toque>)}</Deslizable></View>
+       {!x.product_id && !x.gradeo && <View style={{ gap: 8 }}><Texto tipo="chico" color="medio">Estado</Texto><Deslizable contentContainerStyle={{ gap: 7 }}>{ESTADOS.map((e) => <Ficha key={e.id} texto={e.id} puesta={x.estado === e.id} onPress={() => poner({ estado: e.id })} />)}</Deslizable></View>}
+       <Texto tipo="chico" color="medio">Entró {dia(x.entro_el).toLowerCase()}{x.variante && x.variante !== 'normal' ? ` · ${nombreDeVariante(x.variante)}` : ''} · {skuDe(x, sets.find((s) => s.id === x.set_id)?.tcg_online_code || '')}</Texto>
+       <View style={{ flexDirection: 'row', gap: 10 }}><Boton suave icono="share" texto="Compartir" onPress={() => compartirTexto(`${nombreDeLinea(x)} · ${setDeLinea(x)}\n${E(oferta?.precio ?? x.precio)}`)} estilo={{ flex: 1, backgroundColor: t.cajaAlta }} /><Boton suave icono="trash" texto={seguro ? 'Sí, quitarla' : 'Quitar'} color={seguro ? '#b42828' : t.cajaAlta} tinta={seguro ? '#fff' : t.texto} onPress={() => { if (!seguro) { vibrar('mal'); return setSeguro(true) } cerrar(); quitar.mutate() }} estilo={{ flex: 1 }} /></View></View>}
+@@ -111,7 +116,7 @@ export function PorPoner() {
+   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
+   if (!q.data) return <Siluetas n={3} alto={200} />
+   const T = [...q.data.filter((x) => !luego.includes(x.id)), ...q.data.filter((x) => luego.includes(x.id))]; const x = T[0]
+-  if (!x) return <Vacio icono="tag" titulo="Todo está a la venta" texto="Lo que compres en el Mostrador espera aquí hasta que le pongas precio." boton="Comprar cartas" onPress={() => nav.navigate('Mostrador', { modo: 'comprar' })} />
++  if (!x) return <Vacio icono="tag" titulo="Todo está a la venta" texto="Lo que compres en el Mostrador, o metas sin precio, espera aquí hasta que le pongas precio." boton="Comprar cartas" onPress={() => nav.navigate('Mostrador', { modo: 'comprar' })} />
+   const precio = precios[x.id] ?? x.precio ?? x.valorado, paso = precio >= 200 ? 10 : precio >= 50 ? 5 : precio >= 10 ? 1 : 0.5, g = precio != null && x.coste != null ? precio - x.coste : null; const w = Math.min(210, (height - 520) * 0.7, width * 0.55)
+   const mover = (k) => setPrecios({ ...precios, [x.id]: Math.max(0, Math.round(((precio || 0) + k) * 100) / 100) })
+   return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo, alignItems: 'center' }} refreshControl={<Tirar onRefresh={releer} />}>
+diff --git a/app-movil/src/tienda/datos.js b/app-movil/src/tienda/datos.js
+index 32103c57..09172c53 100644
+--- a/app-movil/src/tienda/datos.js
++++ b/app-movil/src/tienda/datos.js
+@@ -106,8 +106,9 @@ export function usarCambiarStock() {
+   const yo = usarYo()
+   const pintar = (id, c) => cliente.setQueriesData({ queryKey: [K, yo] }, (d) => { const p = (F) => F.map((x) => (x.id === id ? { ...x, ...c } : x)); return Array.isArray(d) ? p(d) : d?.pages ? { ...d, pages: d.pages.map((g) => (g.filas ? { ...g, filas: p(g.filas) } : g)) } : d })
+   return useMutation({
+-    mutationFn: async ({ id, ...c }) => { const r = await supabase.from('tienda_stock').update({ ...c, updated_at: new Date().toISOString() }).eq('id', id).select('id'); if (r.error) throw r.error; if (!r.data?.length) throw new Error('No se ha podido guardar') },
+-    onMutate: ({ id, ...c }) => pintar(id, c), onError: (e) => avisar(mensajeDe(e), 'error'), onSettled: releer,
++    // `aLaVenta`: si esperaba en «Por poner», la base la saca de ahí y la enseña (con el precio nuevo o el que tuviera).
++    mutationFn: async ({ id, aLaVenta, ...c }) => { const r = await supabase.from('tienda_stock').update({ ...c, updated_at: new Date().toISOString() }).eq('id', id).select('id'); if (r.error) throw r.error; if (!r.data?.length) throw new Error('No se ha podido guardar'); if (!aLaVenta) return 0; const v = await supabase.rpc('tienda_poner_a_la_venta', { p_ids: [id], p_precio: c.precio ?? null }); if (v.data?.puestas) avisar('A la venta'); return v.data?.puestas || 0 },
++    onMutate: ({ id, aLaVenta, ...c }) => pintar(id, c), onError: (e) => avisar(mensajeDe(e), 'error'), onSettled: releer,
+   })
+ }
+ 
+diff --git a/app-movil/src/tienda/lineas.js b/app-movil/src/tienda/lineas.js
+index 0f2f31ea..00edf695 100644
+--- a/app-movil/src/tienda/lineas.js
++++ b/app-movil/src/tienda/lineas.js
+@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react'
+ import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { ESTADO_POR_DEFECTO } from '../../../js/cardmarket.js'
+ import { pagasPorPct } from '../../../js/tiendas-puro.js'
++import { idiomasDeProducto, precioDeProductoEnIdioma } from '../../../js/productos.js'
+ import { valorDeCopia } from '../datos/coleccion'
+ import { idiomaGuardado } from '../pantallas/Carta'
+ import { versionDe } from '../pantallas/Escaner'
+@@ -13,15 +14,20 @@ export const leerPct = (k, d) => { const v = Number(globalThis.localStorage?.get
+ export const guardar = (k, v) => globalThis.localStorage?.setItem(k, String(v))
+ export const leerDe = (k, lista, d) => { const v = globalThis.localStorage?.getItem(k); return lista.includes(v) ? v : d }
+ 
+-export const cmDeProducto = (p) => Number(p.cm_lowest_es ?? p.cm_lowest_eu ?? p.cm_lowest) || null
++export const cmDeProducto = (p, idioma) => precioDeProductoEnIdioma(p, idioma)?.valor || null
++// El idioma de un sellado: el último que usaste, si ese producto sale en él. El catálogo solo dice el del nombre
++// («Elite Trainer Box»), así que hasta la 1731 una caja en español entraba siempre como inglesa.
++const IDIOMA_SELLADO = 'pokedoc-prod-idioma'
++export const idiomaDeSellado = (p) => { const L = idiomasDeProducto(p); return leerDe(IDIOMA_SELLADO, L, L[0]) }
++export const recordarIdiomaSellado = (i) => guardar(IDIOMA_SELLADO, i)
+ export const valeDe = (l) => (l.vale != null && Number.isFinite(l.vale) ? l.vale : l.cm ?? null)
+ const conPagas = (l, pct) => (l.tocado ? l : { ...l, pagas: pagasPorPct(valeDe(l), pct) })
+-const conCm = (l) => (l.carta && l.P ? { ...l, cm: valorDeCopia({ card_id: l.carta.id, market: l.market, idioma: l.idioma, variante: l.variante, gradeo: l.gradeo, cantidad: 1 }, l.P) } : l)
++const conCm = (l) => (l.producto ? { ...l, cm: cmDeProducto(l.producto, l.idioma) } : l.carta && l.P ? { ...l, cm: valorDeCopia({ card_id: l.carta.id, market: l.market, idioma: l.idioma, variante: l.variante, gradeo: l.gradeo, cantidad: 1 }, l.P) } : l)
+ 
+ // `x`: { carta } o { producto }, con lo que se sepa (idioma, de la cámara).
+ export const lineaNueva = ({ carta, producto, idioma, idiomaSeguro }) => (carta
+   ? { clave: `l${++cuenta}`, carta, card_id: carta.id, market: carta.market || 'WEST', idioma: idioma || idiomaGuardado(carta.market || 'WEST'), idiomaSeguro: idiomaSeguro !== false, estado: ESTADO_POR_DEFECTO, variante: versionDe(carta), gradeo: null, unidades: 1, cm: null, vale: null, pagas: null }
+-  : { clave: `l${++cuenta}`, producto, product_id: producto.id, market: producto.market === 'JP' ? 'JP' : 'WEST', idioma: producto.lang || 'en', idiomaSeguro: true, estado: 'sellado', variante: 'normal', unidades: 1, cm: cmDeProducto(producto), vale: null, pagas: null })
++  : { clave: `l${++cuenta}`, producto, product_id: producto.id, market: producto.market === 'JP' ? 'JP' : 'WEST', idioma: idioma || idiomaDeSellado(producto), idiomaSeguro: true, estado: 'sellado', variante: 'normal', unidades: 1, cm: cmDeProducto(producto, idioma || idiomaDeSellado(producto)), vale: null, pagas: null })
+ export const loteNuevo = () => ({ clave: `l${++cuenta}`, lote: true, unidades: 1, vale: null, cartas: null, pagas: null, foto: null })
+ 
+ // La lista viva. Cambiar el tanto por ciento mueve lo que pagas de todas las que no has tocado a mano.
+diff --git a/app-movil/src/tienda/piezas.js b/app-movil/src/tienda/piezas.js
+index 54ef0ef0..05f6a9d1 100644
+--- a/app-movil/src/tienda/piezas.js
++++ b/app-movil/src/tienda/piezas.js
+@@ -1,8 +1,9 @@
+ // Las piezas del modo tienda: la línea de stock, su dibujo, sus marcas y los botones grandes.
++import { idiomasDeProducto, nombreDeIdioma } from '../../../js/productos.js'
+ import { useState } from 'react'
+ import { TextInput, View } from 'react-native'
+-import { Image } from 'expo-image'
+ import { LETRA, M, usarAcento, usarTema } from '../base/tema'
++import { FotoProducto } from '../piezas/FotoProducto'
+ import { Bandera } from '../piezas/Bandera'
+ import { Carta } from '../piezas/Carta'
+ import { Icono } from '../piezas/Icono'
+@@ -18,15 +19,20 @@ export const VERDE = '#34d399', ORO = '#e4b44a', AZUL = '#7cbae4', ROSA = '#f16d
+ export const nombreDeLinea = (x) => x.nombre || (x.carta ? nombreDeCarta(x.carta) : x.producto?.name) || 'Producto'
+ export const setDeLinea = (x) => (x.product_id ? 'Sellado' : [nombreDeSet(x.carta?.tcg_sets || {}), x.numero || x.carta?.local_id].filter(Boolean).join(' · '))
+ 
++// En qué idioma está un sellado: las banderas de los que existen, a un toque.
++export function IdiomaDeSellado({ producto, idioma, poner }) {
++  const t = usarTema(); const a = usarAcento(); const L = idiomasDeProducto(producto || {}); if (L.length < 2) return null
++  return <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M }}>{L.map((i) => <Toque key={i} vibra="toque" accessibilityLabel={nombreDeIdioma(i)} accessibilityState={{ selected: i === idioma }} onPress={() => poner(i)} estilo={{ flex: 1, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: i === idioma ? a.color : 'transparent', backgroundColor: i === idioma ? `${a.color}26` : t.caja }}><Bandera idioma={i} ancho={30} /></Toque>)}</View>
++}
+ export const Marcas = ({ x, sinVersion }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1 }}><Bandera idioma={x.idioma} ancho={22} />{x.product_id ? <Texto tipo="nota" color="medio">Sellado</Texto> : <Chapa estado={x.estado} gradeo={x.gradeo} />}{!sinVersion && x.variante && x.variante !== 'normal' && !x.product_id && <Version id={x.variante} />}</View>
+ export function Dibujo({ x, ancho, calidad }) {
+-  return x.carta ? <Carta carta={x.carta} ancho={ancho} calidad={calidad} /> : <View style={{ width: ancho, height: ancho / 0.716, borderRadius: Math.max(5, ancho * 0.06), padding: ancho * 0.05, backgroundColor: '#fff' }}><Image source={x.producto?.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" /></View>
++  return x.carta ? <Carta carta={x.carta} ancho={ancho} calidad={calidad} /> : <FotoProducto src={x.producto?.image} estilo={{ width: ancho, height: ancho / 0.716, borderRadius: Math.max(5, ancho * 0.06), padding: ancho * 0.05 }} />
+ }
+ export function LineaDe({ x, derecha, onPress, onLongPress, puesta, debajo }) {
+   const t = usarTema(); const a = usarAcento()
+   return <Toque hunde={0.985} onPress={onPress} onLongPress={onLongPress} disabled={!onPress} accessibilityState={{ selected: Boolean(puesta) }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingVertical: 8, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya, opacity: x.unidades === 0 ? 0.55 : 1 }}>
+     <View><Dibujo x={x} ancho={44} />{puesta && <View style={{ position: 'absolute', inset: 0, borderRadius: 5, borderWidth: 2, borderColor: a.color }} />}</View>
+-    <View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(x)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Marcas x={x} />{!!debajo && <Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flexShrink: 1 }}>{debajo}</Texto>}</View></View>{derecha}
++    <View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(x)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>{(x.idioma || x.estado || x.gradeo || x.product_id) && <Marcas x={x} />}{!!debajo && <Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flexShrink: 1 }}>{debajo}</Texto>}</View></View>{derecha}
+   </Toque>
+ }
+ export function Grande({ texto, icono, onPress, desactivado, color, tinta, suave, estilo, vibra = 'golpe' }) {
+diff --git a/css/tienda.css b/css/tienda.css
+index 47616d3c..4c321764 100644
+--- a/css/tienda.css
++++ b/css/tienda.css
+@@ -1010,6 +1010,15 @@ html:has(.tds-dialogo[open]) {
+ }
+ .tds-form-titulo .tds-sku span { font-family: ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0.02em; color: var(--text); user-select: all; }
+ 
++/* El idioma de un sellado (1731), con su bandera. */
++.tds-idiomas { display: flex; flex-wrap: wrap; gap: var(--e-xs); margin: 0; padding: 0; border: 0; min-width: 0; }
++.tds-idiomas legend { padding: 0; margin-bottom: var(--e-xs); font-size: var(--t-sm); font-weight: 600; }
++/* El botón de verdad, invisible y del tamaño de su bandera: escondido en una esquina,
++   al tomar el foco corría el formulario entero hacia un lado. */
++.tds-form .tds-idiomas input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
++.tds-form .tds-idiomas label { position: relative; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-pill); cursor: pointer; }
++.tds-form .tds-idiomas label:has(:checked) { border-color: transparent; box-shadow: inset 0 0 0 2px var(--acento); }
++.tds-form .tds-idiomas label:has(:focus-visible) { box-shadow: var(--shadow-ring); }
+ .tds-form-foto {
+   display: block;
+   width: 132px;
+diff --git a/js/mensajes-oferta.js b/js/mensajes-oferta.js
+index c55b4ce1..53b0a966 100644
+--- a/js/mensajes-oferta.js
++++ b/js/mensajes-oferta.js
+@@ -81,7 +81,7 @@ export function lineasDePedidoHtml(o, { deCarta = (l) => cartas.get(l.card_id),
+     const marca = l.gradeo ? chapaDeGradeoHtml(l.gradeo) : l.product_id ? '' : chapaDeEstadoHtml(l.estado)
+     const version = l.variante && l.variante !== 'normal' ? `<span title="${escapeHtml(nombreDeVariante(l.variante))}">${chapaDeVersionHtml(l.variante, { nombre: false, enLinea: true })}<span class="sr-only">${escapeHtml(nombreDeVariante(l.variante))}</span></span>` : ''
+     return `<li data-linea="${escapeHtml(l.id)}"${l.quitada ? ' class="quitada"' : ''}><span class="msg-oft-foto${l.product_id ? ' msg-oft-producto' : ''}">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}</span>
+-      <span class="msg-oft-que"><b>${escapeHtml(nombre)}</b><span class="msg-oft-chapas">${l.idioma && !l.product_id ? lengua(l.idioma) : ''}${marca}${version}${l.unidades > 1 ? `<span>× ${l.unidades}</span>` : ''}${l.quitada ? '<span>Ya no la tenía</span>' : falta ? `<span class="msg-oft-falta">${l.quedan > 0 ? `Solo te ${l.quedan === 1 ? 'queda 1' : `quedan ${l.quedan}`}` : 'Ya no te queda'}</span>` : ''}</span></span>
++      <span class="msg-oft-que"><b>${escapeHtml(nombre)}</b><span class="msg-oft-chapas">${l.idioma ? lengua(l.idioma) : ''}${marca}${version}${l.unidades > 1 ? `<span>× ${l.unidades}</span>` : ''}${l.quitada ? '<span>Ya no la tenía</span>' : falta ? `<span class="msg-oft-falta">${l.quedan > 0 ? `Solo te ${l.quedan === 1 ? 'queda 1' : `quedan ${l.quedan}`}` : 'Ya no te queda'}</span>` : ''}</span></span>
+       <span class="msg-oft-linea-precio">${escapeHtml(euros(Number(l.precio_tienda) * l.unidades))}</span></li>`
+   }).join('')}</ul>`
+ }
+diff --git a/js/mi-coleccion/datos.js b/js/mi-coleccion/datos.js
+index 369b69cb..f747a25a 100644
+--- a/js/mi-coleccion/datos.js
++++ b/js/mi-coleccion/datos.js
+@@ -135,6 +135,9 @@ async function stockDe(tiendaId, { mercado = null, cardId = null, cardIds = null
+ }
+ 
+ async function escribirStock(id, columnas) {
++  // Si esperaba en «Por poner», ponerle precio la saca a la venta (1731). Antes de
++  // escribir, para que la línea vuelva ya a la vista.
++  if (columnas.precio != null) await supabase.rpc('tienda_poner_a_la_venta', { p_ids: [id], p_precio: columnas.precio })
+   const { data, error } = await supabase.from('tienda_stock').update(columnas).eq('id', id).select(COLUMNAS_STOCK)
+   if (error) throw traducir(error)
+   if (!data?.length) throw new Error('No se ha podido guardar: esa línea no es de tu stock o ya no existe.')
+diff --git a/js/mi-coleccion/productos.js b/js/mi-coleccion/productos.js
+index 9dc4044d..fe04dbae 100644
+--- a/js/mi-coleccion/productos.js
++++ b/js/mi-coleccion/productos.js
+@@ -377,9 +377,9 @@ async function cargarSets() {
+   return true
+ }
+ 
+-const productoDeStock = (f) => ({ id: f.id, product_id: Number(f.product_id), idioma: f.idioma, cantidad: f.unidades, pagado: f.coste ?? null })
++const productoDeStock = (f) => ({ id: f.id, product_id: Number(f.product_id), idioma: f.idioma, cantidad: f.unidades, pagado: f.coste ?? null, precio: f.precio ?? null })
+ async function misProductosDeTienda(tiendaId) {
+-  const { data, error } = await supabase.from('tienda_stock').select('id,product_id,idioma,unidades,coste').eq('tienda_id', tiendaId).not('product_id', 'is', null).gt('unidades', 0)
++  const { data, error } = await supabase.from('tienda_stock').select('id,product_id,idioma,unidades,coste,precio').eq('tienda_id', tiendaId).not('product_id', 'is', null).gt('unidades', 0)
+   if (error) return null
+   return (data || []).map(productoDeStock)
+ }
+@@ -393,8 +393,8 @@ async function cambiarEnStock(id, idioma, linea, nueva) {
+   }
+   const f = fichas.get(id)
+   const r = linea
+-    ? await tabla().update({ unidades: nueva }).eq('id', linea.id).select('id,product_id,idioma,unidades,coste').single()
+-    : await tabla().insert({ product_id: id, estado: 'sellado', variante: 'normal', idioma: idioma || f?.lang || 'en', market: f?.market === 'JP' ? 'JP' : 'WEST', unidades: nueva }).select('id,product_id,idioma,unidades,coste').single()
++    ? await tabla().update({ unidades: nueva }).eq('id', linea.id).select('id,product_id,idioma,unidades,coste,precio').single()
++    : await tabla().insert({ product_id: id, estado: 'sellado', variante: 'normal', idioma: idioma || f?.lang || 'en', market: f?.market === 'JP' ? 'JP' : 'WEST', unidades: nueva }).select('id,product_id,idioma,unidades,coste,precio').single()
+   if (r.error) throw r.error
+   if (!r.data) throw new Error('No se ha podido guardar en tu stock.')
+   mios = linea ? mios.map((m) => (m === linea ? productoDeStock(r.data) : m)) : [...mios, productoDeStock(r.data)]
+@@ -545,7 +545,7 @@ function pintarMandoDeFicha(f) {
+   sitio.innerHTML = mios === null
+     ? ''
+     : n
+-      ? `<p class="mc-prodf-tienes">${n === 1 ? 'Lo tienes' : `Tienes ${n}`}</p><div class="mc-prodf-copias">${copias.map((m) => `<div class="mc-prodf-linea">${mandoDeLineaHtml(f, m, { conNombre: true })}${pagadoDeLineaHtml(f, m)}</div>`).join('')}</div>${balanceDeFichaHtml(f, copias)}${idiomasDeProducto(f).length > 1 ? `<button type="button" class="mc-prod-anadir mc-prodf-otro" data-prod-anadir="${f.id}">+ En otro idioma</button>` : ''}`
++      ? `<p class="mc-prodf-tienes">${n === 1 ? 'Lo tienes' : `Tienes ${n}`}</p><div class="mc-prodf-copias">${copias.map((m) => `<div class="mc-prodf-linea">${mandoDeLineaHtml(f, m, { conNombre: true })}${pagadoDeLineaHtml(f, m)}${precioDeLineaHtml(f, m)}</div>`).join('')}</div>${balanceDeFichaHtml(f, copias)}${idiomasDeProducto(f).length > 1 ? `<button type="button" class="mc-prod-anadir mc-prodf-otro" data-prod-anadir="${f.id}">+ En otro idioma</button>` : ''}`
+       : mandoHtml(f, [])
+ }
+ 
+@@ -556,6 +556,36 @@ function pagadoDeLineaHtml(f, m) {
+   return `<label class="mc-prodf-pagado"><span>${esStockDeTienda() ? 'Coste' : 'Pagaste'}</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="€ / ud." value="${escapeHtml(valor)}" data-prod-pagado="${escapeHtml(String(m.id))}" data-prod="${f.id}" aria-label="${escapeHtml(`${esStockDeTienda() ? 'Coste' : 'Lo que pagaste'} por unidad de ${f.name}${idioma} (€)`)}" /></label>`
+ }
+ 
++// Una tienda pone aquí también a cuánto lo vende (1731): sin esto, lo que metía
++// desde la Colección salía en su escaparate «Sin precio».
++function precioDeLineaHtml(f, m) {
++  if (!m?.id || !esStockDeTienda()) return ''
++  const idioma = m.idioma ? ` en ${nombreDeIdioma(m.idioma).toLowerCase()}` : ''
++  return `<label class="mc-prodf-pagado"><span>Tu precio</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="€ / ud." value="${m.precio == null ? '' : escapeHtml(importeDeCampo(m.precio))}" data-prod-precio="${escapeHtml(String(m.id))}" aria-label="Tu precio por cada ${escapeHtml(f.name)}${escapeHtml(idioma)}, en euros" /></label>`
++}
++async function guardarPrecio(campo) {
++  const linea = (mios || []).find((m) => String(m.id) === campo.dataset.prodPrecio)
++  if (!linea) return
++  const crudo = campo.value.trim()
++  const valor = crudo ? dineroDe(crudo) : null
++  const antes = linea.precio ?? null
++  const comoEstaba = () => { campo.value = antes == null ? '' : importeDeCampo(antes) }
++  if (crudo && valor == null) {
++    comoEstaba()
++    return showToast('Escribe solo el importe, por ejemplo 89,95.', 'error')
++  }
++  if ((antes == null ? null : Number(antes)) === valor) return
++  const r = await supabase.from('tienda_stock').update({ precio: valor }).eq('id', linea.id).select('id')
++  if (r.error || !r.data?.length) {
++    comoEstaba()
++    return showToast(r.error?.message || 'No se ha podido guardar el precio.', 'error')
++  }
++  linea.precio = valor
++  // Si esperaba en «Por poner», con precio sale a la venta.
++  if (valor != null) await supabase.rpc('tienda_poner_a_la_venta', { p_ids: [linea.id], p_precio: valor })
++  showToast(valor == null ? 'Quitado tu precio.' : 'Precio guardado.', 'success')
++}
++
+ const importeDeCampo = (n) => Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false })
+ 
+ // Lo pagado en total y lo que valen hoy esas mismas unidades.
+@@ -812,9 +842,11 @@ export async function abrir(contexto) {
+     d?.addEventListener('change', (e) => {
+       const campo = e.target.closest('input[data-prod-pagado]')
+       if (campo) void guardarPagado(campo)
++      const precio = e.target.closest('input[data-prod-precio]')
++      if (precio) void guardarPrecio(precio)
+     })
+     d?.addEventListener('keydown', (e) => {
+-      if (e.key === 'Enter' && e.target.closest('input[data-prod-pagado]')) e.target.blur()
++      if (e.key === 'Enter' && e.target.closest('input[data-prod-pagado], input[data-prod-precio]')) e.target.blur()
+     })
+     // Al lado no es modal: Escape la cierra igual.
+     document.addEventListener('keydown', (e) => {
+diff --git a/js/perfil-tienda.js b/js/perfil-tienda.js
+index 15f522bf..4f1522cd 100644
+--- a/js/perfil-tienda.js
++++ b/js/perfil-tienda.js
+@@ -117,7 +117,8 @@ function baldosaHtml(f) {
+   // Una gradeada lleva su etiqueta sobre la foto y no dice estado (1234).
+   // El idioma con su bandera (1263, PINGU: «el estado se ve con iconos… el
+   // idioma no se ve con banderas»): bandera + sigla, como en el resto de la web.
+-  const idioma = f.product_id || !f.idioma ? '' : `<span class="pt-idioma">${banderaHtml(f.idioma)}${escapeHtml(String(f.idioma).toUpperCase())}</span>`
++  const idioma = !f.idioma ? '' : `<span class="pt-idioma">${banderaHtml(f.idioma)}${escapeHtml(String(f.idioma).toUpperCase())}</span>`
++  // Un sellado también dice en qué idioma está (1731): no es la misma caja.
+   const detalle = f.product_id ? 'Sellado' : f.variante && f.variante !== 'normal' ? nombreDeVariante(f.variante) : ''
+   const trozos = [detalle, f.unidades > 1 ? `${f.unidades} uds.` : ''].filter(Boolean).join(' · ')
+   const resto = trozos ? `${idioma ? ' · ' : ''}${trozos}` : ''
+diff --git a/js/productos.js b/js/productos.js
+index feae0afb..b2306384 100644
+--- a/js/productos.js
++++ b/js/productos.js
+@@ -135,6 +135,18 @@ export function precioDeProducto(f) {
+ export function idiomasDeProducto(f) {
+   return idiomaDelProducto(f) === 'ja' || f?.market === 'JP' ? ['ja'] : ['es', 'en', 'de', 'fr', 'it']
+ }
++// El idioma en que se apunta un sellado: el último que se usó, si ese producto
++// sale en él; si no, el primero suyo (1731). Uno para la colección y la tienda.
++const CLAVE_IDIOMA = 'pokedoc-prod-idioma'
++export function idiomaParaApuntar(f) {
++  const suyos = idiomasDeProducto(f)
++  let visto = null
++  try { visto = localStorage.getItem(CLAVE_IDIOMA) } catch {}
++  return suyos.includes(visto) ? visto : suyos[0]
++}
++export function recordarIdiomaDeProducto(id) {
++  try { localStorage.setItem(CLAVE_IDIOMA, id) } catch {}
++}
+ export const nombreDeIdioma = (id) => {
+   const n = NOMBRE_DE_IDIOMA[id] || String(id || '')
+   return n ? n[0].toUpperCase() + n.slice(1) : ''
+diff --git a/js/tienda-comprar.js b/js/tienda-comprar.js
+index 17e55f23..b51c237f 100644
+--- a/js/tienda-comprar.js
++++ b/js/tienda-comprar.js
+@@ -48,6 +48,7 @@ import { showToast } from './toast.js'
+ import { hojaInyectada } from './hoja.js'
+ import { IDIOMAS, ESTADOS, euros, valorDe, valorGradeado, precioDeFila, idiomasParaAnadirEn, versionesDelIdioma } from './cardmarket.js'
+ import { banderaHtml, lengua } from './precio-vista.js'
++import { idiomaParaApuntar, idiomasDeProducto, nombreDeIdioma, precioDeProductoEnIdioma, recordarIdiomaDeProducto } from './productos.js'
+ import { CASAS_A_ELEGIR, chapaDeGradeoHtml } from './gradeo-elegir.js'
+ import { chapaDeEstadoHtml } from './estado-chapa.js'
+ import { notasDeCasa } from './mi-coleccion/gradeo.js'
+@@ -210,6 +211,10 @@ function alPulsar(e) {
+     const idi = t.closest('[data-idioma]')
+     if (idi) {
+       actual.idioma = idi.dataset.idioma
++      if (actual.producto) {
++        recordarIdiomaDeProducto(actual.idioma)
++        return recalcular(actual) || pintarFicha()
++      }
+       recordar(claveIdioma(actual.market), actual.idioma)
+       actual.versiones = versionesDe(actual)
+       if (!actual.versiones.some((v) => v.id === actual.variante)) actual.variante = actual.versiones[0]?.id || 'normal'
+@@ -565,7 +570,7 @@ function versionesDe(l) {
+ // Lo que vale en Cardmarket: el mínimo de SU idioma y su versión (la 900); una
+ // gradeada, por su casa y nota (1234) si Cardmarket la tiene; un producto, el suyo.
+ function cmDe(l) {
+-  if (l.producto) return Number(l.producto.cm_lowest_es ?? l.producto.cm_lowest_eu ?? l.producto.cm_lowest) || null
++  if (l.producto) return precioDeProductoEnIdioma(l.producto, l.idioma)?.valor || null
+   if (!l.filaPrecio) return null
+   const pr = precioDeFila(l.filaPrecio, { variante: l.variante })
+   return (l.gradeo ? valorGradeado(pr, l.gradeo) : null) || valorDe(pr, l.idioma) || null
+@@ -582,7 +587,7 @@ async function tasar(f) {
+   if (!f) return
+   const l = { clave: `${f.clave}#${Date.now()}`, que: f.que, unidades: 1, estado: f.producto ? 'sellado' : 'NM', gradeo: null, tocado: false, vale: null, todas: [], reglas: sinReglas(), filaPrecio: null }
+   if (f.producto) {
+-    Object.assign(l, { producto: f.producto, market: f.producto.market === 'JP' ? 'JP' : 'WEST', idioma: f.producto.lang || 'en', variante: 'normal', idiomas: [], versiones: [] })
++    Object.assign(l, { producto: f.producto, market: f.producto.market === 'JP' ? 'JP' : 'WEST', idioma: idiomaParaApuntar(f.producto), variante: 'normal', idiomas: idiomasDeProducto(f.producto).map((id) => ({ id, nombre: nombreDeIdioma(id) })), versiones: [] })
+   } else {
+     const market = f.carta.market || 'WEST'
+     const base = market === 'JP' ? idiomasParaAnadirEn('JP', [], null) : OCCIDENTALES
+@@ -627,6 +632,7 @@ function pintarFicha() {
+   $('#tdcFicha').innerHTML = `
+     <button type="button" class="tdc-volver" data-tdc="buscar">‹ Buscar otra</button>
+     <div class="tdc-ficha-top">${fotoHtml(l, true)}<div class="tdv-linea-que"><strong>${escapeHtml(nombre)}</strong><small class="tdm-chapas">${chapaDe(l.que)}<span>${escapeHtml(detalle)}</span></small></div></div>
++    ${l.producto && l.idiomas.length > 1 ? `<div><p class="tdm-etq">Idioma</p><div class="tdc-elige" role="group" aria-label="Idioma">${l.idiomas.map((i) => elige('data-idioma', i.id, i.id === l.idioma, `${banderaHtml(i.id)}<span>${escapeHtml(i.id.toUpperCase())}</span>`, i.nombre)).join('')}</div></div>` : ''}
+     ${l.carta ? `
+       <div><p class="tdm-etq">Idioma</p><div class="tdc-elige" role="group" aria-label="Idioma">${l.idiomas.map((i) => elige('data-idioma', i.id, i.id === l.idioma, `${banderaHtml(i.id)}<span>${escapeHtml(i.id.toUpperCase())}</span>`, i.nombre)).join('')}</div></div>
+       <div><p class="tdm-etq">Cómo está</p>
+@@ -638,7 +644,7 @@ function pintarFicha() {
+       </div>
+       ${l.versiones.length > 1 ? `<div><p class="tdm-etq">Versión</p><div class="tdc-elige" role="group" aria-label="Versión">${l.versiones.map((v) => elige('data-version-elige', v.id, v.id === l.variante, escapeHtml(v.nombre))).join('')}</div></div>` : ''}` : ''}
+     <div class="tdc-precios">
+-      <div class="tdc-cm-fila"><span>Cardmarket${l.carta ? ` · ${escapeHtml(l.gradeo || `${l.idioma.toUpperCase()} · ${l.estado}`)}` : ''}</span><b>${l.cm ? euros(l.cm) : 'Sin precio'}</b></div>
++      <div class="tdc-cm-fila"><span>Cardmarket · ${escapeHtml(l.gradeo || (l.producto ? l.idioma.toUpperCase() : `${l.idioma.toUpperCase()} · ${l.estado}`))}</span><b>${l.cm ? euros(l.cm) : 'Sin precio'}</b></div>
+       <div class="tdm-dos-campos">
+         <label class="tdm-campo"><span>Vale</span><span class="tdm-input"><input type="number" inputmode="decimal" min="0" step="0.01" data-vale value="${dinero(l.vale)}" placeholder="${l.cm ? coma(l.cm) : 'Lo que vale'}" /> €</span></label>
+         ${enLote() ? '' : `<label class="tdm-campo"><span>${rotuloPagas()}</span><span class="tdm-input tdc-pagas"><input type="number" inputmode="decimal" min="0" step="0.01" data-pagas value="${dinero(l.pagas)}" placeholder="${enCambio() ? 'Lo que cuenta' : 'Lo que pagas'}" /> €</span></label>`}
+diff --git a/js/tienda-pedido.js b/js/tienda-pedido.js
+index 846922e9..718c4ce8 100644
+--- a/js/tienda-pedido.js
++++ b/js/tienda-pedido.js
+@@ -45,7 +45,7 @@ function fotoDe(l) {
+ }
+ 
+ // Las señas de una línea, con iconos: bandera, estado (o la nota) y versión.
+-export const senasDeLinea = (l) => `${l.idioma && !l.product_id ? lengua(l.idioma) : ''}${l.gradeo ? chapaDeGradeoHtml(l.gradeo) : l.product_id ? '<span>Sellado</span>' : chapaDeEstadoHtml(l.estado)}${l.variante && l.variante !== 'normal' ? `<span title="${escapeHtml(nombreDeVariante(l.variante))}">${chapaDeVersionHtml(l.variante, { nombre: false, enLinea: true })}<span class="sr-only">${escapeHtml(nombreDeVariante(l.variante))}</span></span>` : ''}`
++export const senasDeLinea = (l) => `${l.idioma ? lengua(l.idioma) : ''}${l.gradeo ? chapaDeGradeoHtml(l.gradeo) : l.product_id ? '<span>Sellado</span>' : chapaDeEstadoHtml(l.estado)}${l.variante && l.variante !== 'normal' ? `<span title="${escapeHtml(nombreDeVariante(l.variante))}">${chapaDeVersionHtml(l.variante, { nombre: false, enLinea: true })}<span class="sr-only">${escapeHtml(nombreDeVariante(l.variante))}</span></span>` : ''}`
+ 
+ // ── El «+» ──
+ export function botonMasHtml(f) {
+diff --git a/js/tienda-stock.js b/js/tienda-stock.js
+index dc94ec92..df36e96b 100644
+--- a/js/tienda-stock.js
++++ b/js/tienda-stock.js
+@@ -13,7 +13,7 @@ import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
+ import { nombreDeCarta, nombreDeSet } from './catalogo-series.js'
+ import { chapaDeEstadoHtml } from './estado-chapa.js'
+ import { IDIOMAS, ESTADOS, euros, valorDe, precioDeFila, valorGradeado, idiomasParaAnadirEn, versionesDelIdioma, enlaceCardmarket } from './cardmarket.js'
+-import { enlaceCardmarketDeProducto } from './productos.js'
++import { enlaceCardmarketDeProducto, idiomaParaApuntar, idiomasDeProducto, nombreDeIdioma, precioDeProductoEnIdioma, recordarIdiomaDeProducto } from './productos.js'
+ import { idiomasDeSetSinEsperar, reglasDeVersiones, sinReglas } from './idiomas-de-set.js'
+ import { variantesDeCarta, nombreDeVariante } from './mi-coleccion/variantes.js'
+ import { rarezaDeCarta } from './rarezas-nombres.js'
+@@ -216,7 +216,7 @@ async function completarCartas(filas) {
+ async function completarProductos(filas) {
+   const ids = [...new Set(filas.filter((f) => f.product_id && !est.productos.has(String(f.product_id))).map((f) => f.product_id))]
+   if (!ids.length) return
+-  const { data } = await supabase.from('tcg_products').select('id,name,image,tipo,lang,cardmarket_id').in('id', ids)
++  const { data } = await supabase.from('tcg_products').select('id,name,image,tipo,lang,market,cardmarket_id,cm_lowest,cm_lowest_es,cm_lowest_eu,cm_lowest_de,cm_lowest_fr,cm_lowest_it').in('id', ids)
+   for (const p of data || []) est.productos.set(String(p.id), p)
+ }
+ 
+@@ -422,6 +422,11 @@ async function guardarEnLinea(input) {
+     poner(antes)
+     return showToast('No se ha podido guardar.', 'error')
+   }
++  if (campo === 'precio' && nuevo != null && await ponerALaVenta([f.id], nuevo)) {
++    f.visible = true
++    showToast('A la venta.', 'success')
++    pintarPorPoner()
++  }
+   input.classList.add('tds-guardado')
+   setTimeout(() => input.classList.remove('tds-guardado'), 1200)
+ }
+@@ -603,6 +608,22 @@ function dialogo(id, clase, html) {
+   return d
+ }
+ 
++// En qué idioma está un sellado (1731): el catálogo solo sabe el de su nombre, y
++// una caja en español entraba siempre como inglesa.
++function idiomasDeSelladoHtml(producto, elegido) {
++  const suyos = idiomasDeProducto(producto)
++  const lista = elegido && !suyos.includes(elegido) ? [...suyos, elegido] : suyos
++  return `<fieldset class="tds-idiomas"${lista.length < 2 ? ' hidden' : ''}><legend>Idioma</legend>${lista.map((i) => `<label title="${escapeHtml(nombreDeIdioma(i))}"><input type="radio" name="idioma" value="${escapeHtml(i)}"${i === elegido ? ' checked' : ''} />${banderaHtml(i)}<span>${escapeHtml(i.toUpperCase())}</span></label>`).join('')}</fieldset>`
++}
++
++// Ponerle precio a algo que esperaba en «Por poner» ES ponerlo a la venta
++// (1731): si no, se guardaba el precio y seguía oculto y sin poder venderse.
++// La base solo toca las que esperaban. Devuelve cuántas han salido.
++async function ponerALaVenta(ids, precio = null) {
++  const { data } = await supabase.rpc('tienda_poner_a_la_venta', { p_ids: ids, p_precio: precio })
++  return data?.puestas || 0
++}
++
+ async function abrirAnadir() {
+   const d = dialogo('tdsAnadir', 'tds-anadir', `
+     <div class="tds-dialogo-cuerpo">
+@@ -710,7 +731,7 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base
+     <p class="tds-form-titulo"><strong>${escapeHtml(titulo)}</strong>${carta ? `<small>${escapeHtml(nombreDeSet(carta.tcg_sets) || carta.set_id)} · ${escapeHtml(carta.local_id || '')}</small>` : ''}${fila ? `<small class="tds-sku">SKU <span>${escapeHtml(skuDe({ ...fila, numero: carta?.local_id || fila.numero }, carta?.tcg_sets?.tcg_online_code))}</span></small>` : ''}</p>
+     ${fotoDeFichaHtml(carta, elProducto)}
+     ${fila && !esProducto && conFotos() ? fotosDeFichaHtml(fila) : ''}
+-    ${esProducto ? '' : `${gradeoHtml(v.gradeo || '')}
++    ${esProducto ? idiomasDeSelladoHtml(elProducto || { market }, v.idioma || idiomaParaApuntar(elProducto)) : `${gradeoHtml(v.gradeo || '')}
+     ${fila && carta ? `<p class="tds-nota tds-otra-copia">${fila.gradeo ? '¿Tienes otra con otra nota?' : '¿Tienes otra en otro estado o idioma?'} <button type="button" class="link-btn" data-otra-copia>Añádela aparte</button>${fila.unidades > 1 ? ` Lo que cambies aquí cambia las ${fila.unidades}.` : ''}</p>` : ''}
+     <label class="tds-version${versionesDe(idioma).length > 1 ? '' : ' hidden'}">Versión<select name="variante"></select></label>
+     <div class="tds-form-fila">
+@@ -778,8 +799,7 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base
+     const gradeo = form.querySelector('[name="gradeo"]')?.value || ''
+     let deLaCasa = false
+     if (esProducto) {
+-      const p = producto || est.productos.get(String(fila?.product_id))
+-      cm = fila?.cm ?? p?.cm_lowest_es ?? p?.cm_lowest_eu ?? p?.cm_lowest ?? null
++      cm = precioDeProductoEnIdioma(elProducto, form.querySelector('[name="idioma"]:checked')?.value)?.valor ?? fila?.cm ?? null
+     } else if (filaPrecio) {
+       const pr = precioDeFila(filaPrecio, { variante: sel?.value || 'normal' })
+       const g = gradeo ? valorGradeado(pr, gradeo) : null
+@@ -801,7 +821,7 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base
+       : `Sin precio de Cardmarket para este idioma.${ver}`
+   }
+   pintarCm()
+-  form.querySelector('[name="idioma"]')?.addEventListener('change', () => { ponerVersiones(); pintarCm() })
++  for (const x of form.querySelectorAll('[name="idioma"]')) x.addEventListener('change', () => { ponerVersiones(); pintarCm() })
+   form.querySelector('[name="estado"]')?.addEventListener('change', pintarCm)
+   // Con cápsula, el estado no aplica: se esconde (se guarda NM).
+   engancharGradeo(form, (g) => {
+@@ -880,7 +900,10 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base
+       notas: (datos.notas || '').trim() || null,
+       updated_at: new Date().toISOString(),
+     }
+-    if (!esProducto) {
++    if (esProducto) {
++      if (datos.idioma) linea.idioma = datos.idioma
++      if (!fila && datos.idioma) recordarIdiomaDeProducto(datos.idioma)
++    } else {
+       const gradeo = (datos.gradeo || '').trim() || null
+       Object.assign(linea, { idioma: datos.idioma, estado: gradeo ? 'NM' : datos.estado, variante: sel?.value || 'normal', gradeo })
+     }
+@@ -902,12 +925,13 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base
+       : await supabase.from('tienda_stock').insert({
+           ...linea,
+           tienda_id: perfil.id,
+-          ...(esProducto ? { product_id: Number(producto.id), estado: 'sellado', idioma: producto.lang || 'en', variante: 'normal', market: producto.market === 'JP' ? 'JP' : 'WEST' } : { card_id: carta.id, market }),
++          ...(esProducto ? { product_id: Number(producto.id), estado: 'sellado', variante: 'normal', market: producto.market === 'JP' ? 'JP' : 'WEST' } : { card_id: carta.id, market }),
+         }).select('id')
+     if (boton) boton.disabled = false
+     // Una escritura que la política no deja pasar vuelve vacía (la 510).
+     if (r.error || !(r.data && r.data.length)) return (error.textContent = `No se ha podido guardar${r.error?.message ? `: ${r.error.message}` : ''}.`)
+-    showToast(fila ? 'Guardado.' : `Añadida: ${titulo}.`, 'success')
++    const sale = fila && precio != null && await ponerALaVenta([fila.id], precio)
++    showToast(sale ? 'A la venta.' : fila ? 'Guardado.' : `Añadid${esProducto ? 'o' : 'a'}: ${titulo}.`, 'success')
+     pedir()
+     if (seguir) {
+       form.classList.add('hidden')
+@@ -954,6 +978,7 @@ function abrirPrecioBloque() {
+     e.preventDefault()
+     const { data, error } = await supabase.rpc('tienda_stock_precio_bloque', { p_ids: ids, p_pct: num(form.pct.value) || 0, p_redondeo: form.redondeo.value })
+     if (error) return (form.querySelector('.tds-error').textContent = error.message || 'No se ha podido.')
++    await ponerALaVenta(ids)
+     d.close()
+     showToast(`Precio puesto a ${data?.cambiadas ?? 0}${data?.sin_cardmarket ? `; ${data.sin_cardmarket} sin precio de Cardmarket se quedan como estaban` : ''}.`, 'success')
+     est.marcadas.clear()
+@@ -1225,7 +1250,7 @@ export function montarStock(destino, { perfil: p }) {
+           <span class="tds-menu-caja">
+             <button type="button" class="btn-primary tds-boton tds-anadir" data-tds-menu="anadir" aria-haspopup="menu" aria-expanded="false"><span aria-hidden="true">+</span><span>Añadir</span></button>
+             <span class="tds-menu" role="menu" data-menu="anadir" hidden>
+-              <button type="button" role="menuitem" data-tds="anadir">${icons.search(18)}<span><b>Buscar una carta</b><small>Por nombre o número</small></span></button>
++              <button type="button" role="menuitem" data-tds="anadir">${icons.search(18)}<span><b>Una carta o un sellado</b><small>Lo buscas y le pones tu precio</small></span></button>
+               <a role="menuitem" href="/cartas">${icons.layers(18)}<span><b>Desde la Colección</b><small>Por expansión, Pokédex o producto, de golpe</small></span></a>
+               <button type="button" role="menuitem" data-tds="importar">${icons.upload(18)}<span><b>Importar un CSV</b><small>De tu Excel</small></span></button>
+               <button type="button" role="menuitem" data-tds="comprar">${icons.coins(18)}<span><b>Comprar a un cliente</b><small>Tasa sus cartas y entran con su coste</small></span></button>
+diff --git a/normas/tiendas.md b/normas/tiendas.md
+index 58040d6d..f653d638 100644
+--- a/normas/tiendas.md
++++ b/normas/tiendas.md
+@@ -226,3 +226,9 @@
+   `tienda_oferta_lineas`; `precio` es el total de todas. Quien lea una oferta mira si trae `lineas` antes de pintar «la
+   carta». Aceptar reserva todas o ninguna, los precios los pone la base y una venta es un ticket. Las cuentas que ve la
+   gente, en `js/tienda-pedido-puro.js` (web y apps). El «+» solo sale si `tienda_condiciones` dice `pedidos`.
++- **Poner precio a algo que espera en «Por poner» lo saca a la venta** (1731): quien escriba `tienda_stock.precio` llama también a
++  `tienda_poner_a_la_venta`. Si no, la línea tiene precio y sigue oculta y sin poder cobrarse.
++- **Un sellado lleva idioma, y se elige** (1731): el `lang` del catálogo es `en` para todo lo occidental, no el de la caja. La bandera sale allí
++  donde salga el sellado (escaparate, pedido, oferta).
++- **En la app, ninguna pieza con un campo de escribir se declara dentro de otra** (1731): el teclado se cierra tras la primera letra. Lo mira
++  `herramientas/app-movil/campos-dentro.mjs`. Y la foto de un producto, siempre con `FotoProducto`.
+diff --git a/novedades.json b/novedades.json
+index 2b54dfd5..4ac0ad6e 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Tiendas: el sellado, a tu precio e idioma", "texto": "Al meter una caja o un sobre eliges si está en español, inglés u otro idioma, y al ponerle precio sale a la venta.", "enlace": "/para-tiendas" },
+     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Busca una carta por su versión", "texto": "Escribe «charizard metal» o «charizard 1.ª edición» y sale justo esa versión, con su foto.", "enlace": "/cartas" },
+     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Las cartas japonesas cargan mucho antes", "texto": "Las fotos de 81 expansiones japonesas pesan ahora mucho menos, así que salen antes y gastan menos datos.", "enlace": "/cartas?catalogo=JP" },
+     { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Las versiones de una carta, otra vez a la vista", "texto": "En el ordenador, el botón de añadir tapaba las versiones de la carta (1.ª edición, Metal…). Ya se ven y puedes elegir.", "enlace": "/mi-coleccion?ver=cartas" },
 -- 
 2.43.0
 
