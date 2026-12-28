@@ -12,6 +12,8 @@ antes de cada push (ver CLAUDE.md). Formato:
   lleva una flecha para bajar al final y, abajo del todo, para subir (`piezas/Flechas.js`, nuevo; `pantallas/Tema.js`).
 - **Pendiente**: llega con la 125. Lo de la 970 sigue igual: 1733 y 1734 esperan el «sube», y los SQL 1732 y 1734, a ejecutar.
 
+**Retoques de la misma tanda.** 1735b: el tema «PokeDoc» de la app lleva a Eiscue (875), la mascota, y no a Piplup (`base/tema.js`). 1735c: sobraba sitio al final de cada sección: `abajo` baja de 174 a 96 y la burbuja vuelve al llegar abajo del todo (`navegacion.js`); el Foro suma 62 por el botón de escribir. Solo app: van en la 125.
+
 ## 2026-12-29 (970) — PINGU-Claude (1734 — Foro: ventas de fuera y temas cerrados con motivo)
 
 - **Web (PC y móvil) y apps**: al escribir «Wallapop», «Vinted»… en un tema nuevo sale un aviso que lleva a Cambios (no impide publicar), y al

@@ -997,3 +997,4 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   catálogo se parece casi igual y aún no ha leído nada.
 - **Una casilla de una versión lleva `__variante` y `__imagen`** (1730), y `recyclingKey` con las dos: si no, al reciclar la fila se ve la foto de otra.
 - **Parar el escáner no es apagar la cámara** (1730, `callada`): sigue mirando para saber si la carta de delante es otra, y no da ninguna.
+- **El final de una sección deja sitio a la burbuja y a nada más** (1735c, PINGU: «hay como mucho espacio abajo»). `usarParte().abajo` es 96 —la barra de abajo ya no está encima de la lista, así que su alto no se suma— y la burbuja, que se aparta al bajar, vuelve al llegar abajo del todo. Quien tenga además un botón redondo suma lo suyo.
