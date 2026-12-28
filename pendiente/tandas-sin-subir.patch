@@ -1,8 +1,8 @@
 From 93e6a4d9ca1680fe90f8e1558372d8e497fcc1d1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 12:36:21 +0000
-Subject: [PATCH] =?UTF-8?q?1727=20=E2=80=94=20App=20Android=20123:=20la=20?=
- =?UTF-8?q?ronda,=20sin=20servicio=20en=20primer=20plano?=
+Subject: [PATCH 1/2] =?UTF-8?q?1727=20=E2=80=94=20App=20Android=20123:=20l?=
+ =?UTF-8?q?a=20ronda,=20sin=20servicio=20en=20primer=20plano?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -456,6 +456,164 @@ index ae31137c..54bf0c68 100644
  - **Lo que la app comparte con la web no toca la página al cargarse** (1688): en un móvil hay `window` pero no `location` ni `document`, y un
    `window.location.pathname` suelto en `notifications.js` dejó la app sin arrancar. En el navegador (`mira.sh`) no se ve. Lo caza
    `test-app-arranque.mjs`: se pasa siempre que la app importe algo nuevo de `js/`, y la app se ABRE en el emulador antes de dar un APK.
+-- 
+2.43.0
+
+
+From aa03112fb2ba3f7b6e498e27c5f93e7f0d0b52f1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 20:31:56 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?1728:=20el=20bot=C3=B3n=20de=20a=C3=B1adir?=
+ =?UTF-8?q?=20ya=20no=20tapa=20las=20versiones=20con=20la=20carta=20al=20l?=
+ =?UTF-8?q?ado?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                      |  7 +++++++
+ SCHEMA.md                        |  7 +++++++
+ css/carta-al-lado.css            |  6 ++++++
+ js/mi-coleccion.js               |  4 ++--
+ js/mi-coleccion/carta-al-lado.js | 14 +++++++++-----
+ normas/coleccion.md              |  3 ++-
+ novedades.json                   |  1 +
+ 7 files changed, 34 insertions(+), 8 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index b140042c..34076adf 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,13 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-28 (964) — PINGU-Claude (1728 — Web PC: el botón de añadir ya no tapa las versiones)
++
++- Con la carta al lado (PC grande), «Añadir Metal» caía encima de la fila de versiones: las dos cosas llevaban la misma fila de la rejilla, que era
++  para el pop-up. `css/carta-al-lado.css` las separa. En el pop-up, en el móvil y en las apps no pasaba.
++- Y con «Separar» se marcaban todas las versiones de la carta abierta: `carta-al-lado.js` marca solo la suya.
++- `test-tanda-1728-pantalla.mjs`. Pendiente: propuesta de las versiones en el buscador de la app y del escáner de una en una.
++
+ ## 2026-12-28 (963) — PINGU-Claude (1727 — App Android 123: la ronda, sin servicio en primer plano)
+ 
+ - Google Play no dejaba enviar la prueba cerrada sin declarar el servicio de la ronda con un vídeo. Quitado: `Ronda.kt` es ahora un aviso fijo normal
+diff --git a/SCHEMA.md b/SCHEMA.md
+index e10f1c07..1e27b091 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,13 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1728 — La carta al lado: el botón, debajo de las versiones
++
++`mi-coleccion.css` pone `#mcEdVersiones` y `#mcEdAcciones` en `grid-row: 2` desde 761 px, porque en el pop-up el botón va suelto (absoluto) debajo de
++la foto. Al lado (1687) el botón vuelve a la rejilla y caían uno sobre otro: `carta-al-lado.css` les pone `grid-row: auto`.
++`marcar(id, version)`: con las versiones separadas hay varias casillas con el mismo `data-carta`; se marca la de `data-variante` igual a
++`versionDeLaFicha`, y si no hay ninguna (apiladas, o una copia tuya), todas las de la carta, como antes.
++
+ ## Tanda 1727 — La ronda en Android, sin servicio en primer plano
+ 
+ El servicio `dataSync` (1682) miraba el torneo cada 20 segundos con la app cerrada. Google Play exige declararlo (Contenido de la aplicación › Permisos
+diff --git a/css/carta-al-lado.css b/css/carta-al-lado.css
+index 73ee1371..ab416fa4 100644
+--- a/css/carta-al-lado.css
++++ b/css/carta-al-lado.css
+@@ -60,6 +60,12 @@
+   grid-column: 1 / -1;
+ }
+ 
++/* En el pop-up el botón va suelto debajo de la foto y comparte fila con las versiones; aquí las tapaba (1728). */
++.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdVersiones,
++.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdAcciones {
++  grid-row: auto;
++}
++
+ .mc-editor.mc-al-lado .mc-ficha-datos > #mcEdAcciones {
+   justify-self: stretch;
+   grid-template-columns: 48px minmax(0, 1fr) 48px;
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index 61223782..e6605120 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -1797,8 +1797,8 @@ function abrirEditor(l) {
+   pintarPasosDeLaFicha()
+   const yaAbierta = d.open
+   // En una pantalla grande, al lado de la lista (1687); si no, el pop-up.
+-  if (yaAbierta) alLado?.alPasar(l.card_id)
+-  else if (alLado?.cabeAlLado()) alLado.abrirAlLado(d, { pasar: (p) => void abrirVecino(p), cual: () => cartaAbierta })
++  if (yaAbierta) alLado?.alPasar(l.card_id, versionDeLaFicha)
++  else if (alLado?.cabeAlLado()) alLado.abrirAlLado(d, { pasar: (p) => void abrirVecino(p), cual: () => cartaAbierta, version: versionDeLaFicha })
+   else {
+     d.showModal()
+     d.tabIndex = -1
+diff --git a/js/mi-coleccion/carta-al-lado.js b/js/mi-coleccion/carta-al-lado.js
+index 1e2c1fbe..06a7868a 100644
+--- a/js/mi-coleccion/carta-al-lado.js
++++ b/js/mi-coleccion/carta-al-lado.js
+@@ -10,19 +10,23 @@ export const cabeAlLado = (win = window) => Boolean(win.matchMedia?.(ANCHA).matc
+ export const preparar = () => hojaInyectada('css/carta-al-lado.css')
+ 
+ let puesta = null
+-const marcar = (id) => {
++const marcar = (id, version = null) => {
+   for (const x of document.querySelectorAll('.mc-elegida')) x.classList.remove('mc-elegida')
+   const linea = document.getElementById('mcEditor')?.dataset.linea
+-  if (id) for (const x of document.querySelectorAll(`[data-carta="${CSS.escape(id)}"]${linea ? `, [data-linea="${CSS.escape(linea)}"]` : ''}`)) if (!x.closest('dialog')) (x.closest('.mc-carta, .mc-bolsillo') || x).classList.add('mc-elegida')
++  if (!id) return
++  const L = [...document.querySelectorAll(`[data-carta="${CSS.escape(id)}"]${linea ? `, [data-linea="${CSS.escape(linea)}"]` : ''}`)].filter((x) => !x.closest('dialog'))
++  // Con las versiones separadas hay una casilla por versión: se marca la abierta, no las cinco (1728).
++  const suya = version ? L.filter((x) => x.dataset.variante === version) : []
++  for (const x of suya.length ? suya : L) (x.closest('.mc-carta, .mc-bolsillo') || x).classList.add('mc-elegida')
+ }
+ 
+ // `pasar(±1)`: la carta de al lado en la lista. `cual()`: la que está puesta.
+-export function abrirAlLado(d, { pasar, cual }) {
++export function abrirAlLado(d, { pasar, cual, version }) {
+   d.classList.add('mc-al-lado')
+   document.documentElement.classList.add('con-carta-al-lado')
+   // `show()` lleva el foco dentro y la página saltaba: se deja donde estaba.
+   const antes = document.activeElement; d.show(); if (antes && antes !== document.body) antes.focus({ preventScroll: true }); else document.activeElement?.blur()
+-  marcar(cual())
++  marcar(cual(), version)
+   if (puesta) return
+   // En captura: el Escape de la página saca de la expansión, y aquí solo cierra la carta.
+   const tecla = (e) => {
+@@ -38,4 +42,4 @@ export function abrirAlLado(d, { pasar, cual }) {
+   puesta = { quitar }
+   document.addEventListener('keydown', tecla, true); mq.addEventListener('change', cambia); d.addEventListener('close', quitar)
+ }
+-export const alPasar = (id) => { if (!puesta) return; marcar(id); const f = document.querySelector('.mc-al-lado #mcEditorForm'); if (f) f.scrollTop = 0 }
++export const alPasar = (id, version) => { if (!puesta) return; marcar(id, version); const f = document.querySelector('.mc-al-lado #mcEditorForm'); if (f) f.scrollTop = 0 }
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 0f3fa9db..1d09a73e 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -46,7 +46,8 @@
+   (`seDesplazaDeLado`), y las tarjetas de precio son los enlaces (sin botón).
+   En el ordenador, con ratón y 1360 px o más, la ficha va AL LADO de la rejilla
+   (1687, PINGU la pidió; `carta-al-lado.js` lleva el mismo `#mcEditor` a un panel
+-  sin modal: flechas para la siguiente, Escape para cerrar). Más estrecho, el
++  sin modal: flechas para la siguiente, Escape para cerrar; lleva sus filas, no
++  las del pop-up, o el botón tapa las versiones, 1728). Más estrecho, el
+   pop-up ANCHO y modal de siempre (921): la carta a la izquierda, los datos en
+   dos columnas a la derecha. Un mando nuevo de la ficha se mira en los DOS. Una hoja
+   que se abra DENTRO de la ficha en el móvil (versión, tus copias) lleva
+diff --git a/novedades.json b/novedades.json
+index 073479b8..5b58ce34 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Las versiones de una carta, otra vez a la vista", "texto": "En el ordenador, el botón de añadir tapaba las versiones de la carta (1.ª edición, Metal…). Ya se ven y puedes elegir.", "enlace": "/mi-coleccion?ver=cartas" },
+     { "fecha": "2026-12-28", "tipo": "nuevo", "titulo": "Marca varias cartas arrastrando", "texto": "En el móvil, mantén una carta y arrastra el dedo. En el ordenador, pulsa Seleccionar y dibuja un rectángulo, o usa Mayúsculas y clic.", "enlace": "/mi-coleccion?ver=cartas" },
+     {
+       "fecha": "2026-12-28",
 -- 
 2.43.0
 
