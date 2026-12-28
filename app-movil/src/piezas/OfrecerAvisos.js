@@ -1,12 +1,11 @@
 // Pedir los avisos (tanda 1682). Al hacer algo que tendrá respuesta (1696, base/ofrecer.js), que es cuando se entiende
 // para qué sirven. Una vez; luego queda en Avisos y en Ajustes. El móvil solo deja preguntar una o dos veces en la vida: antes va esto.
 import { useEffect, useState } from 'react'
-import { AppState, Linking, Switch, View } from 'react-native'
+import { AppState, Linking, Platform, Switch, View } from 'react-native'
 import { M, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
 import { alOfrecer } from '../base/ofrecer'
-import { HAY_SERVICIO } from '../../modules/casa'
 import { comoEstanLosAvisos, HAY_AVISOS, pedirAvisos } from '../datos/avisos-movil'
 import { Boton } from './base'
 import { Hoja } from './Hoja'
@@ -34,8 +33,8 @@ export function AvisosApagados() {
   const t = usarTema(), [como, pedir] = usarAvisosDelMovil(); if (!HAY_AVISOS || !como || como === 'si') return null
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, margin: M, padding: 16, borderRadius: 24, backgroundColor: t.caja }}><Icono nombre="bell" tamano={26} color="#f0a940" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Tu móvil no te avisa</Texto><Toque vibra="toque" onPress={pedir} estilo={{ height: 44, paddingHorizontal: 18, borderRadius: 22, justifyContent: 'center', backgroundColor: t.texto }}><Texto tipo="chico" color={t.fondo} estilo={{ fontFamily: 'Inter_600SemiBold' }}>Activar</Texto></Toque></View>
 }
-// En tu torneo: la ronda en la pantalla de bloqueo (solo Android; `v` es `usarRondaViva`).
+// En tu torneo: la ronda en la pantalla de bloqueo (`v` es `usarRondaViva`).
 export function AvisarRonda({ v }) {
   const t = usarTema(); if (!v.toca || v.puede == null) return null
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, padding: 16, borderRadius: 24, backgroundColor: t.caja }}><Icono nombre="bell" tamano={26} color={v.va ? '#9d7bf5' : 'medio'} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte">Tu ronda, con el móvil bloqueado</Texto><Texto tipo="chico" color="medio">{HAY_SERVICIO ? "Mesa, rival y tiempo. Suena al empezar" : "Mesa, rival y tiempo, también en la isla"}</Texto></View><Switch accessibilityLabel="Tu ronda en la pantalla de bloqueo" value={v.va} onValueChange={async (si) => { if (!(await v.poner(si)) && si) Linking.openSettings() }} trackColor={{ true: '#7d5bd0', false: t.cajaAlta }} thumbColor="#fff" /></View>
+  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, padding: 16, borderRadius: 24, backgroundColor: t.caja }}><Icono nombre="bell" tamano={26} color={v.va ? '#9d7bf5' : 'medio'} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte">Tu ronda, con el móvil bloqueado</Texto><Texto tipo="chico" color="medio">{Platform.OS === 'ios' ? 'Mesa, rival y tiempo, también en la isla' : 'Mesa, rival y tiempo que queda'}</Texto></View><Switch accessibilityLabel="Tu ronda en la pantalla de bloqueo" value={v.va} onValueChange={async (si) => { if (!(await v.poner(si)) && si) Linking.openSettings() }} trackColor={{ true: '#7d5bd0', false: t.cajaAlta }} thumbColor="#fff" /></View>
 }

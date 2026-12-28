@@ -925,11 +925,13 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   los busca en toda la app en un segundo. Se pasa siempre antes de compilar.
 - **Un aviso del móvil sale de `datos/avisos-movil.js`** (1682): trae lo que hay en `user_notifications`, así que un tipo nuevo de la web
   suena solo en la app. Si su enlace no lo conoce `enlaces.js`, se abre la web: añádelo ahí. Una app cerrada no puede mirar más a menudo
-  que cada cuarto de hora; lo que no puede esperar (una ronda) va en un servicio con aviso fijo (`Ronda.kt`), y solo en Android.
+  que cada cuarto de hora. **Nada de servicios en primer plano** (1727): Google Play pide declarar cada uno con un vídeo, y sin él no deja
+  ni enviar la prueba. La ronda es un aviso fijo normal con su cuenta atrás (`Ronda.kt`), y lo que tenga que llegar con la app cerrada,
+  por Firebase. Antes de subir un AAB se miran sus permisos: ningún `FOREGROUND_SERVICE_…` con apellido.
 - **Los widgets y la isla del iPhone son otra app** (1686, `app-movil/targets/widgets`, con `@bacons/apple-targets`): no ven nada de la
   nuestra. Reciben lo que deja `dejarWidgets` en el grupo `group.es.pokedoc.app`, y piden cosas dejando una ruta que recoge
   `loQueAbre`. `RondaAttributes` está escrita dos veces (ahí y en `modules/casa/ios`): si cambia una, cambia la otra. `HAY_CASA` ya no
-  quiere decir «Android»: lo de cada sistema se pregunta con `HAY_SERVICIO`, `HAY_AZULEJO`, `HAY_ISLA`…
+  quiere decir «Android»: lo de cada sistema se pregunta con `HAY_AZULEJO`, `HAY_BUSCADOR`… o `Platform.OS`; la ronda (`HAY_RONDA`) la tienen los dos.
 - **Lo que la app comparte con la web no toca la página al cargarse** (1688): en un móvil hay `window` pero no `location` ni `document`, y un
   `window.location.pathname` suelto en `notifications.js` dejó la app sin arrancar. En el navegador (`mira.sh`) no se ve. Lo caza
   `test-app-arranque.mjs`: se pasa siempre que la app importe algo nuevo de `js/`, y la app se ABRE en el emulador antes de dar un APK.

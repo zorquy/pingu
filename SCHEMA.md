@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1727 — La ronda en Android, sin servicio en primer plano
+
+El servicio `dataSync` (1682) miraba el torneo cada 20 segundos con la app cerrada. Google Play exige declararlo (Contenido de la aplicación › Permisos
+de servicios en primer plano) con el enlace a un vídeo, y Android 15 lo corta a las seis horas. Ahora `Ronda.kt` es un `object` con `pintar` y `quitar`:
+un aviso `ongoing` con `usesChronometer` hacia atrás, que lo lleva Android solo. Caduca (`setTimeoutAfter`) al acabar el tiempo, o a los 90 minutos si la
+ronda no ha empezado, porque con la app cerrada nadie puede corregirlo. Sin mesa (descanso, entre rondas) no se enseña nada.
+Fuera también los permisos `FOREGROUND_SERVICE_DATA_SYNC` y el `WAKE_LOCK` propio.
+
 ## Tanda 1726 — Enlaces de pokedoc.es en la app de Google Play
 
 `assetlinks.json` lleva todas las huellas SHA-256 de Play Console › Protegida con Play › Firma de aplicaciones: Google rota la clave y un Android

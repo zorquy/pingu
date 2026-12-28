@@ -36,8 +36,8 @@ class CasaModule : Module() {
     }
 
     // Tu ronda en la pantalla de bloqueo (Ronda.kt). Falso si no puede (sin permiso de avisos).
-    Function("empezarRonda") { datos: String -> Ronda.empezar(ctx.applicationContext, datos) }
-    Function("pararRonda") { Ronda.parar(ctx.applicationContext) }
+    AsyncFunction("pintarRonda") { datos: String -> Ronda.pintar(ctx.applicationContext, datos) }
+    AsyncFunction("quitarRonda") { Ronda.quitar(ctx.applicationContext) }
 
     // Instagram tiene una puerta para las historias dentro de «compartir». Si un día cambia de
     // nombre, se le manda igual y pregunta dónde ponerla.

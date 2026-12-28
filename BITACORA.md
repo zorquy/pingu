@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (963) — PINGU-Claude (1727 — App Android 123: la ronda, sin servicio en primer plano)
+
+- Google Play no dejaba enviar la prueba cerrada sin declarar el servicio de la ronda con un vídeo. Quitado: `Ronda.kt` es ahora un aviso fijo normal
+  con mesa, rival y cuenta atrás, con los mismos datos que la isla del iPhone (`pintarRonda`/`quitarRonda`, `HAY_RONDA`).
+- Se pierde en Android, con la app CERRADA: que cambie solo a la ronda siguiente y que suene al salir la mesa, al empezar y a falta de cinco minutos.
+  Pendiente para que vuelva, y también en el iPhone: que lo mande el servidor (Firebase y Apple).
+- versionCode 123, `PAQUETE` 21. Solo la app de Android; ni la web ni el iPhone cambian.
+
 ## 2026-12-28 (962) — PINGU-Claude (1726 — Los enlaces de pokedoc.es abren la app de Google Play)
 
 - `.well-known/assetlinks.json`: las TRES huellas de firma de Google (clásica, poscuántica y anterior), además de la que había. La 1.0.1 (122) ya

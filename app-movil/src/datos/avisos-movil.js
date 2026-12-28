@@ -1,7 +1,7 @@
 // LOS AVISOS DEL MÓVIL (tanda 1682). Llegan de fuera al momento (1703 y 1708, abajo). De respaldo, cada cuarto de hora, más o
 // menos, el móvil despierta la app un momento y ella mira si hay algo nuevo tuyo; ahí
-// quien manda es el móvil: con la batería baja espera, y si cierras la app a la fuerza en el iPhone no la despierta. El
-// torneo no puede esperar, y en Android tiene lo suyo (`ronda-viva.js`).
+// quien manda es el móvil: con la batería baja espera, y si cierras la app a la fuerza en el iPhone no la despierta. Tu
+// ronda va aparte (`ronda-viva.js`).
 import { useEffect } from 'react'
 import { AppState, Platform } from 'react-native'
 import * as N from 'expo-notifications'

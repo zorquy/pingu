@@ -25,7 +25,7 @@ const H = 3600e3
 // Desde dos horas antes: así te llega la primera ronda sin tener la app abierta.
 export const tocaRonda = (T, mia, ahora = Date.now()) => Boolean(T && mia && mia.status === 'active' && T.format !== 'league' && (T.status === 'in_progress' || (['registration_open', 'registration_closed'].includes(T.status) && Date.parse(T.start_at) - ahora < 2 * H && ahora - Date.parse(T.start_at) < 6 * H)))
 
-// Lo que enseña la isla del iPhone. Los mismos casos que `Ronda.kt`.
+// Lo que enseñan la isla del iPhone y el aviso de Android (`Ronda.kt`), que solo sale si hay mesa.
 const VIVAS = new Set(['pending', 'active', 'awaiting_confirmation', 'disputed'])
 export function laRonda({ d, ronda, mesa, de }, yo) {
   const T = d.T, base = { torneo: quitar(T.name), slug: T.slug, mesa: 0, rival: '', ronda: ronda ? (ronda.phase === 'top_cut' ? 'La final' : `Ronda ${ronda.round_number}`) : 'Entre rondas', hasta: null }

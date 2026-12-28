@@ -4,12 +4,9 @@
   <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
   <!-- Para saber si está Instagram y mandarle la historia. -->
   <queries><package android:name="com.instagram.android" /></queries>
-  <!-- El aviso fijo de tu ronda (Ronda.kt): sigue mirando con la app cerrada y la pantalla apagada. -->
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+  <!-- El aviso fijo de tu ronda (Ronda.kt). Sin servicio en primer plano: Google Play pide un vídeo para cada uno (1727). -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
-  <uses-permission android:name="android.permission.WAKE_LOCK" />
   <application>
     <!-- El icono de los avisos, para los que manda la app (`avisos-movil.js`). -->
     <meta-data android:name="expo.modules.notifications.default_notification_icon" android:resource="@drawable/casa_aviso" />
@@ -17,7 +14,6 @@
     <service android:name=".Azulejo" android:exported="true" android:label="@string/casa_escaner" android:icon="@drawable/casa_azulejo" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
       <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
     </service>
-    <service android:name=".Ronda" android:exported="false" android:foregroundServiceType="dataSync" />
     <receiver android:name=".Coleccion" android:exported="false" android:label="@string/casa_coleccion">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/casa_coleccion" />
