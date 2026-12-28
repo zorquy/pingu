@@ -10629,6 +10629,27 @@ html:not(.mc-puede-marcar) [data-seleccionar] {
   display: none;
 }
 
+/* Marcar arrastrando (1723): de lado lo coge la rejilla; arriba y abajo sigue siendo de la página. */
+:is(.mc-album-marcando, .mc-cartas-marcando, .mc-cat-marcando, .mc-quiero-marcando, .mc-doy-marcando, .mc-merc-marcando) {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mc-rectangulo {
+  position: absolute;
+  z-index: 40;
+  border: 1.5px solid var(--acento);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--acento) 16%, transparent);
+  pointer-events: none;
+}
+
+.mc-con-rectangulo,
+.mc-con-rectangulo * {
+  cursor: crosshair !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mc-cat-marcando a[data-carta] { transition: none; }
 }

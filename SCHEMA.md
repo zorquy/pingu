@@ -108572,6 +108572,12 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1723 — Marcar arrastrando, en la web
+
+`arrastrar-marcas.js` se engancha al documento una vez, con el módulo de seleccionar, y conoce las rejillas por su clase de «marcando» (`REJILLAS`).
+No toca los `Set` de cada una: pulsa las casillas que cambian, así que marca lo mismo que un toque. Al mantener una carta de una expansión ya no se
+repinta la rejilla (`vestirAlbum`): si desaparece la carta de debajo, el dedo deja de avisar. `touch-action: pan-y` solo mientras se marca.
+
 ## Tanda 1722 — Seleccionar varias, en la app
 
 `crearEleccion()` es un almacén de fuera de React y cada casilla oye solo lo suyo: marcar una no repinta la lista. La clave es `id|market|__variante`.

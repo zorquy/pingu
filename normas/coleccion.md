@@ -430,6 +430,8 @@
   cifras partía Japonés a otra fila: en el móvil lleva letra `--t-xs` y 8 px de
   aire, y por debajo de 375 solo bandera y cuenta. Una opción más no cabe:
   antes de añadirla, se mide a 375 (`test-tanda-1481-pantalla.mjs`).
+- **Marcar arrastrando sale solo** (1723): una rejilla nueva que se marca tocando entra en `REJILLAS` (`js/mi-coleccion/arrastrar-marcas.js`) con su
+  clase de «marcando» y su casilla, que lleva `.marcada`. Al encender el modo con el dedo puesto no se repinta la rejilla.
 - **Toda lista de cartas lleva «Seleccionar»** (tanda 1057, PINGU: «siempre
   que haya una lista de cartas, un botón para seleccionar cartas todas de
   golpe»): Cartas, expansiones, Pokédex, Buscar, álbumes y «La quiero» ya lo

@@ -2,6 +2,7 @@ import { escapeHtml } from '../app.js'
 import { showToast } from '../toast.js'
 import * as datos from './datos.js'
 import * as albumes from './albumes.js'
+import { engancharArrastreDeMarcas, seguirDesde } from './arrastrar-marcas.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -328,6 +329,7 @@ async function guardarMarcadas() {
 }
 
 function enganchar() {
+  engancharArrastreDeMarcas()
   document.addEventListener('click', (e) => {
     if (!marcadas || !(marcarEn in ZONAS)) return
     const zona = $(ZONAS[marcarEn])
@@ -355,22 +357,16 @@ function enganchar() {
     if (b) void meterMarcadasEnAlbum(b.dataset.album)
   })
   {
-    let reloj = null, origen = null, pendiente = null, comer = false, yaEncendido = false
+    let reloj = null, origen = null, comer = false, yaEncendido = false
     const parar = () => { clearTimeout(reloj); reloj = null }
-    const aplicar = () => {
-      const p = pendiente
-      pendiente = null
-      if (!p) return
-      const zona = $('mcAlbum')
-      if (!marcadas) modoMarcar(true, 'album')
-      const nuevo = zona.querySelector(`.mc-bolsillo-enlace[data-marca="${CSS.escape(ctx.claveMarca(p.carta, p.variante))}"]`) || zona.querySelector(`.mc-bolsillo-enlace[data-carta="${CSS.escape(p.carta)}"][data-marca]`)
-      if (nuevo && !marcadas.has(nuevo.dataset.marca)) alternarMarca(nuevo)
-    }
+    // Sin repintar: si la carta que tiene el dedo encima desaparece, el dedo se queda sin nadie a quien avisar.
+    const vestirAlbum = () => { for (const a of $('mcAlbum').querySelectorAll('.mc-bolsillo-enlace[data-carta]')) { a.dataset.marca = claveDeEnlace(a); a.setAttribute('role', 'button'); a.setAttribute('aria-pressed', 'false') } }
     const zonas = [
       { zona: $('mcAlbum'), casilla: '.mc-bolsillo-enlace[data-carta]', yaMarcando: () => marcadas && marcarEn === 'album',
         alCumplir: (el) => {
-          pendiente = { carta: el.dataset.carta, variante: el.dataset.variante || 'normal' }
-          el.closest('.mc-bolsillo')?.classList.add('marcada')
+          if (!marcadas) { modoMarcar(true, 'album', { repintar: false }); vestirAlbum() }
+          if (!marcadas.has(el.dataset.marca)) alternarMarca(el)
+          yaEncendido = true
         } },
       { zona: $('mcCartas'), casilla: '.mc-carta[data-linea]', yaMarcando: () => marcadas && marcarEn === 'cartas',
         alCumplir: (el) => {
@@ -391,6 +387,7 @@ function enganchar() {
           reloj = null
           alCumplir(el)
           navigator.vibrate?.(10)
+          seguirDesde(el, origen.x, origen.y)
         }, 450)
       })
       zona?.addEventListener('pointermove', (e) => {
@@ -398,13 +395,12 @@ function enganchar() {
       })
       zona?.addEventListener('pointerup', () => {
         parar()
-        if (!pendiente && !yaEncendido) return
+        if (!yaEncendido) return
         comer = true
         yaEncendido = false
         setTimeout(() => { comer = false }, 250)
-        if (pendiente) setTimeout(aplicar, 60)
       })
-      zona?.addEventListener('pointercancel', () => { parar(); yaEncendido = false; if (pendiente) setTimeout(aplicar, 0) })
+      zona?.addEventListener('pointercancel', () => { parar(); yaEncendido = false })
       zona?.addEventListener('pointerleave', parar)
       zona?.addEventListener('contextmenu', (e) => { if (e.target.closest(casilla)) e.preventDefault() })
     }

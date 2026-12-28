@@ -4,6 +4,15 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (958) — PINGU-Claude (1723 — Web: marcar varias cartas arrastrando)
+
+- **Móvil**: mantener una carta y, sin soltar, arrastrar. Ya marcando, de lado marca (o quita, si empiezas en una marcada); arriba y abajo se desliza la página.
+- **PC**: con Seleccionar puesto, un rectángulo con el ratón, y Mayúsculas + clic para el tramo entero.
+- En Cartas, expansiones, Pokédex, Buscar, La quiero, Las que doy, el Mercado y los álbumes.
+
+Ficheros: `js/mi-coleccion/arrastrar-marcas.js` (nuevo), `seleccion.js`, `css/mi-coleccion.css`. Prueba: `test-tanda-1723-pantalla.mjs`; la 713 mira ahora el
+desplazarse con el dedo. **Llega** con el próximo «sube». La app lleva lo suyo en la 1722.
+
 ## 2026-12-28 (957) — PINGU-Claude (1722 — App: seleccionar varias cartas)
 
 - **Mantener y soltar** abre el menú de siempre; **mantener y arrastrar** selecciona. También hay botón de Seleccionar y «Seleccionar varias» en el menú.
