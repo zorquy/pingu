@@ -70,7 +70,11 @@ console.log('── 1. Mantener pulsada una carta la marca ──')
   check('cada acción mide 44 o más', (await page.$$eval('#mcMarcarAcciones button', (bs) => bs.every((b) => b.getBoundingClientRect().height >= 44))))
   await page.mouse.move(10, 10)
   const b = await enlace(page, 'xy5-4').boundingBox()
-  await page.mouse.move(b.x + 10, b.y + 10); await page.mouse.down(); await page.mouse.move(b.x + 10, b.y + 60, { steps: 5 }); await page.waitForTimeout(650); await page.mouse.up()
+// Con el dedo, que es quien se desplaza: desde la 1723 el ratón arrastrado dibuja un rectángulo y sí marca.
+  const cdp = await ctx.newCDPSession(page), en = (y) => [{ x: b.x + 10, y }]
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: en(b.y + 60) })
+  for (let k = 1; k <= 5; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: en(b.y + 60 - k * 10) })
+  await page.waitForTimeout(650); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   check('arrastrar (desplazarse) no es mantener: no marca', !(await marcada(page, 'xy5-4')))
   await ctx.close()
 }

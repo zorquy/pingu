@@ -7,7 +7,7 @@ const lee = (f) => fs.readFileSync(f, 'utf8')
 const app = lee(A + 'App.js'), carta = lee(A + 'pantallas/Carta.js'), abrir = lee(A + 'piezas/abrir.js')
 // Las vecinas: se prueba la función de verdad, con React fingido.
 const tmp = fs.mkdtempSync('/tmp/abrir-')
-fs.writeFileSync(tmp + '/a.mjs', abrir.replace(/import .*'react'\n/, 'const createContext = () => ({ Provider: null }), useRef = (v) => ({ current: v }), useContext = () => globalThis.__L\n').replace(/export function Vecinas[\s\S]*?\n}\n/, ''))
+fs.writeFileSync(tmp + '/a.mjs', abrir.replace(/import .*'react'\n/, 'const createContext = () => ({ Provider: null }), useRef = (v) => ({ current: v }), useEffect = () => {}, useContext = (c) => (c === ContextoDeElegir ? null : globalThis.__L)\n').replace(/import \{ ContextoDeElegir.*\n/, 'const ContextoDeElegir = {}, claveDeCasilla = (c) => c?.id\n').replace(/import \{ vibrar.*\n/, 'const vibrar = () => {}\n').replace(/export function Vecinas[\s\S]*?\n}\n/, ''))
 const X = await import(tmp + '/a.mjs')
 const C = ['a', 'b', 'c'].map((id) => ({ id, market: 'WEST' })); globalThis.__L = { current: [C[0], null, C[1], C[1], C[2]] }
 const idas = [], nav = { navigate: (...x) => idas.push(x) }; let dos = 0; const quita = X.alSegundoToque(() => { dos++ })
