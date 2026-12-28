@@ -52,6 +52,7 @@ export function cumpleFiltros(carta, f = {}, ctx = {}) {
   if (f.rareza && rarezaDeCarta(carta) !== f.rareza) return false
   if (f.tipo && !(carta.types || []).includes(f.tipo)) return false
   if (f.impresion && !impresionesDe(carta).some((i) => i.id === f.impresion)) return false
+  if (f.expansion && carta.set_id !== f.expansion) return false
   if (f.ilustrador && String(carta.illustrator || '').trim() !== f.ilustrador) return false
   if (f.precio) {
     const rango = RANGOS_DE_PRECIO.find((r) => r.id === f.precio)

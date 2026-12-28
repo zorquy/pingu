@@ -1,6 +1,7 @@
 // Quién tiene lo que buscas (1719): la chapa del escáner, los cruces de un evento y las tiendas en Quiero.
 // Nada de esto sale vacío: si no hay, no hay caja.
-import { ScrollView, View, useWindowDimensions } from 'react-native'
+import { View, useWindowDimensions } from 'react-native'
+import { Deslizable } from './Deslizable'
 import { useNavigation } from '@react-navigation/native'
 import { LETRA, M, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
@@ -35,7 +36,7 @@ export function CrucesDelEvento({ evento, voy }) {
 export function EnTiendas() {
   const nav = useNavigation(); const t = usarTema(); const { width } = useWindowDimensions(); const w = width * 0.7; const T = usarTiendasConLoMio().data || []
   if (!T.length) return null
-  return <View style={{ paddingTop: 10 }}><Tramo titulo="En tiendas" /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>{T.map((s) => <Toque key={s.id} hunde={0.985} onPress={() => nav.navigate('Tienda', { id: s.id, perfil: s, tienda: s, buscas: s.cartas })} accessibilityLabel={`${nombreDe(s)}, tiene ${s.cartas} de las que buscas`} estilo={{ width: w, borderRadius: 24, padding: 14, gap: 12, backgroundColor: t.caja }}>
+  return <View style={{ paddingTop: 10 }}><Tramo titulo="En tiendas" /><Deslizable contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>{T.map((s) => <Toque key={s.id} hunde={0.985} onPress={() => nav.navigate('Tienda', { id: s.id, perfil: s, tienda: s, buscas: s.cartas })} accessibilityLabel={`${nombreDe(s)}, tiene ${s.cartas} de las que buscas`} estilo={{ width: w, borderRadius: 24, padding: 14, gap: 12, backgroundColor: t.caja }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Avatar perfil={s} tamano={44} /><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDe(s)}</Texto>{!!s.ciudad && <Texto tipo="chico" color="medio" numberOfLines={1}>{s.ciudad}</Texto>}</View><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 28, paddingHorizontal: 11, borderRadius: 14, backgroundColor: '#be185d' }}><Icono nombre="heart" tamano={15} color="#fff" /><Texto tipo="chico" color="#fff" estilo={{ fontFamily: LETRA.negrita }}>{s.cartas}</Texto></View></View>
-    {s.L.length > 0 && <View style={{ flexDirection: 'row', gap: 8 }}>{s.L.map((c) => <Carta key={`${c.id}|${c.market}`} carta={c} ancho={(w - 28 - 16) / 3} />)}</View>}</Toque>)}</ScrollView></View>
+    {s.L.length > 0 && <View style={{ flexDirection: 'row', gap: 8 }}>{s.L.map((c) => <Carta key={`${c.id}|${c.market}`} carta={c} ancho={(w - 28 - 16) / 3} />)}</View>}</Toque>)}</Deslizable></View>
 }

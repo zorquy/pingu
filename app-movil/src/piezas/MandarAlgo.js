@@ -16,6 +16,7 @@ import { Toque } from './Toque'
 import { Marcas } from '../tienda/piezas'
 import { cartasPorClaves, claveDeLineaEnMercado, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
+import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
 
 export function MandarAlgo({ abierta, cerrar, conFotos, conCarta, proponer }) {
   const t = usarTema(); const [carta, setCarta] = useState(false)
@@ -29,7 +30,7 @@ export function MandarAlgo({ abierta, cerrar, conFotos, conCarta, proponer }) {
 function ElegirCarta({ abierta, cerrar, elegir }) {
   const t = usarTema(); const [b, setB] = useState(''); const { data: lineas } = usarLineas(); const n = b.trim().toLowerCase()
   const mias = useQuery({ queryKey: ['mandar-mias', lineas?.length], enabled: abierta && lineas?.length > 0, queryFn: async () => { const [C, P] = await Promise.all([cartasPorClaves(lineas), preciosGuardados(lineas.map((l) => l.card_id))]); return lineas.map((l) => ({ l, carta: C.get(claveDeLineaEnMercado(l)), precio: valorDeUna(l, P) })).filter((x) => x.carta) } }).data
-  const L = useMemo(() => (mias || []).filter((x) => !n || `${nombreDeCarta(x.carta)} ${x.carta.name_en || ''}`.toLowerCase().includes(n)).slice(0, 30), [mias, n]); const q = usarBusqueda(b, 'WEST', 15)
+  const L = useMemo(() => (mias || []).filter((x) => casaConLoEscrito(x.carta, n)).slice(0, 30), [mias, n]); const q = usarBusqueda(b, 'WEST', 15)
   const una = (carta, l, precio) => elegir({ tipo: 'carta', de: l ? 'coleccion' : 'catalogo', card_id: carta.id, market: carta.market || 'WEST', product_id: null, nombre: nombreDeCarta(carta).slice(0, 120), idioma: l?.idioma || null, estado: l?.estado || null, variante: l?.variante || null, precio: precio || null })
   const Una = ({ carta, l, precio }) => <Toque hunde={0.985} vibra="toque" onPress={() => una(carta, l, precio)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: M, minHeight: 74, borderBottomWidth: 1, borderColor: t.raya }}><Carta carta={carta} ancho={42} /><View style={{ flex: 1, gap: 4 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeCarta(carta)}</Texto>{l ? <Marcas x={l} /> : <Texto tipo="nota" color="medio">{carta.tcg_sets?.name} · {carta.local_id}</Texto>}</View></Toque>
   return <Hoja abierta={abierta} alCerrar={cerrar} titulo="¿Qué carta?"><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca una carta" />{L.map((x) => <Una key={x.l.id} {...x} />)}{n.length > 1 && (q.data || []).map((c) => <Una key={`c${c.id}`} carta={c} />)}{!L.length && n.length < 2 && <Texto color="medio" centro estilo={{ padding: 26 }}>Escribe su nombre y te la buscamos.</Texto>}</Hoja>

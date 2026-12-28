@@ -33,6 +33,8 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Busca por el nombre y algo más", "texto": "Prueba «charizard full art», «slowpoke tomokazu», «umbreon arte alternativo» o «pikachu japonés»: salen justo esas.", "enlace": "/cartas?ver=buscar&q=charizard%20full%20art" },
+    { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "Las rarezas japonesas ya se encuentran", "texto": "En el catálogo japonés, filtrar por rareza o escribir «pikachu sar» no encontraba nada. Ahora sí.", "enlace": "/cartas?catalogo=JP&ver=buscar&q=pikachu%20sar" },
     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Tiendas: el sellado empieza por lo último", "texto": "Al meter sellado en tu stock salen primero los sobres y las cajas de la última expansión, sin escribir nada.", "enlace": "/para-tiendas" },
     { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Tiendas: el sellado, a tu precio e idioma", "texto": "Al meter una caja o un sobre eliges si está en español, inglés u otro idioma, y al ponerle precio sale a la venta.", "enlace": "/para-tiendas" },
     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Busca una carta por su versión", "texto": "Escribe «charizard metal» o «charizard 1.ª edición» y sale justo esa versión, con su foto.", "enlace": "/cartas" },

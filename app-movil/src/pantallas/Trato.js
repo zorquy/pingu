@@ -38,6 +38,7 @@ import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { Desglose, Envios, TIPO } from '../piezas/DatosDelTrato'
 import { enviosDelTrato, fraseDeMercado, loQuePaga, pagadoDe, pagaElEnvio, vaPorCorreo } from '../../../js/cambio-propuesta-puro.js'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
 
 const ICONO_COMO = { bizum: 'smartphone', mano: 'banknote', paypal: 'wallet', otro: 'moreHorizontal' }
 const eur = (s) => { const n = Number(String(s).replace(',', '.').replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0 }
@@ -138,7 +139,7 @@ function Elegir({ abierta, cerrar, datos, otro, ya, precio, P, poner, pedir, qui
   const todas = useQuery({ queryKey: ['todas-para-cambiar', lineas.length], enabled: Boolean(abierta && mia && mas && lineas.length), queryFn: async () => { const [C, PP] = await Promise.all([cartasPorClaves(lineas), preciosGuardados([...new Set(lineas.map((l) => l.card_id))])]); return lineas.map((l) => ({ ...l, carta: C.get(claveDeLineaEnMercado(l)), v: valorDeCopia({ ...l, cantidad: 1 }, PP) })).filter((l) => l.carta) } })
   const busca = usarBusqueda(!mia && mas ? b : '', 'WEST', 30)
   const PB = useQuery({ queryKey: ['precios-pedir', (busca.data || []).map((c) => c.id).join()], enabled: Boolean(!mia && mas && busca.data?.length), queryFn: () => preciosGuardados(busca.data.map((c) => c.id)) }).data
-  const filtra = (L) => { const x = b.trim().toLowerCase(); return x ? L.filter((l) => nombreDeCarta(l.carta).toLowerCase().includes(x)) : L }
+  const filtra = (L) => { return b.trim() ? L.filter((l) => casaConLoEscrito(l.carta, b)) : L }
   const L = !mia && mas ? (b.trim().length > 1 ? busca.data || [] : []).map((c) => ({ id: c.id, carta: c, pedida: true, card_id: c.id, v: valorDeCopia({ card_id: c.id, market: c.market, idioma: 'es', variante: 'normal', cantidad: 1 }, PB) })) : filtra(mia ? (mas ? todas.data || [] : datos.mias) : datos.suyas)
   const puestas = new Set(ya.map((x) => x.linea || x.card_id))
   return <Hoja abierta={Boolean(abierta)} alCerrar={cerrar} titulo={mia ? 'Qué das' : `Qué te da ${nombreDe(otro)}`} pie={<Boton texto="Listo" onPress={cerrar} />}>

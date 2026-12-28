@@ -108572,6 +108572,20 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1733 — Buscar por el nombre y algo más
+
+- **`js/busqueda-pistas.js`** (nuevo, puro): `leerPistas(texto)` devuelve el nombre que queda y las PISTAS (familia de rareza, año, energía, idioma);
+  el ilustrador no se lee: cada palabra se busca en el nombre O en `illustrator` y al final se mira de quién eran (`ilustradorDicho`).
+- **El orden importa** (`buscarComoEnCartas`): las familias con `antes` (full art, alternativa, SAR, AR, arcoíris) van primero, porque ninguna carta
+  se llama así; las flojas (dorada, shiny, secreta), el año, la energía y el ilustrador, solo si lo escrito tal cual no da nada. Si no,
+  «Shining Charizard», «Gold Berry» o «Dark Charizard» dejarían de ser nombres.
+- **`rarity_en` manda** y `rarity` solo si falta la otra: el japonés rellena casi únicamente la inglesa. `filtroDeRareza` lo hace para el filtro de
+  Rareza y para la rareza escrita (1564).
+- **Arte alternativo**: el catálogo no lo marca. En Escarlata y Púrpura son las de ilustración especial; antes, la segunda carta del mismo nombre y
+  rareza de su expansión (`soloAlternativas`). Es una deducción: alguna puede fallar. Full art y doradas no miran nada anterior a Blanco y Negro.
+- **`idioma: true`** solo lo pasa quien sabe enseñar los dos catálogos. En la web, «japonés» cambia de catálogo SIN guardarlo (`recordar: false`).
+- **`casaConLoEscrito(carta, texto)`**: lo mismo para cartas que ya están en memoria (tu colección, un álbum, el stock).
+
 ## Tanda 1732 — Cuatro mejoras de las tiendas, y el sellado en su idioma también en la base
 
 - **`valor_de_sellado(p_producto, p_idioma)`** (nueva): el mínimo de Cardmarket de un sellado en su idioma, y si no hay, el orden de siempre

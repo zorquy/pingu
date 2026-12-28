@@ -15008,3 +15008,10 @@ body[data-tienda] #mcEdDoy { display: none; }
 .mc-dos[aria-pressed='true'] [data-mitad='apilar'], .mc-dos[aria-pressed='false'] [data-mitad='separar'] { background: var(--acento); color: var(--acento-texto); }
 /* En el PC la fila tiene que caber entera (1053): las dos mitades van sin dibujo. */
 @media (min-width: 1100px) { .mc-mandos .mc-mitad { padding: 0 9px; } .mc-mandos .mc-mitad svg { display: none; } }
+
+/* Lo entendido además del nombre, con su aspa, y con qué afinar (1733). Vacía no ocupa: la cuenta queda donde estaba. */
+.mc-pistas { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 4px 0 14px; }
+.mc-pistas:empty { display: none; }
+.mc-pistas::-webkit-scrollbar { display: none; }
+.mc-pista { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: var(--surface); color: var(--text); font: 600 14px/1 inherit; font-family: inherit; cursor: pointer; }
+.mc-pista.puesta { background: color-mix(in srgb, var(--acento) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 55%, transparent); }

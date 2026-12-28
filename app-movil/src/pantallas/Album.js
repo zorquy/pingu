@@ -42,6 +42,7 @@ import { CartaConPrecio } from './Coleccion'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { Sugerir } from '../piezas/Sugerir'
 import { HAY_HOJAS } from '../../modules/lector'
+import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
 
 export const TAPA = { azul: ['#2f6fa3', '#173c5c'], rojo: ['#c5434d', '#6d1d26'], verde: ['#2f9468', '#12482f'], amarillo: ['#dba636', '#7c5510'], morado: ['#7d5bd0', '#3b2574'], rosa: ['#d95c97', '#7a2450'], negro: ['#3b4753', '#151c23'], crema: ['#e6d9bd', '#a8946a'] }
 const llave = (b) => claveDeCarta(b.id, b.m)
@@ -143,7 +144,7 @@ function Ajustes({ abierta, cerrar, x, guardar, borrar, cartaDe }) {
 function Cuadricula({ B, de, tengo, porPagina, abrirPagina }) {
   const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 4, 8); const [b, setB] = useState(''); const [ver, setVer] = useState('todas'); const mias = usarCuantas()
   const q = normalizeSearch(b), T = useMemo(() => B.map((x, k) => ({ k, b: x, c: x?.id && de(x) })).filter((x) => x.c), [B, de]), n = T.filter((x) => tengo.has(llave(x.b))).length
-  const L = T.filter((x) => (ver === 'todas' || (ver === 'tengo') === tengo.has(llave(x.b))) && (!q || normalizeSearch(`${nombreDeCarta(x.c)} ${x.c.name || ''} ${x.c.local_id}`).includes(q)))
+  const L = T.filter((x) => (ver === 'todas' || (ver === 'tengo') === tengo.has(llave(x.b))) && casaConLoEscrito(x.c, q))
   return <Vecinas L={L.map((x) => x.c)}><FlashList data={L} numColumns={4} keyExtractor={(x) => String(x.k)} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 8, paddingBottom: 20 }} keyboardDismissMode="on-drag" ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 8), gap: 12, paddingBottom: 14 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en el álbum" /><Trio estilo={{ marginHorizontal: M }} opciones={[['todas', 'Todas', T.length], ['tengo', 'Tengo', n], ['faltan', 'Faltan', T.length - n]]} elegida={ver} alElegir={setVer} /></View>} ListEmptyComponent={<Vacio icono="search" titulo="Ninguna así" />}
     renderItem={({ item: x }) => <View style={{ paddingRight: 8, paddingBottom: 10 }}><CartaConPrecio carta={x.c} ancho={w} apagada={!tengo.has(llave(x.b))} n={0} /><Toque accessibilityLabel={`Ir a la página ${Math.floor(x.k / porPagina) + 1}`} onPress={() => abrirPagina(Math.floor(x.k / porPagina))} estilo={{ alignSelf: 'center', paddingTop: 4 }}><Texto tipo="nota" color="medio">Pág. {Math.floor(x.k / porPagina) + 1}</Texto></Toque></View>} /></Vecinas>
 }
@@ -154,7 +155,7 @@ export function ElegirCarta({ abierta, cerrar, elegir, titulo = '¿Qué carta va
   const mias = useQuery({ queryKey: ['mias-elegir', lineas?.length], enabled: Boolean(abierta && lineas?.length), queryFn: async () => { const C = await cartasPorClaves(lineas); return [...new Map(lineas.map((l) => [claveDeLineaEnMercado(l), C.get(claveDeLineaEnMercado(l))])).values()].filter(Boolean) } })
   const q = usarBusqueda(de === 'mias' ? '' : b, de === 'jp' ? 'JP' : 'WEST', 45)
   const f = b.trim().toLowerCase()
-  const L = de === 'mias' ? (mias.data || []).filter((c) => !f || nombreDeCarta(c).toLowerCase().includes(f)) : f.length > 1 ? q.data || [] : []
+  const L = de === 'mias' ? (mias.data || []).filter((c) => casaConLoEscrito(c, f)) : f.length > 1 ? q.data || [] : []
   return <Hoja abierta={abierta} alCerrar={cerrar} titulo={titulo} pie={<Boton texto="Listo" onPress={cerrar} />}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M, paddingBottom: 12 }}>{[['mias', 'Las tuyas'], ...(sugerir ? [['juego', 'A juego', 'palette']] : []), ['todas', 'Todas'], ['jp', 'Japonesas']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={de === k} onPress={() => setDe(k)} />)}</Deslizable>{de === 'juego' && sugerir ? <Sugerir {...sugerir} elegir={elegir} /> : <><CampoDeBuscar valor={b} alCambiar={setB} pista="Nombre, número o expansión" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 12, padding: M, minHeight: 280 }}>{L.slice(0, 75).map((c) => <Toque key={claveDeCarta(c.id, c.market)} accessibilityLabel={nombreDeCarta(c)} onPress={() => elegir(c)}><Carta carta={c} ancho={w} /></Toque>)}{!L.length && <View style={{ flex: 1 }}><Vacio icono="search" titulo={de === 'mias' && !f ? 'Aún no tienes cartas' : f.length > 1 ? 'Ninguna así' : 'Escribe su nombre'} /></View>}</View></>}</Hoja>
 }
 // Un álbum nuevo: en blanco, de un set entero o de lo que buscas.

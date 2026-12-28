@@ -42,6 +42,7 @@ import { AZUL, Bola, CampoDePrecio, Dibujo, E, Grande, IdiomaDeSellado, LineaDe,
 import { subirFotoDeLote } from './fotos'
 import { Recibo } from './Recibo'
 import { medias } from './medias'
+import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
 
 const NOMBRE = { vender: 'Vender', comprar: 'Comprar', cambio: 'Cambio' }
 // «2 cartas», «1 lote», «3 productos»: un sobre no es una carta.
@@ -131,7 +132,7 @@ function DelStock({ stock, V, setV, vender, ponerEntrada }) {
   const t = usarTema(); const a = usarAcento(); const nav = useNavigation(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3, 10, 12); const [b, setB] = useState(''); const [f, setF] = useState('')
   const T = stock.data || []; const sitios = useMemo(() => { const m = new Map(); for (const x of T) if (x.ubicacion) m.set(x.ubicacion, (m.get(x.ubicacion) || 0) + 1); return [...m].sort((p, q) => q[1] - p[1]).slice(0, 6).map(([x]) => x) }, [T])
   const q = normalizeSearch(b.trim())
-  const L = useMemo(() => { let L = T; if (f === '!sellado') L = L.filter((x) => x.product_id); else if (f === '!grad') L = L.filter((x) => x.gradeo); else if (f) L = L.filter((x) => x.ubicacion === f); if (!q) return L; const P = q.split(/\s+/); return L.filter((x) => { const n = normalizeSearch(`${x.nombre || ''} ${x.carta?.name || ''} ${x.carta?.name_en || ''} ${nombreDeSet(x.carta?.tcg_sets || {})}`); return P.every((p) => n.includes(p) || String(x.numero || '').toLowerCase() === p) }).slice(0, 120) }, [T, f, q])
+  const L = useMemo(() => { let L = T; if (f === '!sellado') L = L.filter((x) => x.product_id); else if (f === '!grad') L = L.filter((x) => x.gradeo); else if (f) L = L.filter((x) => x.ubicacion === f); if (!q) return L; const P = q.split(/\s+/); return L.filter((x) => { const n = normalizeSearch(`${x.nombre || ''} ${x.carta?.name || ''} ${x.carta?.name_en || ''} ${nombreDeSet(x.carta?.tcg_sets || {})}`); return P.every((p) => n.includes(p) || String(x.numero || '').toLowerCase() === p) || (x.carta && casaConLoEscrito(x.carta, q)) }).slice(0, 120) }, [T, f, q])
   // Un lector de códigos escribe el SKU y da a Intro: entra sola.
   const enviar = () => { const sku = b.trim().toUpperCase(); if (!/^[A-Z0-9]+(-[A-Z0-9]+){2,}$/.test(sku)) return; const x = T.find((y) => skuDe(y, y.carta?.tcg_sets?.tcg_online_code || '') === sku); if (x) { vender(x); vibrar('bien') } else avisar('Nada con esa etiqueta', 'error'); setB('') }
   const lleva = (x) => V.find((v) => v.id === x.id)

@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (969) — PINGU-Claude (1733 — Buscar por el nombre y algo más)
+
+- **Web (PC y móvil) y apps**: «charizard full art», «slowpoke tomokazu», «umbreon alt art», «pikachu japonés», «mewtwo dorada», «gyarados 2023».
+  Lo entendido sale como fichas con su aspa, y si hay muchas se ofrece con qué afinar. `js/busqueda-pistas.js` (nuevo), `js/buscar-cartas.js`,
+  `js/mi-coleccion.js`, `css/mi-coleccion.css`, `cartas.html`, `mi-coleccion.html`.
+- **Fallo, web y apps**: en japonés no se encontraba ninguna rareza (ni escrita ni con el filtro): solo se miraba `rarity`, que allí va vacía.
+- **App, Buscar**: enseñaba 60 cartas como mucho (de 247 Pikachu); ahora todas, cuántas hay en el otro catálogo, filtro por expansión, aviso si
+  los filtros no dejan ninguna y borrar una búsqueda reciente (`pantallas/Buscar.js`, `piezas/FiltrosDeCartas.js`, `js/coleccion-filtros.js`).
+- **Entre tus cartas** se busca igual que en el catálogo: web (`mcBuscar`) y app (`Album.js`, `Cuenta.js`, `Trato.js`, `MandarAlgo.js`, `Mostrador.js`).
+- **App, Android**: la fila «En tiendas» de Quiero saltaba a la pestaña de al lado al deslizarla (`piezas/Encontrar.js`).
+- `test-tanda-1733.mjs`. Sin SQL. La parte de la app va en la 125.
+
 ## 2026-12-28 (968) — PINGU-Claude (1732 — Tiendas: elegir varias, lo último en sellado, quién la busca y lo comprado)
 
 - **App, Stock**: «Elegir» marca varias para ponerles precio según el mercado, enseñarlas, esconderlas o venderlas juntas; también manteniendo una y

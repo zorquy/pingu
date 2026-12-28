@@ -67,6 +67,7 @@ import { engancharPellizco } from './mi-coleccion/pellizco.js'
 import { montarColumnaFiltros } from './mi-coleccion/filtros-columna.js'
 import { entenderBusqueda, partirBusqueda } from './mi-coleccion/busqueda.js'
 import { esDeVersion } from './version-dicha.js'
+import { ICONO_DE_PISTA, PARA_AFINAR, casaConLoEscrito, filtroDeRareza, leerPistas, quitarPista } from './busqueda-pistas.js'
 import { buscarCartas as buscarCartasComun, buscarPorIlustrador as buscarPorIlustradorComun, buscarComoEnCartas } from './buscar-cartas.js'
 import { albumesDeLaLateral, albumesHtml, engancharArrastre } from './mi-coleccion/arrastrar-a-album.js'
 import { encolar, vaciarCola, copiaDeColeccion, guardarCopia } from './mi-coleccion/cola.js'
@@ -1496,7 +1497,7 @@ function lineasFiltradas() {
     if (set && c?.set_id !== set) return false
     if (idioma && l.idioma !== idioma) return false
     if (!pasaElPrecio(l, rango)) return false
-    if (texto && !normalizeSearch(`${nombresDeCartaParaBuscar(c)} ${nombreDeSet(c?.tcg_sets)}`).includes(texto)) return false
+    if (texto && !casaConLoEscrito(c, texto)) return false
     if (frente && !frente.deja(l)) return false
     return pasaLosFiltros(l, c, filtros, AYUDAS)
   })
@@ -3397,6 +3398,12 @@ async function buscarEnTodo({ variantes = null } = {}) {
   const leida = entenderBusqueda(campo.value, todosLosSets || [])
   const texto = normalizeSearch(leida.texto)
   const mio = ++turnoBuscarTodo
+  // «Pikachu japonés» se busca en el catálogo japonés, sin que se quede puesto para la próxima vez.
+  const pide = leerPistas(campo.value)
+  if (mercado !== 'JP' && pide.resto.length > 1 && pide.pistas.some((p) => p.tipo === 'idioma')) {
+    await cambiarVista(VISTAS_VISIBLES.find((v) => v.mercado === 'JP')?.id, { recordar: false })
+    if (mercado === 'JP') return
+  }
   const vacio = $('mcBuscarVacio')
   const caja = $('mcBuscarResultados')
   const cuenta = $('mcBuscarCuantas')
@@ -3405,6 +3412,7 @@ async function buscarEnTodo({ variantes = null } = {}) {
     vacio?.classList.remove('hidden')
     caja.innerHTML = ''
     if (cuenta) cuenta.textContent = ''
+    pintarPistas([], 0)
     void pintarAntesDeBuscar()
     return
   }
@@ -3415,11 +3423,14 @@ async function buscarEnTodo({ variantes = null } = {}) {
   let porIlustrador = false
   let parecidas = false
   try {
-    const r = await buscarComoEnCartas(campo.value, TOPE, opcionesDeBuscar({ filtros: filtrosCatalogo, variantes, sets: todosLosSets || [] }))
+    const r = await buscarComoEnCartas(campo.value, TOPE, opcionesDeBuscar({ filtros: filtrosCatalogo, variantes, sets: todosLosSets || [], idioma: true }))
     lista = r.lista
     porIlustrador = r.porIlustrador
     parecidas = r.parecidas
-    if (mio === turnoBuscarTodo) versionBuscada = r.version || null
+    if (mio === turnoBuscarTodo) {
+      versionBuscada = r.version || null
+      pintarPistas(r.pistas || [], parecidas ? 0 : lista.length)
+    }
   } catch (error) {
     if (mio !== turnoBuscarTodo) return
     caja.innerHTML = `<p class="empty-state">${escapeHtml(error.message)}</p>`
@@ -3448,6 +3459,24 @@ async function buscarEnTodo({ variantes = null } = {}) {
 }
 
 let afinar = { serie: '', set: '', que: 'todas' }
+// Lo que se ha entendido además del nombre (1733), con su aspa; y si salen muchas, con qué afinar.
+let conPista = false
+function pintarPistas(pistas, cuantas) {
+  const caja = $('mcBuscarPistas')
+  if (!caja) return
+  conPista = pistas.length > 0
+  caja.innerHTML = conPista
+    ? pistas.map((p) => `<button type="button" class="mc-pista puesta" data-quita="${escapeHtml(p.dicho)}" data-tipo="${p.tipo}" aria-label="Quitar ${escapeHtml(p.rotulo)}">${(icons[ICONO_DE_PISTA[p.tipo]] || icons.gem)(16)}${escapeHtml(p.rotulo)}${icons.x(14)}</button>`).join('')
+    : cuantas > 20 ? PARA_AFINAR.map(([rotulo, texto]) => `<button type="button" class="mc-pista" data-pon="${texto}">${rotulo}</button>`).join('') : ''
+}
+function tocarPista(e) {
+  const b = e.target.closest('.mc-pista'), campo = $('mcBuscarTodo')
+  if (!b || !campo) return
+  campo.value = b.dataset.pon ? `${campo.value.trim()} ${b.dataset.pon}` : quitarPista(campo.value, b.dataset.quita)
+  // «Japonés» cambió de catálogo: al quitarlo se vuelve al que estaba puesto.
+  if (b.dataset.tipo === 'idioma') void cambiarVista(vistaGuardada(), { recordar: false })
+  campo.dispatchEvent(new Event('input', { bubbles: true }))
+}
 function resultadoHtml(c, v = null) {
   // La Metal o la Master Ball tienen su foto.
   const propia = v ? versionDeVariante(c, v.nuestro)?.imagen : null
@@ -3500,7 +3529,7 @@ function pintarResultadosBuscar() {
     return
   }
   const sets = new Map((todosLosSets || []).map((x) => [x.id, x]))
-  const porExpansion = ordenPorExpansion(ordenCatalogo)
+  const porExpansion = ordenPorExpansion(ordenCatalogo) && !conPista
   const grupos = porExpansion ? gruposPorExpansion(lista, { enOrden: true }) : [{ set: null, cartas: lista }]
   caja.innerHTML = grupos.map((g) => {
     if (!g.set) return g.cartas.map(resultadosDe).join('')
@@ -3629,7 +3658,8 @@ function opcionesDeBuscar({ filtros: fcat = null, market = mercado, sets = null,
       for (const g of FILTROS_CATALOGO) {
         const puestos = [...(fcat?.[g.id] || [])].flatMap((v) => variantesDeValor(v, market))
         if (!puestos.length) continue
-        q = g.array ? q.overlaps(g.columna, puestos) : q.in(g.columna, puestos)
+        // La rareza está en dos columnas, y el japonés solo rellena la inglesa: preguntando por la otra no salía ninguna.
+        q = g.id === 'rarity' ? q.or(filtroDeRareza(puestos, market)) : g.array ? q.overlaps(g.columna, puestos) : q.in(g.columna, puestos)
       }
       return q
     },
@@ -4654,6 +4684,7 @@ function enganchar() {
 
   // El buscador de todo el catálogo (tanda 447).
   $('mcBuscarTodo')?.addEventListener('input', () => void buscarEnTodo())
+  $('mcBuscarPistas')?.addEventListener('click', tocarPista)
   // Afinar lo que ha vuelto (761): sin volver a preguntar a la base.
   $('mcBuscarSerie')?.addEventListener('change', (e) => {
     afinar.serie = e.target.value
@@ -5609,12 +5640,12 @@ async function enviarCola() {
   }
 }
 
-async function cambiarVista(nuevo) {
+async function cambiarVista(nuevo, { recordar = true } = {}) {
   if (!VISTAS_VISIBLES.some((v) => v.id === nuevo) || nuevo === vista) return
   const antes = mercado
   vista = nuevo
   mercado = laVista().mercado
-  try {
+  if (recordar) try {
     localStorage.setItem(CLAVE_MERCADO, nuevo)
   } catch {
   }
