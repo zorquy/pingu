@@ -4,6 +4,15 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (954) — PINGU-Claude (1719 — App: quién tiene lo que buscas, y los productos de una expansión)
+
+- **Escáner**: debajo del precio, «Tienes 2», «La buscas» o «Te falta». El visor no cambia.
+- **Evento** al que vas: «Tus cruces allí», con sus cartas. **Quiero**: «En tiendas», y la tienda se abre por «Las que buscas». Sin nada, no salen.
+- **Expansión › Más**: «Sus productos», con foto y precio. **Logros**: «Lo tiene el 13 %».
+- PINGU no quiere lo que vale una expansión: no se ha puesto.
+
+Prueba: `test-tanda-1719.mjs`. **Llega** con el próximo APK y TestFlight. La web no cambia: ya tenía todo esto.
+
 ## 2026-12-28 (953) — PINGU-Claude (1718 — Retos: la clasificación, los de hoy y los tuyos)
 
 PINGU: en la app, a Retos le faltaba lo que en el PC va al lado.

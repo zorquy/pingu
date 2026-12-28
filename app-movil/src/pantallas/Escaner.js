@@ -18,6 +18,7 @@ import { Camara, cartaDeFoto, usarPistas } from '../piezas/Camara'
 import { Hoja } from '../piezas/Hoja'
 import { Boton, Fila, Vacio } from '../piezas/base'
 import { Copia } from '../piezas/Copia'
+import { LaTengo } from '../piezas/Encontrar'
 import { Redondo } from './Carta'
 import { NoEraEsta } from './NoEraEsta'
 import { usarAnadir, valorDeCopia } from '../datos/coleccion'
@@ -121,7 +122,7 @@ function Panel({ s, L, n, total, valor, quedan, todas, duda, elegir, buscar, pon
       <Boton suave icono="search" texto="Ninguna: buscarla" onPress={buscar} estilo={{ marginHorizontal: M, minHeight: 46 }} /></Animated.View>
     : f ? <View style={{ flex: 1, justifyContent: 'space-between' }}>
       <Animated.View key={f.id} entering={FadeInDown.delay(220).duration(170)} style={{ gap: 12 }}>
-        <Toque hunde={0.985} onPress={() => alTocar(f.id)} accessibilityLabel={`${nombreDeCarta(f.carta)}. Cambiar`} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: M }}><Carta carta={f.carta} ancho={62} /><View style={{ flex: 1, gap: 3 }}><Texto tipo="titulo" numberOfLines={1}>{nombreDeCarta(f.carta)}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{nombreDeSet(f.carta.tcg_sets || {})} · {numeroDe(f.carta)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Texto tipo="chico" color="medio">{f.estado}{f.cantidad > 1 ? ` · ×${f.cantidad}` : ''}</Texto><Icono nombre="chevronDown" tamano={14} color="medio" /></View></View><View style={{ alignItems: 'flex-end', gap: 4 }}><Texto tipo="grande">{valor(f) ? euros(valor(f)) : ''}</Texto>{f.hecha && <Icono nombre="check" color="bien" />}</View></Toque>
+        <Toque hunde={0.985} onPress={() => alTocar(f.id)} accessibilityLabel={`${nombreDeCarta(f.carta)}. Cambiar`} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: M }}><Carta carta={f.carta} ancho={62} /><View style={{ flex: 1, gap: 3 }}><Texto tipo="titulo" numberOfLines={1}>{nombreDeCarta(f.carta)}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{nombreDeSet(f.carta.tcg_sets || {})} · {numeroDe(f.carta)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Texto tipo="chico" color="medio">{f.estado}{f.cantidad > 1 ? ` · ×${f.cantidad}` : ''}</Texto><Icono nombre="chevronDown" tamano={14} color="medio" /></View></View><View style={{ alignItems: 'flex-end', gap: 4 }}><Texto tipo="grande">{valor(f) ? euros(valor(f)) : ''}</Texto>{f.hecha ? <Icono nombre="check" color="bien" /> : !pc && <LaTengo carta={f.carta} />}</View></Toque>
         <Lenguas f={f} poner={poner} fijo={Boolean(idiomaFijo)} /></Animated.View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: M }}>
         <Toque vibra="toque" onPress={abrirTodas} accessibilityLabel={`Ver las ${n} cartas`} estilo={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50 }}><View style={{ flexDirection: 'row' }}>{L.slice(0, 3).reverse().map((x, i) => <Animated.View key={x.id} layout={LinearTransition.duration(180)} exiting={FadeOut} style={{ marginLeft: i ? -16 : 0 }}><Carta carta={x.carta} ancho={30} /></Animated.View>)}</View><View><Texto tipo="fuerte">{n} {n === 1 ? 'carta' : 'cartas'}</Texto>{total > 0 && <Texto tipo="nota" color="medio">{euros(total)}</Texto>}</View></Toque>

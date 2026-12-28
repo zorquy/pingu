@@ -71,6 +71,7 @@ import Tablero from './pantallas/Tablero'
 import EnPersona from './pantallas/EnPersona'
 import Historia from './pantallas/Historia'
 import Clasificacion from './pantallas/Clasificacion'
+import ProductosDeSet from './pantallas/ProductosDeSet'
 import { MenuDeCarta } from './pantallas/MenuDeCarta'
 import Mazo from './pantallas/Mazo'
 import MazoMeta from './pantallas/MazoMeta'
@@ -160,6 +161,7 @@ const lasPantallas = (
     <Pila.Screen name="Tablero" component={Tablero} options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
     <Pila.Screen name="EnPersona" component={EnPersona} />
     <Pila.Screen name="Clasificacion" component={Clasificacion} />
+    <Pila.Screen name="ProductosDeSet" component={ProductosDeSet} />
     <Pila.Screen name="Historia" component={Historia} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
     <Pila.Screen name="Mazo" component={Mazo} />
     <Pila.Screen name="MazoMeta" component={MazoMeta} />

@@ -31,6 +31,7 @@ import { vibrar } from '../piezas/Toque'
 import { Boton, Fila } from '../piezas/base'
 import { Hoja } from '../piezas/Hoja'
 import { usarDeseos } from '../datos/coleccion'
+import { usarProductosDeSet } from '../datos/sellado'
 import { favoritosDeSets, marcarFavorito } from '../../../js/mi-coleccion/datos.js'
 import { anadirDeseos } from '../../../js/mi-coleccion/cambios.js'
 import { textoDeLoQueFalta } from '../../../js/mi-coleccion/lo-que-falta.js'
@@ -73,6 +74,7 @@ export default function Expansion({ route, navigation }) {
   const poner = (si) => { setSeparar(si); guardarPreferencia('separar', si ? '1' : '0') }
   const [mas, setMas] = useState(false); const [segura, setSegura] = useState(false); const qc = useQueryClient(); const kF = ['sets-favoritos', yo]
   const favorita = useQuery({ queryKey: kF, enabled: Boolean(yo), queryFn: async () => [...((await favoritosDeSets(yo)) || [])] }).data?.includes(id)
+  const sellado = usarProductosDeSet(set, cartas.length > 0).data || []
   const deseos = usarDeseos().data; const faltan = useMemo(() => cartas.filter((c) => !tengo(c)), [cartas, mias]); const porPedir = useMemo(() => { const Q = new Set((deseos || []).map((d) => d.card_id)); return faltan.filter((c) => !Q.has(c.id)) }, [faltan, deseos])
   const marcar = async () => { const si = !favorita; vibrar('golpe'); qc.setQueryData(kF, (L = []) => (si ? [...L, id] : L.filter((x) => x !== id))); try { await marcarFavorito(yo, id, si) } catch { qc.invalidateQueries({ queryKey: kF }); avisar('No se ha podido guardar', 'error') } }
   const quererlas = async () => { setMas(false); setSegura(false); avisar(`Apuntando ${porPedir.length}…`); try { await anadirDeseos(yo, porPedir.map((c) => ({ card_id: c.id }))); vibrar('bien'); avisar('Las que te faltan, en Quiero', 'bien') } catch (e) { avisar(e.message || 'No se ha podido guardar', 'error') } qc.invalidateQueries({ queryKey: ['deseos', yo] }) }
@@ -105,7 +107,7 @@ export default function Expansion({ route, navigation }) {
         renderItem={({ item: c, index }) => <View style={{ paddingLeft: M - ((index % col) * (2 * M - 10)) / col, paddingBottom: 14 }}><CartaConPrecio carta={c} ancho={w} n={cuanto(c)} apagada={Boolean(yo) && ver === 'todas' && !cuanto(c)} debajo={<PieDeCarta carta={c} apagada={Boolean(yo) && ver === 'todas' && !cuanto(c)} />} /></View>} /></Vecinas>
       <Hoja abierta={mas} alCerrar={() => { setMas(false); setSegura(false) }} titulo={segura ? '¿Ponerlas en Quiero?' : set ? nombreSet(set) : ''} pie={segura ? <Boton ancho texto={`Sí, poner ${porPedir.length} en Quiero`} onPress={quererlas} /> : null}>{segura
         ? <Texto color="medio" estilo={{ paddingHorizontal: M, paddingBottom: 14 }}>Te avisaremos cuando alguien dé una de ellas.</Texto>
-        : <><Fila titulo="Compartir" debajo={yo ? 'La expansión y lo que llevas' : 'El enlace a esta expansión'} izquierda={<Icono nombre="share" color="medio" />} onPress={compartir} sinRaya={!yo || !faltan.length} />{yo && faltan.length > 0 && <><Fila titulo="Poner lo que me falta en Quiero" debajo={porPedir.length ? `${porPedir.length} ${porPedir.length === 1 ? 'carta' : 'cartas'}` : 'Ya están todas'} izquierda={<Icono nombre="heart" color="#f472b6" />} onPress={() => porPedir.length && setSegura(true)} /><Fila sinRaya titulo="Copiar la lista de lo que me falta" debajo="Para pegarla en un mensaje" izquierda={<Icono nombre="copy" color="medio" />} onPress={copiar} /></>}</>}</Hoja>
+        : <>{sellado.length > 0 && <Fila titulo="Sus productos" debajo={`${sellado.length}, con su precio`} izquierda={<Icono nombre="package" color="medio" />} onPress={() => { setMas(false); navigation.navigate('ProductosDeSet', { id, market, set }) }} />}<Fila titulo="Compartir" debajo={yo ? 'La expansión y lo que llevas' : 'El enlace a esta expansión'} izquierda={<Icono nombre="share" color="medio" />} onPress={compartir} sinRaya={!yo || !faltan.length} />{yo && faltan.length > 0 && <><Fila titulo="Poner lo que me falta en Quiero" debajo={porPedir.length ? `${porPedir.length} ${porPedir.length === 1 ? 'carta' : 'cartas'}` : 'Ya están todas'} izquierda={<Icono nombre="heart" color="#f472b6" />} onPress={() => porPedir.length && setSegura(true)} /><Fila sinRaya titulo="Copiar la lista de lo que me falta" debajo="Para pegarla en un mensaje" izquierda={<Icono nombre="copy" color="medio" />} onPress={copiar} /></>}</>}</Hoja>
       <FiltrosDeCartas abierta={hoja} cerrar={() => setHoja(false)} cartas={cartas} f={f} poner={setF} precios={precios} cuantas={L.length} sinOrden />
     </Seccion>
   )

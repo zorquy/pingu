@@ -108572,6 +108572,12 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1719 — Quién tiene lo que buscas, en la app
+
+`datos/encontrar.js`: `tiendas_con_mis_deseos` más el escaparate de cada una con `de_tu_lista` (tres cartas de muestra), y `evento_cruces`. `LaTengo` no
+dice nada hasta saber tus cartas, para no decir «Te falta» de una que tienes. Los productos salen de `tcg_products` por `episode_id`, que es el
+`tcggo_id` de la expansión.
+
 ## Tanda 1718 — Lo de todos, en Retos
 
 `RetosDeTodos` (`piezas/RetosDeTodos.js`) usa `portada_clasificacion`, `retos_comunidad` y `retos_mis_numeros`, las de la web; sus claves empiezan por

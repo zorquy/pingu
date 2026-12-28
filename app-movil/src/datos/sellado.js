@@ -7,6 +7,11 @@ import { supabase } from '../base/supabase'
 import { misProductos, productosPorIds } from '../../../js/productos-valor.js'
 
 export function usarSellado() { const yo = usarYo(); return useQuery({ queryKey: ['sellado', yo], enabled: Boolean(yo), queryFn: async () => (await misProductos(yo)) || [] }) }
+// Los de una expansión (1719). Cada una lleva el número que tiene en TCGGO; las que no, no tienen sellado nuestro.
+export function usarProductosDeSet(set, si = true) {
+  const ep = Number(set?.tcggo_id) || 0, market = set?.market || 'WEST'
+  return useQuery({ queryKey: ['productos-de', market, ep], enabled: Boolean(ep && si), staleTime: 36e5, queryFn: async () => lanzar(await supabase.from('tcg_products').select('*').eq('episode_id', ep).eq('market', market).order('name').limit(500)) })
+}
 // Con su ficha, para pintarlo en una lista.
 export function usarMiSellado() {
   const { data } = usarSellado(); const ids = [...new Set((data || []).map((x) => x.product_id))]

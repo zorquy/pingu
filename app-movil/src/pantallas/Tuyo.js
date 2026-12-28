@@ -18,6 +18,7 @@ import { compartirVista } from '../piezas/compartir'
 import { FilaDeGuia } from './Aprender'
 import { SinCuenta } from './Coleccion'
 import { leerPrivado, misInvitados } from '../../../js/perfil-privado.js'
+import { textoDeReparto } from '../../../js/logro-objetivo.js'
 import { matrizQR } from '../../../js/qr.js'
 import { enlaceDeInvitacion, progresoEmbajador, textoDeFalta } from '../../../js/invitar-puro.js'
 
@@ -32,11 +33,12 @@ export function Logros({ route, navigation }) {
   titulo(navigation, 'Logros')
   const q = useQuery({ queryKey: ['logros'], staleTime: 36e5, queryFn: async () => lanzar(await supabase.from('achievement_definitions').select('*').neq('is_active', false)) })
   const tiene = useMemo(() => new Set(p?.achievements || []), [p]); const T = q.data || [], n = T.filter((x) => tiene.has(x.id)).length
+  const parte = useQuery({ queryKey: ['logros-reparto'], staleTime: 36e5, queryFn: async () => Object.fromEntries((lanzar(await supabase.rpc('logros_reparto')) || []).map((x) => [x.id, textoDeReparto(Number(x.personas), Number(x.total)).replace(/\bla\b/, 'lo').replace(/^La\b/, 'Lo')])) }).data || {}
   const L = useMemo(() => T.filter((x) => !ver || (ver === 'si') === tiene.has(x.id)).sort((a, b) => tiene.has(b.id) - tiene.has(a.id)), [q.data, ver, tiene])
   return <Seccion value="Inicio"><FlashList data={L} keyExtractor={(x) => String(x.id)} contentContainerStyle={{ paddingBottom: 40 }}
     ListHeaderComponent={T.length ? <View style={{ paddingHorizontal: M, gap: 14, paddingBottom: 14 }}><View style={{ padding: 18, borderRadius: 26, gap: 12, backgroundColor: t.caja }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}><Texto tipo="cifra">{n}</Texto><Texto tipo="titulo" color="medio">de {T.length}</Texto></View><View style={{ height: 11, borderRadius: 6, backgroundColor: t.cajaAlta }}><View style={{ height: 11, borderRadius: 6, width: `${(n / T.length) * 100}%`, backgroundColor: '#eab308' }} /></View></View><View style={{ flexDirection: 'row', gap: 8 }}>{[['', 'Todos', 'layoutGrid'], ['si', 'Conseguidos', 'check'], ['no', 'Por conseguir', 'lock']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={ver === k} onPress={() => setVer(k)} />)}</View></View> : null}
     ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={7} alto={76} /> : <Vacio icono="medal" titulo="Ninguno aquí" />}
-    renderItem={({ item: x }) => { const si = tiene.has(x.id); return <Toque disabled={!si || p.id !== yo?.id} hunde={0.985} onPress={() => navigation.navigate('Historia', { que: 'logro', logro: { title: x.title, description: x.description, rarity: x.rarity, emoji: x.emoji } })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginBottom: 10, padding: 12, borderRadius: 22, backgroundColor: t.caja }}><Medalla x={x} tiene={si} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte" color={si ? 'texto' : 'medio'}>{x.title}</Texto><Texto tipo="chico" color="medio">{x.description}</Texto></View>{si && <Icono nombre="check" tamano={22} color="bien" />}</Toque> }} /></Seccion>
+    renderItem={({ item: x }) => { const si = tiene.has(x.id); return <Toque disabled={!si || p.id !== yo?.id} hunde={0.985} onPress={() => navigation.navigate('Historia', { que: 'logro', logro: { title: x.title, description: x.description, rarity: x.rarity, emoji: x.emoji } })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginBottom: 10, padding: 12, borderRadius: 22, backgroundColor: t.caja }}><Medalla x={x} tiene={si} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte" color={si ? 'texto' : 'medio'}>{x.title}</Texto><Texto tipo="chico" color="medio">{x.description}</Texto>{!!parte[x.id] && <Texto tipo="nota" color="ambar">{parte[x.id]}</Texto>}</View>{si && <Icono nombre="check" tamano={22} color="bien" />}</Toque> }} /></Seccion>
 }
 export function Guardados({ navigation }) {
   const yo = usarYo(); titulo(navigation, 'Guardados')

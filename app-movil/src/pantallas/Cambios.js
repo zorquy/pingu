@@ -31,6 +31,7 @@ import { usarTratos } from '../datos/tratos'
 import { Vecinas, usarAbrir } from '../piezas/abrir'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { SinCuenta } from './Coleccion'
+import { EnTiendas } from '../piezas/Encontrar'
 import { usarListas } from '../piezas/ComoLaQuiero'
 
 const VISTAS = [{ id: 'mercado', texto: 'Mercado', icono: 'store' }, { id: 'quiero', texto: 'Quiero', icono: 'heart' }, { id: 'doy', texto: 'Doy', icono: 'gift' }, { id: 'cruces', texto: 'Cruces', icono: 'arrowLeftRight' }]
@@ -76,7 +77,7 @@ function Mercado({ deseos }) {
     arriba={<View style={{ paddingTop: 10 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en el mercado" /><FilaDeFiltros><Desplegable titulo="Catálogo" neutra opciones={CATALOGO} elegida={cat} alElegir={setCat} /><Desplegable titulo="Ordenar" opciones={ORDEN} elegida={orden} alElegir={setOrden} /><Desplegable titulo="Idioma" opciones={IDIOMAS} elegida={idioma} alElegir={setIdioma} /><Desplegable titulo="De quién" opciones={QUIEN} elegida={quien} alElegir={setQuien} /></FilaDeFiltros></View>} />
 }
 const ORDEN_MIO = [{ id: 'nuevo', texto: 'Últimas', icono: 'clock' }, { id: 'caras', texto: 'Más caras', icono: 'trendingUp' }, { id: 'baratas', texto: 'Más baratas', icono: 'coins' }, { id: 'az', texto: 'De la A a la Z', icono: 'listOrdered' }]
-function Mias({ L, vacio, extra, filtro }) {
+function Mias({ L, vacio, extra, filtro, antes }) {
   const [orden, setOrden] = useState('nuevo'); const [cat, setCat] = useState(''); const [cual, setCual] = useState('')
   const q = useQuery({ queryKey: ['mias', L.map((x) => `${x.card_id}${x.idioma}`).join()], enabled: L.length > 0, queryFn: () => pedirCartas(L) })
   let filas = L.map((l) => { const carta = q.data?.C.get(claveDeLineaEnMercado(l)); return carta && { clave: String(l.id), l, carta, n: l.cambio || 0, idiomas: l.idioma ? [l.idioma] : [], precio: vale(q.data.P, carta, l.idioma), ...extra?.(l) } }).filter(Boolean)
@@ -85,14 +86,14 @@ function Mias({ L, vacio, extra, filtro }) {
   if (cual) filas = filas.filter((x) => filtro.vale(x, cual))
   if (orden !== 'nuevo') filas = [...filas].sort((a, b) => orden === 'caras' ? b.precio - a.precio : orden === 'baratas' ? a.precio - b.precio : nombreDeCarta(a.carta).localeCompare(nombreDeCarta(b.carta), 'es'))
   return <Rejilla filas={filas} cargando={L.length > 0 && q.isPending} vacio={vacio}
-    arriba={<><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingHorizontal: M, paddingTop: 14 }}><Texto tipo="titulo">{num(L.length)} {L.length === 1 ? 'carta' : 'cartas'}</Texto><Texto color="medio">{suma > 0 ? euros(suma) : ''}</Texto></View><FilaDeFiltros><Desplegable titulo={filtro.titulo} opciones={filtro.opciones} elegida={cual} alElegir={setCual} /><Desplegable titulo="Ordenar" opciones={ORDEN_MIO} elegida={orden} alElegir={setOrden} /><Desplegable titulo="Catálogo" opciones={[{ id: '', texto: 'Los dos', icono: 'globe' }, ...CATALOGO]} elegida={cat} alElegir={setCat} /></FilaDeFiltros></>} />
+    arriba={<>{antes}<View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingHorizontal: M, paddingTop: 14 }}><Texto tipo="titulo">{num(L.length)} {L.length === 1 ? 'carta' : 'cartas'}</Texto><Texto color="medio">{suma > 0 ? euros(suma) : ''}</Texto></View><FilaDeFiltros><Desplegable titulo={filtro.titulo} opciones={filtro.opciones} elegida={cual} alElegir={setCual} /><Desplegable titulo="Ordenar" opciones={ORDEN_MIO} elegida={orden} alElegir={setOrden} /><Desplegable titulo="Catálogo" opciones={[{ id: '', texto: 'Los dos', icono: 'globe' }, ...CATALOGO]} elegida={cat} alElegir={setCat} /></FilaDeFiltros></>} />
 }
 function Quiero({ deseos }) {
   const yo = usarYo(); const q = useQuery({ queryKey: ['quien-tiene', yo], enabled: Boolean(yo), queryFn: () => quienTiene() })
   const da = useMemo(() => { const m = new Map(); for (const f of q.data || []) { if (!m.has(f.card_id)) m.set(f.card_id, []); m.get(f.card_id).push(f) } return m }, [q.data])
   const listas = usarListas().data || []
   if (!yo) return <SinCuenta icono="heart" titulo="Lo que buscas" texto="Entra y apunta las cartas que quieres: te diremos quién las da." />
-  return <Mias L={deseos || []} extra={(l) => { const g = da.get(l.card_id); return g ? { gente: g, personas: g.length } : null }} filtro={{ titulo: 'Cuáles', opciones: [{ id: '', texto: 'Todas', icono: 'layoutGrid' }, { id: 'da', texto: 'Alguien la da', icono: 'users' }, ...listas.map((l) => ({ id: l.id, texto: l.nombre, icono: 'folder' }))], vale: (x, cual) => (cual === 'da' ? Boolean(x.gente) : listas.find((l) => l.id === cual)?.dentro.includes(`${x.carta.id}|${x.carta.market || 'WEST'}`)) }} vacio={<Vacio icono="heart" titulo="Aún no buscas ninguna" texto="En una carta, toca «Quiero» y saldrá aquí." />} />
+  return <Mias L={deseos || []} antes={<EnTiendas />} extra={(l) => { const g = da.get(l.card_id); return g ? { gente: g, personas: g.length } : null }} filtro={{ titulo: 'Cuáles', opciones: [{ id: '', texto: 'Todas', icono: 'layoutGrid' }, { id: 'da', texto: 'Alguien la da', icono: 'users' }, ...listas.map((l) => ({ id: l.id, texto: l.nombre, icono: 'folder' }))], vale: (x, cual) => (cual === 'da' ? Boolean(x.gente) : listas.find((l) => l.id === cual)?.dentro.includes(`${x.carta.id}|${x.carta.market || 'WEST'}`)) }} vacio={<Vacio icono="heart" titulo="Aún no buscas ninguna" texto="En una carta, toca «Quiero» y saldrá aquí." />} />
 }
 function Doy({ doy }) {
   const yo = usarYo(); const q = useQuery({ queryKey: ['quien-busca', yo], enabled: Boolean(yo), queryFn: () => quienBusca() })
