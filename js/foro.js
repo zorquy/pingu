@@ -30,6 +30,7 @@ import { sinMigracion } from './sin-migracion.js'
 import { claveDeVista, pintarUltimaVista, guardarVista, tomarPartes, vistaAlDia } from './ultima-vista.js'
 import { plegarTexto } from './texto.js'
 import { ultimosPorTema, avatarSpan } from './foro-conversaciones.js'
+import { A_CAMBIOS, AVISO_VENTA, hablaDeVenderFuera } from './foro-cierre.js'
 import { formularioEncuestaHtml, engancharFormularioEncuesta, leerFormularioEncuesta, crearEncuesta } from './encuesta.js'
 
 const PAGINA = 20
@@ -710,6 +711,7 @@ async function abrirFormularioTema(foro) {
         <div class="rte-toolbar" id="temaBarra"></div>
         <div class="rte-surface" id="temaCuerpo"></div>
       </div>
+      <div id="temaVenta" role="status"></div>
       ${formularioEncuestaHtml()}
       <div class="foro-form-acciones">
         <button type="submit" class="btn-primary" id="btnPublicarTema">Publicar</button>
@@ -744,12 +746,21 @@ async function abrirFormularioTema(foro) {
 
   const campoTitulo = document.getElementById('temaTitulo')
   if (guardado?.titulo) campoTitulo.value = guardado.titulo
+  // Una venta de fuera acaba cerrada (1734): se dice antes de publicar, con dónde sí se puede.
+  const mirarVenta = () => {
+    const caja = document.getElementById('temaVenta')
+    const si = hablaDeVenderFuera(`${campoTitulo.value} ${cuerpoHtml}`)
+    if (!caja || si === caja.childElementCount > 0) return
+    caja.innerHTML = si ? `<div class="foro-venta">${icons.arrowLeftRight(24)}<span><strong>${AVISO_VENTA.titulo}</strong><span>${AVISO_VENTA.texto}</span></span><a class="btn-primary" href="${A_CAMBIOS}">${AVISO_VENTA.boton}</a></div>` : ''
+  }
+  campoTitulo.addEventListener('input', mirarVenta)
   campoTitulo.addEventListener('input', () => borradorTema.guardar(campoTitulo.value.trim(), cuerpoHtml))
 
   const barra = document.getElementById('temaBarra')
   barra.innerHTML = richTextToolbarHtml()
   const superficieTema = document.getElementById('temaCuerpo')
   let cuerpoHtml = guardado?.html || ''
+  mirarVenta()
   initRichTextEditor({
     toolbarEl: barra,
     surfaceEl: superficieTema,
@@ -757,6 +768,7 @@ async function abrirFormularioTema(foro) {
     placeholder: 'Cuenta de qué va…',
     onChange: (html) => {
       cuerpoHtml = html
+      mirarVenta()
       borradorTema.guardar(campoTitulo.value.trim(), html)
     },
     uploadImage: (file) => uploadGuideImage(sesion.user.id, file),

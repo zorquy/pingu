@@ -277,6 +277,9 @@
   fuera. Meterlo todo en un `<p>` dejaba un párrafo dentro de otro, y «Fila de
   2» ya no veía las imágenes («hace falta otra imagen justo detrás»); con solo
   imágenes seleccionadas, se perdían.
+- **Cerrar un tema se hace con `cerrarTemas` y su motivo** (tanda 1734, `js/foro-cierre.js`, web y app): nunca un `update` de `is_locked` a
+  pelo, o quien entra no sabe por qué. Un motivo nuevo va en `MOTIVOS` **y** en el CHECK de `forum_threads.cierre`. Las ventas de fuera
+  (Wallapop, Vinted…) se avisan al escribir y se mandan a Cambios, sin impedir publicar.
 - **El paginador del foro es UNO: `js/paginacion.js`** (tanda 990), para la
   lista de temas y un tema largo: «Anterior», páginas con «…» y «Siguiente»,
   y en el móvil cinco casillas sin texto. Antes eran `.page-btn` sin una

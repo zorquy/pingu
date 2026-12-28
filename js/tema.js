@@ -37,6 +37,7 @@ import { cargarEncuesta, encuestaHtml, engancharEncuesta } from './encuesta.js'
 import { engancharAutocompletarMenciones } from './mencion-autocompletar.js'
 import { citaDeMensaje, enriquecerCitas } from './foro-citas.js'
 import { apuntarVisto } from './vistos.js'
+import { A_CAMBIOS, AVISO_VENTA, cerrarTemas, motivoDe } from './foro-cierre.js'
 
 const PAGINA = 20
 
@@ -201,7 +202,7 @@ function pintarCabecera(perfilAutor) {
   document.getElementById('btnEditarTema')?.addEventListener('click', () => editarTitulo(perfilAutor))
   if (soyStaff) {
     document.getElementById('btnFijar')?.addEventListener('click', () => moderar({ is_pinned: !tema.is_pinned }))
-    document.getElementById('btnCerrar')?.addEventListener('click', () => moderar({ is_locked: !tema.is_locked }))
+    document.getElementById('btnCerrar')?.addEventListener('click', cerrarOAbrir)
   }
   document.getElementById('btnBorrarTema')?.addEventListener('click', borrarTema)
 }
@@ -353,6 +354,17 @@ async function borrarTema() {
     return
   }
   window.location.href = foro ? urlForo(foro.slug) : '/foro.html'
+}
+
+// Al cerrar se pregunta por qué, y se ve en el tema (1734).
+async function cerrarOAbrir() {
+  if (tema.is_locked) return moderar({ is_locked: false })
+  const { preguntarMotivo } = await import('./foro-cierre-hoja.js')
+  const motivo = await preguntarMotivo()
+  if (motivo === undefined) return
+  const { data, error } = await cerrarTemas(supabase, [tema.id], motivo)
+  if (error || !data?.length) return showToast('No se ha podido cerrar' + (error ? `: ${error.message}` : '.'))
+  window.location.reload()
 }
 
 async function moderar(cambios) {
@@ -984,7 +996,8 @@ async function borrarMensaje(postId) {
 
 async function montarRespuesta() {
   if (tema.is_locked && !soyStaff) {
-    elResponder.innerHTML = `<p class="empty-state">${icons.lock(14)} Este tema está cerrado. Ya no se puede responder.</p>`
+    const m = motivoDe(tema)
+    elResponder.innerHTML = `<div class="foro-venta">${icons.lock(24)}<span><strong>Tema cerrado${m.id ? ` · ${escapeHtml(m.nombre)}` : ''}</strong><span>${escapeHtml(m.nota)}</span></span>${m.id === 'venta' ? `<a class="btn-primary" href="${A_CAMBIOS}">${AVISO_VENTA.boton}</a>` : ''}</div>`
     return
   }
   if (!sesion) {

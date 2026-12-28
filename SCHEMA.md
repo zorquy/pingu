@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1734 — En el foro: ventas de fuera, y cerrar un tema con su motivo
+
+PINGU, con un tema «Venta en wallapop» delante: «esto se debería prohibir y cerrar el tema, ya tenemos una plataforma que son los Cambios».
+
+- **`forum_threads.cierre`** (`supabase-migration-1734-temas-cerrados.sql`): `venta`, `spam`, `repetido`, `resuelto` o nulo (sin decir). Lo
+  cuida el mismo disparador que `is_locked` (`forum_solo_staff_modera`): solo el equipo lo cambia, y al reabrir se borra. El mismo SQL añade
+  «Ventas, en Cambios» a las normas fijadas y apunta el motivo del tema de Wallapop.
+- **`js/foro-cierre.js`** (web y app): `MOTIVOS` (nombre, lo que lee la gente, icono), `motivoDe(tema)`, `cerrarTemas(db, ids, motivo)` y
+  `hablaDeVenderFuera(texto)`. `cerrarTemas` cierra sin motivo si la columna aún no existe (42703 / PGRST204): por eso puede subirse antes que el SQL.
+- **Web**: «¿Por qué lo cierras?» es `js/foro-cierre-hoja.js` (la hoja de `.foro-elegir`), que se baja al cerrar; sale desde el tema, desde el
+  menú de cada fila y con varios marcados. `.foro-venta` pinta el aviso al escribir y el tema cerrado.
+- **App** (`pantallas/Tema.js`): lo mismo con `Hoja`. Un tema cerrado te quitaba el hueco de responder sin decir nada; ahora sale «Tema cerrado» y por qué.
+- **Avisa, no impide**: «¿es de fiar esta de Wallapop?» es una pregunta buena, y quien quiera colarlo escribiría «W4llapop».
+- Prueba: `test-tanda-1734.mjs` (la base en PostgreSQL sentencia a sentencia, y la web en PC y móvil).
+
 ## Tanda 1733 — Buscar por el nombre y algo más
 
 - **`js/busqueda-pistas.js`** (nuevo, puro): `leerPistas(texto)` devuelve el nombre que queda y las PISTAS (familia de rareza, año, energía, idioma);

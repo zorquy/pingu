@@ -1,5 +1,6 @@
 
 import { supabase } from './supabase.js'
+import { cerrarTemas } from './foro-cierre.js'
 import { escapeHtml } from './app.js'
 import { showToast } from './toast.js'
 import { icons } from './icons.js'
@@ -120,6 +121,7 @@ async function enLote(boton) {
     return
   }
 
+  if (accion === 'cerrar') return cerrarConMotivo(ids)
   if (accion === 'mover') return abrirPanelMover(panel, ids)
   if (accion === 'etiqueta') return abrirPanelEtiqueta(panel, ids)
 
@@ -135,7 +137,6 @@ async function enLote(boton) {
   const cambios = {
     fijar: { is_pinned: true },
     soltar: { is_pinned: false },
-    cerrar: { is_locked: true },
     abrir: { is_locked: false },
   }[accion]
   if (cambios) return aplicarCambio(ids, cambios)
@@ -188,7 +189,7 @@ function deUnTema(boton, tema, fila) {
   const accion = boton.dataset.uno
 
   if (accion === 'fijar') return aplicarCambio([tema.id], { is_pinned: !tema.is_pinned })
-  if (accion === 'cerrar') return aplicarCambio([tema.id], { is_locked: !tema.is_locked })
+  if (accion === 'cerrar') return tema.is_locked ? aplicarCambio([tema.id], { is_locked: false }) : cerrarConMotivo([tema.id])
   if (accion === 'mensaje') {
     window.location.href = `/tema/${encodeURIComponent(tema.id)}?editar=primero`
     return
@@ -288,6 +289,16 @@ function abrirPanelEtiqueta(panel, ids) {
     e.preventDefault()
     await aplicarCambio(ids, { prefix: e.target.etiqueta.value || null })
   })
+}
+
+async function cerrarConMotivo(ids) {
+  cerrarMenus()
+  const { preguntarMotivo } = await import('./foro-cierre-hoja.js')
+  const motivo = await preguntarMotivo(ids.length)
+  if (motivo === undefined) return
+  const { data, error } = await cerrarTemas(supabase, ids, motivo)
+  if (!seHizo(data, error, ids.length, 'No se ha podido cerrar')) return
+  recargar(ids.length === 1 ? 'Tema cerrado.' : `${ids.length} temas cerrados.`)
 }
 
 async function aplicarCambio(ids, cambios) {

@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (970) — PINGU-Claude (1734 — Foro: ventas de fuera y temas cerrados con motivo)
+
+- **Web (PC y móvil) y apps**: al escribir «Wallapop», «Vinted»… en un tema nuevo sale un aviso que lleva a Cambios (no impide publicar), y al
+  cerrar un tema se elige por qué y se lee dentro. `js/foro-cierre.js` y `js/foro-cierre-hoja.js` (nuevos), `js/foro.js`, `js/tema.js`,
+  `js/foro-moderar.js`, `css/foro.css`, `app-movil/src/pantallas/Tema.js`.
+- **Fallo, app**: un tema cerrado te quitaba el hueco de responder sin explicar nada.
+- **SQL**: `supabase-migration-1734-temas-cerrados.sql` (columna `cierre`, y «Ventas, en Cambios» en las normas fijadas). La web y las apps
+  funcionan antes y después. `supabase-esquema-actual.sql`, regenerado.
+- **Pendiente**: subir 1733 y 1734 a la web con el próximo «sube»; ejecutar los SQL 1732 y 1734; a las apps llegan con la 125.
+
 ## 2026-12-29 (969) — PINGU-Claude (1733 — Buscar por el nombre y algo más)
 
 - **Web (PC y móvil) y apps**: «charizard full art», «slowpoke tomokazu», «umbreon alt art», «pikachu japonés», «mewtwo dorada», «gyarados 2023».

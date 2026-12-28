@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Un tema cerrado te dice por qué", "texto": "Al entrar en un tema cerrado del foro ves el motivo. Y si ibas a anunciar una venta, te lleva a Cambios.", "enlace": "/foro" },
     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Busca por el nombre y algo más", "texto": "Prueba «charizard full art», «slowpoke tomokazu», «umbreon arte alternativo» o «pikachu japonés»: salen justo esas.", "enlace": "/cartas?ver=buscar&q=charizard%20full%20art" },
     { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "Las rarezas japonesas ya se encuentran", "texto": "En el catálogo japonés, filtrar por rareza o escribir «pikachu sar» no encontraba nada. Ahora sí.", "enlace": "/cartas?catalogo=JP&ver=buscar&q=pikachu%20sar" },
     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Tiendas: el sellado empieza por lo último", "texto": "Al meter sellado en tu stock salen primero los sobres y las cajas de la última expansión, sin escribir nada.", "enlace": "/para-tiendas" },

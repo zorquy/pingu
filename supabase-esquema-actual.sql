@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 362 migraciones en el orden en que
+-- (rama pruebas), aplicando las 363 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -5236,9 +5236,13 @@ begin
     new.is_pinned := old.is_pinned;
     new.is_locked := old.is_locked;
     new.board_id := old.board_id;
+    new.cierre := old.cierre;
     if coalesce(current_setting('pokedoc.contando_visita', true), '') <> '1' then
       new.view_count := old.view_count;
     end if;
+  end if;
+  if not new.is_locked then
+    new.cierre := null;
   end if;
   return new;
 end;
@@ -16004,6 +16008,8 @@ CREATE TABLE public.forum_threads (
     search_norm text GENERATED ALWAYS AS (public.plegar_texto(((COALESCE(title, ''::text) || ' '::text) || COALESCE(prefix, ''::text)))) STORED,
     solved_post_id uuid,
     de_pokedoc boolean DEFAULT false NOT NULL,
+    cierre text,
+    CONSTRAINT forum_threads_cierre_valido CHECK ((cierre = ANY (ARRAY['venta'::text, 'spam'::text, 'repetido'::text, 'resuelto'::text]))),
     CONSTRAINT forum_threads_de_pokedoc_sin_autor CHECK (((NOT de_pokedoc) OR (author_id IS NULL)))
 );
 

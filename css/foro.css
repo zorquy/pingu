@@ -2392,7 +2392,14 @@ html:has(#temaResponder) {
   flex-direction: column;
 }
 
-.foro-elegir-lista a {
+.foro-elegir-lista a,
+.foro-elegir-lista button {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: var(--e-md);
@@ -2402,7 +2409,8 @@ html:has(#temaResponder) {
   text-decoration: none;
 }
 
-.foro-elegir-lista a + a {
+.foro-elegir-lista a + a,
+.foro-elegir-lista button + button {
   border-top: 1px solid var(--border);
 }
 
@@ -2981,3 +2989,10 @@ html:has(#temaResponder) {
 .foro-bloqueado > summary { display: flex; align-items: center; gap: var(--e-sm); min-height: 44px; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--bg-soft, var(--ice)); color: var(--text-mid); font-size: var(--t-sm); cursor: pointer; }
 .foro-bloqueado > summary::after { content: 'Ver'; margin-inline-start: auto; color: var(--navy); font-weight: 600; }
 .foro-bloqueado[open] > summary::after { content: 'Plegar'; }
+
+/* Una venta de fuera, y un tema cerrado con su motivo (1734): el dibujo, qué pasa y dónde sí. */
+.foro-venta { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; margin-block: var(--e-md); padding: 14px 16px; border-radius: 16px; background: var(--bg-soft, var(--ice)); }
+.foro-venta svg { color: var(--navy); }
+.foro-venta strong { display: block; }
+.foro-venta span span { color: var(--text-mid); font-size: 14px; }
+@media (max-width: 640px) { .foro-venta { grid-template-columns: auto 1fr; } .foro-venta .btn-primary { grid-column: 1 / -1; justify-content: center; text-align: center; } }
