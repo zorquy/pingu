@@ -983,3 +983,6 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Una lista de cartas de la app lleva `Elegir` + `usarEleccion`** (1722), con su botón de Seleccionar y su `BarraDeElegir`. El gesto no se crea de
   nuevo a mitad (Android suelta el dedo), y lo que hace la barra se puede deshacer.
 - **Una variable no se llama como algo importado**: un `const E` tapó los euros y tiró Buscar entero.
+- **Cada versión que se sube a Google Play lleva un `versionCode` mayor** (1724) y va firmada con la clave de subida de PINGU, que no se guarda en el
+  repo ni en un registro de GitHub (son públicos). Un APK suelto y el de Google Play
+  no se instalan uno encima del otro: Google firma con la suya.

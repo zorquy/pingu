@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "246955260352",
+    "project_id": "pokedoc-50d61",
+    "storage_bucket": "pokedoc-50d61.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:246955260352:android:c0cf82739024e0022fb025",
+        "android_client_info": {
+          "package_name": "es.pokedoc.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDUX2XCm5PlHTvst1BULT33A8eDtBUc5o0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

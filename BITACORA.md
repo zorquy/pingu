@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (959) — PINGU-Claude (1724 — App: Firebase conectado y la versión para Google Play)
+
+- Google ha verificado la cuenta. `app-movil/google-services.json` (no es secreto) con `googleServicesFile` en app.json; `FIREBASE_CUENTA` ya está en Netlify.
+- Paquete 20, `versionCode` 122. Es la primera que se firma con la **clave de subida**, que NO está en el repo: la guarda PINGU. La definitiva la lleva Google.
+
+**Pendiente**: ejecutar la 1708, «sube» (Netlify solo coge la variable al desplegar) y, con la app ya en Play Console, añadir la huella de la clave de
+Google a `.well-known/assetlinks.json`: sin ella los enlaces de pokedoc.es no abren la app instalada desde Google Play. La web no cambia.
+
 ## 2026-12-28 (958) — PINGU-Claude (1723 — Web: marcar varias cartas arrastrando)
 
 - **Móvil**: mantener una carta y, sin soltar, arrastrar. Ya marcando, de lado marca (o quita, si empiezas en una marcada); arriba y abajo se desliza la página.
