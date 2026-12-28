@@ -1,12 +1,12 @@
 // EL STOCK: la lista, una carta por dentro, lo que falta por poner a la venta, los lotes y el
 // catálogo para meter más. El PC sigue siendo para importar un CSV o cambiar cien precios.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
-import { usarParte } from '../navegacion'
+import { ALTO_BARRA, usarParte } from '../navegacion'
 import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { usarYo } from '../base/sesion'
@@ -24,6 +24,8 @@ import { Texto } from '../piezas/Texto'
 import { Tirar } from '../piezas/Tirar'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Boton, Fallo, Ficha, Fila, Siluetas, Vacio } from '../piezas/base'
+import { Elegir, usarActiva, usarElegidas } from '../piezas/Elegir'
+import { usarEleccion, usarMarca } from '../piezas/eleccion'
 import { elegirFoto } from '../piezas/foto'
 import { compartirTexto } from '../piezas/compartir'
 import { ESTADOS, idiomaDe } from '../../../js/cardmarket.js'
@@ -45,22 +47,45 @@ const dias = (x) => Math.floor((Date.now() - new Date(x.entro_el).getTime()) / 8
 
 export function Stock() {
   const p = usarParte('stock'); const t = usarTema(); const nav = useNavigation(); const [b, setB] = useState(''); const tb = usarRetardo(b, 260); const [f, setF] = useState({}); const [orden, setOrden] = useState('recientes'); const [linea, setLinea] = useState(null); const a = usarAcento()
+  // Elegir varias (1732): lo mismo que en tus cartas (1722), también manteniendo una y arrastrando.
+  const Q = usarEleccion(), varias = usarActiva(Q)
   const campo = useRef(null); const [mete, setMete] = useState(false); const lotes = usarPendientes().data?.lotes || 0
   // `buscar`: la lupa de arriba, que deja el cursor puesto también si ya estabas aquí.
   usarFiltroPedido((x) => { if (x.buscar) return campo.current?.focus(); setF(x); setB('') })
   const q = usarStock({ ...f, ...(tb.trim() ? { q: tb.trim() } : {}) }, orden); const d = q.data?.pages[0]; const L = (q.data?.pages || []).flatMap((x) => x.filas)
+  const porElegir = useMemo(() => L.map((x) => ({ k: x.id })), [q.data])
   const lugares = Object.entries(d?.facetas?.ubicacion || {}).sort((x, y) => y[1] - x[1]).slice(0, 8)
   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
   const s = d?.sumas; const margen = s?.coste > 0 ? Math.round(((s.precio - s.coste) / s.coste) * 100) : null
   const irYCerrar = (...x) => { setMete(false); setTimeout(() => nav.navigate(...x), 160) }
   const cab = <View style={{ paddingBottom: 4 }}>
     <FilaDeFiltros><Desplegable titulo="Ordenar" opciones={ORDEN} elegida={orden} alElegir={setOrden} />{lugares.length > 0 && <Desplegable titulo="Dónde está" opciones={[{ id: '', texto: 'Dónde', icono: 'mapPin' }, ...lugares.map(([x, n]) => ({ id: x, texto: `${x} · ${n}`, corto: x, icono: 'mapPin' }))]} elegida={f.ubicacion?.[0] || ''} alElegir={(x) => setF(({ ubicacion, ...r }) => (x ? { ...r, ubicacion: [x] } : r))} />}{RAPIDOS.map(([x, y, i]) => <Ficha key={x} texto={x} icono={i} puesta={igual(f, y)} onPress={() => setF(igual(f, y) ? {} : y)} />)}</FilaDeFiltros>
-    {s && d.total > 0 && <View style={{ flexDirection: 'row', paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio" estilo={{ flex: 1 }} numberOfLines={1}>{d.total} {d.total === 1 ? 'línea' : 'líneas'} · {E(Math.round(s.precio))} a tu precio</Texto>{margen != null && <Texto tipo="chico" color={margen < 0 ? 'mal' : 'bien'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{margen > 0 ? '+' : ''}{margen} %</Texto>}</View>}</View>
+    {s && d.total > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio" estilo={{ flex: 1 }} numberOfLines={1}>{d.total} {d.total === 1 ? 'línea' : 'líneas'} · {E(Math.round(s.precio))} a tu precio</Texto>{margen != null && <Texto tipo="chico" color={margen < 0 ? 'mal' : 'bien'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{margen > 0 ? '+' : ''}{margen} %</Texto>}<Toque vibra="toque" onPress={() => (varias ? Q.salir() : Q.entrar())} estilo={{ height: 36, marginLeft: 10, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center', backgroundColor: t.caja }}><Texto tipo="chico" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{varias ? 'Listo' : 'Elegir'}</Texto></Toque></View>}</View>
   return <View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: M }}><View style={{ flex: 1 }}><CampoDeBuscar campo={campo} valor={b} alCambiar={setB} pista="Nombre o número" /></View><Bola icono="plus" nombre="Meter en el stock" tamano={48} fondo={a.color} color={a.tinta} onPress={() => setMete(true)} estilo={{ marginLeft: -6 }} /></View>
-    <FlashList {...p} data={L} keyExtractor={(x) => x.id} ListHeaderComponent={cab} contentContainerStyle={{ paddingBottom: p.abajo + 40, paddingTop: 4 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={releer} />}
+    <Elegir E={Q} items={porElegir} lista={p.ref} pista="Suelta para venderla · Arrastra para elegir"><FlashList {...p} data={L} keyExtractor={(x) => x.id} ListHeaderComponent={cab} contentContainerStyle={{ paddingBottom: p.abajo + (varias ? 190 : 40), paddingTop: 4 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={releer} />}
     ListEmptyComponent={q.isPending ? <Siluetas n={7} /> : d?.en_stock === 0 ? <Vacio icono="package" titulo="Tu stock está vacío" texto="Pasa tus cartas por la cámara o búscalas en el catálogo." boton="Pasar cartas" onPress={() => nav.navigate('EntrarStock')} /> : <Vacio icono="search" titulo="Nada que case" texto="Prueba con menos letras o quita los filtros." boton="Quitar filtros" onPress={() => { setF({}); setB('') }} />}
-    renderItem={({ item: x }) => <LineaDe x={x} onPress={() => setLinea(x)} onLongPress={() => x.unidades > 0 && abrirVenta(nav, [x])} derecha={<View style={{ alignItems: 'flex-end', gap: 3 }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>{x.en_oferta && <Texto tipo="chico" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(x.precio)}</Texto>}<Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{x.precio == null ? 'Sin precio' : E(x.en_oferta ? x.oferta_precio : x.precio)}</Texto></View><Nota x={x} /></View>} />} />
-    <Hoja abierta={mete} alCerrar={() => setMete(false)} titulo="Meter en el stock"><View>{[['search', 'Buscarlas o escanearlas', 'De una en una o varias seguidas', ['EntrarStock']], ['layoutGrid', 'Por expansión', 'Tocas las que tienes', ['CatalogoDeTienda']], ['package', 'Producto sellado', 'Sobres, cajas y latas', ['EntrarStock', { sellado: true }]], ['layers', 'Lotes', lotes ? `${lotes} por desglosar` : 'Muchas cartas de golpe', ['LotesDeTienda']]].map(([i, x, y, r]) => <Fila key={x} titulo={x} debajo={y} izquierda={<Icono nombre={i} color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} onPress={() => irYCerrar(...r)} />)}</View></Hoja><LaLinea linea={linea} cerrar={() => setLinea(null)} /></View>
+    renderItem={({ item: x }) => <DelStock x={x} E={Q} abrir={setLinea} vender={(y) => y.unidades > 0 && abrirVenta(nav, [y])} derecha={<View style={{ alignItems: 'flex-end', gap: 3 }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>{x.en_oferta && <Texto tipo="chico" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(x.precio)}</Texto>}<Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{x.precio == null ? 'Sin precio' : E(x.en_oferta ? x.oferta_precio : x.precio)}</Texto></View><Nota x={x} /></View>} />} /></Elegir>
+    <Hoja abierta={mete} alCerrar={() => setMete(false)} titulo="Meter en el stock"><View>{[['search', 'Buscarlas o escanearlas', 'De una en una o varias seguidas', ['EntrarStock']], ['layoutGrid', 'Por expansión', 'Tocas las que tienes', ['CatalogoDeTienda']], ['package', 'Producto sellado', 'Sobres, cajas y latas', ['EntrarStock', { sellado: true }]], ['layers', 'Lotes', lotes ? `${lotes} por desglosar` : 'Muchas cartas de golpe', ['LotesDeTienda']]].map(([i, x, y, r]) => <Fila key={x} titulo={x} debajo={y} izquierda={<Icono nombre={i} color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} onPress={() => irYCerrar(...r)} />)}</View></Hoja><LaLinea linea={linea} cerrar={() => setLinea(null)} />{varias && <DeVarias Q={Q} L={L} />}</View>
+}
+// Varias a la vez, como en el ordenador: precio según el mercado, enseñar, esconder o venderlas juntas.
+// Una línea que se puede elegir. Mantenerla y soltar la vende, como siempre; mantenerla y arrastrar elige.
+function DelStock({ x, E: Q, abrir, vender, derecha }) {
+  const ref = useRef(null), m = usarMarca(x.id), elige = typeof m === 'boolean', c = useRef({}).current
+  Object.assign(c, { ref, k: x.id, menu: () => vender(x) }); useEffect(() => Q.apuntar(c), [Q])
+  return <LineaDe caja={ref} x={x} elige={elige} puesta={m === true || m === 'agarrada'} onPress={() => { if (Q.recien()) return; if (elige) { vibrar(); Q.alternar(x.id) } else abrir(x) }} onLongPress={() => Q.agarrar(x.id)} derecha={derecha} />
+}
+function DeVarias({ Q, L }) {
+  const t = usarTema(); const s = useSafeAreaInsets(); const nav = useNavigation(); const [precio, setPrecio] = useState(false); const [pct, setPct] = useState(0); usarElegidas(Q); const puestas = Q.foto(), cerrar = Q.salir, F = L.filter((x) => puestas.has(x.id)), n = F.length, ids = F.map((x) => x.id)
+  const queda = F.reduce((a, x) => a + (Number(x.cm) > 0 ? Math.round(x.cm * (100 + pct)) / 100 : x.precio || 0) * x.unidades, 0)
+  // Con precio, lo que esperaba en «Por poner» sale a la venta, como al ponérselo a una sola (1731).
+  const aLaVenta = async () => { const r = await supabase.rpc('tienda_poner_a_la_venta', { p_ids: ids, p_precio: null }); if (r.error) throw r.error }
+  const poner = usarHacer(async () => { const r = await supabase.rpc('tienda_stock_precio_bloque', { p_ids: ids, p_pct: pct, p_redondeo: 'centimo' }); if (r.error) throw r.error; await aLaVenta(); return r.data }, (r) => { const s = r?.sin_cardmarket || 0; return `Precio puesto a ${r?.cambiadas || 0}${s ? `. ${s === 1 ? 'Otra no está en Cardmarket y se queda igual' : `Otras ${s} no están en Cardmarket y se quedan igual`}` : ''}` })
+  // De cien en cien: los identificadores van en la dirección, y con el stock entero no cabrían.
+  const ver = usarHacer(async (si) => { if (si) await aLaVenta(); for (let i = 0; i < ids.length; i += 100) { const r = await supabase.from('tienda_stock').update({ visible: si }).in('id', ids.slice(i, i + 100)).select('id'); if (r.error) throw r.error } return si }, (si) => (si ? 'A la vista en tu tienda' : 'Escondidas de tu tienda'))
+  const B = ({ i, x, f }) => <Toque vibra="toque" disabled={!n} onPress={f} estilo={{ flex: 1, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: t.cajaAlta, opacity: n ? 1 : 0.45 }}><Icono nombre={i} tamano={20} /><Texto tipo="nota">{x}</Texto></Toque>
+  return <><View style={{ position: 'absolute', left: 10, right: 10, bottom: ALTO_BARRA + s.bottom + 30, borderRadius: 26, padding: 12, gap: 10, backgroundColor: t.caja, borderWidth: 1, borderColor: t.raya, boxShadow: '0 10px 30px rgba(0,0,0,.45)' }}><View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 6 }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>{n === 1 ? '1 elegida' : `${n} elegidas`}</Texto><Toque onPress={Q.todas} estilo={{ paddingHorizontal: 12, height: 36, justifyContent: 'center' }}><Texto tipo="chico" color="medio">{n === L.length ? 'Ninguna' : 'Todas'}</Texto></Toque><Bola icono="x" nombre="Dejar de elegir" tamano={36} fondo={t.cajaAlta} onPress={cerrar} /></View>
+    <View style={{ flexDirection: 'row', gap: 8 }}><B i="tag" x="Precio" f={() => setPrecio(true)} /><B i="eye" x="Enseñar" f={() => ver.mutate(true)} /><B i="eyeOff" x="Esconder" f={() => ver.mutate(false)} /><B i="wallet" x="Vender" f={() => { cerrar(); abrirVenta(nav, F.filter((x) => x.unidades > 0)) }} /></View></View>
+    <Hoja abierta={precio} alCerrar={() => setPrecio(false)} titulo={`Precio de ${n === 1 ? '1 línea' : `${n} líneas`}`} pie={<Grande texto={`Poner · ${E(queda)}`} icono="tag" onPress={() => { setPrecio(false); cerrar(); poner.mutate() }} />}><View style={{ gap: 14 }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{[[-10, '−10 %'], [-5, '−5 %'], [0, 'Mercado'], [5, '+5 %'], [10, '+10 %']].map(([k, x]) => <Ficha key={k} texto={x} puesta={pct === k} onPress={() => setPct(k)} />)}</Deslizable>{F.slice(0, 4).map((x) => <LineaDe key={x.id} x={x} derecha={<View style={{ alignItems: 'flex-end' }}><Texto tipo="nota" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(x.precio)}</Texto><Texto tipo="titulo">{Number(x.cm) > 0 ? E(Math.round(x.cm * (100 + pct)) / 100) : E(x.precio)}</Texto></View>} />)}{n > 4 && <Texto tipo="chico" color="medio" centro>y {n - 4} más</Texto>}</View></Hoja></>
 }
 // Una sola cosa por línea, la que más importa.
 function Nota({ x }) {

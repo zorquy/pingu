@@ -36,3 +36,11 @@ export async function buscarProductos(crudo, { mercado = null, limite = 60, clie
   if (mercado) q = q.eq('market', mercado)
   return q.order('release_date', { ascending: false, nullsFirst: false }).order('name').limit(limite)
 }
+
+// Lo último que ha salido, con foto y con precio: lo que enseña «Sellado» de
+// una tienda antes de escribir (1732), en la web y en las apps. De la misma
+// fecha, antes lo que más se vende: el sobre y la caja, no el cartón de diez.
+export function ultimosProductos({ limite = 24, cliente = supabase } = {}) {
+  return cliente.from('tcg_products').select('*').eq('market', 'WEST').not('image', 'is', null).not('cm_lowest', 'is', null)
+    .lte('release_date', new Date().toLocaleDateString('sv')).order('release_date', { ascending: false }).order('cm_disponibles', { ascending: false, nullsFirst: false }).limit(limite)
+}

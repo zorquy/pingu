@@ -28,9 +28,10 @@ export const Marcas = ({ x, sinVersion }) => <View style={{ flexDirection: 'row'
 export function Dibujo({ x, ancho, calidad }) {
   return x.carta ? <Carta carta={x.carta} ancho={ancho} calidad={calidad} /> : <FotoProducto src={x.producto?.image} estilo={{ width: ancho, height: ancho / 0.716, borderRadius: Math.max(5, ancho * 0.06), padding: ancho * 0.05 }} />
 }
-export function LineaDe({ x, derecha, onPress, onLongPress, puesta, debajo }) {
+export function LineaDe({ x, caja, derecha, onPress, onLongPress, puesta, elige, debajo }) {
   const t = usarTema(); const a = usarAcento()
-  return <Toque hunde={0.985} onPress={onPress} onLongPress={onLongPress} disabled={!onPress} accessibilityState={{ selected: Boolean(puesta) }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingVertical: 8, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya, opacity: x.unidades === 0 ? 0.55 : 1 }}>
+  return <Toque ref={caja} hunde={0.985} onPress={onPress} onLongPress={onLongPress} disabled={!onPress} {...(elige && { accessibilityRole: 'checkbox' })} accessibilityState={elige ? { checked: Boolean(puesta) } : { selected: Boolean(puesta) }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingVertical: 8, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya, opacity: x.unidades === 0 ? 0.55 : 1 }}>
+    {elige && <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: puesta ? 0 : 2, borderColor: t.tenue, backgroundColor: puesta ? a.color : 'transparent' }}>{puesta && <Icono nombre="check" tamano={17} color={a.tinta} />}</View>}
     <View><Dibujo x={x} ancho={44} />{puesta && <View style={{ position: 'absolute', inset: 0, borderRadius: 5, borderWidth: 2, borderColor: a.color }} />}</View>
     <View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(x)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>{(x.idioma || x.estado || x.gradeo || x.product_id) && <Marcas x={x} />}{!!debajo && <Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flexShrink: 1 }}>{debajo}</Texto>}</View></View>{derecha}
   </Toque>

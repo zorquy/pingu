@@ -108572,6 +108572,19 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1732 — Cuatro mejoras de las tiendas, y el sellado en su idioma también en la base
+
+- **`valor_de_sellado(p_producto, p_idioma)`** (nueva): el mínimo de Cardmarket de un sellado en su idioma, y si no hay, el orden de siempre
+  (español, europeo, cualquiera). Es `precioDeProductoEnIdioma` de `js/productos.js` en SQL; `test-tanda-1732.mjs` compara las dos, idioma a
+  idioma. La usan `tienda_stock_lista`, `tienda_stock_precio_bloque`, `tienda_hoy` y `tienda_apuntar_valor`, que tenían cada una su
+  `coalesce(cm_lowest_es, …)`. Por qué: desde la 1731 un sellado lleva idioma, y una caja inglesa salía con el precio de España.
+- **«Elegir» en el Stock de la app**: la pieza de la 1722 (`Elegir` + `usarEleccion`), con su barra. Mantener una y soltar la vende, como antes; `pista`
+  dice qué pasa al soltar. las acciones van solo sobre las marcadas QUE SE VEN; si cambias el filtro, las de antes no se tocan.
+  «Enseñar» y «Precio» llaman también a `tienda_poner_a_la_venta` por si alguna esperaba. El aviso dice cuántas no están en Cardmarket.
+- **Lo último en «Sellado»**: lo de la última fecha y, dentro de ella, lo que más hay a la venta (`cm_disponibles`). Por fecha sola salía
+  una moneda delante de la caja; por precio, los cartones de diez cajas.
+- **«Comprado»**: `tienda_compras_lista`, agrupada por compra. Una compra que es parte de un cambio no se deshace suelta: lo dice la base.
+
 ## Tanda 1731 — El sellado de las tiendas: precio, idioma y foto
 
 **El campo que se cerraba.** En `AjustarCompra` el campo del dinero (`Dinero`) se declaraba DENTRO de la hoja. Para React eso es una pieza nueva

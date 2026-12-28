@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 361 migraciones en el orden en que
+-- (rama pruebas), aplicando las 362 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -9829,7 +9829,7 @@ begin
   from (
     select s.unidades, s.coste, public.tienda_precio_de(s.precio, s.oferta_precio, s.oferta_hasta) as precio,
       case
-        when s.product_id is not null then (select coalesce(p.cm_lowest_es, p.cm_lowest_eu, p.cm_lowest) from tcg_products p where p.id = s.product_id)
+        when s.product_id is not null then public.valor_de_sellado(s.product_id, s.idioma)
         else public.valor_de_copia(
           jsonb_populate_record(null::public.user_collection, jsonb_build_object('cantidad', 1, 'variante', s.variante, 'idioma', s.idioma, 'gradeo', s.gradeo)),
           pr)
@@ -10924,7 +10924,7 @@ begin
   stock as (
     select s.unidades, s.precio, s.coste, s.entro_el,
       case
-        when s.product_id is not null then (select coalesce(p.cm_lowest_es, p.cm_lowest_eu, p.cm_lowest) from tcg_products p where p.id = s.product_id)
+        when s.product_id is not null then public.valor_de_sellado(s.product_id, s.idioma)
         else public.valor_de_copia(
           jsonb_populate_record(null::public.user_collection, jsonb_build_object('cantidad', 1, 'variante', s.variante, 'idioma', s.idioma, 'gradeo', s.gradeo)),
           pr)
@@ -12565,7 +12565,7 @@ begin
     left join tcg_cards c on c.id = s.card_id and c.market = s.market
     left join tcg_card_prices pr on pr.card_id = s.card_id
     left join lateral (
-      select p.name as n, coalesce(p.cm_lowest_es, p.cm_lowest_eu, p.cm_lowest) as cm
+      select p.name as n, public.valor_de_sellado(p.id, s.idioma) as cm
       from tcg_products p where p.id = s.product_id
     ) pr_nombre on true
     where s.tienda_id = v_uid
@@ -12676,7 +12676,7 @@ begin
   with valores as (
     select s.id,
       case
-        when s.product_id is not null then (select coalesce(p.cm_lowest_es, p.cm_lowest_eu, p.cm_lowest) from tcg_products p where p.id = s.product_id)
+        when s.product_id is not null then public.valor_de_sellado(s.product_id, s.idioma)
         else public.valor_de_copia(
           jsonb_populate_record(null::public.user_collection, jsonb_build_object('cantidad', 1, 'variante', s.variante, 'idioma', s.idioma, 'gradeo', s.gradeo)),
           pr)
@@ -15174,6 +15174,27 @@ CREATE FUNCTION public.valor_de_linea(p_valor_manual numeric, p_cantidad integer
     0
   ) * greatest(coalesce(p_cantidad, 1), 0)
   from cifras;
+$$;
+
+--
+-- Name: valor_de_sellado(bigint, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) RETURNS numeric
+    LANGUAGE sql STABLE
+    SET search_path TO 'public'
+    AS $$
+  select coalesce(
+    case i.id
+      when 'es' then nullif(p.cm_lowest_es, 0)
+      when 'de' then nullif(p.cm_lowest_de, 0)
+      when 'fr' then nullif(p.cm_lowest_fr, 0)
+      when 'it' then nullif(p.cm_lowest_it, 0)
+    end,
+    case when i.id = left(coalesce(p.lang, 'en'), 2) then coalesce(nullif(p.cm_lowest_eu, 0), nullif(p.cm_lowest, 0)) end,
+    nullif(p.cm_lowest_es, 0), nullif(p.cm_lowest_eu, 0), nullif(p.cm_lowest, 0))
+  from tcg_products p, (select left(coalesce(p_idioma, ''), 2) as id) i
+  where p.id = p_producto
 $$;
 
 --
@@ -28864,6 +28885,14 @@ REVOKE ALL ON FUNCTION public.tu_anio_comunidad_calcular(p_anio integer, p_siemp
 --
 
 REVOKE ALL ON FUNCTION public.user_collection_guardar_privado() FROM PUBLIC;
+
+--
+-- Name: FUNCTION valor_de_sellado(p_producto bigint, p_idioma text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) TO authenticated;
+GRANT ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) TO service_role;
 
 --
 -- Name: FUNCTION vitales_comparar(p_dias integer, p_movil boolean); Type: ACL; Schema: public; Owner: -

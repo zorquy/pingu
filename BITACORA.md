@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (968) — PINGU-Claude (1732 — Tiendas: elegir varias, lo último en sellado, quién la busca y lo comprado)
+
+- **App, Stock**: «Elegir» marca varias para ponerles precio según el mercado, enseñarlas, esconderlas o venderlas juntas; también manteniendo una y
+  arrastrando (`tienda/Stock.js`, `piezas.js`, `piezas/Elegir.js`). La web ya lo tenía.
+- **Web y apps**: «Sellado» empieza con lo último que ha salido, antes de escribir (`js/productos-valor.js` `ultimosProductos`,
+  `js/tienda-stock.js`, `tienda/Mostrador.js`).
+- **App**: al comprar, cuántas personas buscan cada carta (`tienda/Mostrador.js`), y Ventas → «Comprado», con deshacer (`Panel.js`, `datos.js`).
+- **SQL sin ejecutar: `supabase-migration-1732-sellado-en-su-idioma.sql`.** La base contaba todo sellado con el precio español; ahora con el de su
+  idioma (lista del stock, precio en bloque, Hoy y el valor de cada día). No toca datos y la web va igual antes que después.
+- `test-tanda-1732.mjs` (necesita PostgreSQL en 5433).
+- App en `versionCode` 124 y `PAQUETE` 22: lleva de la 1727 a la 1732. **Sin probar en un móvil.**
+
 ## 2026-12-28 (967) — PINGU-Claude (1731 — Repaso de tiendas: el sellado se vende a tu precio, y productos en oscuro)
 
 - **App, fallo gordo**: al comprar o meter en stock no se podía escribir el precio (el teclado se cerraba tras la primera cifra) y un sellado

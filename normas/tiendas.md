@@ -230,5 +230,7 @@
   `tienda_poner_a_la_venta`. Si no, la línea tiene precio y sigue oculta y sin poder cobrarse.
 - **Un sellado lleva idioma, y se elige** (1731): el `lang` del catálogo es `en` para todo lo occidental, no el de la caja. La bandera sale allí
   donde salga el sellado (escaparate, pedido, oferta).
+- **Lo que vale un sellado sale de `valor_de_sellado(producto, idioma)`** (1732) en la base y de `precioDeProductoEnIdioma` en el cliente: nunca
+  un `coalesce(cm_lowest_es, …)` suelto, que da el precio de España a una caja inglesa.
 - **En la app, ninguna pieza con un campo de escribir se declara dentro de otra** (1731): el teclado se cierra tras la primera letra. Lo mira
   `herramientas/app-movil/campos-dentro.mjs`. Y la foto de un producto, siempre con `FotoProducto`.

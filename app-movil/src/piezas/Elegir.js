@@ -48,7 +48,7 @@ export function Marca({ k, ancho }) {
 const cajaDe = (r) => { const c = r?.current?.getBoundingClientRect?.(); return c?.width ? c : null }
 
 // Alrededor de la lista. `lista` es su ref; `lados`, si arrastrar de lado también elige (no donde se pasa de parte).
-export function Elegir({ E, items, lista, lados, children }) {
+export function Elegir({ E, items, lista, lados, pista, children }) {
   const yo = usarYo(), activa = usarActiva(E), caja = useRef(null), listo = useSharedValue(0), d = useRef({}).current
   useEffect(() => { E.poner(items) }, [E, items])
   useEffect(() => () => { clearInterval(d.reloj); E.salir() }, [E])
@@ -85,11 +85,11 @@ export function Elegir({ E, items, lista, lados, children }) {
       .onFinalize(() => { 'worklet'; scheduleOnRN(suelta, false) })
   }, [])
   // Sin cuenta no hay dónde guardar: la carta mantenida saca su menú, como siempre.
-  return <ContextoDeElegir.Provider value={yo ? E : null}><GestureDetector gesture={gesto}><View ref={caja} collapsable={false} style={{ flex: 1 }}>{children}<Pista E={E} /></View></GestureDetector></ContextoDeElegir.Provider>
+  return <ContextoDeElegir.Provider value={yo ? E : null}><GestureDetector gesture={gesto}><View ref={caja} collapsable={false} style={{ flex: 1 }}>{children}<Pista E={E} texto={pista} /></View></GestureDetector></ContextoDeElegir.Provider>
 }
-function Pista({ E }) {
+function Pista({ E, texto = 'Suelta para el menú · Arrastra para elegir' }) {
   const si = usarDeEleccion(E, (e) => Boolean(e.agarrada()) && !e.activa())
-  return si ? <Animated.View pointerEvents="none" entering={FadeIn.duration(140)} exiting={FadeOut.duration(100)} style={{ position: 'absolute', bottom: 96, alignSelf: 'center', height: 44, paddingHorizontal: 18, borderRadius: 22, justifyContent: 'center', backgroundColor: 'rgba(6,12,18,.9)' }}><Texto tipo="chico" color="#fff" estilo={LETRA}>Suelta para el menú · Arrastra para elegir</Texto></Animated.View> : null
+  return si ? <Animated.View pointerEvents="none" entering={FadeIn.duration(140)} exiting={FadeOut.duration(100)} style={{ position: 'absolute', bottom: 96, alignSelf: 'center', height: 44, paddingHorizontal: 18, borderRadius: 22, justifyContent: 'center', backgroundColor: 'rgba(6,12,18,.9)' }}><Texto tipo="chico" color="#fff" estilo={LETRA}>{texto}</Texto></Animated.View> : null
 }
 
 export function BotonDeElegir({ E, estilo, tamano = 42 }) {

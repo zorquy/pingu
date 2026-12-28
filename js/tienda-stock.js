@@ -18,7 +18,7 @@ import { idiomasDeSetSinEsperar, reglasDeVersiones, sinReglas } from './idiomas-
 import { variantesDeCarta, nombreDeVariante } from './mi-coleccion/variantes.js'
 import { rarezaDeCarta } from './rarezas-nombres.js'
 import { buscarComoEnCartas } from './buscar-cartas.js'
-import { buscarProductos } from './productos-valor.js'
+import { buscarProductos, ultimosProductos } from './productos-valor.js'
 import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
 import { margenDe, precioSugerido, alternarFiltro, chapasDeFiltros, quitarChapa, csvDeStock, ofertaDe, precioRebajado, skuDe, enlaceDeSku, pareceSku } from './tiendas-puro.js'
 import { hojaInyectada } from './hoja.js'
@@ -643,18 +643,20 @@ async function abrirAnadir() {
   const buscar = async () => {
     const q = d.querySelector('#tdsAnadirQ').value.trim()
     const mio = ++n
-    if (q.length < 2) {
+    // El sellado enseña lo último que ha salido antes de escribir: es lo que más entra en una tienda.
+    const loUltimo = que === 'sellado' && q.length < 2
+    if (q.length < 2 && !loUltimo) {
       lista.innerHTML = '<p class="tds-nota">Escribe al menos dos letras.</p>'
       return
     }
     lista.innerHTML = '<p class="tds-nota">Buscando…</p>'
     try {
       if (que === 'sellado') {
-        const r = await buscarProductos(q, { limite: 30 })
+        const r = loUltimo ? await ultimosProductos() : await buscarProductos(q, { limite: 30 })
         if (mio !== n) return
         if (r.error) throw r.error
         const productos = r.data || []
-        lista.innerHTML = productos.length ? productos.map((p) => `<button type="button" class="tds-resultado" data-producto="${escapeHtml(String(p.id))}"><span class="tds-foto-caja tds-foto-caja-producto">${p.image ? `<img src="${escapeHtml(p.image)}" alt="" width="40" height="40" loading="lazy" class="tds-foto" onerror="this.remove()" />` : ''}</span><span><strong>${escapeHtml(p.name)}</strong><small>Sellado${p.lang ? ` · ${escapeHtml(String(p.lang).toUpperCase())}` : ''}</small></span></button>`).join('') : '<p class="tds-nota">No sale ningún producto con eso.</p>'
+        lista.innerHTML = productos.length ? (loUltimo ? '<h3>Lo último</h3>' : '') + productos.map((p) => `<button type="button" class="tds-resultado" data-producto="${escapeHtml(String(p.id))}"><span class="tds-foto-caja tds-foto-caja-producto">${p.image ? `<img src="${escapeHtml(p.image)}" alt="" width="40" height="40" loading="lazy" class="tds-foto" onerror="this.remove()" />` : ''}</span><span><strong>${escapeHtml(p.name)}</strong><small>Sellado${p.lang ? ` · ${escapeHtml(String(p.lang).toUpperCase())}` : ''}</small></span></button>`).join('') : loUltimo ? '<p class="tds-nota">Escribe al menos dos letras.</p>' : '<p class="tds-nota">No sale ningún producto con eso.</p>'
         for (const p of productos) est.productos.set(String(p.id), p)
         return
       }

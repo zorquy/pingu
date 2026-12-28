@@ -73,6 +73,11 @@ export function usarCaja(periodo = 'hoy') {
     return { cuenta: cuentaDeCaja(V, C, X), ventas: V, compras: C, cambios: X }
   } })
 }
+// Lo que has comprado, en los mismos montones que las ventas.
+export function usarCompras(periodo, si) {
+  const yo = usarYo(); const r = rangoDePeriodo(periodo)
+  return useQuery({ queryKey: [K, yo, 'compras', periodo, r.desde], enabled: si, placeholderData: keepPreviousData, queryFn: async () => { const d = await llamar('tienda_compras_lista', { p_filtros: { desde: r.desde, hasta: r.hasta }, p_desde: 0, p_cuantas: 400 }); const F = await conDibujo(d.filas || []); const T = new Map(); for (const f of F) { const g = T.get(f.ticket) || { ticket: f.ticket, el: f.comprada_el, pago: f.pago, cliente: f.cliente, filas: [] }; g.filas.push({ ...f, precio: f.coste }); T.set(f.ticket, g) } return { ...d, tickets: [...T.values()] } } })
+}
 // Las ventas en montones: cada cobro, con lo que llevaba.
 export function usarVentas(periodo) {
   const yo = usarYo(); const r = rangoDePeriodo(periodo)
