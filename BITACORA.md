@@ -12,7 +12,7 @@ antes de cada push (ver CLAUDE.md). Formato:
 - **Fallo, app**: un tema cerrado te quitaba el hueco de responder sin explicar nada.
 - **SQL**: `supabase-migration-1734-temas-cerrados.sql` (columna `cierre`, y «Ventas, en Cambios» en las normas fijadas). La web y las apps
   funcionan antes y después. `supabase-esquema-actual.sql`, regenerado.
-- **Pendiente**: subir 1733 y 1734 a la web con el próximo «sube»; ejecutar los SQL 1732 y 1734; a las apps llegan con la 125.
+- **Pendiente**: subir 1733 y 1734 a la web con el próximo «sube»; ejecutar los SQL 1732 y 1734; a las apps llegan con la 125 (app 1.0.1, `versionCode` 125, ya puesto).
 
 ## 2026-12-29 (969) — PINGU-Claude (1733 — Buscar por el nombre y algo más)
 
