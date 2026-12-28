@@ -55,10 +55,11 @@ export function usarParte(id) {
   const y = useRef(0)
   useEffect(() => c?.alVolverArriba(id, () => { if (y.current < 8) return false; const l = lista.current; (l?.scrollToOffset ? l.scrollToOffset({ offset: 0, animated: true }) : l?.scrollTo?.({ y: 0, animated: true })); return true }), [c, id])
   const onScroll = useCallback((e) => {
-    const n = e.nativeEvent.contentOffset.y, d = n - y.current
-    if (Math.abs(d) > 6) { c?.apartar(d > 0 && n > 90); y.current = n }
+    const v = e.nativeEvent, n = v.contentOffset.y, d = n - y.current
+    // Al llegar abajo del todo vuelve la burbuja: su sitio está ahí, y sin ella era un hueco (1735c).
+    if (Math.abs(d) > 6) { c?.apartar(d > 0 && n > 90 && n + v.layoutMeasurement.height < v.contentSize.height - 40); y.current = n }
   }, [c])
-  return { ref: lista, onScroll, scrollEventThrottle: 32, contentInsetAdjustmentBehavior: 'never', showsVerticalScrollIndicator: false, abajo: ALTO_BARRA + 110 }
+  return { ref: lista, onScroll, scrollEventThrottle: 32, contentInsetAdjustmentBehavior: 'never', showsVerticalScrollIndicator: false, abajo: 96 }
 }
 
 const ANCHO_PARTE = 76
