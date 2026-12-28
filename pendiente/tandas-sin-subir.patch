@@ -1,7 +1,7 @@
 From 225dba11e61cd57ffa709948973dd86efae98e94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 23:07:51 +0000
-Subject: [PATCH 1/3] =?UTF-8?q?1733:=20buscar=20por=20el=20nombre=20y=20al?=
+Subject: [PATCH 1/4] =?UTF-8?q?1733:=20buscar=20por=20el=20nombre=20y=20al?=
  =?UTF-8?q?go=20m=C3=A1s=20(web=20y=20apps)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -823,7 +823,7 @@ index 840f059c..aa4e681f 100644
 From 9adff61c55e1ceb9e4b1d7ed47b285498a00c8bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 23:18:56 +0000
-Subject: [PATCH 2/3] 1734: foro, aviso de ventas de fuera y cerrar un tema con
+Subject: [PATCH 2/4] 1734: foro, aviso de ventas de fuera y cerrar un tema con
  su motivo (web y apps)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -1317,7 +1317,7 @@ index 00000000..bbd9f5ec
 From 143b7dae110e457c6441262f456a96167af7908f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 23:19:25 +0000
-Subject: [PATCH 3/3] App 1.0.1 (125): el buscador y el foro
+Subject: [PATCH 3/4] App 1.0.1 (125): el buscador y el foro
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1364,6 +1364,558 @@ index 8e2fc698..0cd688ad 100644
 -export const PAQUETE = 22
 +export const PAQUETE = 23
  export const VERSION = '1.0.1'
+-- 
+2.43.0
+
+
+From f8011d340d7cf34c61e9b941833f8d4d3a87ff98 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 23:32:23 +0000
+Subject: [PATCH 4/4] App: lo nuevo a la vista en avisos y mensajes, avisos sin
+ salir de la app y flechas en los temas (1735)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                               |  8 ++++++
+ SCHEMA.md                                 | 13 +++++++++
+ app-movil/src/App.js                      |  5 ++--
+ app-movil/src/datos/abrir-aviso.js        |  9 ++++---
+ app-movil/src/pantallas/Album.js          |  2 +-
+ app-movil/src/pantallas/Aprender.js       |  2 +-
+ app-movil/src/pantallas/Cambios.js        |  2 +-
+ app-movil/src/pantallas/Cartas.js         |  2 +-
+ app-movil/src/pantallas/Cuenta.js         |  4 +--
+ app-movil/src/pantallas/Expansion.js      |  2 +-
+ app-movil/src/pantallas/Foro.js           |  2 +-
+ app-movil/src/pantallas/Inicio.js         |  2 +-
+ app-movil/src/pantallas/Jugar.js          |  2 +-
+ app-movil/src/pantallas/Mensajes.js       |  2 +-
+ app-movil/src/pantallas/ProductosDeSet.js |  2 +-
+ app-movil/src/pantallas/Retos.js          |  2 +-
+ app-movil/src/pantallas/Tema.js           | 15 ++++++-----
+ app-movil/src/pantallas/Tienda.js         |  2 +-
+ app-movil/src/pantallas/Tiendas.js        |  2 +-
+ app-movil/src/pantallas/Trato.js          |  2 +-
+ app-movil/src/pantallas/Tuyo.js           |  2 +-
+ app-movil/src/pantallas/Vistas.js         |  2 +-
+ app-movil/src/piezas/AvisoEntero.js       |  3 ++-
+ app-movil/src/piezas/Flechas.js           | 32 +++++++++++++++++++++++
+ app-movil/src/piezas/Lista.js             |  8 ++++++
+ app-movil/src/tienda/Mostrador.js         |  2 +-
+ app-movil/src/tienda/Pedidos.js           |  2 +-
+ app-movil/src/tienda/Stock.js             |  2 +-
+ normas/interfaz.md                        |  3 +++
+ 29 files changed, 103 insertions(+), 35 deletions(-)
+ create mode 100644 app-movil/src/piezas/Flechas.js
+ create mode 100644 app-movil/src/piezas/Lista.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index dbcca24b..41624845 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-29 (971) — PINGU-Claude (1735 — App: avisos, mensajes y temas largos)
++
++- **Apps (Android y iPhone); en la web no toca nada**: Avisos, Mensajes y todas las listas ya no esconden lo nuevo encima al abrirse
++  (`app-movil/src/piezas/Lista.js`, nuevo: toda lista sale de ahí); Comunidad deja de contar los mensajes privados (`App.js`); un aviso sin
++  pantalla en la app se lee entero dentro y a la web se va solo con su botón (`datos/abrir-aviso.js`, `piezas/AvisoEntero.js`); y un tema largo
++  lleva una flecha para bajar al final y, abajo del todo, para subir (`piezas/Flechas.js`, nuevo; `pantallas/Tema.js`).
++- **Pendiente**: llega con la 125. Lo de la 970 sigue igual: 1733 y 1734 esperan el «sube», y los SQL 1732 y 1734, a ejecutar.
++
+ ## 2026-12-29 (970) — PINGU-Claude (1734 — Foro: ventas de fuera y temas cerrados con motivo)
+ 
+ - **Web (PC y móvil) y apps**: al escribir «Wallapop», «Vinted»… en un tema nuevo sale un aviso que lleva a Cambios (no impide publicar), y al
+diff --git a/SCHEMA.md b/SCHEMA.md
+index f6808702..d846b152 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,19 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1735 — App: lo nuevo a la vista, los avisos dentro y las flechas del foro
++
++- **Lo nuevo se quedaba escondido encima de la lista** (PINGU: «la notificación está arriba, tienes que bajar un poco»). La app abre con lo
++  guardado y pide lo de ahora; al llegar un aviso por arriba, FlashList —hecha para chats— sube con él para no mover lo que se lee. Medido: 70 puntos
++  por debajo del principio con un aviso nuevo; ahora, 0. `piezas/Lista.js` la envuelve con `maintainVisibleContentPosition: { disabled: true }`.
++  Un tema lo vuelve a encender cuando estás a más de una pantalla del principio (o llegas desde un aviso): ahí sí molesta que se mueva.
++- **El número de Comunidad** era el de los mensajes privados: fuera. La web lo quitó en la 1169b.
++- **Avisos que sacaban a la web**: los del panel del equipo («PokeDoc esta semana»), un alta, una sugerencia. `abrirAviso` ya no abre nunca el
++  navegador: los lee enteros en su hoja, con «Abrir el panel en la web» si se quiere ir.
++- **Sin páginas en un tema**: el más largo tiene 65 mensajes, y la lista solo dibuja lo que se ve. La flecha llega al final de un toque
++  (`usarFlechas`: animada hasta seis pantallas, de golpe si hay más) y solo sale con más de pantalla y media de tema.
++- `test-tanda-1735.mjs` ejecuta `abrirAviso` con todos los enlaces que escribe la base, con cuenta de persona y de tienda.
++
+ ## Tanda 1734 — En el foro: ventas de fuera, y cerrar un tema con su motivo
+ 
+ PINGU, con un tema «Venta en wallapop» delante: «esto se debería prohibir y cerrar el tema, ya tenemos una plataforma que son los Cambios».
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 5629152b..ee477bad 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -33,7 +33,6 @@ import { SinCobertura } from './piezas/SinCobertura'
+ import { conCerrojo } from './piezas/Cerrojo'
+ import { DejarWidgets } from './datos/widgets'
+ import { AlEntrar } from './datos/alEntrar'
+-import { usarNoLeidos } from './datos/avisos'
+ import { AvisosDelMovil } from './datos/avisos-movil'
+ import { abrirAviso } from './datos/abrir-aviso'
+ import { OfrecerAvisos } from './piezas/OfrecerAvisos'
+@@ -108,14 +107,14 @@ if (__DEV__) { globalThis.__nav = nav; globalThis.__ir = (u) => nav.navigate(...
+ // Lo que enseña lo que vale tu colección, detrás de la huella si la has puesto.
+ const MisCartasCerrada = conCerrojo(MisCartas)
+ const CON_CERROJO = Object.fromEntries(['Movimientos', 'Estadisticas', 'ImagenDeColeccion'].map((n) => [n, conCerrojo(Vistas[n])]))
++// Sin número en Comunidad (1735): contaba los mensajes privados, que ya van en el sobre de arriba, y los del foro van en la campana.
+ function Secciones() {
+-  const { mensajes } = usarNoLeidos()
+   return (
+     <Pestanas.Navigator tabBar={(p) => <Barra {...p} />} screenOptions={{ headerShown: false, lazy: true, animation: 'fade' }}>
+       <Pestanas.Screen name="Inicio" component={Inicio} />
+       <Pestanas.Screen name="Aprender" component={Aprender} />
+       <Pestanas.Screen name="Colección" component={Coleccion} />
+-      <Pestanas.Screen name="Comunidad" component={Comunidad} options={{ tabBarBadge: mensajes || undefined }} />
++      <Pestanas.Screen name="Comunidad" component={Comunidad} />
+       <Pestanas.Screen name="Jugar" component={Jugar} />
+     </Pestanas.Navigator>
+   )
+diff --git a/app-movil/src/datos/abrir-aviso.js b/app-movil/src/datos/abrir-aviso.js
+index d3463e32..b5d0c9c4 100644
+--- a/app-movil/src/datos/abrir-aviso.js
++++ b/app-movil/src/datos/abrir-aviso.js
+@@ -1,7 +1,7 @@
+ // Tocar un aviso, en la campana o en el móvil (tanda 1690): abre lo que dice, y lo pide otra vez, que lo guardado es de
+ // antes de que pasara. Si no lleva a ningún sitio, se lee entero en la pantalla de Avisos.
+ import { cliente } from '../base/datos'
+-import { abrirEnlace, destino, pantallaDeAviso } from '../enlaces'
++import { destino, pantallaDeAviso } from '../enlaces'
+ 
+ const DE_PANTALLA = { Trato: [['tratos']], 'Colección': [['tratos'], ['cruces']], Conversacion: [['hilo'], ['conversaciones']] }
+ const refrescar = ([n, d]) => { for (const queryKey of DE_PANTALLA[n] || (n === 'Tema' ? [['tema', d.id]] : n === 'Torneo' ? [['torneo', d.slug]] : [])) cliente.invalidateQueries({ queryKey }) }
+@@ -9,7 +9,8 @@ const refrescar = ([n, d]) => { for (const queryKey of DE_PANTALLA[n] || (n ===
+ export function abrirAviso(nav, x) {
+   const p = pantallaDeAviso(x)
+   if (p) { refrescar(p); return nav.navigate(...destino(p[0] === 'Tema' && p[1].mensaje === 'ultimo' ? ['Tema', { ...p[1], cuando: x.created_at }] : p)) }
+-  // Los suyos de la web (el panel del equipo, el alta de una tienda) siguen en la web.
+-  if (x.link && !/^\/avisos/.test(x.link)) return abrirEnlace(nav, x.link)
+-  return nav.navigate('Avisos', x.title && !x.link ? { aviso: null, titulo: x.title, texto: x.body } : undefined)
++  // Lo que la app no tiene (el panel del equipo, el alta de una tienda) se lee entero AQUÍ, y a la web se va solo con su
++  // botón: tocar un aviso nunca te saca de la app (1735).
++  const fuera = x.link && !/^\/avisos/.test(x.link) ? x.link : null
++  return nav.navigate('Avisos', x.title ? { aviso: null, titulo: x.title, texto: x.body, fuera } : undefined)
+ }
+diff --git a/app-movil/src/pantallas/Album.js b/app-movil/src/pantallas/Album.js
+index 96f7e075..9b999133 100644
+--- a/app-movil/src/pantallas/Album.js
++++ b/app-movil/src/pantallas/Album.js
+@@ -25,7 +25,7 @@ import { Carta, PROPORCION } from '../piezas/Carta'
+ import { Hoja } from '../piezas/Hoja'
+ import { Boton, Ficha, Siluetas, Vacio } from '../piezas/base'
+ import { Image } from 'expo-image'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import Svg, { Circle, Defs, Path, Pattern, Rect } from 'react-native-svg'
+ import { Trio } from '../piezas/Trio'
+ import { Deslizable } from '../piezas/Deslizable'
+diff --git a/app-movil/src/pantallas/Aprender.js b/app-movil/src/pantallas/Aprender.js
+index c401a23d..5ab00999 100644
+--- a/app-movil/src/pantallas/Aprender.js
++++ b/app-movil/src/pantallas/Aprender.js
+@@ -1,7 +1,7 @@
+ // Aprender: las guías por temas, los cursos, los retos del día y el glosario.
+ import { memo, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+ import { ScrollView, View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { useNavigation } from '@react-navigation/native'
+diff --git a/app-movil/src/pantallas/Cambios.js b/app-movil/src/pantallas/Cambios.js
+index 604bbd3c..96cd8487 100644
+--- a/app-movil/src/pantallas/Cambios.js
++++ b/app-movil/src/pantallas/Cambios.js
+@@ -1,7 +1,7 @@
+ // Cambios: el mercado, lo que quieres, lo que das y los cruces, con sus filtros y lo que está en curso.
+ import { memo, useEffect, useMemo, useState } from 'react'
+ import { View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { useNavigation, useRoute } from '@react-navigation/native'
+ import { useQuery } from '@tanstack/react-query'
+ import { usarParte } from '../navegacion'
+diff --git a/app-movil/src/pantallas/Cartas.js b/app-movil/src/pantallas/Cartas.js
+index 13326274..1b73ccf3 100644
+--- a/app-movil/src/pantallas/Cartas.js
++++ b/app-movil/src/pantallas/Cartas.js
+@@ -2,7 +2,7 @@
+ // productos sellados. Arriba, el catálogo con su bandera.
+ import { memo, useMemo, useState } from 'react'
+ import { View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { useNavigation } from '@react-navigation/native'
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index d4159d50..3fbf1bdc 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -2,7 +2,7 @@
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { ActivityIndicator, Linking, ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
+ import { Image } from 'expo-image'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { useQuery, useQueryClient } from '@tanstack/react-query'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+@@ -69,7 +69,7 @@ const DE_SECCION = { Comunidad: 'messageSquare', Jugar: 'trophy', 'Colección':
+ const iconoDe = (x) => ICONO_AVISO.find(([r]) => r.test(x.type))?.[1] || DE_SECCION[seccionDeAviso(x.type)] || 'bell'
+ export function Avisos({ navigation, route }) {
+   const pide = route.params?.aviso || route.params?.titulo ? route.params : null; const [leo, setLeo] = useState(null)
+-  useEffect(() => { if (pide) { setLeo(pide); navigation.setParams({ aviso: undefined, titulo: undefined, texto: undefined }) } }, [pide])
++  useEffect(() => { if (pide) { setLeo(pide); navigation.setParams({ aviso: undefined, titulo: undefined, texto: undefined, fuera: undefined }) } }, [pide])
+   const yo = usarYo(); const t = usarTema(); const qc = useQueryClient(); const a = usarAcento('Comunidad'); const k = ['avisos', yo]
+   const q = useQuery({ queryKey: k, enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('user_notifications').select('id, type, title, body, link, read_at, created_at').eq('recipient_id', yo).order('created_at', { ascending: false }).limit(80)) })
+   const hay = (q.data || []).some((x) => !x.read_at)
+diff --git a/app-movil/src/pantallas/Expansion.js b/app-movil/src/pantallas/Expansion.js
+index f4e21fa2..a52315e7 100644
+--- a/app-movil/src/pantallas/Expansion.js
++++ b/app-movil/src/pantallas/Expansion.js
+@@ -2,7 +2,7 @@
+ // se ven, así que una de 300 va igual de suelta que una de 20.
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { M, Seccion, usarAcento, usarTema } from '../base/tema'
+ import { Texto } from '../piezas/Texto'
+diff --git a/app-movil/src/pantallas/Foro.js b/app-movil/src/pantallas/Foro.js
+index 1e2d5ffc..f91db514 100644
+--- a/app-movil/src/pantallas/Foro.js
++++ b/app-movil/src/pantallas/Foro.js
+@@ -1,7 +1,7 @@
+ // Comunidad: el foro (recientes y salas), los eventos, la gente y los creadores.
+ import { memo, useLayoutEffect, useMemo, useState } from 'react'
+ import { ScrollView, View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { useNavigation } from '@react-navigation/native'
+ import { useQuery, useQueryClient } from '@tanstack/react-query'
+diff --git a/app-movil/src/pantallas/Inicio.js b/app-movil/src/pantallas/Inicio.js
+index beba13a5..cc4058b8 100644
+--- a/app-movil/src/pantallas/Inicio.js
++++ b/app-movil/src/pantallas/Inicio.js
+@@ -6,7 +6,7 @@ import { anchoDe } from '../piezas/bloques'
+ import { CATALOGOS, CuadroDeSet } from './Cartas'
+ import { useEffect, useMemo, useState } from 'react'
+ import { ScrollView, View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { useNavigation } from '@react-navigation/native'
+diff --git a/app-movil/src/pantallas/Jugar.js b/app-movil/src/pantallas/Jugar.js
+index 1fb28bf9..37d6588c 100644
+--- a/app-movil/src/pantallas/Jugar.js
++++ b/app-movil/src/pantallas/Jugar.js
+@@ -6,7 +6,7 @@ import Svg, { Circle } from 'react-native-svg'
+ import { Tirar } from '../piezas/Tirar'
+ import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
+ import { Cifras, anchoDe, num, Entrada } from '../piezas/bloques'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { useNavigation } from '@react-navigation/native'
+ import { useQuery, useQueryClient } from '@tanstack/react-query'
+diff --git a/app-movil/src/pantallas/Mensajes.js b/app-movil/src/pantallas/Mensajes.js
+index 3fbc5638..86439a25 100644
+--- a/app-movil/src/pantallas/Mensajes.js
++++ b/app-movil/src/pantallas/Mensajes.js
+@@ -3,7 +3,7 @@
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { ActivityIndicator, Pressable, TextInput, View, useWindowDimensions } from 'react-native'
+ import * as Clipboard from 'expo-clipboard'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+diff --git a/app-movil/src/pantallas/ProductosDeSet.js b/app-movil/src/pantallas/ProductosDeSet.js
+index b47c98e6..c690192b 100644
+--- a/app-movil/src/pantallas/ProductosDeSet.js
++++ b/app-movil/src/pantallas/ProductosDeSet.js
+@@ -1,7 +1,7 @@
+ // Lo sellado de una expansión (1719): sobres, cajas y ETB, con su foto y su precio. Al tocar, la ficha del producto.
+ import { useLayoutEffect, useMemo, useState } from 'react'
+ import { View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { M, Seccion, usarTema } from '../base/tema'
+ import { fondoDeFoto } from '../piezas/FotoProducto'
+diff --git a/app-movil/src/pantallas/Retos.js b/app-movil/src/pantallas/Retos.js
+index e40dbe32..fa46b2eb 100644
+--- a/app-movil/src/pantallas/Retos.js
++++ b/app-movil/src/pantallas/Retos.js
+@@ -26,7 +26,7 @@ import { COLOR_RETO } from '../base/color-reto'
+ import { hoyDeEseReto } from '../datos/retos-cuentas'
+ import { usarHoyDeUnReto } from '../datos/retos-de-todos'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { ElegirSet } from '../piezas/ElegirSet'
+ import { CaraACara, Llega, usarRetar } from '../piezas/Duelo'
+ import { usarRetardo } from '../datos/buscar'
+diff --git a/app-movil/src/pantallas/Tema.js b/app-movil/src/pantallas/Tema.js
+index 75b93fe5..a9b5932c 100644
+--- a/app-movil/src/pantallas/Tema.js
++++ b/app-movil/src/pantallas/Tema.js
+@@ -1,7 +1,8 @@
+ // Un tema del foro: se lee como una conversación y se contesta abajo, con el teclado pegado.
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+-import { Alert, Linking, ScrollView, TextInput, View } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { Alert, ScrollView, TextInput, View } from 'react-native'
++import { FlashList } from '../piezas/Lista'
++import { usarFlechas } from '../piezas/Flechas'
+ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+ import { useHeaderHeight } from '@react-navigation/elements'
+@@ -25,6 +26,7 @@ import { usarBloqueados } from '../datos/bloqueos'
+ import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Vacio, nombreDe } from '../piezas/base'
+ import { haceCuanto } from '../../../js/foro-comun.js'
+ import { usarSalas } from './Foro'
++import { fuera } from '../enlaces'
+ import { CrearEncuesta, Encuesta, encuestaVacia, falloDeEncuesta } from '../piezas/Encuesta'
+ import { crearEncuesta } from '../../../js/encuesta.js'
+ import { AVISO_VENTA, MOTIVOS, cerrarTemas, hablaDeVenderFuera, motivoDe } from '../../../js/foro-cierre.js'
+@@ -42,7 +44,7 @@ export default function Tema({ route, navigation }) {
+   const yo = usarYo()
+   const { perfil } = usarSesion()
+   const qc = useQueryClient()
+-  const lista = useRef(null)
++  const lista = useRef(null); const { p: alMover, flecha, lejos } = usarFlechas(lista)
+   const alto = useHeaderHeight()
+   const [escrito, setEscrito] = useState('')
+   const [cita, setCita] = useState(null); const [edita, setEdita] = useState(null); const [mio, setMio] = useState(null); const [deTema, setDeTema] = useState(false); const [titulo, setTitulo] = useState(null)
+@@ -101,7 +103,8 @@ export default function Tema({ route, navigation }) {
+   return (
+     <Seccion value="Comunidad">
+       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={alto - s.bottom}>
+-        <FlashList ref={lista} data={d?.mensajes || []} keyExtractor={(m) => m.id} contentContainerStyle={{ paddingBottom: 24 }} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" refreshControl={<Tirar onRefresh={q.refetch} />}
++        {/* Arriba del todo, quieta; ya metido en el hilo (o llegando de un aviso), lo que crezca por encima no te mueve lo que lees. */}
++        <View style={{ flex: 1 }}><FlashList ref={lista} {...alMover} maintainVisibleContentPosition={{ disabled: !lejos && !route.params.mensaje }} data={d?.mensajes || []} keyExtractor={(m) => m.id} contentContainerStyle={{ paddingBottom: 24 }} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" refreshControl={<Tirar onRefresh={q.refetch} />}
+           ListHeaderComponent={<View style={{ paddingHorizontal: M, paddingBottom: 6 }}><Texto tipo="grande" estilo={{ fontSize: 24, lineHeight: 29 }}>{d?.tema?.title || route.params.titulo || ''}</Texto><Encuesta tema={id} /></View>}
+           ListEmptyComponent={q.isPending ? <Siluetas n={4} alto={110} /> : null}
+           renderItem={({ item: m, index }) => { const p = de(m.author_id), citado = m.reply_to_id && d.mensajes.find((x) => x.id === m.reply_to_id), G = d.gracias.filter((r) => r.post_id === m.id), mia = G.some((r) => r.user_id === yo); if (bloqueados?.includes(m.author_id) && !vistos.includes(m.id)) return <Toque hunde={0.985} onPress={() => setVistos((L) => [...L, m.id])} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: M, minHeight: 54, borderTopWidth: 1, borderColor: t.raya }}><Icono nombre="ban" tamano={18} color="medio" /><Texto tipo="chico" color="medio" estilo={{ flex: 1 }}>Mensaje de alguien que has bloqueado</Texto><Texto tipo="chico">Ver</Texto></Toque>; return (
+@@ -110,7 +113,7 @@ export default function Tema({ route, navigation }) {
+               {citado && <View style={{ paddingLeft: 12, borderLeftWidth: 3, borderColor: a.color }}><Texto tipo="nota" color={a.color}>{nombreDe(de(citado.author_id))}</Texto><Texto tipo="chico" color="medio" numberOfLines={2}>{textoPlano(citado.body_html)}</Texto></View>}
+               <Html html={m.body_html} chico />
+               {!m.enviando && <View style={{ flexDirection: 'row', gap: 8, marginLeft: -8 }}><Toque accessibilityLabel="Dar las gracias" accessibilityState={{ selected: mia }} hunde={0.9} onPress={() => gracias(m)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="heart" tamano={20} color={mia ? '#f16da4' : 'medio'} />{G.length > 0 && <Texto tipo="chico" color={mia ? '#f16da4' : 'medio'}>{G.length}</Texto>}</Toque>{yo && !d.tema.is_locked && <Toque hunde={0.92} onPress={() => { setCita(m); vibrar() }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="messageSquare" tamano={19} color="medio" /><Texto tipo="chico" color="medio">Responder</Texto></Toque>}{yo && m.author_id === yo && <Toque accessibilityLabel="Opciones de tu mensaje" hunde={0.9} onPress={() => { vibrar(); setMio(m) }} estilo={{ minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' }}><Icono nombre="moreHorizontal" tamano={20} color="medio" /></Toque>}{staff && m.author_id !== yo && <Toque accessibilityLabel="Borrar el mensaje" hunde={0.9} onPress={() => borrarMensaje(m)} estilo={{ minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' }}><Icono nombre="trash" tamano={19} color="medio" /></Toque>}{yo && p && m.author_id !== yo && <Toque accessibilityLabel="Más opciones" hunde={0.9} onPress={() => setMas({ p, id: m.id })} estilo={{ width: 44, minHeight: 44, marginLeft: 'auto', marginRight: -10, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="moreHorizontal" tamano={20} color="medio" /></Toque>}</View>}
+-            </View>) }} />
++            </View>) }} />{flecha}</View>
+         {d?.tema?.is_locked && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: M, paddingTop: 14, paddingBottom: s.bottom + 14, borderTopWidth: 1, borderColor: t.raya, backgroundColor: t.barra }}><Icono nombre="lock" tamano={22} color="medio" /><View style={{ flex: 1 }}><Texto tipo="fuerte">Tema cerrado{motivoDe(d.tema).id ? ` · ${motivoDe(d.tema).nombre}` : ''}</Texto><Texto tipo="chico" color="medio">{motivoDe(d.tema).nota}</Texto></View>{d.tema.cierre === 'venta' && <Boton texto="Cambios" onPress={() => irACambios(navigation)} />}</View>}
+         <Hoja abierta={cierra} alCerrar={() => setCierra(false)} titulo="¿Por qué lo cierras?">{MOTIVOS.map((m, k) => <Fila key={m.nombre} sinRaya={k === MOTIVOS.length - 1} titulo={m.nombre} izquierda={<Icono nombre={m.icono} color="medio" />} onPress={() => cerrarCon(m)} />)}</Hoja>
+         {yo && d?.tema && !d.tema.is_locked && <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: s.bottom + 8, borderTopWidth: 1, borderColor: t.raya, backgroundColor: t.barra, gap: 8 }}>
+@@ -118,7 +121,7 @@ export default function Tema({ route, navigation }) {
+           {cita && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, borderLeftWidth: 3, borderColor: a.color }}><Texto tipo="chico" color="medio" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(de(cita.author_id))}: {textoPlano(cita.body_html)}</Texto><Toque accessibilityLabel="Quitar la cita" onPress={() => setCita(null)} estilo={{ padding: 8 }}><Icono nombre="x" tamano={18} color="medio" /></Toque></View>}
+           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}><TextInput ref={campo} value={escrito} onChangeText={setEscrito} placeholder="Escribe una respuesta" placeholderTextColor={t.medio} multiline style={{ flex: 1, minHeight: 46, maxHeight: 140, paddingHorizontal: 17, paddingTop: 12, paddingBottom: 12, borderRadius: 23, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.oscuro ? '#22303c' : t.cajaAlta }} /><Toque accessibilityLabel="Enviar" vibra="golpe" disabled={!escrito.trim()} onPress={mandar} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: escrito.trim() ? a.color : t.cajaAlta }}><Icono nombre={edita ? 'check' : 'send'} tamano={20} color={escrito.trim() ? a.tinta : 'medio'} /></Toque></View>
+         </View>}
+-        <Hoja abierta={Boolean(mio)} alCerrar={() => setMio(null)}>{mio && <>{sencillo(mio.body_html) ? <Fila titulo="Corregir" izquierda={<Icono nombre="edit" color="medio" />} onPress={() => corregir(mio)} /> : <Fila titulo="Corregir en la web" debajo="Lleva fotos o formato" izquierda={<Icono nombre="edit" color="medio" />} onPress={() => { setMio(null); Linking.openURL(`${WEB}/tema/${id}#mensaje-${mio.id}`) }} />}<Fila sinRaya titulo="Borrar" izquierda={<Icono nombre="trash" color="#f0525f" />} onPress={() => borrarMensaje(mio)} /></>}</Hoja>
++        <Hoja abierta={Boolean(mio)} alCerrar={() => setMio(null)}>{mio && <>{sencillo(mio.body_html) ? <Fila titulo="Corregir" izquierda={<Icono nombre="edit" color="medio" />} onPress={() => corregir(mio)} /> : <Fila titulo="Corregir en la web" debajo="Lleva fotos o formato" izquierda={<Icono nombre="edit" color="medio" />} onPress={() => { setMio(null); fuera(`${WEB}/tema/${id}#mensaje-${mio.id}`) }} />}<Fila sinRaya titulo="Borrar" izquierda={<Icono nombre="trash" color="#f0525f" />} onPress={() => borrarMensaje(mio)} /></>}</Hoja>
+         <Hoja abierta={deTema} alCerrar={() => { setDeTema(false); setTitulo(null) }} titulo={titulo == null ? undefined : 'El título'} pie={titulo == null ? null : <Boton ancho texto="Guardar" desactivado={titulo.trim().length < 4} onPress={() => cambiarTema({ title: titulo.trim() }, 'Título cambiado')} />}>{d?.tema && (titulo != null ? <TextInput autoFocus value={titulo} onChangeText={setTitulo} multiline maxLength={140} style={{ marginHorizontal: M, padding: 16, borderRadius: 20, fontSize: 19, fontFamily: LETRA.titulo, color: t.texto, backgroundColor: t.caja }} /> : <><Fila titulo="Cambiar el título" izquierda={<Icono nombre="edit" color="medio" />} onPress={() => setTitulo(d.tema.title)} />{staff && <Fila titulo={d.tema.is_pinned ? 'Quitar de arriba' : 'Fijar arriba'} izquierda={<Icono nombre="fijar" color="medio" />} onPress={() => cambiarTema({ is_pinned: !d.tema.is_pinned }, d.tema.is_pinned ? 'Ya no está fijado' : 'Fijado')} />}{staff && <Fila titulo={d.tema.is_locked ? 'Abrir el tema' : 'Cerrar el tema'} debajo={d.tema.is_locked ? undefined : 'Nadie más podrá contestar'} izquierda={<Icono nombre="lock" color="medio" />} onPress={() => { if (d.tema.is_locked) return cambiarTema({ is_locked: false, ...('cierre' in d.tema ? { cierre: null } : {}) }, 'Abierto'); setDeTema(false); setTimeout(() => setCierra(true), 350) }} />}{(staff || (d.tema.post_count || 0) <= 1) && <Fila sinRaya titulo="Borrar el tema" izquierda={<Icono nombre="trash" color="#f0525f" />} onPress={borrarTema} />}</>)}</Hoja>
+         {mas && <MasDePersona abierta={Boolean(mas.id)} cerrar={() => setMas((x) => x && { ...x, id: null })} persona={mas.p} compartir={false} reporte={['forum_post', mas.id]} />}
+       </KeyboardAvoidingView>
+diff --git a/app-movil/src/pantallas/Tienda.js b/app-movil/src/pantallas/Tienda.js
+index c5ec82dc..4115639a 100644
+--- a/app-movil/src/pantallas/Tienda.js
++++ b/app-movil/src/pantallas/Tienda.js
+@@ -1,7 +1,7 @@
+ // Una tienda: su escaparate, con el precio a la vista y «Escribir» siempre a mano.
+ import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+ import { Linking, View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+diff --git a/app-movil/src/pantallas/Tiendas.js b/app-movil/src/pantallas/Tiendas.js
+index cdaf9a0e..77a59db6 100644
+--- a/app-movil/src/pantallas/Tiendas.js
++++ b/app-movil/src/pantallas/Tiendas.js
+@@ -1,7 +1,7 @@
+ // Las tiendas: un escaparate con lo de todas y, al lado, cada tienda con lo suyo.
+ import { useMemo, useState } from 'react'
+ import { ScrollView, View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { useNavigation } from '@react-navigation/native'
+ import { useQuery } from '@tanstack/react-query'
+diff --git a/app-movil/src/pantallas/Trato.js b/app-movil/src/pantallas/Trato.js
+index 9012fa95..f62430f9 100644
+--- a/app-movil/src/pantallas/Trato.js
++++ b/app-movil/src/pantallas/Trato.js
+@@ -1,7 +1,7 @@
+ // Un cambio de principio a fin: la mesa donde se propone y el trato, con lo que toca ahora arriba.
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { Alert, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+ import { scheduleOnRN } from 'react-native-worklets'
+ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
+diff --git a/app-movil/src/pantallas/Tuyo.js b/app-movil/src/pantallas/Tuyo.js
+index ed19eb66..6b19639b 100644
+--- a/app-movil/src/pantallas/Tuyo.js
++++ b/app-movil/src/pantallas/Tuyo.js
+@@ -1,7 +1,7 @@
+ // Lo que cuelga de «Tú»: los logros, lo guardado, tu código QR e invitar a un amigo.
+ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { ScrollView, Share, View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import Svg, { Path } from 'react-native-svg'
+ import { useQuery } from '@tanstack/react-query'
+diff --git a/app-movil/src/pantallas/Vistas.js b/app-movil/src/pantallas/Vistas.js
+index abb2e7a3..bf122d65 100644
+--- a/app-movil/src/pantallas/Vistas.js
++++ b/app-movil/src/pantallas/Vistas.js
+@@ -2,7 +2,7 @@
+ // un Pokémon, el modo evento, sacar y meter la colección. Las cuentas son las de la web.
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { Image } from 'expo-image'
+ import Svg, { Circle } from 'react-native-svg'
+diff --git a/app-movil/src/piezas/AvisoEntero.js b/app-movil/src/piezas/AvisoEntero.js
+index 66637bd1..f746b5f9 100644
+--- a/app-movil/src/piezas/AvisoEntero.js
++++ b/app-movil/src/piezas/AvisoEntero.js
+@@ -22,7 +22,8 @@ export function AvisoEntero({ x: ahora, cerrar }) {
+   const a = q.data, ya = dentro || a?.dentro
+   const ir = (u) => { cerrar(); setTimeout(() => abrirEnlace(nav, u), 230) }
+   const apuntarme = async () => { setDentro(true); vibrar('bien'); const { error } = await supabase.rpc('aviso_apuntarme', { p_aviso: id }); if (error) { setDentro(false); avisar(/terminado/.test(error.message) ? 'Este concurso ya ha terminado' : 'No se ha podido apuntar', 'error') } }
+-  const pie = a && (a.participar || a.boton_enlace || a.enlace) ? <View style={{ gap: 10 }}>{a.participar ? <Boton texto={ya ? 'Ya estás dentro' : 'Me apunto'} icono={ya ? 'check' : undefined} desactivado={ya} onPress={apuntarme} /> : !!a.boton_enlace && <Boton texto={a.boton_texto?.trim() || 'Ver más'} onPress={() => ir(a.boton_enlace)} />}{!!a.enlace && <Boton suave texto={a.enlace_texto?.trim() || 'Más información'} onPress={() => ir(a.enlace)} />}</View> : null
++  // De un aviso de la web que no tiene pantalla en la app.
++  const pie = x?.fuera ? <Boton suave texto={/^\/admin/.test(x.fuera) ? 'Abrir el panel en la web' : 'Abrirlo en la web'} onPress={() => ir(x.fuera)} /> : a && (a.participar || a.boton_enlace || a.enlace) ? <View style={{ gap: 10 }}>{a.participar ? <Boton texto={ya ? 'Ya estás dentro' : 'Me apunto'} icono={ya ? 'check' : undefined} desactivado={ya} onPress={apuntarme} /> : !!a.boton_enlace && <Boton texto={a.boton_texto?.trim() || 'Ver más'} onPress={() => ir(a.boton_enlace)} />}{!!a.enlace && <Boton suave texto={a.enlace_texto?.trim() || 'Más información'} onPress={() => ir(a.enlace)} />}</View> : null
+   return <Hoja abierta={Boolean(ahora)} alCerrar={cerrar} titulo={a?.titulo || x?.titulo} pie={pie}><View style={{ gap: 14, paddingHorizontal: M, paddingBottom: 14 }}>
+     {!!a?.imagen && <Image source={a.imagen} style={{ width: '100%', aspectRatio: 1.6, borderRadius: 20 }} contentFit="cover" cachePolicy="memory-disk" />}
+     {!!(a?.texto || x?.texto) && <Texto>{a?.texto || x.texto}</Texto>}
+diff --git a/app-movil/src/piezas/Flechas.js b/app-movil/src/piezas/Flechas.js
+new file mode 100644
+index 00000000..7ce1f5c6
+--- /dev/null
++++ b/app-movil/src/piezas/Flechas.js
+@@ -0,0 +1,32 @@
++// En una lista larga, el botón redondo que baja al final; y, cuando estás abajo del todo, el que sube al principio (1735).
++// `usarFlechas(lista)` da lo que lleva la lista (`p`) y el botón (`flecha`), que va encima, en el mismo hueco.
++import { useRef, useState } from 'react'
++import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
++import { usarTema } from '../base/tema'
++import { Icono } from './Icono'
++import { Toque } from './Toque'
++
++const CERCA = 90 // hasta aquí se cuenta como «abajo del todo»
++export function usarFlechas(lista) {
++  const t = usarTema(); const [hacia, setHacia] = useState(null), [lejos, setLejos] = useState(false), v = useRef({ y: 0, alto: 0, todo: 0 }).current
++  // Solo si hay de verdad por dónde moverse: con pantalla y media, el dedo llega antes.
++  const mirar = () => { if (!v.alto) return; setHacia(v.todo < v.alto * 1.5 ? null : v.y + v.alto > v.todo - CERCA ? 'arriba' : 'abajo'); setLejos(v.y > v.alto) }
++  const ir = () => {
++    const cuanto = hacia === 'abajo' ? v.todo - v.alto - v.y : v.y, animated = cuanto < v.alto * 6
++    if (hacia === 'abajo') lista.current?.scrollToEnd({ animated }); else lista.current?.scrollToOffset({ offset: 0, animated })
++  }
++  return {
++    lejos, // más de una pantalla por debajo del principio
++    p: {
++      scrollEventThrottle: 32,
++      onScroll: (e) => { const n = e.nativeEvent; v.y = n.contentOffset.y; v.alto = n.layoutMeasurement.height; v.todo = n.contentSize.height; mirar() },
++      onLayout: (e) => { v.alto = e.nativeEvent.layout.height; mirar() },
++      onContentSizeChange: (_, h) => { v.todo = h; mirar() },
++    },
++    flecha: hacia && <Animated.View entering={FadeIn.duration(140)} exiting={FadeOut.duration(120)} style={{ position: 'absolute', right: 14, bottom: 14 }}>
++      <Toque hunde={0.92} vibra="toque" accessibilityLabel={hacia === 'abajo' ? 'Ir al último mensaje' : 'Volver al principio'} onPress={ir} estilo={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: t.oscuro ? '#2b3b49' : '#fff', borderWidth: 1, borderColor: t.raya, elevation: 4, shadowColor: '#000', shadowOpacity: 0.22, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
++        <Icono nombre={hacia === 'abajo' ? 'arrowDown' : 'abrir'} tamano={22} color="texto" />
++      </Toque>
++    </Animated.View>,
++  }
++}
+diff --git a/app-movil/src/piezas/Lista.js b/app-movil/src/piezas/Lista.js
+new file mode 100644
+index 00000000..09fc5137
+--- /dev/null
++++ b/app-movil/src/piezas/Lista.js
+@@ -0,0 +1,8 @@
++// La lista de la app. FlashList viene pensada para un chat: si llega algo ARRIBA, se queda donde estaba para que no se
++// mueva lo que lees. En una lista de avisos es al revés: se abre con lo guardado, llega el aviso nuevo y se quedaba
++// escondido encima, y había que tirar hacia abajo para verlo (1735). Aquí se queda arriba, y quien quiera lo del chat
++// (una conversación) lo pide con `maintainVisibleContentPosition`.
++import { FlashList as DeShopify } from '@shopify/flash-list'
++
++const QUIETA = { disabled: true }
++export const FlashList = (p) => <DeShopify maintainVisibleContentPosition={QUIETA} {...p} />
+diff --git a/app-movil/src/tienda/Mostrador.js b/app-movil/src/tienda/Mostrador.js
+index bc13d589..233135c3 100644
+--- a/app-movil/src/tienda/Mostrador.js
++++ b/app-movil/src/tienda/Mostrador.js
+@@ -3,7 +3,7 @@
+ // cerrar ni al pasar de Vender a Comprar o a Cambio.
+ import { useEffect, useMemo, useRef, useState } from 'react'
+ import { BackHandler, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { useNavigation } from '@react-navigation/native'
+ import { onlineManager, useQuery } from '@tanstack/react-query'
+diff --git a/app-movil/src/tienda/Pedidos.js b/app-movil/src/tienda/Pedidos.js
+index 9d3352c8..f1429508 100644
+--- a/app-movil/src/tienda/Pedidos.js
++++ b/app-movil/src/tienda/Pedidos.js
+@@ -2,7 +2,7 @@
+ // siete días; cobrarla y entregarla la saca del stock. Los mismos pasos que en la web.
+ import { useLayoutEffect, useState } from 'react'
+ import { ScrollView, TextInput, View } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { useNavigation } from '@react-navigation/native'
+ import { usarParte } from '../navegacion'
+diff --git a/app-movil/src/tienda/Stock.js b/app-movil/src/tienda/Stock.js
+index c7301c1e..c4f12f81 100644
+--- a/app-movil/src/tienda/Stock.js
++++ b/app-movil/src/tienda/Stock.js
+@@ -2,7 +2,7 @@
+ // catálogo para meter más. El PC sigue siendo para importar un CSV o cambiar cien precios.
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+-import { FlashList } from '@shopify/flash-list'
++import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { useNavigation } from '@react-navigation/native'
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 7c9c1876..b4aa05e8 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -938,6 +938,9 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+ - **Un aviso se abre siempre con `abrirAviso`** (1690, `datos/abrir-aviso.js`), y lleva a LO QUE DICE, no a su sección: el trato, el cruce con
+   esa persona, el mensaje del foro. Al crear un tipo de aviso con un enlace nuevo, se añade a `pantallaDe` y se pasa `test-tanda-1690.mjs`,
+   que compara con los enlaces que escribe la base.
++  **Tocar un aviso nunca abre el navegador** (1735): lo que no tiene pantalla se lee en su hoja, y el botón de ahí lleva a la web.
++- **Toda lista sale de `piezas/Lista.js`**, nunca de `@shopify/flash-list` (1735): la de fábrica esconde encima lo que llega nuevo al abrir.
++  Solo un chat pide lo contrario. Y una lista muy larga de leer lleva `usarFlechas(lista)`: `{...p}` en la lista y `{flecha}` encima.
+ - **Una copia de alguien lleva siempre sus señas** (1691; en la foto, una Good y una Excellent son iguales): `senasHtml` en la web y
+   `<Senas x={copia} />` en la app. No juntes las copias de una persona solo por carta e idioma: cuentan el estado, el gradeo y la versión.
+ - **El día de un reto es UTC, y lo dice su tablero** (1692, `datos/reto-del-dia.js`): nunca la fecha de España ni la del móvil. Con otra
 -- 
 2.43.0
 
