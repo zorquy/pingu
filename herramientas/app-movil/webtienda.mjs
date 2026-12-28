@@ -52,6 +52,7 @@ const una = async (arg) => {
       else if (x === 'intro') { await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => document.querySelector('[aria-label="PokeDoc"]'), null, { polling: 30, timeout: 20000 }); for (let k = 0; k < 14; k++) await p.screenshot({ path: `${SAL}/${nombre}-i${String(k).padStart(2, '0')}.png` }) }
       else if (x === 'suelta') await p.mouse.up()
       else if (x === 'dos') { await p.mouse.dblclick(195, 300); }
+      else if (x.startsWith('arrastra:')) { const [a, d, e, f] = x.slice(9).split(',').map(Number); await p.mouse.move(a, d); await p.mouse.down(); await p.waitForTimeout(700); for (let i = 1; i <= 12; i++) { await p.mouse.move(a + ((e - a) * i) / 12, d + ((f - d) * i) / 12); await p.waitForTimeout(30) } await p.mouse.up(); await p.waitForTimeout(500) }
       else if (x.startsWith('xy:')) { const [a, d] = x.slice(3).split(',').map(Number); await p.mouse.click(a, d); await p.waitForTimeout(700) }
       else { const l = x.startsWith('=') ? p.getByLabel(x.slice(1), { exact: true }) : p.getByText(x, { exact: false }); const n = await l.count(); let ok = false; for (let j = n - 1; j >= 0 && !ok; j--) if (await l.nth(j).isVisible()) { const q = await l.nth(j).boundingBox(); if (q && q.x < 390 && q.x + q.width > 0) { await l.nth(j).click({ timeout: 2500, force: true }); ok = true } } if (!ok) throw new Error('no está'); await p.waitForTimeout(900) }
     } catch (e) { err.push(`[${x}] ${e.message.split('\n')[0]}`) }

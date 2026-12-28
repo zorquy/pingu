@@ -1,7 +1,7 @@
 From 93e6a4d9ca1680fe90f8e1558372d8e497fcc1d1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 12:36:21 +0000
-Subject: [PATCH 1/5] =?UTF-8?q?1727=20=E2=80=94=20App=20Android=20123:=20l?=
+Subject: [PATCH 1/6] =?UTF-8?q?1727=20=E2=80=94=20App=20Android=20123:=20l?=
  =?UTF-8?q?a=20ronda,=20sin=20servicio=20en=20primer=20plano?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -463,7 +463,7 @@ index ae31137c..54bf0c68 100644
 From aa03112fb2ba3f7b6e498e27c5f93e7f0d0b52f1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 20:31:56 +0000
-Subject: [PATCH 2/5] =?UTF-8?q?1728:=20el=20bot=C3=B3n=20de=20a=C3=B1adir?=
+Subject: [PATCH 2/6] =?UTF-8?q?1728:=20el=20bot=C3=B3n=20de=20a=C3=B1adir?=
  =?UTF-8?q?=20ya=20no=20tapa=20las=20versiones=20con=20la=20carta=20al=20l?=
  =?UTF-8?q?ado?=
 MIME-Version: 1.0
@@ -621,7 +621,7 @@ index 073479b8..5b58ce34 100644
 From 7019473f7733b47c27b1136b4fcf721ee43b165d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 20:52:44 +0000
-Subject: [PATCH 3/5] =?UTF-8?q?1729:=20fotos=20japonesas=20ligeras,=20desc?=
+Subject: [PATCH 3/6] =?UTF-8?q?1729:=20fotos=20japonesas=20ligeras,=20desc?=
  =?UTF-8?q?argas=20que=20se=20colgaban=20y=20cartas=20chinas=20en=20el=20e?=
  =?UTF-8?q?sc=C3=A1ner?=
 MIME-Version: 1.0
@@ -1128,7 +1128,7 @@ index 5b58ce34..2618df9e 100644
 From 560004e5338e1f1a6e50089122c68cbbb91f4fb0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 21:03:56 +0000
-Subject: [PATCH 4/5] =?UTF-8?q?1730:=20buscar=20por=20versi=C3=B3n=20(web?=
+Subject: [PATCH 4/6] =?UTF-8?q?1730:=20buscar=20por=20versi=C3=B3n=20(web?=
  =?UTF-8?q?=20y=20app),=20versiones=20en=20la=20carta=20y=20esc=C3=A1ner?=
  =?UTF-8?q?=20de=20una=20en=20una?=
 MIME-Version: 1.0
@@ -1921,7 +1921,7 @@ index 2618df9e..2b54dfd5 100644
 From d87bbea8541d68b6f217d92c5be146756034aca4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 21:20:19 +0000
-Subject: [PATCH 5/5] 1731: repaso de tiendas: el sellado, a tu precio y en su
+Subject: [PATCH 5/6] 1731: repaso de tiendas: el sellado, a tu precio y en su
  idioma
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2919,6 +2919,844 @@ index 2b54dfd5..4ac0ad6e 100644
      { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Busca una carta por su versión", "texto": "Escribe «charizard metal» o «charizard 1.ª edición» y sale justo esa versión, con su foto.", "enlace": "/cartas" },
      { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Las cartas japonesas cargan mucho antes", "texto": "Las fotos de 81 expansiones japonesas pesan ahora mucho menos, así que salen antes y gastan menos datos.", "enlace": "/cartas?catalogo=JP" },
      { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Las versiones de una carta, otra vez a la vista", "texto": "En el ordenador, el botón de añadir tapaba las versiones de la carta (1.ª edición, Metal…). Ya se ven y puedes elegir.", "enlace": "/mi-coleccion?ver=cartas" },
+-- 
+2.43.0
+
+
+From bba2672524066468a2ce85dd080dd4ebe6b1d1d7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 21:39:32 +0000
+Subject: [PATCH 6/6] =?UTF-8?q?1732:=20tiendas,=20elegir=20varias,=20lo=20?=
+ =?UTF-8?q?=C3=BAltimo=20en=20sellado,=20qui=C3=A9n=20la=20busca=20y=20lo?=
+ =?UTF-8?q?=20comprado?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+App 1.0.1 (124). SQL aparte: el sellado, en su idioma también en la base.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |  12 +
+ SCHEMA.md                                     |  13 +
+ app-movil/app.json                            |   2 +-
+ app-movil/src/base/version.js                 |   2 +-
+ app-movil/src/piezas/Elegir.js                |   8 +-
+ app-movil/src/tienda/Mostrador.js             |  15 +-
+ app-movil/src/tienda/Panel.js                 |  20 +-
+ app-movil/src/tienda/Stock.js                 |  37 +-
+ app-movil/src/tienda/datos.js                 |   5 +
+ app-movil/src/tienda/piezas.js                |   5 +-
+ js/productos-valor.js                         |   8 +
+ js/tienda-stock.js                            |  10 +-
+ normas/tiendas.md                             |   2 +
+ novedades.json                                |   1 +
+ supabase-esquema-actual.sql                   |  39 +-
+ ...se-migration-1732-sellado-en-su-idioma.sql | 334 ++++++++++++++++++
+ 16 files changed, 476 insertions(+), 37 deletions(-)
+ create mode 100644 supabase-migration-1732-sellado-en-su-idioma.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 78ece8b7..7c52861d 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-28 (968) — PINGU-Claude (1732 — Tiendas: elegir varias, lo último en sellado, quién la busca y lo comprado)
++
++- **App, Stock**: «Elegir» marca varias para ponerles precio según el mercado, enseñarlas, esconderlas o venderlas juntas; también manteniendo una y
++  arrastrando (`tienda/Stock.js`, `piezas.js`, `piezas/Elegir.js`). La web ya lo tenía.
++- **Web y apps**: «Sellado» empieza con lo último que ha salido, antes de escribir (`js/productos-valor.js` `ultimosProductos`,
++  `js/tienda-stock.js`, `tienda/Mostrador.js`).
++- **App**: al comprar, cuántas personas buscan cada carta (`tienda/Mostrador.js`), y Ventas → «Comprado», con deshacer (`Panel.js`, `datos.js`).
++- **SQL sin ejecutar: `supabase-migration-1732-sellado-en-su-idioma.sql`.** La base contaba todo sellado con el precio español; ahora con el de su
++  idioma (lista del stock, precio en bloque, Hoy y el valor de cada día). No toca datos y la web va igual antes que después.
++- `test-tanda-1732.mjs` (necesita PostgreSQL en 5433).
++- App en `versionCode` 124 y `PAQUETE` 22: lleva de la 1727 a la 1732. **Sin probar en un móvil.**
++
+ ## 2026-12-28 (967) — PINGU-Claude (1731 — Repaso de tiendas: el sellado se vende a tu precio, y productos en oscuro)
+ 
+ - **App, fallo gordo**: al comprar o meter en stock no se podía escribir el precio (el teclado se cerraba tras la primera cifra) y un sellado
+diff --git a/SCHEMA.md b/SCHEMA.md
+index a9199e5e..4c883b2c 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,19 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1732 — Cuatro mejoras de las tiendas, y el sellado en su idioma también en la base
++
++- **`valor_de_sellado(p_producto, p_idioma)`** (nueva): el mínimo de Cardmarket de un sellado en su idioma, y si no hay, el orden de siempre
++  (español, europeo, cualquiera). Es `precioDeProductoEnIdioma` de `js/productos.js` en SQL; `test-tanda-1732.mjs` compara las dos, idioma a
++  idioma. La usan `tienda_stock_lista`, `tienda_stock_precio_bloque`, `tienda_hoy` y `tienda_apuntar_valor`, que tenían cada una su
++  `coalesce(cm_lowest_es, …)`. Por qué: desde la 1731 un sellado lleva idioma, y una caja inglesa salía con el precio de España.
++- **«Elegir» en el Stock de la app**: la pieza de la 1722 (`Elegir` + `usarEleccion`), con su barra. Mantener una y soltar la vende, como antes; `pista`
++  dice qué pasa al soltar. las acciones van solo sobre las marcadas QUE SE VEN; si cambias el filtro, las de antes no se tocan.
++  «Enseñar» y «Precio» llaman también a `tienda_poner_a_la_venta` por si alguna esperaba. El aviso dice cuántas no están en Cardmarket.
++- **Lo último en «Sellado»**: lo de la última fecha y, dentro de ella, lo que más hay a la venta (`cm_disponibles`). Por fecha sola salía
++  una moneda delante de la caja; por precio, los cartones de diez cajas.
++- **«Comprado»**: `tienda_compras_lista`, agrupada por compra. Una compra que es parte de un cambio no se deshace suelta: lo dice la base.
++
+ ## Tanda 1731 — El sellado de las tiendas: precio, idioma y foto
+ 
+ **El campo que se cerraba.** En `AjustarCompra` el campo del dinero (`Dinero`) se declaraba DENTRO de la hoja. Para React eso es una pieza nueva
+diff --git a/app-movil/app.json b/app-movil/app.json
+index e9a84d52..1aad6573 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -17,7 +17,7 @@
+       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
+       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
+       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 123, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
++    "android": { "package": "es.pokedoc.app", "versionCode": 124, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
+       "intentFilters": [{ "action": "VIEW", "autoVerify": true, "category": ["DEFAULT", "BROWSABLE"], "data": [
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/carta/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/guia/" },
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index 1f35bfd7..8e2fc698 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,5 +1,5 @@
+ // El número de esta app (y `ultima` de app-version.json, en la web, al publicarla). Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 21
++export const PAQUETE = 22
+ export const VERSION = '1.0.1'
+diff --git a/app-movil/src/piezas/Elegir.js b/app-movil/src/piezas/Elegir.js
+index f2703823..734a1981 100644
+--- a/app-movil/src/piezas/Elegir.js
++++ b/app-movil/src/piezas/Elegir.js
+@@ -48,7 +48,7 @@ export function Marca({ k, ancho }) {
+ const cajaDe = (r) => { const c = r?.current?.getBoundingClientRect?.(); return c?.width ? c : null }
+ 
+ // Alrededor de la lista. `lista` es su ref; `lados`, si arrastrar de lado también elige (no donde se pasa de parte).
+-export function Elegir({ E, items, lista, lados, children }) {
++export function Elegir({ E, items, lista, lados, pista, children }) {
+   const yo = usarYo(), activa = usarActiva(E), caja = useRef(null), listo = useSharedValue(0), d = useRef({}).current
+   useEffect(() => { E.poner(items) }, [E, items])
+   useEffect(() => () => { clearInterval(d.reloj); E.salir() }, [E])
+@@ -85,11 +85,11 @@ export function Elegir({ E, items, lista, lados, children }) {
+       .onFinalize(() => { 'worklet'; scheduleOnRN(suelta, false) })
+   }, [])
+   // Sin cuenta no hay dónde guardar: la carta mantenida saca su menú, como siempre.
+-  return <ContextoDeElegir.Provider value={yo ? E : null}><GestureDetector gesture={gesto}><View ref={caja} collapsable={false} style={{ flex: 1 }}>{children}<Pista E={E} /></View></GestureDetector></ContextoDeElegir.Provider>
++  return <ContextoDeElegir.Provider value={yo ? E : null}><GestureDetector gesture={gesto}><View ref={caja} collapsable={false} style={{ flex: 1 }}>{children}<Pista E={E} texto={pista} /></View></GestureDetector></ContextoDeElegir.Provider>
+ }
+-function Pista({ E }) {
++function Pista({ E, texto = 'Suelta para el menú · Arrastra para elegir' }) {
+   const si = usarDeEleccion(E, (e) => Boolean(e.agarrada()) && !e.activa())
+-  return si ? <Animated.View pointerEvents="none" entering={FadeIn.duration(140)} exiting={FadeOut.duration(100)} style={{ position: 'absolute', bottom: 96, alignSelf: 'center', height: 44, paddingHorizontal: 18, borderRadius: 22, justifyContent: 'center', backgroundColor: 'rgba(6,12,18,.9)' }}><Texto tipo="chico" color="#fff" estilo={LETRA}>Suelta para el menú · Arrastra para elegir</Texto></Animated.View> : null
++  return si ? <Animated.View pointerEvents="none" entering={FadeIn.duration(140)} exiting={FadeOut.duration(100)} style={{ position: 'absolute', bottom: 96, alignSelf: 'center', height: 44, paddingHorizontal: 18, borderRadius: 22, justifyContent: 'center', backgroundColor: 'rgba(6,12,18,.9)' }}><Texto tipo="chico" color="#fff" estilo={LETRA}>{texto}</Texto></Animated.View> : null
+ }
+ 
+ export function BotonDeElegir({ E, estilo, tamano = 42 }) {
+diff --git a/app-movil/src/tienda/Mostrador.js b/app-movil/src/tienda/Mostrador.js
+index f1e6b45f..fac0f83f 100644
+--- a/app-movil/src/tienda/Mostrador.js
++++ b/app-movil/src/tienda/Mostrador.js
+@@ -33,7 +33,7 @@ import { Boton, Ficha, Siluetas, Vacio } from '../piezas/base'
+ import { anchoDe } from '../piezas/bloques'
+ import { normalizeSearch } from '../../../js/texto.js'
+ import { nombreDeSet } from '../../../js/catalogo-series.js'
+-import { buscarProductos } from '../../../js/productos-valor.js'
++import { buscarProductos, ultimosProductos } from '../../../js/productos-valor.js'
+ import { notasDeCasa } from '../../../js/mi-coleccion/gradeo.js'
+ import { PAGOS_COMPRA, PAGOS_VENTA, PCT_CAMBIO, cuentaDeCambio, cuentaDeCompra, cuentaDeMostrador, pctConPaso, precioCobrado, repartirTotal, skuDe } from '../../../js/tiendas-puro.js'
+ import { lineaDeVenta, mensajeDe, releer, usarVender, usarVendible } from './datos'
+@@ -153,11 +153,16 @@ function DelCatalogo({ C, ponerEntrada, sinPagar, sellado, meterLote }) {
+   const { sets } = usarSets(cual === 'JP' ? 'JP' : 'WEST'); const nombres = useMemo(() => new Map(sets.map((x) => [x.id, nombreDeSet(x)])), [sets])
+   const s = useQuery({ queryKey: ['buscar-sellado', tb.toLowerCase()], enabled: cual === 'sellado' && tb.length > 1, staleTime: 6e5, queryFn: async () => { const [x, y] = await Promise.all(['WEST', 'JP'].map((mercado) => buscarProductos(tb, { mercado, limite: 40 }))); if (x.error) throw x.error; return [...(x.data || []), ...(y.data || [])] } })
+   const L = tb.length > 1 ? (cual === 'sellado' ? (s.data || []).map((p) => ({ producto: p, id: `p${p.id}` })) : deNuevaAVieja(q.data || [], sets).map((c) => ({ carta: c, id: `${c.id}${c.market}` }))) : []
++  // Antes de escribir, el sellado enseña lo último que ha salido: es lo que más entra en una tienda.
++  const nuevos = useQuery({ queryKey: ['sellado-nuevo'], enabled: cual === 'sellado' && tb.length < 2, staleTime: 36e5, queryFn: async () => { const r = await ultimosProductos(); if (r.error) throw r.error; return r.data } })
++  const ids = L.filter((x) => x.carta).slice(0, 60).map((x) => x.carta.id).join()
++  const quieren = useQuery({ queryKey: ['tienda-quieren', ids], enabled: Boolean(ids), staleTime: 6e5, queryFn: async () => { const r = await supabase.rpc('tienda_quieren', { p_cards: ids.split(',') }); return new Map((r.data || []).map((x) => [x.card_id, x.quieren])) } })
++  const V = L.length || tb.length > 1 || cual !== 'sellado' ? L : (nuevos.data || []).map((p) => ({ producto: p, id: `p${p.id}` }))
+   const lleva = (x) => C.L.filter((l) => (x.carta ? l.carta?.id === x.carta.id && l.market === (x.carta.market || 'WEST') : l.product_id === x.producto.id)).reduce((n, l) => n + l.unidades, 0)
+-  const cab = <View style={{ gap: 12, paddingBottom: 12, marginLeft: -12, marginRight: -2 }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: 12 }}>{[['WEST', 'Occidental', 'occ'], ['JP', 'Japonés', 'ja'], ['sellado', 'Sellado', null]].map(([k, x, i]) => { const si = cual === k; return <Toque key={k} vibra="toque" accessibilityState={{ selected: si }} onPress={() => setCual(k)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: si ? a.color : t.caja }}>{i ? <Bandera idioma={i} ancho={22} /> : <Icono nombre="package" tamano={17} color={si ? a.tinta : t.texto} />}<Texto tipo="chico" color={si ? a.tinta : 'texto'} estilo={{ fontFamily: LETRA.fuerte }}>{x}</Texto></Toque> })}{!sinPagar && <Ficha texto="Un lote" icono="layers" onPress={meterLote} />}</Deslizable></View>
+-  return <View style={{ flex: 1, gap: 12 }}><Campo valor={b} alCambiar={setB} pista="Nombre o número" aCamara={() => ponerEntrada('camara')} /><FlashList data={L} extraData={C.L} numColumns={3} keyExtractor={(x) => x.id} keyboardShouldPersistTaps="handled" ListHeaderComponent={cab} contentContainerStyle={{ paddingLeft: 12, paddingRight: 2, paddingBottom: 170 }}
+-    ListEmptyComponent={tb.length < 2 ? <Vacio icono="search" titulo={sinPagar ? '¿Qué metes?' : '¿Qué te traen?'} texto={HAY_LECTOR ? 'Escribe el nombre, o toca la cámara y pásalas por delante.' : 'Escribe el nombre o el número.'} /> : q.isPending && s.isPending ? <Siluetas n={5} alto={90} /> : <Vacio icono="search" titulo="No sale ninguna" texto="Prueba con menos letras, o en el otro catálogo." />}
+-    renderItem={({ item: x }) => { const n = lleva(x); return <Toque vibra="toque" onPress={() => C.meter(x)} accessibilityLabel={nombreDeLinea(x)} estilo={{ width: w, marginRight: 10, marginBottom: 14, gap: 5 }}><View><Dibujo x={x} ancho={w} />{n > 0 && <><View style={{ position: 'absolute', inset: 0, borderRadius: 6, borderWidth: 3, borderColor: a.color }} /><Animated.View entering={ZoomIn.duration(130)} style={{ position: 'absolute', right: 6, top: 6, minWidth: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}>{n > 1 ? <Texto tipo="chico" color={a.tinta}>{n}</Texto> : <Icono nombre="check" tamano={17} color={a.tinta} />}</Animated.View></>}</View><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: LETRA.fuerte }}>{nombreDeLinea(x)}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{x.carta ? [x.carta.local_id, nombres.get(x.carta.set_id)].filter(Boolean).join(' · ') : 'Sellado'}</Texto></Toque> }} /></View>
++  const cab = <View style={{ gap: 12, paddingBottom: 12, marginLeft: -12, marginRight: -2 }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: 12 }}>{[['WEST', 'Occidental', 'occ'], ['JP', 'Japonés', 'ja'], ['sellado', 'Sellado', null]].map(([k, x, i]) => { const si = cual === k; return <Toque key={k} vibra="toque" accessibilityState={{ selected: si }} onPress={() => setCual(k)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: si ? a.color : t.caja }}>{i ? <Bandera idioma={i} ancho={22} /> : <Icono nombre="package" tamano={17} color={si ? a.tinta : t.texto} />}<Texto tipo="chico" color={si ? a.tinta : 'texto'} estilo={{ fontFamily: LETRA.fuerte }}>{x}</Texto></Toque> })}{!sinPagar && <Ficha texto="Un lote" icono="layers" onPress={meterLote} />}</Deslizable>{V !== L && V.length > 0 && <Texto tipo="titulo" estilo={{ paddingHorizontal: 12 }}>Lo último</Texto>}</View>
++  return <View style={{ flex: 1, gap: 12 }}><Campo valor={b} alCambiar={setB} pista="Nombre o número" aCamara={() => ponerEntrada('camara')} /><FlashList data={V} extraData={[C.L, quieren.data]} numColumns={3} keyExtractor={(x) => x.id} keyboardShouldPersistTaps="handled" ListHeaderComponent={cab} contentContainerStyle={{ paddingLeft: 12, paddingRight: 2, paddingBottom: 170 }}
++    ListEmptyComponent={cual === 'sellado' && tb.length < 2 && nuevos.isPending ? <Siluetas n={5} alto={90} /> : tb.length < 2 ? <Vacio icono="search" titulo={sinPagar ? '¿Qué metes?' : '¿Qué te traen?'} texto={HAY_LECTOR ? 'Escribe el nombre, o toca la cámara y pásalas por delante.' : 'Escribe el nombre o el número.'} /> : q.isPending && s.isPending ? <Siluetas n={5} alto={90} /> : <Vacio icono="search" titulo="No sale ninguna" texto="Prueba con menos letras, o en el otro catálogo." />}
++    renderItem={({ item: x }) => { const n = lleva(x); return <Toque vibra="toque" onPress={() => C.meter(x)} accessibilityLabel={nombreDeLinea(x)} estilo={{ width: w, marginRight: 10, marginBottom: 14, gap: 5 }}><View><Dibujo x={x} ancho={w} />{n > 0 && <><View style={{ position: 'absolute', inset: 0, borderRadius: 6, borderWidth: 3, borderColor: a.color }} /><Animated.View entering={ZoomIn.duration(130)} style={{ position: 'absolute', right: 6, top: 6, minWidth: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}>{n > 1 ? <Texto tipo="chico" color={a.tinta}>{n}</Texto> : <Icono nombre="check" tamano={17} color={a.tinta} />}</Animated.View></>}</View><Texto tipo="chico" numberOfLines={x.producto ? 2 : 1} estilo={{ fontFamily: LETRA.fuerte }}>{nombreDeLinea(x)}</Texto>{x.carta && <Texto tipo="nota" color="medio" numberOfLines={1}>{[x.carta.local_id, nombres.get(x.carta.set_id)].filter(Boolean).join(' · ')}</Texto>}{x.carta && quieren.data?.get(x.carta.id) > 0 && <View style={{ position: 'absolute', left: 5, top: 5, flexDirection: 'row', alignItems: 'center', gap: 4, height: 25, paddingHorizontal: 8, borderRadius: 13, backgroundColor: 'rgba(8,16,24,.88)' }}><Icono nombre="heart" tamano={13} color="#f16da4" /><Texto tipo="nota" color="#fff" estilo={{ fontFamily: LETRA.fuerte }}>{quieren.data.get(x.carta.id)}</Texto></View>}</Toque> }} /></View>
+ }
+ // Lo de abajo: lo que llevas y el botón grande. Con el teclado abierto sube con él.
+ function Pie({ L, n, total, color, pct, abrir, texto, icono, listo, ajustar }) {
+diff --git a/app-movil/src/tienda/Panel.js b/app-movil/src/tienda/Panel.js
+index 0f03e0b7..e215a3e1 100644
+--- a/app-movil/src/tienda/Panel.js
++++ b/app-movil/src/tienda/Panel.js
+@@ -20,7 +20,7 @@ import { Texto } from '../piezas/Texto'
+ import { Tirar } from '../piezas/Tirar'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { comparacion } from '../../../js/tiendas-puro.js'
+-import { conDibujo, pedirFiltro, quitarProblema, releer, usarBuscan, usarCaja, usarCifras, usarFicha, usarHacer, usarHoy, usarPendientes, usarPlan, usarProblemas, usarVentas } from './datos'
++import { conDibujo, pedirFiltro, quitarProblema, releer, usarBuscan, usarCaja, usarCifras, usarFicha, usarHacer, usarHoy, usarPendientes, usarPlan, usarProblemas, usarCompras, usarVentas } from './datos'
+ import { AZUL, CampoDePrecio, Dibujo, E, LineaDe, ORO, PAGO, ROJO, ROSA, Segmento, Titulo, VERDE, dia, hora, nombreDeLinea, setDeLinea } from './piezas'
+ import { Recibo } from './Recibo'
+ 
+@@ -89,23 +89,25 @@ function Demanda({ L }) {
+ 
+ const PER_VENTAS = [['hoy', 'Hoy'], ['semana', '7 días'], ['mes', 'Mes'], ['anio', 'Año'], ['todo', 'Todo']]
+ export function Ventas() {
+-  const p = usarParte('ventas'); const t = usarTema(); const [per, setPer] = useState('mes'); const q = usarVentas(per); const [abre, setAbre] = useState(null)
++  const p = usarParte('ventas'); const t = usarTema(); const [per, setPer] = useState('mes'); const [que, setQue] = useState('ventas'); const deC = que === 'compras'; const qv = usarVentas(per), qc = usarCompras(per, deC); const q = deC ? qc : qv; const [abre, setAbre] = useState(null)
+   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
+   const s = q.data?.sumas; let antes = ''
+   return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo, paddingTop: 6 }} refreshControl={<Tirar onRefresh={releer} />}>
++    <Segmento opciones={[['ventas', 'Vendido'], ['compras', 'Comprado']]} elegida={que} alElegir={(x) => { setAbre(null); setQue(x) }} estilo={{ marginHorizontal: M, marginBottom: 10 }} />
+     <Segmento opciones={PER_VENTAS} elegida={per} alElegir={setPer} estilo={{ marginHorizontal: M }} />
+     {!q.data ? <Siluetas n={7} /> : <>
+-      <FilaDeCifras estilo={{ marginTop: 14 }} datos={[[E(s.importe), 'vendido'], [String(q.data.tickets.length), q.data.tickets.length === 1 ? 'venta' : 'ventas'], [E(s.beneficio), 'ganado', null]]} />
+-      {q.data.tickets.length ? q.data.tickets.map((x) => { const d = dia(x.el), cab = d !== antes; antes = d; const n = x.filas.reduce((a, f) => a + f.unidades, 0), total = x.filas.reduce((a, f) => a + f.unidades * Number(f.precio), 0); return <View key={x.ticket}>{cab && <Titulo x={d.charAt(0).toUpperCase() + d.slice(1)} />}<Toque hunde={0.985} onPress={() => setAbre(x)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 74, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya }}><View style={{ width: 62, flexDirection: 'row' }}>{x.filas.slice(0, 3).map((f, i) => <View key={f.id} style={{ marginLeft: i ? -30 : 0 }}><Dibujo x={f} ancho={42} /></View>)}</View><View style={{ flex: 1, gap: 3 }}><Texto tipo="fuerte" numberOfLines={1}>{x.filas.length === 1 ? nombreDeLinea(x.filas[0]) : `${n} cartas`}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icono nombre={(PAGO[x.pago] || PAGO.sin)[0]} tamano={15} color="medio" /><Texto tipo="chico" color="medio">{hora(x.el)}{x.donde && x.donde !== 'mostrador' ? ` · ${{ cardmarket: 'Cardmarket', evento: 'Evento', pokedoc: 'PokeDoc', otro: 'Otro' }[x.donde] || x.donde}` : ''}</Texto></View></View><Texto tipo="titulo">{E(total)}</Texto></Toque></View> }) : <Vacio icono="receipt" titulo="Aún no hay ventas aquí" texto="Las del mostrador y las de PokeDoc salen en esta lista." />}</>}
+-    <LaVenta x={abre} cerrar={() => setAbre(null)} />
++      <FilaDeCifras estilo={{ marginTop: 14 }} datos={deC ? [[E(s.importe), 'pagado'], [String(q.data.tickets.length), q.data.tickets.length === 1 ? 'compra' : 'compras'], [s.cm > 0 ? `${Math.round((100 * s.importe_con_cm) / s.cm)} %` : '—', 'de su valor']] : [[E(s.importe), 'vendido'], [String(q.data.tickets.length), q.data.tickets.length === 1 ? 'venta' : 'ventas'], [E(s.beneficio), 'ganado', null]]} />
++      {q.data.tickets.length ? q.data.tickets.map((x) => { const d = dia(x.el), cab = d !== antes; antes = d; const n = x.filas.reduce((a, f) => a + f.unidades, 0), total = x.filas.reduce((a, f) => a + f.unidades * Number(f.precio), 0); return <View key={x.ticket}>{cab && <Titulo x={d.charAt(0).toUpperCase() + d.slice(1)} />}<Toque hunde={0.985} onPress={() => setAbre(x)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 74, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya }}><View style={{ width: 62, flexDirection: 'row' }}>{x.filas.slice(0, 3).map((f, i) => <View key={f.id} style={{ marginLeft: i ? -30 : 0 }}><Dibujo x={f} ancho={42} /></View>)}</View><View style={{ flex: 1, gap: 3 }}><Texto tipo="fuerte" numberOfLines={1}>{x.filas.length === 1 ? nombreDeLinea(x.filas[0]) : `${n} cartas`}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icono nombre={(PAGO[x.pago] || PAGO.sin)[0]} tamano={15} color="medio" /><Texto tipo="chico" color="medio">{hora(x.el)}{x.donde && x.donde !== 'mostrador' ? ` · ${{ cardmarket: 'Cardmarket', evento: 'Evento', pokedoc: 'PokeDoc', otro: 'Otro' }[x.donde] || x.donde}` : ''}</Texto></View></View><Texto tipo="titulo">{E(total)}</Texto></Toque></View> }) : <Vacio icono="receipt" titulo={deC ? 'Aún no has comprado nada aquí' : 'Aún no hay ventas aquí'} texto={deC ? 'Lo que compres en el mostrador sale en esta lista.' : 'Las del mostrador y las de PokeDoc salen en esta lista.'} />}</>}
++    <LaVenta x={abre} compra={deC} cerrar={() => setAbre(null)} />
+   </ScrollView>
+ }
+-export function LaVenta({ x, cerrar }) {
++// Una venta, o una compra (`compra`): lo que llevaba y deshacerla.
++export function LaVenta({ x, cerrar, compra }) {
+   const [u, setU] = useState(null); if (x && x !== u) setU(x); const v = x || u; const [seguro, setSeguro] = useState(false); const [recibo, setRecibo] = useState(null)
+-  const deshacer = usarHacer(async () => { const r = await supabase.rpc('tienda_deshacer_venta', { p_ticket: v.ticket }); if (r.error) throw r.error; return r.data }, () => 'Deshecha: vuelve a tu stock')
++  const deshacer = usarHacer(async () => { const r = await supabase.rpc(compra ? 'tienda_deshacer_compra' : 'tienda_deshacer_venta', { p_ticket: v.ticket }); if (r.error) throw r.error; return r.data }, () => (compra ? 'Deshecha: sale de tu stock' : 'Deshecha: vuelve a tu stock'))
+   if (!v) return null
+-  const total = v.filas.reduce((a, f) => a + f.unidades * Number(f.precio), 0), ben = v.filas.every((f) => f.coste != null) ? v.filas.reduce((a, f) => a + f.unidades * (Number(f.precio) - Number(f.coste)), 0) : null
+-  return <><Hoja abierta={Boolean(x) && !recibo} alCerrar={() => { setSeguro(false); cerrar() }} titulo={`${E(total)} · ${dia(v.el)}, ${hora(v.el)}`} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave icono="refreshCw" texto={seguro ? 'Sí, deshacer' : 'Deshacer'} color={seguro ? '#b42828' : undefined} tinta={seguro ? '#fff' : undefined} onPress={() => { if (!seguro) return setSeguro(true); setSeguro(false); cerrar(); deshacer.mutate() }} estilo={{ flex: 1 }} /><Boton icono="receipt" texto="Recibo" onPress={() => setRecibo(v)} estilo={{ flex: 1 }} /></View>}>
++  const total = v.filas.reduce((a, f) => a + f.unidades * Number(f.precio), 0), ben = !compra && v.filas.every((f) => f.coste != null) ? v.filas.reduce((a, f) => a + f.unidades * (Number(f.precio) - Number(f.coste)), 0) : null
++  return <><Hoja abierta={Boolean(x) && !recibo} alCerrar={() => { setSeguro(false); cerrar() }} titulo={`${E(total)} · ${dia(v.el)}, ${hora(v.el)}`} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave icono="refreshCw" texto={seguro ? 'Sí, deshacer' : 'Deshacer'} color={seguro ? '#b42828' : undefined} tinta={seguro ? '#fff' : undefined} onPress={() => { if (!seguro) return setSeguro(true); setSeguro(false); cerrar(); deshacer.mutate() }} estilo={{ flex: 1 }} />{!compra && <Boton icono="receipt" texto="Recibo" onPress={() => setRecibo(v)} estilo={{ flex: 1 }} />}</View>}>
+     <View>{v.filas.map((f) => <LineaDe key={f.id} x={{ ...f, unidades: 1 }} debajo={setDeLinea(f)} derecha={<View style={{ alignItems: 'flex-end' }}><Texto tipo="fuerte">{E(f.precio)}</Texto>{f.unidades > 1 && <Texto tipo="nota" color="medio">×{f.unidades}</Texto>}</View>} />)}
+       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: M }}><Icono nombre={(PAGO[v.pago] || PAGO.sin)[0]} tamano={19} color="medio" /><Texto color="medio" estilo={{ flex: 1 }}>{(PAGO[v.pago] || PAGO.sin)[1]}</Texto>{ben != null && <Texto tipo="fuerte" color={ben < 0 ? 'mal' : 'bien'}>{ben < 0 ? 'Pierdes' : 'Ganas'} {E(Math.abs(ben))}</Texto>}</View></View>
+   </Hoja><Recibo venta={recibo} cerrar={() => setRecibo(null)} /></>
+diff --git a/app-movil/src/tienda/Stock.js b/app-movil/src/tienda/Stock.js
+index 2ad0223e..c7301c1e 100644
+--- a/app-movil/src/tienda/Stock.js
++++ b/app-movil/src/tienda/Stock.js
+@@ -1,12 +1,12 @@
+ // EL STOCK: la lista, una carta por dentro, lo que falta por poner a la venta, los lotes y el
+ // catálogo para meter más. El PC sigue siendo para importar un CSV o cambiar cien precios.
+-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
++import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+ import { FlashList } from '@shopify/flash-list'
+ import { Image } from 'expo-image'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { useNavigation } from '@react-navigation/native'
+-import { usarParte } from '../navegacion'
++import { ALTO_BARRA, usarParte } from '../navegacion'
+ import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { usarYo } from '../base/sesion'
+@@ -24,6 +24,8 @@ import { Texto } from '../piezas/Texto'
+ import { Tirar } from '../piezas/Tirar'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { Boton, Fallo, Ficha, Fila, Siluetas, Vacio } from '../piezas/base'
++import { Elegir, usarActiva, usarElegidas } from '../piezas/Elegir'
++import { usarEleccion, usarMarca } from '../piezas/eleccion'
+ import { elegirFoto } from '../piezas/foto'
+ import { compartirTexto } from '../piezas/compartir'
+ import { ESTADOS, idiomaDe } from '../../../js/cardmarket.js'
+@@ -45,22 +47,45 @@ const dias = (x) => Math.floor((Date.now() - new Date(x.entro_el).getTime()) / 8
+ 
+ export function Stock() {
+   const p = usarParte('stock'); const t = usarTema(); const nav = useNavigation(); const [b, setB] = useState(''); const tb = usarRetardo(b, 260); const [f, setF] = useState({}); const [orden, setOrden] = useState('recientes'); const [linea, setLinea] = useState(null); const a = usarAcento()
++  // Elegir varias (1732): lo mismo que en tus cartas (1722), también manteniendo una y arrastrando.
++  const Q = usarEleccion(), varias = usarActiva(Q)
+   const campo = useRef(null); const [mete, setMete] = useState(false); const lotes = usarPendientes().data?.lotes || 0
+   // `buscar`: la lupa de arriba, que deja el cursor puesto también si ya estabas aquí.
+   usarFiltroPedido((x) => { if (x.buscar) return campo.current?.focus(); setF(x); setB('') })
+   const q = usarStock({ ...f, ...(tb.trim() ? { q: tb.trim() } : {}) }, orden); const d = q.data?.pages[0]; const L = (q.data?.pages || []).flatMap((x) => x.filas)
++  const porElegir = useMemo(() => L.map((x) => ({ k: x.id })), [q.data])
+   const lugares = Object.entries(d?.facetas?.ubicacion || {}).sort((x, y) => y[1] - x[1]).slice(0, 8)
+   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
+   const s = d?.sumas; const margen = s?.coste > 0 ? Math.round(((s.precio - s.coste) / s.coste) * 100) : null
+   const irYCerrar = (...x) => { setMete(false); setTimeout(() => nav.navigate(...x), 160) }
+   const cab = <View style={{ paddingBottom: 4 }}>
+     <FilaDeFiltros><Desplegable titulo="Ordenar" opciones={ORDEN} elegida={orden} alElegir={setOrden} />{lugares.length > 0 && <Desplegable titulo="Dónde está" opciones={[{ id: '', texto: 'Dónde', icono: 'mapPin' }, ...lugares.map(([x, n]) => ({ id: x, texto: `${x} · ${n}`, corto: x, icono: 'mapPin' }))]} elegida={f.ubicacion?.[0] || ''} alElegir={(x) => setF(({ ubicacion, ...r }) => (x ? { ...r, ubicacion: [x] } : r))} />}{RAPIDOS.map(([x, y, i]) => <Ficha key={x} texto={x} icono={i} puesta={igual(f, y)} onPress={() => setF(igual(f, y) ? {} : y)} />)}</FilaDeFiltros>
+-    {s && d.total > 0 && <View style={{ flexDirection: 'row', paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio" estilo={{ flex: 1 }} numberOfLines={1}>{d.total} {d.total === 1 ? 'línea' : 'líneas'} · {E(Math.round(s.precio))} a tu precio</Texto>{margen != null && <Texto tipo="chico" color={margen < 0 ? 'mal' : 'bien'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{margen > 0 ? '+' : ''}{margen} %</Texto>}</View>}</View>
++    {s && d.total > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio" estilo={{ flex: 1 }} numberOfLines={1}>{d.total} {d.total === 1 ? 'línea' : 'líneas'} · {E(Math.round(s.precio))} a tu precio</Texto>{margen != null && <Texto tipo="chico" color={margen < 0 ? 'mal' : 'bien'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{margen > 0 ? '+' : ''}{margen} %</Texto>}<Toque vibra="toque" onPress={() => (varias ? Q.salir() : Q.entrar())} estilo={{ height: 36, marginLeft: 10, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center', backgroundColor: t.caja }}><Texto tipo="chico" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{varias ? 'Listo' : 'Elegir'}</Texto></Toque></View>}</View>
+   return <View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: M }}><View style={{ flex: 1 }}><CampoDeBuscar campo={campo} valor={b} alCambiar={setB} pista="Nombre o número" /></View><Bola icono="plus" nombre="Meter en el stock" tamano={48} fondo={a.color} color={a.tinta} onPress={() => setMete(true)} estilo={{ marginLeft: -6 }} /></View>
+-    <FlashList {...p} data={L} keyExtractor={(x) => x.id} ListHeaderComponent={cab} contentContainerStyle={{ paddingBottom: p.abajo + 40, paddingTop: 4 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={releer} />}
++    <Elegir E={Q} items={porElegir} lista={p.ref} pista="Suelta para venderla · Arrastra para elegir"><FlashList {...p} data={L} keyExtractor={(x) => x.id} ListHeaderComponent={cab} contentContainerStyle={{ paddingBottom: p.abajo + (varias ? 190 : 40), paddingTop: 4 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={releer} />}
+     ListEmptyComponent={q.isPending ? <Siluetas n={7} /> : d?.en_stock === 0 ? <Vacio icono="package" titulo="Tu stock está vacío" texto="Pasa tus cartas por la cámara o búscalas en el catálogo." boton="Pasar cartas" onPress={() => nav.navigate('EntrarStock')} /> : <Vacio icono="search" titulo="Nada que case" texto="Prueba con menos letras o quita los filtros." boton="Quitar filtros" onPress={() => { setF({}); setB('') }} />}
+-    renderItem={({ item: x }) => <LineaDe x={x} onPress={() => setLinea(x)} onLongPress={() => x.unidades > 0 && abrirVenta(nav, [x])} derecha={<View style={{ alignItems: 'flex-end', gap: 3 }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>{x.en_oferta && <Texto tipo="chico" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(x.precio)}</Texto>}<Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{x.precio == null ? 'Sin precio' : E(x.en_oferta ? x.oferta_precio : x.precio)}</Texto></View><Nota x={x} /></View>} />} />
+-    <Hoja abierta={mete} alCerrar={() => setMete(false)} titulo="Meter en el stock"><View>{[['search', 'Buscarlas o escanearlas', 'De una en una o varias seguidas', ['EntrarStock']], ['layoutGrid', 'Por expansión', 'Tocas las que tienes', ['CatalogoDeTienda']], ['package', 'Producto sellado', 'Sobres, cajas y latas', ['EntrarStock', { sellado: true }]], ['layers', 'Lotes', lotes ? `${lotes} por desglosar` : 'Muchas cartas de golpe', ['LotesDeTienda']]].map(([i, x, y, r]) => <Fila key={x} titulo={x} debajo={y} izquierda={<Icono nombre={i} color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} onPress={() => irYCerrar(...r)} />)}</View></Hoja><LaLinea linea={linea} cerrar={() => setLinea(null)} /></View>
++    renderItem={({ item: x }) => <DelStock x={x} E={Q} abrir={setLinea} vender={(y) => y.unidades > 0 && abrirVenta(nav, [y])} derecha={<View style={{ alignItems: 'flex-end', gap: 3 }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>{x.en_oferta && <Texto tipo="chico" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(x.precio)}</Texto>}<Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{x.precio == null ? 'Sin precio' : E(x.en_oferta ? x.oferta_precio : x.precio)}</Texto></View><Nota x={x} /></View>} />} /></Elegir>
++    <Hoja abierta={mete} alCerrar={() => setMete(false)} titulo="Meter en el stock"><View>{[['search', 'Buscarlas o escanearlas', 'De una en una o varias seguidas', ['EntrarStock']], ['layoutGrid', 'Por expansión', 'Tocas las que tienes', ['CatalogoDeTienda']], ['package', 'Producto sellado', 'Sobres, cajas y latas', ['EntrarStock', { sellado: true }]], ['layers', 'Lotes', lotes ? `${lotes} por desglosar` : 'Muchas cartas de golpe', ['LotesDeTienda']]].map(([i, x, y, r]) => <Fila key={x} titulo={x} debajo={y} izquierda={<Icono nombre={i} color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} onPress={() => irYCerrar(...r)} />)}</View></Hoja><LaLinea linea={linea} cerrar={() => setLinea(null)} />{varias && <DeVarias Q={Q} L={L} />}</View>
++}
++// Varias a la vez, como en el ordenador: precio según el mercado, enseñar, esconder o venderlas juntas.
++// Una línea que se puede elegir. Mantenerla y soltar la vende, como siempre; mantenerla y arrastrar elige.
++function DelStock({ x, E: Q, abrir, vender, derecha }) {
++  const ref = useRef(null), m = usarMarca(x.id), elige = typeof m === 'boolean', c = useRef({}).current
++  Object.assign(c, { ref, k: x.id, menu: () => vender(x) }); useEffect(() => Q.apuntar(c), [Q])
++  return <LineaDe caja={ref} x={x} elige={elige} puesta={m === true || m === 'agarrada'} onPress={() => { if (Q.recien()) return; if (elige) { vibrar(); Q.alternar(x.id) } else abrir(x) }} onLongPress={() => Q.agarrar(x.id)} derecha={derecha} />
++}
++function DeVarias({ Q, L }) {
++  const t = usarTema(); const s = useSafeAreaInsets(); const nav = useNavigation(); const [precio, setPrecio] = useState(false); const [pct, setPct] = useState(0); usarElegidas(Q); const puestas = Q.foto(), cerrar = Q.salir, F = L.filter((x) => puestas.has(x.id)), n = F.length, ids = F.map((x) => x.id)
++  const queda = F.reduce((a, x) => a + (Number(x.cm) > 0 ? Math.round(x.cm * (100 + pct)) / 100 : x.precio || 0) * x.unidades, 0)
++  // Con precio, lo que esperaba en «Por poner» sale a la venta, como al ponérselo a una sola (1731).
++  const aLaVenta = async () => { const r = await supabase.rpc('tienda_poner_a_la_venta', { p_ids: ids, p_precio: null }); if (r.error) throw r.error }
++  const poner = usarHacer(async () => { const r = await supabase.rpc('tienda_stock_precio_bloque', { p_ids: ids, p_pct: pct, p_redondeo: 'centimo' }); if (r.error) throw r.error; await aLaVenta(); return r.data }, (r) => { const s = r?.sin_cardmarket || 0; return `Precio puesto a ${r?.cambiadas || 0}${s ? `. ${s === 1 ? 'Otra no está en Cardmarket y se queda igual' : `Otras ${s} no están en Cardmarket y se quedan igual`}` : ''}` })
++  // De cien en cien: los identificadores van en la dirección, y con el stock entero no cabrían.
++  const ver = usarHacer(async (si) => { if (si) await aLaVenta(); for (let i = 0; i < ids.length; i += 100) { const r = await supabase.from('tienda_stock').update({ visible: si }).in('id', ids.slice(i, i + 100)).select('id'); if (r.error) throw r.error } return si }, (si) => (si ? 'A la vista en tu tienda' : 'Escondidas de tu tienda'))
++  const B = ({ i, x, f }) => <Toque vibra="toque" disabled={!n} onPress={f} estilo={{ flex: 1, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: t.cajaAlta, opacity: n ? 1 : 0.45 }}><Icono nombre={i} tamano={20} /><Texto tipo="nota">{x}</Texto></Toque>
++  return <><View style={{ position: 'absolute', left: 10, right: 10, bottom: ALTO_BARRA + s.bottom + 30, borderRadius: 26, padding: 12, gap: 10, backgroundColor: t.caja, borderWidth: 1, borderColor: t.raya, boxShadow: '0 10px 30px rgba(0,0,0,.45)' }}><View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 6 }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>{n === 1 ? '1 elegida' : `${n} elegidas`}</Texto><Toque onPress={Q.todas} estilo={{ paddingHorizontal: 12, height: 36, justifyContent: 'center' }}><Texto tipo="chico" color="medio">{n === L.length ? 'Ninguna' : 'Todas'}</Texto></Toque><Bola icono="x" nombre="Dejar de elegir" tamano={36} fondo={t.cajaAlta} onPress={cerrar} /></View>
++    <View style={{ flexDirection: 'row', gap: 8 }}><B i="tag" x="Precio" f={() => setPrecio(true)} /><B i="eye" x="Enseñar" f={() => ver.mutate(true)} /><B i="eyeOff" x="Esconder" f={() => ver.mutate(false)} /><B i="wallet" x="Vender" f={() => { cerrar(); abrirVenta(nav, F.filter((x) => x.unidades > 0)) }} /></View></View>
++    <Hoja abierta={precio} alCerrar={() => setPrecio(false)} titulo={`Precio de ${n === 1 ? '1 línea' : `${n} líneas`}`} pie={<Grande texto={`Poner · ${E(queda)}`} icono="tag" onPress={() => { setPrecio(false); cerrar(); poner.mutate() }} />}><View style={{ gap: 14 }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{[[-10, '−10 %'], [-5, '−5 %'], [0, 'Mercado'], [5, '+5 %'], [10, '+10 %']].map(([k, x]) => <Ficha key={k} texto={x} puesta={pct === k} onPress={() => setPct(k)} />)}</Deslizable>{F.slice(0, 4).map((x) => <LineaDe key={x.id} x={x} derecha={<View style={{ alignItems: 'flex-end' }}><Texto tipo="nota" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(x.precio)}</Texto><Texto tipo="titulo">{Number(x.cm) > 0 ? E(Math.round(x.cm * (100 + pct)) / 100) : E(x.precio)}</Texto></View>} />)}{n > 4 && <Texto tipo="chico" color="medio" centro>y {n - 4} más</Texto>}</View></Hoja></>
+ }
+ // Una sola cosa por línea, la que más importa.
+ function Nota({ x }) {
+diff --git a/app-movil/src/tienda/datos.js b/app-movil/src/tienda/datos.js
+index 09172c53..5110326f 100644
+--- a/app-movil/src/tienda/datos.js
++++ b/app-movil/src/tienda/datos.js
+@@ -73,6 +73,11 @@ export function usarCaja(periodo = 'hoy') {
+     return { cuenta: cuentaDeCaja(V, C, X), ventas: V, compras: C, cambios: X }
+   } })
+ }
++// Lo que has comprado, en los mismos montones que las ventas.
++export function usarCompras(periodo, si) {
++  const yo = usarYo(); const r = rangoDePeriodo(periodo)
++  return useQuery({ queryKey: [K, yo, 'compras', periodo, r.desde], enabled: si, placeholderData: keepPreviousData, queryFn: async () => { const d = await llamar('tienda_compras_lista', { p_filtros: { desde: r.desde, hasta: r.hasta }, p_desde: 0, p_cuantas: 400 }); const F = await conDibujo(d.filas || []); const T = new Map(); for (const f of F) { const g = T.get(f.ticket) || { ticket: f.ticket, el: f.comprada_el, pago: f.pago, cliente: f.cliente, filas: [] }; g.filas.push({ ...f, precio: f.coste }); T.set(f.ticket, g) } return { ...d, tickets: [...T.values()] } } })
++}
+ // Las ventas en montones: cada cobro, con lo que llevaba.
+ export function usarVentas(periodo) {
+   const yo = usarYo(); const r = rangoDePeriodo(periodo)
+diff --git a/app-movil/src/tienda/piezas.js b/app-movil/src/tienda/piezas.js
+index 05f6a9d1..81700381 100644
+--- a/app-movil/src/tienda/piezas.js
++++ b/app-movil/src/tienda/piezas.js
+@@ -28,9 +28,10 @@ export const Marcas = ({ x, sinVersion }) => <View style={{ flexDirection: 'row'
+ export function Dibujo({ x, ancho, calidad }) {
+   return x.carta ? <Carta carta={x.carta} ancho={ancho} calidad={calidad} /> : <FotoProducto src={x.producto?.image} estilo={{ width: ancho, height: ancho / 0.716, borderRadius: Math.max(5, ancho * 0.06), padding: ancho * 0.05 }} />
+ }
+-export function LineaDe({ x, derecha, onPress, onLongPress, puesta, debajo }) {
++export function LineaDe({ x, caja, derecha, onPress, onLongPress, puesta, elige, debajo }) {
+   const t = usarTema(); const a = usarAcento()
+-  return <Toque hunde={0.985} onPress={onPress} onLongPress={onLongPress} disabled={!onPress} accessibilityState={{ selected: Boolean(puesta) }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingVertical: 8, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya, opacity: x.unidades === 0 ? 0.55 : 1 }}>
++  return <Toque ref={caja} hunde={0.985} onPress={onPress} onLongPress={onLongPress} disabled={!onPress} {...(elige && { accessibilityRole: 'checkbox' })} accessibilityState={elige ? { checked: Boolean(puesta) } : { selected: Boolean(puesta) }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingVertical: 8, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya, opacity: x.unidades === 0 ? 0.55 : 1 }}>
++    {elige && <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: puesta ? 0 : 2, borderColor: t.tenue, backgroundColor: puesta ? a.color : 'transparent' }}>{puesta && <Icono nombre="check" tamano={17} color={a.tinta} />}</View>}
+     <View><Dibujo x={x} ancho={44} />{puesta && <View style={{ position: 'absolute', inset: 0, borderRadius: 5, borderWidth: 2, borderColor: a.color }} />}</View>
+     <View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(x)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>{(x.idioma || x.estado || x.gradeo || x.product_id) && <Marcas x={x} />}{!!debajo && <Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flexShrink: 1 }}>{debajo}</Texto>}</View></View>{derecha}
+   </Toque>
+diff --git a/js/productos-valor.js b/js/productos-valor.js
+index b623ee5e..250adf64 100644
+--- a/js/productos-valor.js
++++ b/js/productos-valor.js
+@@ -36,3 +36,11 @@ export async function buscarProductos(crudo, { mercado = null, limite = 60, clie
+   if (mercado) q = q.eq('market', mercado)
+   return q.order('release_date', { ascending: false, nullsFirst: false }).order('name').limit(limite)
+ }
++
++// Lo último que ha salido, con foto y con precio: lo que enseña «Sellado» de
++// una tienda antes de escribir (1732), en la web y en las apps. De la misma
++// fecha, antes lo que más se vende: el sobre y la caja, no el cartón de diez.
++export function ultimosProductos({ limite = 24, cliente = supabase } = {}) {
++  return cliente.from('tcg_products').select('*').eq('market', 'WEST').not('image', 'is', null).not('cm_lowest', 'is', null)
++    .lte('release_date', new Date().toLocaleDateString('sv')).order('release_date', { ascending: false }).order('cm_disponibles', { ascending: false, nullsFirst: false }).limit(limite)
++}
+diff --git a/js/tienda-stock.js b/js/tienda-stock.js
+index df36e96b..4c20f3d7 100644
+--- a/js/tienda-stock.js
++++ b/js/tienda-stock.js
+@@ -18,7 +18,7 @@ import { idiomasDeSetSinEsperar, reglasDeVersiones, sinReglas } from './idiomas-
+ import { variantesDeCarta, nombreDeVariante } from './mi-coleccion/variantes.js'
+ import { rarezaDeCarta } from './rarezas-nombres.js'
+ import { buscarComoEnCartas } from './buscar-cartas.js'
+-import { buscarProductos } from './productos-valor.js'
++import { buscarProductos, ultimosProductos } from './productos-valor.js'
+ import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
+ import { margenDe, precioSugerido, alternarFiltro, chapasDeFiltros, quitarChapa, csvDeStock, ofertaDe, precioRebajado, skuDe, enlaceDeSku, pareceSku } from './tiendas-puro.js'
+ import { hojaInyectada } from './hoja.js'
+@@ -643,18 +643,20 @@ async function abrirAnadir() {
+   const buscar = async () => {
+     const q = d.querySelector('#tdsAnadirQ').value.trim()
+     const mio = ++n
+-    if (q.length < 2) {
++    // El sellado enseña lo último que ha salido antes de escribir: es lo que más entra en una tienda.
++    const loUltimo = que === 'sellado' && q.length < 2
++    if (q.length < 2 && !loUltimo) {
+       lista.innerHTML = '<p class="tds-nota">Escribe al menos dos letras.</p>'
+       return
+     }
+     lista.innerHTML = '<p class="tds-nota">Buscando…</p>'
+     try {
+       if (que === 'sellado') {
+-        const r = await buscarProductos(q, { limite: 30 })
++        const r = loUltimo ? await ultimosProductos() : await buscarProductos(q, { limite: 30 })
+         if (mio !== n) return
+         if (r.error) throw r.error
+         const productos = r.data || []
+-        lista.innerHTML = productos.length ? productos.map((p) => `<button type="button" class="tds-resultado" data-producto="${escapeHtml(String(p.id))}"><span class="tds-foto-caja tds-foto-caja-producto">${p.image ? `<img src="${escapeHtml(p.image)}" alt="" width="40" height="40" loading="lazy" class="tds-foto" onerror="this.remove()" />` : ''}</span><span><strong>${escapeHtml(p.name)}</strong><small>Sellado${p.lang ? ` · ${escapeHtml(String(p.lang).toUpperCase())}` : ''}</small></span></button>`).join('') : '<p class="tds-nota">No sale ningún producto con eso.</p>'
++        lista.innerHTML = productos.length ? (loUltimo ? '<h3>Lo último</h3>' : '') + productos.map((p) => `<button type="button" class="tds-resultado" data-producto="${escapeHtml(String(p.id))}"><span class="tds-foto-caja tds-foto-caja-producto">${p.image ? `<img src="${escapeHtml(p.image)}" alt="" width="40" height="40" loading="lazy" class="tds-foto" onerror="this.remove()" />` : ''}</span><span><strong>${escapeHtml(p.name)}</strong><small>Sellado${p.lang ? ` · ${escapeHtml(String(p.lang).toUpperCase())}` : ''}</small></span></button>`).join('') : loUltimo ? '<p class="tds-nota">Escribe al menos dos letras.</p>' : '<p class="tds-nota">No sale ningún producto con eso.</p>'
+         for (const p of productos) est.productos.set(String(p.id), p)
+         return
+       }
+diff --git a/normas/tiendas.md b/normas/tiendas.md
+index f653d638..dcf2aca9 100644
+--- a/normas/tiendas.md
++++ b/normas/tiendas.md
+@@ -230,5 +230,7 @@
+   `tienda_poner_a_la_venta`. Si no, la línea tiene precio y sigue oculta y sin poder cobrarse.
+ - **Un sellado lleva idioma, y se elige** (1731): el `lang` del catálogo es `en` para todo lo occidental, no el de la caja. La bandera sale allí
+   donde salga el sellado (escaparate, pedido, oferta).
++- **Lo que vale un sellado sale de `valor_de_sellado(producto, idioma)`** (1732) en la base y de `precioDeProductoEnIdioma` en el cliente: nunca
++  un `coalesce(cm_lowest_es, …)` suelto, que da el precio de España a una caja inglesa.
+ - **En la app, ninguna pieza con un campo de escribir se declara dentro de otra** (1731): el teclado se cierra tras la primera letra. Lo mira
+   `herramientas/app-movil/campos-dentro.mjs`. Y la foto de un producto, siempre con `FotoProducto`.
+diff --git a/novedades.json b/novedades.json
+index 4ac0ad6e..840f059c 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Tiendas: el sellado empieza por lo último", "texto": "Al meter sellado en tu stock salen primero los sobres y las cajas de la última expansión, sin escribir nada.", "enlace": "/para-tiendas" },
+     { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Tiendas: el sellado, a tu precio e idioma", "texto": "Al meter una caja o un sobre eliges si está en español, inglés u otro idioma, y al ponerle precio sale a la venta.", "enlace": "/para-tiendas" },
+     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Busca una carta por su versión", "texto": "Escribe «charizard metal» o «charizard 1.ª edición» y sale justo esa versión, con su foto.", "enlace": "/cartas" },
+     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Las cartas japonesas cargan mucho antes", "texto": "Las fotos de 81 expansiones japonesas pesan ahora mucho menos, así que salen antes y gastan menos datos.", "enlace": "/cartas?catalogo=JP" },
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index 94969548..28d6130f 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 361 migraciones en el orden en que
++-- (rama pruebas), aplicando las 362 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -9829,7 +9829,7 @@ begin
+   from (
+     select s.unidades, s.coste, public.tienda_precio_de(s.precio, s.oferta_precio, s.oferta_hasta) as precio,
+       case
+-        when s.product_id is not null then (select coalesce(p.cm_lowest_es, p.cm_lowest_eu, p.cm_lowest) from tcg_products p where p.id = s.product_id)
++        when s.product_id is not null then public.valor_de_sellado(s.product_id, s.idioma)
+         else public.valor_de_copia(
+           jsonb_populate_record(null::public.user_collection, jsonb_build_object('cantidad', 1, 'variante', s.variante, 'idioma', s.idioma, 'gradeo', s.gradeo)),
+           pr)
+@@ -10924,7 +10924,7 @@ begin
+   stock as (
+     select s.unidades, s.precio, s.coste, s.entro_el,
+       case
+-        when s.product_id is not null then (select coalesce(p.cm_lowest_es, p.cm_lowest_eu, p.cm_lowest) from tcg_products p where p.id = s.product_id)
++        when s.product_id is not null then public.valor_de_sellado(s.product_id, s.idioma)
+         else public.valor_de_copia(
+           jsonb_populate_record(null::public.user_collection, jsonb_build_object('cantidad', 1, 'variante', s.variante, 'idioma', s.idioma, 'gradeo', s.gradeo)),
+           pr)
+@@ -12565,7 +12565,7 @@ begin
+     left join tcg_cards c on c.id = s.card_id and c.market = s.market
+     left join tcg_card_prices pr on pr.card_id = s.card_id
+     left join lateral (
+-      select p.name as n, coalesce(p.cm_lowest_es, p.cm_lowest_eu, p.cm_lowest) as cm
++      select p.name as n, public.valor_de_sellado(p.id, s.idioma) as cm
+       from tcg_products p where p.id = s.product_id
+     ) pr_nombre on true
+     where s.tienda_id = v_uid
+@@ -12676,7 +12676,7 @@ begin
+   with valores as (
+     select s.id,
+       case
+-        when s.product_id is not null then (select coalesce(p.cm_lowest_es, p.cm_lowest_eu, p.cm_lowest) from tcg_products p where p.id = s.product_id)
++        when s.product_id is not null then public.valor_de_sellado(s.product_id, s.idioma)
+         else public.valor_de_copia(
+           jsonb_populate_record(null::public.user_collection, jsonb_build_object('cantidad', 1, 'variante', s.variante, 'idioma', s.idioma, 'gradeo', s.gradeo)),
+           pr)
+@@ -15176,6 +15176,27 @@ CREATE FUNCTION public.valor_de_linea(p_valor_manual numeric, p_cantidad integer
+   from cifras;
+ $$;
+ 
++--
++-- Name: valor_de_sellado(bigint, text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) RETURNS numeric
++    LANGUAGE sql STABLE
++    SET search_path TO 'public'
++    AS $$
++  select coalesce(
++    case i.id
++      when 'es' then nullif(p.cm_lowest_es, 0)
++      when 'de' then nullif(p.cm_lowest_de, 0)
++      when 'fr' then nullif(p.cm_lowest_fr, 0)
++      when 'it' then nullif(p.cm_lowest_it, 0)
++    end,
++    case when i.id = left(coalesce(p.lang, 'en'), 2) then coalesce(nullif(p.cm_lowest_eu, 0), nullif(p.cm_lowest, 0)) end,
++    nullif(p.cm_lowest_es, 0), nullif(p.cm_lowest_eu, 0), nullif(p.cm_lowest, 0))
++  from tcg_products p, (select left(coalesce(p_idioma, ''), 2) as id) i
++  where p.id = p_producto
++$$;
++
+ --
+ -- Name: valor_gradeado(text, jsonb, jsonb); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -28865,6 +28886,14 @@ REVOKE ALL ON FUNCTION public.tu_anio_comunidad_calcular(p_anio integer, p_siemp
+ 
+ REVOKE ALL ON FUNCTION public.user_collection_guardar_privado() FROM PUBLIC;
+ 
++--
++-- Name: FUNCTION valor_de_sellado(p_producto bigint, p_idioma text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) TO authenticated;
++GRANT ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) TO service_role;
++
+ --
+ -- Name: FUNCTION vitales_comparar(p_dias integer, p_movil boolean); Type: ACL; Schema: public; Owner: -
+ --
+diff --git a/supabase-migration-1732-sellado-en-su-idioma.sql b/supabase-migration-1732-sellado-en-su-idioma.sql
+new file mode 100644
+index 00000000..6a0f2d89
+--- /dev/null
++++ b/supabase-migration-1732-sellado-en-su-idioma.sql
+@@ -0,0 +1,334 @@
++-- Tanda 1732: lo que vale un SELLADO de tu stock, en SU idioma
++--
++-- QUÉ ARREGLA. Desde la 1731 cada sellado de una tienda lleva su idioma, y la
++-- app y la web enseñan el precio de Cardmarket de ese idioma al meterlo. Pero
++-- la base seguía contando siempre el español: una caja en inglés salía en el
++-- stock con el precio de España, y «Poner precio a varias» le ponía ese.
++--
++-- QUÉ CAMBIA. Una función, `valor_de_sellado`, que hace lo mismo que
++-- `precioDeProductoEnIdioma` (js/productos.js), y las cuatro que lo contaban por
++-- su cuenta (la lista del stock, el precio en bloque, Hoy y el valor de cada
++-- día) la usan. No toca ningún dato: ni tus precios ni tu stock.
++--
++-- Se puede ejecutar dos veces. Al final sale una fila con `ok`.
++-- La web y la app funcionan igual de bien antes y después de ejecutarla.
++
++create or replace function public.valor_de_sellado(p_producto bigint, p_idioma text) returns numeric
++    language sql stable
++    set search_path to 'public'
++    as $$
++  select coalesce(
++    case i.id
++      when 'es' then nullif(p.cm_lowest_es, 0)
++      when 'de' then nullif(p.cm_lowest_de, 0)
++      when 'fr' then nullif(p.cm_lowest_fr, 0)
++      when 'it' then nullif(p.cm_lowest_it, 0)
++    end,
++    case when i.id = left(coalesce(p.lang, 'en'), 2) then coalesce(nullif(p.cm_lowest_eu, 0), nullif(p.cm_lowest, 0)) end,
++    nullif(p.cm_lowest_es, 0), nullif(p.cm_lowest_eu, 0), nullif(p.cm_lowest, 0))
++  from tcg_products p, (select left(coalesce(p_idioma, ''), 2) as id) i
++  where p.id = p_producto
++$$;
++revoke all on function public.valor_de_sellado(bigint, text) from public, anon;
++grant execute on function public.valor_de_sellado(bigint, text) to authenticated, service_role;
++
++create or replace function public.tienda_stock_lista(p_filtros jsonb DEFAULT '{}'::jsonb, p_orden text DEFAULT 'recientes'::text, p_desde integer DEFAULT 0, p_cuantas integer DEFAULT 50) RETURNS jsonb
++    LANGUAGE plpgsql STABLE SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare
++  v_uid uuid := auth.uid();
++  v_res jsonb;
++begin
++  if v_uid is null or not soy_tienda() then
++    raise exception 'Solo una cuenta de tienda tiene stock.' using errcode = '42501';
++  end if;
++
++  with
++  base as (
++    select s.*,
++      coalesce(c.set_id, null) as set_id,
++      coalesce(c.rarity_en, c.rarity) as rareza,
++      c.local_id as numero,
++      case when s.product_id is not null then 'sellado' else s.market end as catalogo,
++      lower(coalesce(c.name_search, '') || ' ' || coalesce(pr_nombre.n, '')) as texto,
++      coalesce(c.name_es, c.name, pr_nombre.n) as nombre,
++      case
++        when s.product_id is not null then pr_nombre.cm
++        else public.valor_de_copia(
++          jsonb_populate_record(null::public.user_collection, jsonb_build_object('cantidad', 1, 'variante', s.variante, 'idioma', s.idioma, 'gradeo', s.gradeo)),
++          pr)
++      end as cm
++    from tienda_stock s
++    left join tcg_cards c on c.id = s.card_id and c.market = s.market
++    left join tcg_card_prices pr on pr.card_id = s.card_id
++    left join lateral (
++      select p.name as n, public.valor_de_sellado(p.id, s.idioma) as cm
++      from tcg_products p where p.id = s.product_id
++    ) pr_nombre on true
++    where s.tienda_id = v_uid
++  ),
++  marcada as (
++    select b.*,
++      public.tienda_cumple(p_filtros, '', b.texto, b.numero, b.catalogo, b.set_id, b.idioma, b.estado, b.variante, b.rareza,
++        b.ubicacion, b.precio, b.coste, b.cm, b.unidades, b.gradeo, b.visible, b.entro_el) as pasa
++    from base b
++  ),
++  filtrada as (select * from marcada where pasa),
++  ordenada as (
++    select f.*, row_number() over (
++      order by
++        case when p_orden = 'nombre' then f.nombre end asc nulls last,
++        case when p_orden = 'precio_desc' then f.precio end desc nulls last,
++        case when p_orden = 'precio_asc' then f.precio end asc nulls last,
++        case when p_orden = 'cm_desc' then f.cm end desc nulls last,
++        case when p_orden = 'margen_desc' then (f.precio - f.coste) / nullif(f.coste, 0) end desc nulls last,
++        case when p_orden = 'margen_asc' then (f.precio - f.coste) / nullif(f.coste, 0) end asc nulls last,
++        case when p_orden = 'antiguas' then f.entro_el end asc,
++        case when p_orden = 'unidades' then f.unidades end desc,
++        f.entro_el desc, f.id
++    ) as puesto
++    from filtrada f
++  ),
++  -- Cuántas deja cada opción de un grupo, con los OTROS grupos puestos.
++  facetas as (
++    select 'catalogo' as grupo, catalogo as valor, count(*) as n from base b
++      where public.tienda_cumple(p_filtros, 'catalogo', b.texto, b.numero, b.catalogo, b.set_id, b.idioma, b.estado, b.variante, b.rareza, b.ubicacion, b.precio, b.coste, b.cm, b.unidades, b.gradeo, b.visible, b.entro_el)
++      group by catalogo
++    union all
++    select 'sets', set_id, count(*) from base b
++      where set_id is not null and public.tienda_cumple(p_filtros, 'sets', b.texto, b.numero, b.catalogo, b.set_id, b.idioma, b.estado, b.variante, b.rareza, b.ubicacion, b.precio, b.coste, b.cm, b.unidades, b.gradeo, b.visible, b.entro_el)
++      group by set_id
++    union all
++    select 'idioma', idioma, count(*) from base b
++      where public.tienda_cumple(p_filtros, 'idioma', b.texto, b.numero, b.catalogo, b.set_id, b.idioma, b.estado, b.variante, b.rareza, b.ubicacion, b.precio, b.coste, b.cm, b.unidades, b.gradeo, b.visible, b.entro_el)
++      group by idioma
++    union all
++    select 'estado', estado, count(*) from base b
++      where public.tienda_cumple(p_filtros, 'estado', b.texto, b.numero, b.catalogo, b.set_id, b.idioma, b.estado, b.variante, b.rareza, b.ubicacion, b.precio, b.coste, b.cm, b.unidades, b.gradeo, b.visible, b.entro_el)
++      group by estado
++    union all
++    select 'variante', variante, count(*) from base b
++      where public.tienda_cumple(p_filtros, 'variante', b.texto, b.numero, b.catalogo, b.set_id, b.idioma, b.estado, b.variante, b.rareza, b.ubicacion, b.precio, b.coste, b.cm, b.unidades, b.gradeo, b.visible, b.entro_el)
++      group by variante
++    union all
++    select 'rareza', rareza, count(*) from base b
++      where rareza is not null and public.tienda_cumple(p_filtros, 'rareza', b.texto, b.numero, b.catalogo, b.set_id, b.idioma, b.estado, b.variante, b.rareza, b.ubicacion, b.precio, b.coste, b.cm, b.unidades, b.gradeo, b.visible, b.entro_el)
++      group by rareza
++    union all
++    select 'ubicacion', ubicacion, count(*) from base b
++      where ubicacion is not null and public.tienda_cumple(p_filtros, 'ubicacion', b.texto, b.numero, b.catalogo, b.set_id, b.idioma, b.estado, b.variante, b.rareza, b.ubicacion, b.precio, b.coste, b.cm, b.unidades, b.gradeo, b.visible, b.entro_el)
++      group by ubicacion
++  )
++  select jsonb_build_object(
++    'total', (select count(*) from filtrada),
++    'en_stock', (select count(*) from base),
++    'destacadas', (select count(*) from base where destacada),
++    'sumas', jsonb_build_object(
++      'unidades', (select coalesce(sum(unidades), 0) from filtrada),
++      'coste', (select coalesce(sum(coste * unidades), 0) from filtrada),
++      'precio', (select coalesce(sum(precio * unidades), 0) from filtrada),
++      'cm', (select coalesce(sum(cm * unidades), 0) from filtrada),
++      'sin_coste', (select count(*) from filtrada where coste is null),
++      'sin_precio', (select count(*) from filtrada where precio is null)
++    ),
++    'facetas', coalesce((select jsonb_object_agg(grupo, valores) from (
++      select grupo, jsonb_object_agg(valor, n) as valores from facetas group by grupo
++    ) g), '{}'::jsonb),
++    'filas', coalesce((select jsonb_agg(jsonb_build_object(
++      'id', id, 'card_id', card_id, 'market', market, 'product_id', product_id, 'nombre', nombre,
++      'set_id', set_id, 'numero', numero, 'rareza', rareza,
++      'idioma', idioma, 'estado', estado, 'variante', variante, 'gradeo', gradeo,
++      'unidades', unidades, 'coste', coste, 'precio', precio, 'cm', round(cm, 2),
++      'ubicacion', ubicacion, 'visible', visible, 'notas', notas, 'entro_el', entro_el,
++      'destacada', destacada, 'oferta_precio', oferta_precio, 'oferta_hasta', oferta_hasta,
++      'en_oferta', (oferta_precio is not null and (oferta_hasta is null or oferta_hasta > now()))
++    ) order by puesto) from ordenada
++      where puesto > greatest(coalesce(p_desde, 0), 0)
++        and puesto <= greatest(coalesce(p_desde, 0), 0) + least(greatest(coalesce(p_cuantas, 50), 1), 5000)), '[]'::jsonb)
++  ) into v_res;
++  return v_res;
++end;
++$$;
++
++create or replace function public.tienda_stock_precio_bloque(p_ids uuid[], p_pct numeric, p_redondeo text DEFAULT 'centimo'::text) RETURNS jsonb
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare
++  v_uid uuid := auth.uid();
++  v_hechas int;
++  v_sin int;
++begin
++  if v_uid is null or not soy_tienda() then
++    raise exception 'Solo una cuenta de tienda tiene stock.' using errcode = '42501';
++  end if;
++  if p_pct is null or p_pct < -90 or p_pct > 1000 then
++    raise exception 'El porcentaje tiene que estar entre −90 y 1000.' using errcode = '22023';
++  end if;
++
++  with valores as (
++    select s.id,
++      case
++        when s.product_id is not null then public.valor_de_sellado(s.product_id, s.idioma)
++        else public.valor_de_copia(
++          jsonb_populate_record(null::public.user_collection, jsonb_build_object('cantidad', 1, 'variante', s.variante, 'idioma', s.idioma, 'gradeo', s.gradeo)),
++          pr)
++      end as cm
++    from tienda_stock s
++    left join tcg_card_prices pr on pr.card_id = s.card_id
++    where s.tienda_id = v_uid and s.id = any(p_ids)
++  ),
++  cambio as (
++    update tienda_stock s
++      set precio = tienda_redondear(v.cm * (1 + p_pct / 100), p_redondeo), updated_at = now()
++      from valores v
++      where s.id = v.id and v.cm is not null and v.cm > 0
++      returning s.id
++  )
++  select (select count(*) from cambio), (select count(*) from valores where cm is null or cm = 0)
++    into v_hechas, v_sin;
++
++  return jsonb_build_object('cambiadas', v_hechas, 'sin_cardmarket', v_sin);
++end;
++$$;
++
++create or replace function public.tienda_hoy(p_desde timestamp with time zone, p_hasta timestamp with time zone, p_antes_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_antes_hasta timestamp with time zone DEFAULT NULL::timestamp with time zone, p_paso text DEFAULT 'day'::text, p_zona text DEFAULT 'Europe/Madrid'::text) RETURNS jsonb
++    LANGUAGE plpgsql STABLE SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare
++  v_uid uuid := auth.uid();
++  v_res jsonb;
++  -- Las visitas van por días: un límite a media tarde cuenta su día entero.
++  v_d1 date := (p_desde at time zone p_zona)::date;
++  v_d2 date := (p_hasta at time zone p_zona)::date + case when (p_hasta at time zone p_zona)::time = '00:00' then 0 else 1 end;
++  v_a1 date := (p_antes_desde at time zone p_zona)::date;
++  v_a2 date := (p_antes_hasta at time zone p_zona)::date + case when (p_antes_hasta at time zone p_zona)::time = '00:00' then 0 else 1 end;
++begin
++  if v_uid is null or not soy_tienda() then
++    raise exception 'Solo una cuenta de tienda tiene panel.' using errcode = '42501';
++  end if;
++  if p_paso not in ('hour', 'day', 'month') then
++    raise exception 'Ese paso no existe.' using errcode = '22023';
++  end if;
++
++  with
++  ventas as (
++    select vendida_el, ticket, unidades, precio * unidades as importe,
++      case when coste is not null then (precio - coste) * unidades end as beneficio,
++      coste * unidades as coste
++    from tienda_ventas
++    where tienda_id = v_uid
++      and vendida_el >= least(p_desde, coalesce(p_antes_desde, p_desde))
++      and vendida_el < greatest(p_hasta, coalesce(p_antes_hasta, p_hasta))
++  ),
++  -- El stock, con el Cardmarket de su idioma: la cuenta de `tienda_stock_lista`.
++  stock as (
++    select s.unidades, s.precio, s.coste, s.entro_el,
++      case
++        when s.product_id is not null then public.valor_de_sellado(s.product_id, s.idioma)
++        else public.valor_de_copia(
++          jsonb_populate_record(null::public.user_collection, jsonb_build_object('cantidad', 1, 'variante', s.variante, 'idioma', s.idioma, 'gradeo', s.gradeo)),
++          pr)
++      end as cm
++    from tienda_stock s
++    left join tcg_card_prices pr on pr.card_id = s.card_id
++    where s.tienda_id = v_uid
++  ),
++  -- Lo que se busca y tiene: la regla de un deseo de siempre (1047), solo lo
++  -- que se ve en el escaparate con unidades, y sin decir quién lo busca.
++  demanda as (
++    select s.card_id, s.market, sum(s.unidades) as tienes,
++      (select count(distinct w.user_id) from user_wants w
++        where w.card_id = s.card_id and w.user_id <> v_uid
++          and exists (select 1 from tienda_stock s2 where s2.tienda_id = v_uid and s2.card_id = s.card_id and s2.unidades > 0 and s2.visible
++            and (w.idioma is null or w.idioma = s2.idioma) and (w.variante is null or w.variante = s2.variante))) as quieren
++    from tienda_stock s
++    where s.tienda_id = v_uid and s.card_id is not null and s.unidades > 0 and s.visible
++    group by s.card_id, s.market
++  ),
++  pasos as (
++    select t from generate_series(
++      date_trunc(p_paso, p_desde at time zone p_zona),
++      date_trunc(p_paso, (p_hasta - interval '1 microsecond') at time zone p_zona),
++      ('1 ' || p_paso)::interval) t
++  )
++  select jsonb_build_object(
++    'actual', (select jsonb_build_object(
++        'importe', coalesce(sum(importe), 0), 'beneficio', sum(beneficio), 'coste', coalesce(sum(coste), 0),
++        'unidades', coalesce(sum(unidades), 0), 'ventas', count(distinct ticket), 'sin_coste', count(*) filter (where beneficio is null))
++      from ventas where vendida_el >= p_desde and vendida_el < p_hasta),
++    'anterior', case when p_antes_desde is null then null else (select jsonb_build_object(
++        'importe', coalesce(sum(importe), 0), 'beneficio', sum(beneficio), 'coste', coalesce(sum(coste), 0),
++        'unidades', coalesce(sum(unidades), 0), 'ventas', count(distinct ticket))
++      from ventas where vendida_el >= p_antes_desde and vendida_el < p_antes_hasta) end,
++    'serie', (select coalesce(jsonb_agg(jsonb_build_object('t', to_char(p.t, 'YYYY-MM-DD"T"HH24:MI'), 'importe', coalesce(x.importe, 0)) order by p.t), '[]'::jsonb)
++      from pasos p left join lateral (
++        select sum(v.importe) as importe from ventas v
++        where v.vendida_el >= p_desde and v.vendida_el < p_hasta and date_trunc(p_paso, v.vendida_el at time zone p_zona) = p.t
++      ) x on true),
++    'stock', (select jsonb_build_object(
++        'lineas', count(*), 'unidades', coalesce(sum(unidades), 0),
++        'valor', coalesce(sum(precio * unidades), 0), 'cm', coalesce(round(sum(cm * unidades), 2), 0), 'coste', coalesce(sum(coste * unidades), 0))
++      from stock),
++    -- Los mismos umbrales que `tienda_cumple` (contra «debajo», margen
++    -- «pierdes», días «90+», unidades «agotadas»): la prueba los compara.
++    'avisos', (select jsonb_build_object(
++        'debajo', count(*) filter (where precio is not null and cm > 0 and precio < cm * 0.95),
++        'pierden', count(*) filter (where coste > 0 and precio is not null and precio < coste),
++        'viejas', count(*) filter (where entro_el <= now() - interval '90 days'),
++        'agotadas', count(*) filter (where unidades = 0))
++      from stock),
++    'demanda', (select coalesce(jsonb_agg(jsonb_build_object(
++        'card_id', d.card_id, 'market', d.market, 'quieren', d.quieren, 'tienes', d.tienes,
++        'nombre', coalesce(c.name_es, c.name), 'set_id', c.set_id, 'numero', c.local_id) order by d.quieren desc, d.tienes desc, d.card_id), '[]'::jsonb)
++      from (select * from demanda where quieren > 0 order by quieren desc, tienes desc, card_id limit 8) d
++      left join tcg_cards c on c.id = d.card_id and c.market = d.market),
++    'visitas', jsonb_build_object(
++      'actual', (select coalesce(sum(visitas), 0) from tienda_visitas where tienda_id = v_uid and dia >= v_d1 and dia < v_d2),
++      'qr', (select coalesce(sum(qr), 0) from tienda_visitas where tienda_id = v_uid and dia >= v_d1 and dia < v_d2),
++      'anterior', case when p_antes_desde is null then null else (select coalesce(sum(visitas), 0) from tienda_visitas where tienda_id = v_uid and dia >= v_a1 and dia < v_a2) end)
++  ) into v_res;
++  return v_res;
++end;
++$$;
++
++create or replace function public.tienda_apuntar_valor(p_zona text DEFAULT 'Europe/Madrid'::text) RETURNS jsonb
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare
++  v_uid uuid := auth.uid();
++  v_fila tienda_valor_diario%rowtype;
++begin
++  if v_uid is null or not soy_tienda() then
++    raise exception 'Solo una cuenta de tienda tiene stock.' using errcode = '42501';
++  end if;
++  insert into tienda_valor_diario (tienda_id, dia, lineas, unidades, valor, cm, coste)
++  select v_uid, (now() at time zone coalesce(p_zona, 'Europe/Madrid'))::date,
++    count(*), coalesce(sum(x.unidades), 0),
++    coalesce(round(sum(x.precio * x.unidades), 2), 0),
++    coalesce(round(sum(x.cm * x.unidades), 2), 0),
++    coalesce(round(sum(x.coste * x.unidades), 2), 0)
++  from (
++    select s.unidades, s.coste, public.tienda_precio_de(s.precio, s.oferta_precio, s.oferta_hasta) as precio,
++      case
++        when s.product_id is not null then public.valor_de_sellado(s.product_id, s.idioma)
++        else public.valor_de_copia(
++          jsonb_populate_record(null::public.user_collection, jsonb_build_object('cantidad', 1, 'variante', s.variante, 'idioma', s.idioma, 'gradeo', s.gradeo)),
++          pr)
++      end as cm
++    from tienda_stock s
++    left join tcg_card_prices pr on pr.card_id = s.card_id
++    where s.tienda_id = v_uid and s.unidades > 0
++  ) x
++  on conflict (tienda_id, dia) do update
++    set lineas = excluded.lineas, unidades = excluded.unidades, valor = excluded.valor, cm = excluded.cm, coste = excluded.coste
++  returning * into v_fila;
++  return to_jsonb(v_fila);
++end;
++$$;
++
++select 'ok' as "1732", count(*) as funciones from pg_proc p join pg_namespace n on n.oid = p.pronamespace
++where n.nspname = 'public' and p.proname in ('tienda_stock_lista', 'tienda_stock_precio_bloque', 'tienda_hoy', 'tienda_apuntar_valor') and p.prosrc like '%valor_de_sellado%';
 -- 
 2.43.0
 
