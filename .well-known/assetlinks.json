@@ -1,10 +1,17 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "es.pokedoc.app",
-      "sha256_cert_fingerprints": ["70:33:EE:AF:32:12:89:93:63:34:FD:5B:0D:77:A9:56:57:55:67:0C:0A:B8:E7:E4:B9:FF:8F:1C:DD:CE:9E:FB"]
+      "sha256_cert_fingerprints": [
+        "70:33:EE:AF:32:12:89:93:63:34:FD:5B:0D:77:A9:56:57:55:67:0C:0A:B8:E7:E4:B9:FF:8F:1C:DD:CE:9E:FB",
+        "60:D9:DA:68:F1:71:33:7D:83:4B:95:F4:26:17:C0:29:11:51:B5:33:5A:6B:16:7B:0E:ED:E4:C2:EC:8E:36:67",
+        "2E:A2:46:CB:DB:B8:54:78:D7:FA:3B:03:F9:24:5C:D3:EC:D3:E5:0A:6E:D6:18:14:DA:F3:6D:74:BA:E9:5F:71",
+        "56:31:17:A4:45:09:02:7C:A0:B5:A9:D8:F2:92:F7:91:A1:CB:5E:07:2B:58:DE:83:F6:83:70:CD:08:CB:6D:E8"
+      ]
     }
   }
 ]

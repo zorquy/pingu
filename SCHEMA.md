@@ -108572,6 +108572,11 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1726 — Enlaces de pokedoc.es en la app de Google Play
+
+`assetlinks.json` lleva todas las huellas SHA-256 de Play Console › Protegida con Play › Firma de aplicaciones: Google rota la clave y un Android
+puede ver una u otra. Si se cambia la clave allí, aquí se añade la nueva sin quitar las demás.
+
 ## Tanda 1725 — Privacidad: cómo borrar tu cuenta
 
 `/privacidad#borrar-cuenta` (h3 con `id`, dentro del punto 10): la dirección que pide Google Play, legible sin entrar. Cuenta lo mismo que `cuenta_borrar`.

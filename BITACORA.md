@@ -4,6 +4,11 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (962) — PINGU-Claude (1726 — Los enlaces de pokedoc.es abren la app de Google Play)
+
+- `.well-known/assetlinks.json`: las TRES huellas de firma de Google (clásica, poscuántica y anterior), además de la que había. La 1.0.1 (122) ya
+  está en prueba interna. Solo Android: ni la web en PC y móvil ni el iPhone cambian.
+
 ## 2026-12-28 (961) — PINGU-Claude (1725b — Netlify paraba el despliegue por la clave de google-services.json)
 
 - La subida de la 1713 a la 1725 no se publicó: «Exposed secrets detected». `netlify.toml` deja pasar solo ese valor
