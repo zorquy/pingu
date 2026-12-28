@@ -1,7 +1,7 @@
 From 225dba11e61cd57ffa709948973dd86efae98e94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 23:07:51 +0000
-Subject: [PATCH 1/4] =?UTF-8?q?1733:=20buscar=20por=20el=20nombre=20y=20al?=
+Subject: [PATCH 1/7] =?UTF-8?q?1733:=20buscar=20por=20el=20nombre=20y=20al?=
  =?UTF-8?q?go=20m=C3=A1s=20(web=20y=20apps)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -823,7 +823,7 @@ index 840f059c..aa4e681f 100644
 From 9adff61c55e1ceb9e4b1d7ed47b285498a00c8bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 23:18:56 +0000
-Subject: [PATCH 2/4] 1734: foro, aviso de ventas de fuera y cerrar un tema con
+Subject: [PATCH 2/7] 1734: foro, aviso de ventas de fuera y cerrar un tema con
  su motivo (web y apps)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -1317,7 +1317,7 @@ index 00000000..bbd9f5ec
 From 143b7dae110e457c6441262f456a96167af7908f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 23:19:25 +0000
-Subject: [PATCH 3/4] App 1.0.1 (125): el buscador y el foro
+Subject: [PATCH 3/7] App 1.0.1 (125): el buscador y el foro
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1371,7 +1371,7 @@ index 8e2fc698..0cd688ad 100644
 From f8011d340d7cf34c61e9b941833f8d4d3a87ff98 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 23:32:23 +0000
-Subject: [PATCH 4/4] App: lo nuevo a la vista en avisos y mensajes, avisos sin
+Subject: [PATCH 4/7] App: lo nuevo a la vista en avisos y mensajes, avisos sin
  salir de la app y flechas en los temas (1735)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -1916,6 +1916,128 @@ index 7c9c1876..b4aa05e8 100644
  - **Una copia de alguien lleva siempre sus señas** (1691; en la foto, una Good y una Excellent son iguales): `senasHtml` en la web y
    `<Senas x={copia} />` en la app. No juntes las copias de una persona solo por carta e idioma: cuentan el estado, el gradeo y la versión.
  - **El día de un reto es UTC, y lo dice su tablero** (1692, `datos/reto-del-dia.js`): nunca la fecha de España ni la del móvil. Con otra
+-- 
+2.43.0
+
+
+From e47df339b28bd09dc3cd70d85439d4fff05ca5f3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 23:39:05 +0000
+Subject: [PATCH 5/7] App: el tema PokeDoc lleva a Eiscue, la mascota (1735b)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ app-movil/src/base/tema.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/app-movil/src/base/tema.js b/app-movil/src/base/tema.js
+index f6851727..f062c53d 100644
+--- a/app-movil/src/base/tema.js
++++ b/app-movil/src/base/tema.js
+@@ -23,7 +23,7 @@ const T = (fondo, caja, cajaAlta, raya, barra, color, tinta) => ({ fondo, caja,
+ // En claro, el gris de los textos pequeños va un punto más oscuro: sobre una caja teñida no llegaba a leerse bien.
+ const C = (...x) => ({ ...T(...x), medio: '#48636f' })
+ export const TEMAS = {
+-  clasico: { nombre: 'PokeDoc', dex: 393 },
++  clasico: { nombre: 'PokeDoc', dex: 875 }, // Eiscue: la mascota
+   fuego: { nombre: 'Fuego', letra: 'R', dex: 6, oscuro: T('#170b08', '#2a1611', '#38201a', '#38211a', '#20110d', '#ff8a4c', '#260c02'), claro: C('#fdf5f1', '#ffffff', '#fbe7de', '#f3ddd3', '#ffffff', '#c2410c', '#fff') },
+   agua: { nombre: 'Agua', letra: 'W', dex: 9, oscuro: T('#06131d', '#0f2434', '#173348', '#173044', '#0b1c2a', '#54b8f5', '#02131f'), claro: C('#f1f8fd', '#ffffff', '#dfeffa', '#d3e6f3', '#ffffff', '#0b6cad', '#fff') },
+   planta: { nombre: 'Planta', letra: 'G', dex: 3, oscuro: T('#08140d', '#13261a', '#1c3626', '#1b3324', '#0e1d14', '#5fcf86', '#04170b'), claro: C('#f3faf4', '#ffffff', '#e0f2e4', '#d3e8d8', '#ffffff', '#14793f', '#fff') },
+-- 
+2.43.0
+
+
+From 07159f35a70026239db3827e7abe7ccdae577b44 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 23:40:22 +0000
+Subject: [PATCH 6/7] =?UTF-8?q?App:=20sin=20hueco=20al=20final=20de=20cada?=
+ =?UTF-8?q?=20secci=C3=B3n=20(1735c)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ app-movil/src/navegacion.js     | 7 ++++---
+ app-movil/src/pantallas/Foro.js | 2 +-
+ 2 files changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/app-movil/src/navegacion.js b/app-movil/src/navegacion.js
+index 42ddcbd3..7ab22c14 100644
+--- a/app-movil/src/navegacion.js
++++ b/app-movil/src/navegacion.js
+@@ -55,10 +55,11 @@ export function usarParte(id) {
+   const y = useRef(0)
+   useEffect(() => c?.alVolverArriba(id, () => { if (y.current < 8) return false; const l = lista.current; (l?.scrollToOffset ? l.scrollToOffset({ offset: 0, animated: true }) : l?.scrollTo?.({ y: 0, animated: true })); return true }), [c, id])
+   const onScroll = useCallback((e) => {
+-    const n = e.nativeEvent.contentOffset.y, d = n - y.current
+-    if (Math.abs(d) > 6) { c?.apartar(d > 0 && n > 90); y.current = n }
++    const v = e.nativeEvent, n = v.contentOffset.y, d = n - y.current
++    // Al llegar abajo del todo vuelve la burbuja: su sitio está ahí, y sin ella era un hueco (1735c).
++    if (Math.abs(d) > 6) { c?.apartar(d > 0 && n > 90 && n + v.layoutMeasurement.height < v.contentSize.height - 40); y.current = n }
+   }, [c])
+-  return { ref: lista, onScroll, scrollEventThrottle: 32, contentInsetAdjustmentBehavior: 'never', showsVerticalScrollIndicator: false, abajo: ALTO_BARRA + 110 }
++  return { ref: lista, onScroll, scrollEventThrottle: 32, contentInsetAdjustmentBehavior: 'never', showsVerticalScrollIndicator: false, abajo: 96 }
+ }
+ 
+ const ANCHO_PARTE = 76
+diff --git a/app-movil/src/pantallas/Foro.js b/app-movil/src/pantallas/Foro.js
+index f91db514..5573349d 100644
+--- a/app-movil/src/pantallas/Foro.js
++++ b/app-movil/src/pantallas/Foro.js
+@@ -69,7 +69,7 @@ function ElForo() {
+       <PestanasArriba opciones={opciones} elegida={ver} alElegir={setVer} />
+       {ver === 'salas'
+         ? <Categorias p={p} salas={salas} />
+-        : <FlashList key={ver} {...p} data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={q.refetch} />} ListEmptyComponent={q.isError || salas.isError ? <Fallo reintentar={() => { salas.refetch(); q.refetch() }} /> : q.isPending ? <Siluetas n={8} /> : <Vacio icono="messageSquare" titulo={ver === 'sigo' ? 'No sigues ningún tema' : 'Todo contestado'} texto={ver === 'sigo' ? 'En un tema, toca «Seguir» y saldrá aquí.' : ''} />} renderItem={({ item: x }) => <FilaDeTema x={{ ...x, sala: nombres.get(x.board_id) }} />} />}
++        : <FlashList key={ver} {...p} data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo + (yo ? 62 : 0) }} refreshControl={<Tirar onRefresh={q.refetch} />} ListEmptyComponent={q.isError || salas.isError ? <Fallo reintentar={() => { salas.refetch(); q.refetch() }} /> : q.isPending ? <Siluetas n={8} /> : <Vacio icono="messageSquare" titulo={ver === 'sigo' ? 'No sigues ningún tema' : 'Todo contestado'} texto={ver === 'sigo' ? 'En un tema, toca «Seguir» y saldrá aquí.' : ''} />} renderItem={({ item: x }) => <FilaDeTema x={{ ...x, sala: nombres.get(x.board_id) }} />} />}
+       {yo && <Toque accessibilityLabel="Escribir un tema" vibra="golpe" onPress={() => nav.navigate('TemaNuevo', {})} estilo={{ position: 'absolute', right: M, bottom: 92, width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color, boxShadow: '0 8px 22px rgba(0,0,0,.3)' }}><Icono nombre="edit" tamano={24} color={a.tinta} /></Toque>}
+     </View>
+   )
+-- 
+2.43.0
+
+
+From 2aacbf58569a5022c1776b6ed7736994e5ed7b72 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 23:43:55 +0000
+Subject: [PATCH 7/7] =?UTF-8?q?Bit=C3=A1cora=20y=20normas=20de=20la=201735?=
+ =?UTF-8?q?b=20y=20la=201735c?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md        | 2 ++
+ normas/interfaz.md | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 41624845..fb5c0a9b 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -12,6 +12,8 @@ antes de cada push (ver CLAUDE.md). Formato:
+   lleva una flecha para bajar al final y, abajo del todo, para subir (`piezas/Flechas.js`, nuevo; `pantallas/Tema.js`).
+ - **Pendiente**: llega con la 125. Lo de la 970 sigue igual: 1733 y 1734 esperan el «sube», y los SQL 1732 y 1734, a ejecutar.
+ 
++**Retoques de la misma tanda.** 1735b: el tema «PokeDoc» de la app lleva a Eiscue (875), la mascota, y no a Piplup (`base/tema.js`). 1735c: sobraba sitio al final de cada sección: `abajo` baja de 174 a 96 y la burbuja vuelve al llegar abajo del todo (`navegacion.js`); el Foro suma 62 por el botón de escribir. Solo app: van en la 125.
++
+ ## 2026-12-29 (970) — PINGU-Claude (1734 — Foro: ventas de fuera y temas cerrados con motivo)
+ 
+ - **Web (PC y móvil) y apps**: al escribir «Wallapop», «Vinted»… en un tema nuevo sale un aviso que lleva a Cambios (no impide publicar), y al
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index b4aa05e8..b63a1483 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -997,3 +997,4 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   catálogo se parece casi igual y aún no ha leído nada.
+ - **Una casilla de una versión lleva `__variante` y `__imagen`** (1730), y `recyclingKey` con las dos: si no, al reciclar la fila se ve la foto de otra.
+ - **Parar el escáner no es apagar la cámara** (1730, `callada`): sigue mirando para saber si la carta de delante es otra, y no da ninguna.
++- **El final de una sección deja sitio a la burbuja y a nada más** (1735c, PINGU: «hay como mucho espacio abajo»). `usarParte().abajo` es 96 —la barra de abajo ya no está encima de la lista, así que su alto no se suma— y la burbuja, que se aparta al bajar, vuelve al llegar abajo del todo. Quien tenga además un botón redondo suma lo suyo.
 -- 
 2.43.0
 
