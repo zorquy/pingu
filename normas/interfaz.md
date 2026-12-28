@@ -992,3 +992,5 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   mismo antes de pasar a algo más pesado. Lo reconocido por el escáner no espera a la base: sale y luego se rellena.
 - **Una carta china o coreana es, en el catálogo, la japonesa con otro idioma** (1729). El escáner no da por segura una carta si su gemela del otro
   catálogo se parece casi igual y aún no ha leído nada.
+- **Una casilla de una versión lleva `__variante` y `__imagen`** (1730), y `recyclingKey` con las dos: si no, al reciclar la fila se ve la foto de otra.
+- **Parar el escáner no es apagar la cámara** (1730, `callada`): sigue mirando para saber si la carta de delante es otra, y no da ninguna.

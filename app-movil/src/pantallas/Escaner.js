@@ -26,11 +26,13 @@ import { usarAnadir, valorDeCopia } from '../datos/coleccion'
 import { usarElOrdenador } from '../datos/al-ordenador'
 import { IDIOMAS, ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
 import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
-import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+import { useQuery } from '@tanstack/react-query'
+import { supabase } from '../base/supabase'
+import { COLUMNAS_CARTA, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
 import { PreguntarVersiones } from '../piezas/CualVersion'
 import { mirarVersiones, versionCorriente, versionesEn } from '../datos/versiones'
 
-const CLAVE_SOLAS = 'pd-escaner-solas', CLAVE_IDIOMA = 'pd-escaner-idioma'
+const CLAVE_SOLAS = 'pd-escaner-solas', CLAVE_IDIOMA = 'pd-escaner-idioma', CLAVE_UNA = 'pd-escaner-una'
 const PANEL = 252
 const guardado = (k) => globalThis.localStorage?.getItem(k) || ''
 const guardar = (k, v) => globalThis.localStorage?.setItem(k, v)
@@ -52,6 +54,10 @@ export default function Escaner({ navigation, route }) {
   const mw = Math.min(width * 0.8, hueco * PROPORCION), mh = mw / PROPORCION, mx = (width - mw) / 2, my = s.top + 66 + (hueco - mh) / 2
 
   const [pregunta, setPregunta] = useState(null)
+  // De una en una: al reconocer una carta se para, y no mira otra hasta que se lo dices.
+  const [una, setUna] = useState(() => guardado(CLAVE_UNA) === '1'); const [parada, setParada] = useState(false)
+  const seguir = () => { vibrar('toque'); setParada(false); setDice({ t: 'Pon la siguiente delante' }) }
+  const cambiarModo = () => { const v = !una; setUna(v); guardar(CLAVE_UNA, v ? '1' : '0'); setParada(false); setDice({ t: v ? 'De una en una' : 'Una detrás de otra' }) }
   const cambiar = (id, c) => setL((x) => x.map((y) => (y.id === id ? { ...y, ...(typeof c === 'function' ? c(y) : c) } : y)))
   const meter = (f) => { anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: f.variante, cantidad: f.cantidad }); cambiar(f.id, { hecha: true }) }
   const pedirPrecio = (id, carta) => { alMirar(carta, (c) => cambiar(id, c)); preciosGuardados([carta.id]).then((P) => cambiar(id, { P }), () => {}) }
@@ -59,7 +65,7 @@ export default function Escaner({ navigation, route }) {
     const f = { ...x, idioma: x.idioma || ((x.carta.market || 'WEST') === 'JP' ? 'ja' : ASIATICOS.includes(ultimo.current) ? 'es' : ultimo.current), estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 }
     if (x.idiomaSeguro) ultimo.current = f.idioma
     setDuda(null); setVuela(x.carta); vuelo.value = 0; vuelo.value = withTiming(1, { duration: 380 }); setTimeout(() => setVuela((v) => (v === x.carta ? null : v)), 390)
-    setL((l) => [f, ...l]); pedirPrecio(f.id, x.carta)
+    setL((l) => [f, ...l]); pedirPrecio(f.id, x.carta); if (una) setParada(true)
   }
   const alIdioma = (id, i) => { ultimo.current = i; setL((x) => x.map((y) => (y.id === id && !y.hecha && !y.tocado ? { ...y, idioma: i, idiomaSeguro: true } : y))) }
   // La base tardó en contestar y salió sin foto: en cuanto conteste, se rellena (y las parecidas de «O una de estas»).
@@ -95,16 +101,18 @@ export default function Escaner({ navigation, route }) {
   const tocada = L.find((f) => f.id === toca)
   if (!HAY_LECTOR) return <Vacio icono="camera" titulo="Aquí no hay escáner" texto="Funciona en la app del móvil. Mientras, puedes buscarla." boton="Buscar una carta" onPress={() => navigation.replace('Buscar')} />
   return <Seccion value="Colección"><View style={{ flex: 1, backgroundColor: '#05090d' }}>
-    <Camara marco={[mx, my, mw, mh]} idioma={idioma} leyendo={!toca && !ajustes && !pregunta && !todasAbierta && !mal} luz={luz?.puesta} alLuz={(hay) => setLuz(hay ? { puesta: false } : null)} decir={setDice} alCarta={alCarta} alIdioma={alIdioma} alDuda={(T, elegir) => setDuda(T && { T, elegir })} />
+    <Camara marco={[mx, my, mw, mh]} idioma={idioma} callada={parada} leyendo={!toca && !ajustes && !pregunta && !todasAbierta && !mal} luz={luz?.puesta} alLuz={(hay) => setLuz(hay ? { puesta: false } : null)} decir={setDice} alCarta={alCarta} alIdioma={alIdioma} alDuda={(T, elegir) => setDuda(T && { T, elegir })} />
     <View style={{ position: 'absolute', left: 8, right: 8, top: s.top + 6, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <Redondo icono="x" nombre="Cerrar" onPress={navigation.goBack} />
       <View accessibilityLiveRegion="polite" style={{ flex: 1, minHeight: 46, borderRadius: 23, paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: dice.bien ? 'rgba(11,138,96,.94)' : dice.mal ? 'rgba(180,40,40,.94)' : dice.duda ? 'rgba(154,98,6,.96)' : 'rgba(0,0,0,.5)' }}>{(dice.bien || dice.duda) && <Icono nombre={dice.bien ? 'check' : 'helpCircle'} tamano={18} color="#fff" />}<Texto tipo="fuerte" color="#fff" centro numberOfLines={2} estilo={{ flexShrink: 1 }}>{dice.t}</Texto></View>
       <Redondo icono="search" nombre="Buscarla" onPress={buscar} />
     </View>
     <View style={{ position: 'absolute', right: 8, bottom: s.bottom + PANEL + 16, gap: 10 }}>
+      <Redondo icono={una ? 'smartphone' : 'cards'} nombre={una ? 'De una en una. Pasar a seguidas' : 'Seguidas. Pasar a de una en una'} onPress={cambiarModo} />
       {luz && <Redondo icono="zap" nombre={luz.puesta ? 'Apagar la luz' : 'Encender la luz'} onPress={() => setLuz({ puesta: !luz.puesta })} />}
       {HAY_HOJAS && <Redondo icono="layoutGrid" nombre="Una hoja de álbum entera" onPress={() => navigation.replace('HojaDeAlbum')} />}<Redondo icono="image" nombre="Leer una foto" onPress={deFoto} /><Redondo icono="sliders" nombre="Ajustes del escáner" onPress={() => setAjustes(true)} />
     </View>
+    {parada && <Toque hunde={0.98} accessibilityLabel="Escanear la siguiente" onPress={seguir} estilo={{ position: 'absolute', left: mx, top: my, width: mw, height: mh, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: 'rgba(5,9,13,.72)' }}><View style={{ width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }}><Icono nombre="camera" tamano={34} color="#0b1218" /></View><Texto tipo="fuerte" color="#fff">Escanear la siguiente</Texto></Toque>}
     <Panel {...{ s, L, n, total, valor, quedan, todas, duda, buscar, idiomaFijo: idioma, yo, pc }} poner={(id, c) => { if (c.idioma) { ultimo.current = c.idioma; c.tocado = true; c.idiomaSeguro = true } cambiar(id, c) }} alTocar={setToca} abrirTodas={() => setTodasAbierta(true)} elegir={(c) => { const d = duda; setDuda(null); d.elegir(c) }} />
     {vuela && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: mw, height: mh }, volando]}><Carta carta={vuela} ancho={mw} calidad="low" /></Animated.View>}
     <Hoja abierta={ajustes} alCerrar={() => setAjustes(false)} titulo="Escáner"><View>
@@ -157,7 +165,15 @@ export function Ajustar({ f, cerrar, cambiar, quitar, ver, pedirPrecio, noEra })
   return <Hoja abierta={Boolean(f)} alCerrar={cerrar} titulo={v ? nombreDeCarta(v.carta) : ' '} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Quitar" icono="trash" onPress={quitar} estilo={{ flex: 1 }} /><Boton texto="Listo" onPress={cerrar} estilo={{ flex: 1 }} /></View>}>{v && <View style={{ gap: 16 }}>
     {v.hecha ? <View style={{ paddingHorizontal: M, gap: 12, alignItems: 'center' }}><Carta carta={v.carta} ancho={150} /><Texto color="medio">Ya está en tu colección</Texto><Boton suave texto="Ver la carta" onPress={() => ver(v.carta)} /></View> : <>
       {v.otras?.length > 0 && <View style={{ gap: 9 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>O una de estas</Texto><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{[v.carta, ...v.otras].map((c, i) => <Toque key={`${c.id}${i}`} vibra="toque" accessibilityLabel={nombreDeCarta(c)} onPress={() => { if (!i) return; cambiar({ carta: c, otras: [v.carta, ...v.otras.filter((o) => o !== c)], variante: versionDe(c), versionDicha: false, V: null, P: null }); pedirPrecio(c) }} estilo={{ borderRadius: 9, borderWidth: 3, borderColor: i ? 'transparent' : '#e4b44a' }}><Carta carta={c} ancho={88} /></Toque>)}</Deslizable></View>}
+      <EnAsia carta={v.carta} poner={(c) => { cambiar({ carta: c, idioma: ASIATICOS.includes(v.idioma) ? v.idioma : 'ja', idiomaSeguro: true, tocado: true, variante: versionDe(c), versionDicha: false, V: null, P: null, otras: [v.carta, ...(v.otras || []).filter((x) => x.id !== c.id)] }); pedirPrecio?.(c) }} />
       <Copia v={v} carta={v.carta} poner={(c) => cambiar(c.idioma ? { ...c, tocado: true, idiomaSeguro: true } : c.variante ? { ...c, versionDicha: true } : c)} />
       <Toque vibra="toque" onPress={noEra} estilo={{ flexDirection: 'row', gap: 9, minHeight: 46, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="flag" tamano={18} color="medio" /><Texto tipo="fuerte" color="medio">No era esta</Texto></Toque></>}
   </View>}</Hoja>
+}
+
+// La misma carta en su edición asiática: el catálogo no trae las chinas, pero sí la japonesa de cada dibujo.
+function EnAsia({ carta, poner }) {
+  const { data } = useQuery({ queryKey: ['en-asia', carta.id], enabled: (carta.market || 'WEST') === 'WEST' && Boolean(carta.name_en || carta.name), queryFn: async () => { const { data } = await supabase.from('tcg_cards').select(COLUMNAS_CARTA).eq('market', 'JP').ilike('name_en', String(carta.name_en || carta.name).replace(/['’]/g, '%')).limit(12); return (data || []).sort((a, b) => (b.illustrator === carta.illustrator) - (a.illustrator === carta.illustrator)).slice(0, 4) } })
+  if (!data?.length) return null
+  return <View style={{ gap: 9 }}><View style={{ flexDirection: 'row', gap: 7, alignItems: 'center', paddingHorizontal: M }}><Texto tipo="chico" color="medio" estilo={{ marginRight: 2 }}>La misma, en asiático</Texto>{['ja', 'zh', 'ko'].map((l) => <Bandera key={l} idioma={l} ancho={20} />)}</View><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{data.map((c) => <Toque key={c.id} vibra="toque" accessibilityLabel={`${nombreDeCarta(c)}, ${nombreDeSet(c.tcg_sets || {})}`} onPress={() => poner(c)} estilo={{ gap: 4 }}><Carta carta={c} ancho={78} /><Texto tipo="nota" color="medio" centro>{c.tcg_sets?.tcg_online_code} {c.local_id}</Texto></Toque>)}</Deslizable></View>
 }

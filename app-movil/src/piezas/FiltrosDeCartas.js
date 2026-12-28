@@ -42,8 +42,8 @@ export function FiltrosDeCartas({ abierta, cerrar, cartas, f, poner, precios, cu
 }
 // El orden, fuera de los filtros (1710): dice el puesto y abre su hoja.
 const CORTO = { numero: 'Número', precio: 'Precio', rareza: 'Rareza', nombre: 'Nombre' }
-export function OrdenDeCartas({ f, poner, estilo, letra }) {
+export function OrdenDeCartas({ f, poner, estilo, letra, sin }) {
   const [abierta, setAbierta] = useState(false); const t = usarTema(); const a = usarAcento(); const v = f.orden || 'numero'
-  return <><Toque vibra="toque" accessibilityLabel={`Ordenar: ${CORTO[v]}`} onPress={() => setAbierta(true)} estilo={estilo}><Texto tipo="chico" numberOfLines={1} estilo={letra}>{CORTO[v]}</Texto><Icono nombre="chevronDown" tamano={14} color="medio" /></Toque>
+  return <><Toque vibra="toque" accessibilityLabel={`Ordenar: ${CORTO[v]}`} onPress={() => setAbierta(true)} estilo={estilo}><Texto tipo="chico" numberOfLines={1} estilo={letra}>{sin && !f.orden ? sin : CORTO[v]}</Texto><Icono nombre="chevronDown" tamano={14} color="medio" /></Toque>
     <Hoja abierta={abierta} alCerrar={() => setAbierta(false)} titulo="Ordenar">{ORDENES.map((o, i) => <Toque key={o.id} vibra="toque" hunde={0.985} accessibilityState={{ selected: v === o.id }} onPress={() => { poner({ ...f, orden: o.id }); setAbierta(false) }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 58, marginHorizontal: M, borderBottomWidth: i < ORDENES.length - 1 ? 1 : 0, borderColor: t.raya }}><Icono nombre={ICONO_ORDEN[o.id]} tamano={20} color={v === o.id ? a.color : 'medio'} /><Texto tipo="fuerte" estilo={{ flex: 1 }}>{o.nombre}</Texto>{v === o.id && <Icono nombre="check" tamano={20} color={a.color} />}</Toque>)}</Hoja></>
 }

@@ -15,7 +15,7 @@ import { Icono } from '../piezas/Icono'
 import { Flotante } from '../piezas/Flotante'
 import { conCerrojo } from '../piezas/Cerrojo'
 import { Grafica } from '../piezas/Grafica'
-import { Carta } from '../piezas/Carta'
+import { Carta, PROPORCION } from '../piezas/Carta'
 import { Avatar, Boton, Fallo, Ficha, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
 import { cambioDesde, logosDe, nombreSet, usarCuantas, usarDeseos, usarLineas, usarMejores, usarSets, usarValor } from '../datos/coleccion'
 import { cartasPorClaves, claveDeLineaEnMercado, historicoDeExtremos } from '../../../js/mi-coleccion/datos.js'
@@ -120,13 +120,14 @@ function Ultimas() {
   if (!q.data) return null
   return <><Tramo titulo="Últimas añadidas" onPress={() => nav.navigate('MisCartas')} /><Vecinas L={L.map((l) => q.data.get(claveDeLineaEnMercado(l))).filter(Boolean)}><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((l) => { const c = q.data.get(claveDeLineaEnMercado(l)); return c && <CartaConPrecio key={l.id} carta={c} ancho={84} debajo={haceCuanto(l.created_at).replace(/^hace /, '')} /> })}</Deslizable></Vecinas></>
 }
-export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, ancho, n, debajo, apagada, clave }) {
+export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, ancho, n, debajo, apagada, clave, versiones }) {
   const nav = useNavigation()
   const abrir = usarAbrir(nav, carta, clave), k = clave || claveDeCasilla(carta), m = usarMarca(k), eligiendo = typeof m === 'boolean'
   return (
     <Toque ref={abrir.ref} onPress={abrir.tocar} onLongPress={abrir.mantener} delayLongPress={300} {...(eligiendo && { accessibilityRole: 'checkbox', accessibilityState: { checked: m } })} accessibilityLabel={`${nombreDeCarta(carta)}${precio ? `, ${euros(precio)}` : ''}`} estilo={{ width: ancho, gap: 6 }}>
       <Carta carta={carta} ancho={ancho} apagada={apagada && !eligiendo} /><Marca k={k} ancho={ancho} />
       {n > 0 && !eligiendo && <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, paddingHorizontal: 7, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b8a60' }}>{n > 1 ? <Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{n}</Texto> : <Icono nombre="check" tamano={15} color="#fff" />}</View>}
+      {versiones > 1 && <View style={{ position: 'absolute', right: 5, top: ancho / PROPORCION - 29, height: 24, paddingHorizontal: 8, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(8,14,20,.86)' }}><Icono nombre="separar" tamano={13} color="#fff" /><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{versiones}</Texto></View>}
       {precio > 0 && <Texto tipo="fuerte">{euros(precio)}</Texto>}
       {typeof debajo === 'string' ? <Texto tipo="nota" color="medio" numberOfLines={1}>{debajo}</Texto> : debajo}
     </Toque>

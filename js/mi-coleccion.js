@@ -66,6 +66,7 @@ import { abrirEnsenar, celebrarSetCompleto, celebrarAnadida } from './mi-colecci
 import { engancharPellizco } from './mi-coleccion/pellizco.js'
 import { montarColumnaFiltros } from './mi-coleccion/filtros-columna.js'
 import { entenderBusqueda, partirBusqueda } from './mi-coleccion/busqueda.js'
+import { esDeVersion } from './version-dicha.js'
 import { buscarCartas as buscarCartasComun, buscarPorIlustrador as buscarPorIlustradorComun, buscarComoEnCartas } from './buscar-cartas.js'
 import { albumesDeLaLateral, albumesHtml, engancharArrastre } from './mi-coleccion/arrastrar-a-album.js'
 import { encolar, vaciarCola, copiaDeColeccion, guardarCopia } from './mi-coleccion/cola.js'
@@ -3324,6 +3325,10 @@ function alternarLinea(...a) { return selMod?.alternarLinea(...a) }
 
 let turnoBuscarTodo = 0
 let ultimaBusqueda = []
+// La versión escrita al buscar («charizard metal», 1730): se ve solo esa, aunque esté puesto «Apilar».
+let versionBuscada = null
+const buscarPorVersiones = () => album.split || Boolean(versionBuscada)
+const resultadosDe = (c) => (buscarPorVersiones() ? variantesConLasTuyas(c).filter((v) => !versionBuscada || esDeVersion(versionBuscada, v.nuestro)).map((v) => resultadoHtml(c, v)).join('') : resultadoHtml(c))
 const filtrosCatalogo = filtrosCatalogoVacios()
 let ordenCatalogo = 'salida'
 let sentidoCatalogo = null
@@ -3414,6 +3419,7 @@ async function buscarEnTodo({ variantes = null } = {}) {
     lista = r.lista
     porIlustrador = r.porIlustrador
     parecidas = r.parecidas
+    if (mio === turnoBuscarTodo) versionBuscada = r.version || null
   } catch (error) {
     if (mio !== turnoBuscarTodo) return
     caja.innerHTML = `<p class="empty-state">${escapeHtml(error.message)}</p>`
@@ -3426,7 +3432,7 @@ async function buscarEnTodo({ variantes = null } = {}) {
   if (cuenta) {
     const cuantas = lista.length ? `${lista.length} ${lista.length === 1 ? 'carta' : 'cartas'}` : ''
     const tope = lista.length >= TOPE ? ' · hay más, afina la búsqueda' : ''
-    cuenta.textContent = cuantas + (porIlustrador ? ' · por ilustrador' : '') + (parecidas ? ' · nada exacto, las más parecidas' : '') + tope
+    cuenta.textContent = cuantas + (porIlustrador ? ' · por ilustrador' : '') + (versionBuscada ? ` · solo la versión ${nombreDeVariante(versionBuscada)}` : '') + (parecidas ? ' · nada exacto, las más parecidas' : '') + tope
   }
   // Aquí el tope de la consulta manda: con 120 de vuelta pueden ser más.
   rotularVer('mcBuscarFiltrosVer', lista.length, { mas: lista.length >= TOPE })
@@ -3434,16 +3440,18 @@ async function buscarEnTodo({ variantes = null } = {}) {
   const versiones = versionesDeLaLista(lista)
   afinar = { serie: '', set: '', que: afinar.que }
   if (!todosLosSets) await cargarSets().catch(() => null)
-  if (album.split) await versiones
+  if (buscarPorVersiones()) await versiones
   if (mio !== turnoBuscarTodo) return
   pintarResultadosBuscar()
-  const conEllas = album.split
+  const conEllas = buscarPorVersiones()
   void versiones.then(() => { if (!conEllas && album.split && mio === turnoBuscarTodo) pintarResultadosBuscar() })
 }
 
 let afinar = { serie: '', set: '', que: 'todas' }
 function resultadoHtml(c, v = null) {
-  const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
+  // La Metal o la Master Ball tienen su foto.
+  const propia = v ? versionDeVariante(c, v.nuestro)?.imagen : null
+  const escaneo = atributosDeEscaneo([...(propia ? [propia] : []), ...cadenaDeEscaneo(c)])
   const n = esMia ? tengoDe(c.id, v?.nuestro || null) : 0
   const vs = n && !v ? versionesQueTienes(c, tengoDe) : []
   const marcas = esMia ? marcaDeTengoHtml(n, vs) + quieroHtml(c.id, n) : ''
@@ -3495,7 +3503,7 @@ function pintarResultadosBuscar() {
   const porExpansion = ordenPorExpansion(ordenCatalogo)
   const grupos = porExpansion ? gruposPorExpansion(lista, { enOrden: true }) : [{ set: null, cartas: lista }]
   caja.innerHTML = grupos.map((g) => {
-    if (!g.set) return g.cartas.map((c) => (album.split ? variantesConLasTuyas(c).map((v) => resultadoHtml(c, v)).join('') : resultadoHtml(c))).join('')
+    if (!g.set) return g.cartas.map(resultadosDe).join('')
     const set = sets.get(g.set.id) || g.set
     const logos = contexto.logosDeSet(set)
     const tengoDeSet = new Set(lineas.filter((l) => cartas.get(l.card_id)?.set_id === g.set.id).map((l) => l.card_id)).size
@@ -3504,7 +3512,7 @@ function pintarResultadosBuscar() {
     return `<div class="mc-bus-grupo" data-grupo-set="${escapeHtml(g.set.id)}">
         <span class="mc-bus-grupo-logo">${logos.length ? `<img ${atributosDeEscaneo(logos, 'this.remove()')} alt="" width="96" height="48" loading="lazy" />` : ''}</span>
         <span class="mc-bus-grupo-texto"><b>${escapeHtml(nombreDeSet(set) || g.set.id)}</b><small>${escapeHtml(partes.join(' · '))}</small></span>
-      </div>${g.cartas.map((c) => (album.split ? variantesConLasTuyas(c).map((v) => resultadoHtml(c, v)).join('') : resultadoHtml(c))).join('')}`
+      </div>${g.cartas.map(resultadosDe).join('')}`
   }).join('')
 }
 function pintarQueDeBuscar() {

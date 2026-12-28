@@ -16,7 +16,8 @@ export const PROPORCION = 63 / 88
 const COLGADA = [12000, 20000, 30000], SIN_NOMBRE = 1300
 export const Carta = memo(function Carta({ carta, ancho, calidad = 'low', apagada = false, radio, estilo, prioridad }) {
   const t = usarTema()
-  const cadena = useMemo(() => cadenaDeEscaneo(carta || {}, null, calidad), [carta, calidad])
+  // Una versión con foto propia (la Metal, una Master Ball) enseña la suya.
+  const cadena = useMemo(() => [...(carta?.__imagen ? [carta.__imagen] : []), ...cadenaDeEscaneo(carta || {}, null, calidad)], [carta, calidad])
   const [fallo, setFallo] = useState({ de: null, n: 0, vez: 0 })
   const n = fallo.de === cadena ? fallo.n : 0, vez = fallo.de === cadena ? fallo.vez : 0, clave = `${n}|${vez}`
   const llegada = useRef({}), viva = useRef(0), [tarda, setTarda] = useState(false), ya = () => llegada.current.cadena === cadena && llegada.current.clave === clave
@@ -36,7 +37,7 @@ export const Carta = memo(function Carta({ carta, ancho, calidad = 'low', apagad
     <View style={[{ width: ancho, height: ancho / PROPORCION, borderRadius: r, overflow: 'hidden', backgroundColor: t.cajaAlta }, estilo]}>
       {tarda && cadena[n] && !ya() && nombre}
       {cadena[n]
-        ? <Image key={vez} source={cadena[n]} placeholder={calidad === 'high' ? cadenaDeEscaneo(carta || {}, null, 'low')[n] : null} placeholderContentFit="cover" recyclingKey={`${carta?.id}|${carta?.market}`} style={{ flex: 1, opacity: apagada ? 0.32 : 1 }} contentFit="cover" cachePolicy="memory-disk" transition={120} priority={prioridad}
+        ? <Image key={vez} source={cadena[n]} placeholder={calidad === 'high' && !carta?.__imagen ? cadenaDeEscaneo(carta || {}, null, 'low')[n] : null} placeholderContentFit="cover" recyclingKey={`${carta?.id}|${carta?.market}|${carta?.__variante || ''}`} style={{ flex: 1, opacity: apagada ? 0.32 : 1 }} contentFit="cover" cachePolicy="memory-disk" transition={120} priority={prioridad}
             onError={otra} onProgress={() => { viva.current = Date.now() }} onLoad={(e) => { llegada.current = { cadena, clave }; if (tarda) setTarda(false); if (/pokemontcg\.io/.test(cadena[n]) && e.source?.width === 640 && e.source?.height === 892) otra() }} />
         : nombre}
     </View>

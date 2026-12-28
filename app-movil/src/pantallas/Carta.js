@@ -42,8 +42,8 @@ import { cartasPorIds } from '../../../js/mi-coleccion/datos.js'
 import { quienDaEsta } from '../../../js/mi-coleccion/cambios.js'
 import { seriesDisponibles, serieDe, valorDeFila } from '../../../js/carta-historial.js'
 import { nombreDeVariante, versionPosible } from '../../../js/mi-coleccion/variantes.js'
-import { CualVersion } from '../piezas/CualVersion'
-import { usarVersiones } from '../datos/versiones'
+import { CualVersion, TiraDeVersiones } from '../piezas/CualVersion'
+import { usarVersiones, versionCorriente } from '../datos/versiones'
 
 const COLOR_TIPO = { Fire: '#c2410c', Water: '#1d6fb8', Grass: '#2f8f4a', Lightning: '#b98a06', Psychic: '#7c3aed', Fighting: '#9a4a1f', Darkness: '#2c3e50', Metal: '#64748b', Fairy: '#c0478a', Dragon: '#8a6d1d', Colorless: '#6b7785' }
 // El catálogo trae unos tipos en inglés y otros en español.
@@ -83,12 +83,15 @@ export default function Carta({ route, navigation }) {
   const id = L[i].id, market = L[i].market || 'WEST'
   // La versión tocada (separadas por versiones) no es de la carta sino de por dónde se ha entrado: se quita de lo que se
   // guarda y se vuelve a poner aquí. Si no, al llegar la ficha entera se perdía y se añadía la normal (1714).
-  const { __variante, __nombre, ...llana } = L[i], previa = llana.name || llana.name_es || llana.name_en ? llana : undefined
+  const { __variante, __nombre, __imagen, ...llana } = L[i], previa = llana.name || llana.name_es || llana.name_en ? llana : undefined
   const pide = useQuery({ queryKey: ['carta', market, id || ruta], initialData: previa, initialDataUpdatedAt: 0, staleTime: 864e5, queryFn: async () => {
     if (id) return (await cartasPorIds([id], market)).get(id) || null
     const c = candidatosDeRuta(`/carta/${ruta}`)
     return elegirCartaDeRuta([...(await cartasPorIds(c)).values()]) || null
-  } }), carta = useMemo(() => (pide.data && __variante ? { ...pide.data, __variante, __nombre } : pide.data), [pide.data, __variante, __nombre])
+  } }), ver = usarVersiones(pide.data), [dicha, setDicha] = useState({})
+  // Con varias versiones siempre hay una puesta: su foto, su precio y su botón son los de esa.
+  const cual = dicha[`${id}|${market}`] || __variante || (ver.todas.length > 1 ? versionCorriente(ver.todas) : null)
+  const carta = useMemo(() => (pide.data && cual ? { ...pide.data, __variante: cual, __nombre: ver.todas.find((x) => x.id === cual)?.nombre || __nombre || nombreDeVariante(cual), __imagen: ver.foto(cual) || (cual === __variante ? __imagen : null) } : pide.data), [pide.data, cual, ver.todas.length])
   const W = Math.min(width * 0.7, (height * 0.46) * PROPORCION), H = W / PROPORCION
   const X = (width - W) / 2, Y = s.top + 58, paso = width * 0.86
   const p = useSharedValue(0) // 0 en su miniatura, 1 aquí
@@ -138,7 +141,7 @@ export default function Carta({ route, navigation }) {
             <Animated.ScrollView ref={rollo} onScroll={lista} scrollEventThrottle={16} bounces={false} overScrollMode="never" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: s.bottom + 110 }}>
               <GestureDetector gesture={Gesture.Race(lado, dos)}><View accessible accessibilityLabel={`${carta ? nombreDeCarta(carta) : 'Carta'}${ultima ? `, ${i + 1} de ${L.length}` : ''}`} accessibilityActions={ultima ? [{ name: 'increment' }, { name: 'decrement' }] : undefined} accessibilityRole={ultima ? 'adjustable' : 'image'}
                 onAccessibilityAction={(e) => { const n = Math.max(0, Math.min(ultima, i + (e.nativeEvent.actionName === 'increment' ? 1 : -1))); pos.value = n; pasar(n) }} style={{ height: Y + H + 18 }} /></GestureDetector>
-              <Animated.View style={texto}>{carta ? <Contenido key={`${carta.id}|${market}`} carta={carta} market={market} /> : pide.isError ? <Fallo reintentar={pide.refetch} /> : pide.isSuccess ? <Vacio icono="cards" titulo="Esa carta no está" texto="Búscala por su nombre o su número." /> : <View style={{ padding: M, gap: 12 }}><Silueta alto={30} ancho={200} /><Silueta alto={46} ancho={150} /></View>}</Animated.View>
+              <Animated.View style={texto}>{carta ? <Contenido key={`${carta.id}|${market}`} carta={carta} market={market} versiones={ver.todas} ponerVersion={(v) => setDicha((x) => ({ ...x, [`${id}|${market}`]: v }))} /> : pide.isError ? <Fallo reintentar={pide.refetch} /> : pide.isSuccess ? <Vacio icono="cards" titulo="Esa carta no está" texto="Búscala por su nombre o su número." /> : <View style={{ padding: M, gap: 12 }}><Silueta alto={30} ancho={200} /><Silueta alto={46} ancho={150} /></View>}</Animated.View>
             </Animated.ScrollView>
           </GestureDetector>
           {[i - 1, i, i + 1].map((k) => (L[k] ? <Grande key={k} {...{ k, i, i0, pos, p, tira, tx, baja, g, base, desde, W, H, X, Y, paso }} enfocada={k === i} carta={k === i ? carta || previa : L[k]} /> : null))}
@@ -160,21 +163,25 @@ export const Redondo = ({ icono, nombre, onPress }) => <Toque accessibilityLabel
 
 const IDIOMA_CLAVE = 'pd-app-idioma'
 export const idiomaGuardado = (market) => (market === 'JP' ? 'ja' : globalThis.localStorage?.getItem(IDIOMA_CLAVE) || 'es')
-function Contenido({ carta, market }) {
+function Contenido({ carta, market, versiones, ponerVersion }) {
+  const variante = carta.__variante || 'normal'
   const t = usarTema()
   const { width } = useWindowDimensions()
   const [idioma, setIdioma] = useState(() => idiomaGuardado(market))
   const [leido, setLeido] = useState(null)
   const precios = usarPrecioDeCarta(carta.id)
-  const valor = precios.data ? valorDeCopia({ card_id: carta.id, idioma, variante: 'normal', cantidad: 1 }, precios.data) : null
+  const valor = precios.data ? valorDeCopia({ card_id: carta.id, idioma, variante, cantidad: 1 }, precios.data) : null
   const historia = useQuery({ queryKey: ['historia', carta.id], staleTime: 36e5, queryFn: async () => { const { data, error } = await supabase.from('tcg_card_history').select('*').eq('card_id', carta.id).order('dia').limit(1000); if (error) throw error; return data } })
   const puntos = useMemo(() => { const F = historia.data || []; const s = seriesDisponibles(F, idioma)[0]; return s && s !== 'tp' && s !== 'm30' ? serieDe(F, (f) => valorDeFila(f, s)).slice(-180) : [] }, [historia.data, idioma])
+  // La gráfica es de la carta corriente: debajo de otra versión sería el precio de otra cosa.
+  // Y si su último punto no se parece al precio de hoy, también lo es, aunque diga ser suya.
+  const ultimo = puntos.at(-1)?.valor, hoy = Number(valor?.valor ?? valor), suya = versiones.length < 2 || (variante === versionCorriente(versiones) && (!hoy || !ultimo || Math.max(hoy, ultimo) / Math.min(hoy, ultimo) < 2))
   const c = puntos.length > 1 ? puntos.at(-1).valor - puntos[0].valor : 0
   const { data: lineas } = usarLineas()
   const mias = (lineas || []).filter((l) => l.card_id === carta.id && (l.market || 'WEST') === market)
   const cambiar = usarCambiarLinea()
   const nav = useNavegar(); const { sets } = usarSets(market); const setSuyo = sets.find((x) => x.id === carta.set_id)
-  const de = (l) => (precios.data ? valorDeCopia({ card_id: carta.id, idioma: l, variante: 'normal', cantidad: 1 }, precios.data) : null)
+  const de = (l) => (precios.data ? valorDeCopia({ card_id: carta.id, idioma: l, variante, cantidad: 1 }, precios.data) : null)
   const lenguas = market === 'JP' ? ['ja', 'ko', 'zh'] : ['es', 'en', 'de', 'fr', 'it']
   const dan = useQuery({ queryKey: ['dan', carta.id], queryFn: () => quienDaEsta(carta.id), staleTime: 60_000, retry: false })
   const [editar, setEditar] = useState(null); const [lengua, setLengua] = useState(false)
@@ -184,11 +191,12 @@ function Contenido({ carta, market }) {
         <Texto tipo="grande" centro>{nombreDeCarta(carta)}</Texto>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Rareza valor={rarezaDeCarta(carta)} tamano={18} /><Texto tipo="chico" color="medio" centro>{[rarezaDeCarta(carta), carta.local_id && `${carta.local_id}${carta.tcg_sets?.card_count_official ? `/${carta.tcg_sets.card_count_official}` : ''}`].filter(Boolean).join(' · ')}</Texto></View>
       </View>
+      {versiones.length > 1 && <TiraDeVersiones L={versiones} puesta={variante} elegir={ponerVersion} />}
       {/* El precio de cada idioma, a la vista: su bandera abre Cardmarket con ese idioma puesto. La gráfica se cambia arriba. */}
       <View style={{ marginHorizontal: M, marginTop: 16, borderRadius: 26, overflow: 'hidden', backgroundColor: t.caja }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 18, paddingTop: 16 }}><View style={{ flex: 1 }}>{leido ? <Texto tipo="chico" color="medio">{new Date(`${leido.dia}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</Texto> : <Toque vibra="toque" accessibilityLabel={`La más barata en ${idiomaDe(idioma).nombre.toLowerCase()}. Cambiar de idioma`} hitSlop={12} onPress={() => setLengua(true)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Texto tipo="chico" color="medio">La más barata en {idiomaDe(idioma).nombre.toLowerCase()}</Texto><Icono nombre="chevronDown" tamano={15} color="medio" /></Toque>}{precios.isPending ? <Silueta alto={42} ancho={140} radio={10} /> : <Texto tipo="cifra">{valor || leido ? euros(leido?.valor ?? valor) : 'Sin precio'}</Texto>}</View>
-          {!leido && puntos.length > 1 && Math.abs(c) >= 0.01 && <View style={{ alignItems: 'flex-end', paddingBottom: 6 }}><Texto tipo="fuerte" color={c >= 0 ? 'bien' : 'mal'}>{c >= 0 ? '▲' : '▼'} {euros(Math.abs(c))}</Texto><Texto tipo="nota" color="medio">en {puntos.length} días</Texto></View>}</View>
-        {puntos.length > 2 && <View style={{ marginTop: 6 }}><Grafica puntos={puntos} suelo={0.16} ancho={width - 2 * M} alto={104} color={c >= 0 ? t.bien : t.mal} alLeer={setLeido} /></View>}
+          {suya && !leido && puntos.length > 1 && Math.abs(c) >= 0.01 && <View style={{ alignItems: 'flex-end', paddingBottom: 6 }}><Texto tipo="fuerte" color={c >= 0 ? 'bien' : 'mal'}>{c >= 0 ? '▲' : '▼'} {euros(Math.abs(c))}</Texto><Texto tipo="nota" color="medio">en {puntos.length} días</Texto></View>}</View>
+        {suya && puntos.length > 2 && <View style={{ marginTop: 6 }}><Grafica puntos={puntos} suelo={0.16} ancho={width - 2 * M} alto={104} color={c >= 0 ? t.bien : t.mal} alLeer={setLeido} /></View>}
         <PreciosPorIdioma L={lenguas.map((l) => [l, de(l), enCardmarket(carta, precios.data, l)])} puesta={idioma} />
       </View>
       <SiLaQuiero carta={carta} />
@@ -236,7 +244,7 @@ function Pie({ carta, market, estilo, donde }) {
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 12, backgroundColor: t.fondo }}>
         <Toque accessibilityLabel={deseo ? 'Quitar de Quiero' : 'La quiero'} accessibilityState={{ selected: Boolean(deseo) }} vibra="golpe" onPress={con(() => { late.value = latido(); quiero.mutate({ carta, deseo }) })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: deseo ? '#f472b62e' : t.caja }}><Animated.View style={corazon}><Icono nombre="heart" tamano={24} color={deseo ? '#f472b6' : 'texto'} /></Animated.View></Toque>
         <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = muelle(1, { rigidez: 200 }); const V = versiones.de(idiomaGuardado(market)); if (!mia && !carta.__variante && (versiones.mirando || V.length > 1)) return setAnadir('darla'); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: carta.__variante || V[0]?.id || 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
-        <Boton texto={mia ? 'Añadir otra' : 'La tengo'} icono="plus" vibra="golpe" onPress={con(() => setAnadir(true))} estilo={{ flex: 1, minHeight: 54, borderRadius: 27 }} />
+        <Boton texto={mia ? 'Añadir otra' : carta.__variante && versiones.de(idiomaGuardado(market)).length > 1 ? `Tengo la ${carta.__nombre}` : 'La tengo'} icono="plus" vibra="golpe" onPress={con(() => setAnadir(true))} estilo={{ flex: 1, minHeight: 54, borderRadius: 27 }} />
       </View>
       <Anadir abierta={Boolean(anadir)} darla={anadir === 'darla'} alCerrar={() => setAnadir(false)} versiones={versiones} suyas={todas} {...{ carta, market, donde }} />
     </Animated.View>

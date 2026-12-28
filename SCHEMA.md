@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1730 — La versión, en el buscador y en la carta; el escáner de una en una
+
+**La versión escrita.** `versionEnBusqueda(texto)` (`js/version-dicha.js`) separa «charizard metal» en resto y versión. Solo cuenta cuando lo escrito
+tal cual no encuentra nada: «energía metal» y «poké ball» son cartas. Va ANTES que las parecidas. `buscarComoEnCartas` pide el resto, mira qué
+cartas tienen esa versión (`tcg_card_versions` y las de la propia carta) y devuelve `version`; quien pinta separa y enseña solo esa casilla.
+
+**La foto de la versión.** Las casillas llevan `__imagen` y va la primera de la cadena. `recyclingKey` lleva la versión: sin eso, al reciclar la fila
+la Metal se quedaba con la foto de la normal.
+
+**De una en una.** Parada, la cámara SIGUE mirando y no da ninguna (`callada`). Si se apagara, al seguir no sabría si delante hay otra carta (o la
+misma repetida) o la que ya dio, y se perdería el idioma, que a veces se lee después que el dibujo. La clave es `serie`, que cambia con cada carta que entra.
+
+**La misma, en asiático.** Las japonesas del mismo Pokémon o entrenador, para elegir a mano cuando el escáner da la occidental. Al tocar una se
+quita la variante, porque las de la occidental no existen en la japonesa, y el idioma pasa a japonés salvo que ya fuera chino o coreano.
+
 ## Tanda 1729 — Miniaturas ligeras y cartas chinas en el escáner
 
 **Fotos.** De 60 cartas japonesas al azar, 49 salían de TCGGO con 768 KB de media (hasta 2,2 MB); las occidentales de TCGdex pesan 18 KB. TCGdex tiene la

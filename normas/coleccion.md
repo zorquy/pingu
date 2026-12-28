@@ -852,3 +852,5 @@
   «Añadir». El botón del Panel sale al equipo (`escanerDelMovil`): al publicar la app, se quita la pregunta.
 - **El seguimiento se abre con `enCorreos(numero)`** (1715), en la web y en la app, y siempre se copia el número: si Correos cambia su página, se
   pega y ya. Los envíos de un trato salen de `enviosDelTrato(o)`, nunca de mirar `envio_tipo` a mano.
+- **La versión escrita al buscar solo cuenta si lo literal no da nada** (1730, `js/version-dicha.js`): «energía metal» y «poké ball» son cartas. Una
+  versión nueva que la gente nombre entra en esa lista, que leen la web y la app.

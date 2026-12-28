@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (966) — PINGU-Claude (1730 — Versiones en el buscador y en la carta, y escáner de una en una)
+
+- **Buscar por versión (web PC, móvil y apps)**: «charizard metal», «charizard 1.ª edición», «eevee master ball» enseñan solo esa versión, con su
+  foto. `js/version-dicha.js` (nuevo), `js/buscar-cartas.js`, `js/buscador.js`, `js/mi-coleccion.js`.
+- **App**: Apilar/Separar y filtro «Versión» en el buscador (`pantallas/Buscar.js`, `piezas/FiltrosDeCartas.js`), y una tira de versiones en la
+  carta: cambia foto, precio y botón (`pantallas/Carta.js`, `piezas/CualVersion.js`, `datos/versiones.js`, `datos/precio.js`).
+- **App, escáner**: «De una en una» (reconoce y se para hasta «Escanear la siguiente», se recuerda) y fila «La misma, en asiático»
+  (`pantallas/Escaner.js`, `piezas/Camara.js`).
+- `test-tanda-1730.mjs`. La 1710 y la 1714 se han puesto al día (importaciones y el sitio de la foto de la versión).
+- **Sin probar en un móvil**: visto en la versión de ordenador con el lector simulado. Va en la 124.
+- Pendiente (PINGU): repaso de las tiendas en web y apps; el sellado no se deja poner a la venta desde la cuenta de tienda.
+
 ## 2026-12-28 (965) — PINGU-Claude (1729 — Miniaturas que no cargaban, y cartas chinas en el escáner)
 
 - **Fotos japonesas ligeras (web PC, móvil y apps)**: 81 expansiones iban a la foto grande de TCGGO; ahora van primero a la pequeña de TCGdex

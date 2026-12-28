@@ -2,6 +2,7 @@ import { supabase } from './supabase.js'
 import { normalizeSearch } from './texto.js'
 import { esDelTCG, deSetVisible } from './catalogo-series.js'
 import { rarezaEnBusqueda } from './rarezas-nombres.js'
+import { cartasConVersion, versionEnBusqueda } from './version-dicha.js'
 import { entenderBusqueda, partirBusqueda, filtroDeNumero, conPrefijoPegado, prefijoSuelto, expansionEnBusqueda, tocaProbarExpansion } from './mi-coleccion/busqueda.js'
 
 // Ni TCG Pocket (694) ni las cartas de un set escondido (826).
@@ -109,6 +110,14 @@ export async function buscarComoEnCartas(crudo, limite, { sets = [], ...opciones
   let lista = await buscarCartas(texto, limite, { ...opciones, sets, setIds: leida.setIds })
   // «mew 151» puede ser el set o el Pokémon: si como set no hay nada, como nombre.
   if (!lista.length && leida.codigo) lista = await buscarCartas(normalizeSearch(crudo), limite, { ...opciones, sets })
+  // «charizard metal» (1730): no hay carta que se llame así, pero sí un Charizard con esa versión.
+  const dicha = lista.length ? null : versionEnBusqueda(normalizeSearch(crudo))
+  if (dicha) {
+    const suya = entenderBusqueda(dicha.resto, sets), busca = normalizeSearch(suya.texto)
+    const todas = await buscarCartas(busca, Math.max(limite, 600), { ...opciones, sets, setIds: suya.setIds })
+    const con = todas.length ? await cartasConVersion(todas, dicha.id, opciones.market).catch(() => []) : []
+    if (con.length) return { lista: con.slice(0, limite), porIlustrador: false, parecidas: false, version: dicha.id, leida: { ...suya, ...partirBusqueda(busca) } }
+  }
   let porIlustrador = false
   if (!lista.length) {
     lista = await buscarPorIlustrador(texto, limite, opciones)

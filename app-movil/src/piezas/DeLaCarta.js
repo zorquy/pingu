@@ -38,7 +38,7 @@ export function PreciosPorIdioma({ L, puesta }) {
 }
 // Su página de Cardmarket, ya filtrada por el idioma.
 export function enCardmarket(carta, precios, idioma) {
-  const p = precios ? precioDeLinea({ card_id: carta.id, idioma, variante: 'normal' }, precios, new Map()) : null
+  const p = precios ? precioDeLinea({ card_id: carta.id, idioma, variante: carta.__variante || 'normal' }, precios, new Map()) : null
   return enlaceCardmarket({ idProduct: p?.idProduct, url: p?.url, dudoso: p?.dudoso, idioma, nombre: [carta.name_en || carta.name, carta.local_id].filter(Boolean).join(' ') })
 }
 export function DeLaCarta({ carta, market, idioma, valor }) {

@@ -65,13 +65,14 @@ const CONSULTAS = {
       .then((setsJp) => buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'JP', sets: setsJp }))
       .then((r) => ({ total: r.lista.length, hayMas: r.lista.length >= TOPE_CARTAS }))
       .catch(() => null)
-    const { lista, porIlustrador, parecidas, leida } = await buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'WEST', sets })
+    const { lista, porIlustrador, parecidas, version, leida } = await buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'WEST', sets })
     const todas = ordenarPorExpansion(lista, leida, sets)
     // B2: la carta que lo escrito señala, arriba y en grande.
     const mejor = mejorResultado(todas, leida)
     const cartas = todas.slice(0, limite)
     if (mejor && !cartas.includes(mejor)) cartas.unshift(mejor)
-    if (cartas.length) {
+    // Buscada una versión (1730), el precio de la corriente sería el de otra cosa.
+    if (cartas.length && !version) {
       const { data: precios } = await supabase.from('tcg_card_prices').select('*').in('card_id', cartas.map((c) => c.id))
       const porId = new Map((precios || []).map((p) => [p.card_id, p]))
       for (const c of cartas) c.valor = valorDe(precioDeFila(porId.get(c.id)), 'es')

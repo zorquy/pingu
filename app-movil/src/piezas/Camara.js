@@ -54,11 +54,14 @@ export function usarPistas() {
   return useMemo(() => { const T = [...occ, ...jp]; return { codigos: T.map((x) => x.tcg_online_code), promos: T.filter((x) => /promo/i.test(`${x.name_en || ''} ${x.name || ''}`)).map((x) => x.tcg_online_code) } }, [occ, jp])
 }
 
+// `callada` (1730, «De una en una»): sigue mirando pero no da ninguna. Así, al seguir, sabe si la carta es otra (o la misma
+// repetida) o si sigue siendo la que ya dio, y el idioma que se lee tarde aún llega.
 // `marco`: [x, y, ancho, alto] en puntos. `decir({t, bien, mal, duda})`: el mensaje de arriba.
-export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, luz, alLuz, decir, alCarta, alDuda, alIdioma, alto }) {
+export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, callada = false, luz, alLuz, decir, alCarta, alDuda, alIdioma, alto }) {
   const { width, height: pantalla } = useWindowDimensions(); const height = alto || pantalla; const enfocada = useIsFocused()
   const [permiso, pedir] = useCameraPermissions(); const pistas = usarPistas()
   const M = useRef(null); const c = useRef({ dada: null, id: 0, buscada: null, duda: '', visto: Date.now(), dicho: '' })
+  const calla = useRef(callada); calla.current = callada
   const verde = useSharedValue(0), ve = useSharedValue(0); const Q = useSharedValue(null)
   useEffect(() => { M.current = mirador({ ...pistas, idioma }); c.current.duda = '' }, [pistas, idioma])
   const di = (x) => { if (c.current.dicho !== x.t) { c.current.dicho = x.t; decir(x) } }
@@ -78,7 +81,7 @@ export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, luz, a
       if (e.id && !idioma) { const j = m.juzgar(); if (j.idiomaSeguro && j.idioma !== e.idioma) { e.idioma = j.idioma; alIdioma?.(e.id, j.idioma) } }
       return
     }
-    if (m.vistas < 2) return
+    if (calla.current || m.vistas < 2) return
     const j = m.juzgar(); if (!j.carta) return
     if (e.pedidas !== j.carta.id) { e.pedidas = j.carta.id; traer([j.carta, ...j.otras]).then((F) => { const u = cadenaDeEscaneo(F[0], null, 'low')[0]; if (typeof u === 'string') Image.prefetch(u) }).catch(() => {}) }
     // Se ha leído un número que no es de ninguna de las que se le parecen: puede ser una carta sin
@@ -102,8 +105,8 @@ export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, luz, a
   const alVer = ({ nativeEvent: x }) => {
     const m = M.current, e = c.current; if (!m) return
     if (m.visto(x)) { if (e.duda) { e.duda = ''; alDuda(null) } }
-    ve.value = withTiming(x.hay ? 1 : 0, { duration: 140 }); Q.value = x.hay ? x.esquinas : null
-    if (x.hay) { e.visto = Date.now(); revisar() } else if (Date.now() - e.visto > SIN_VER) di({ t: 'No veo ninguna carta. Con luz va mejor' })
+    ve.value = withTiming(x.hay ? 1 : 0, { duration: 140 }); Q.value = x.hay && !calla.current ? x.esquinas : null
+    if (x.hay || calla.current) { e.visto = Date.now(); if (x.hay) revisar() } else if (Date.now() - e.visto > SIN_VER) di({ t: 'No veo ninguna carta. Con luz va mejor' })
   }
   const alLeer = ({ nativeEvent: x }) => { if (x.foto) FOTOS.set(x.serie, x.foto); const m = M.current; if (!m?.leido(x)) return; const n = m.numero; if (n && c.current.pedido !== n.clave) { c.current.pedido = n.clave; conNumero(n.formas, n.total).then((L) => { if (M.current === m && L.length) { m.sumar(n.serie, L); revisar() } }) } revisar() }
   const borde = useAnimatedStyle(() => ({ borderColor: verde.value > 0.05 ? '#34d399' : ve.value > 0.5 ? '#e4b44a' : 'rgba(255,255,255,.85)', transform: [{ scale: 1 + verde.value * 0.03 }] }))
