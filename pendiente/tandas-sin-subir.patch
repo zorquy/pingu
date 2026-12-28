@@ -1,7 +1,7 @@
 From 4a45b222a7c6516195c3cb792d06505d49be8c78 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 01:38:31 +0000
-Subject: [PATCH 01/10] =?UTF-8?q?1713:=20App:=20el=20modo=20tienda,=20m?=
+Subject: [PATCH 01/11] =?UTF-8?q?1713:=20App:=20el=20modo=20tienda,=20m?=
  =?UTF-8?q?=C3=A1s=20claro?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -818,7 +818,7 @@ index 202075bb..9a9fa6cb 100644
 From 8251e3364b339337b915ff0aeeacd060cd823863 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 23:36:32 +0000
-Subject: [PATCH 02/10] =?UTF-8?q?1714:=20App:=20=C2=AB=C2=BFCu=C3=A1l=20ti?=
+Subject: [PATCH 02/11] =?UTF-8?q?1714:=20App:=20=C2=AB=C2=BFCu=C3=A1l=20ti?=
  =?UTF-8?q?enes=3F=C2=BB=20al=20a=C3=B1adir=20una=20carta=20con=20varias?=
  =?UTF-8?q?=20versiones?=
 MIME-Version: 1.0
@@ -1385,7 +1385,7 @@ index 9a9fa6cb..93d51fec 100644
 From b0a9c5d1022e8dbbafa74d33cffbde273d2708e3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 23:54:32 +0000
-Subject: [PATCH 03/10] =?UTF-8?q?1715:=20el=20cambio=20con=20todo=20dentro?=
+Subject: [PATCH 03/11] =?UTF-8?q?1715:=20el=20cambio=20con=20todo=20dentro?=
  =?UTF-8?q?=20y=20Correos=20con=20el=20n=C3=BAmero=20puesto?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1673,7 +1673,7 @@ index 8ae08589..a979f667 100644
 From d9bf679716481998e61e9aa45fa514ce4972de77 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 23:54:32 +0000
-Subject: [PATCH 04/10] =?UTF-8?q?1716:=20el=20esc=C3=A1ner=20no=20se=20con?=
+Subject: [PATCH 04/11] =?UTF-8?q?1716:=20el=20esc=C3=A1ner=20no=20se=20con?=
  =?UTF-8?q?funde=20y=20la=20hoja=20torcida=20se=20recoloca?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1934,7 +1934,7 @@ index 93d51fec..5bcd6383 100644
 From 98bd4050bc7135c5c9c42db0f155cd68e79b7279 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 23:54:33 +0000
-Subject: [PATCH 05/10] 1717: nueve temas en la app
+Subject: [PATCH 05/11] 1717: nueve temas en la app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -2125,7 +2125,7 @@ index 5bcd6383..5f28e959 100644
 From b000fb832513958c9da5ce11c4606d23d67b15f8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 00:39:39 +0000
-Subject: [PATCH 06/10] =?UTF-8?q?Retos:=20la=20clasificaci=C3=B3n,=20los?=
+Subject: [PATCH 06/11] =?UTF-8?q?Retos:=20la=20clasificaci=C3=B3n,=20los?=
  =?UTF-8?q?=20de=20hoy=20y=20los=20tuyos,=20en=20la=20app=20y=20a=20la=20v?=
  =?UTF-8?q?ista=20en=20el=20m=C3=B3vil=20(1718)?=
 MIME-Version: 1.0
@@ -2721,7 +2721,7 @@ index ff111054..7f955540 100644
 From 7388e4fff8cb1637c1e7d8c7533fcd724bf8131f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 00:39:39 +0000
-Subject: [PATCH 07/10] =?UTF-8?q?App:=20qui=C3=A9n=20tiene=20lo=20que=20bu?=
+Subject: [PATCH 07/11] =?UTF-8?q?App:=20qui=C3=A9n=20tiene=20lo=20que=20bu?=
  =?UTF-8?q?scas,=20y=20los=20productos=20de=20una=20expansi=C3=B3n=20(1719?=
  =?UTF-8?q?)?=
 MIME-Version: 1.0
@@ -3115,7 +3115,7 @@ index 00000000..e65120ba
 From c0326c6a3c1665525b6ac0b6a71c6a46325c43f2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 00:39:40 +0000
-Subject: [PATCH 08/10] =?UTF-8?q?App:=20el=20torneo=20con=20c=C3=B3digo,?=
+Subject: [PATCH 08/11] =?UTF-8?q?App:=20el=20torneo=20con=20c=C3=B3digo,?=
  =?UTF-8?q?=20avisos=20y=20premios=20(1720)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3412,7 +3412,7 @@ index 5f28e959..fc28283c 100644
 From c7387726541798f92dc5f787127b01c4de65dad4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 01:12:38 +0000
-Subject: [PATCH 09/10] =?UTF-8?q?1721=20y=201722=20=E2=80=94=20App:=20movi?=
+Subject: [PATCH 09/11] =?UTF-8?q?1721=20y=201722=20=E2=80=94=20App:=20movi?=
  =?UTF-8?q?mientos=20sin=20rebote=20y=20seleccionar=20varias=20cartas?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -5231,7 +5231,7 @@ index fc28283c..0e6f86f2 100644
 From be8fd9d305a90d420620027f513b03fbd25afdde Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 01:12:39 +0000
-Subject: [PATCH 10/10] =?UTF-8?q?1723=20=E2=80=94=20Web:=20marcar=20varias?=
+Subject: [PATCH 10/11] =?UTF-8?q?1723=20=E2=80=94=20Web:=20marcar=20varias?=
  =?UTF-8?q?=20cartas=20arrastrando,=20con=20el=20dedo=20o=20con=20el=20rat?=
  =?UTF-8?q?=C3=B3n?=
 MIME-Version: 1.0
@@ -5556,6 +5556,120 @@ index b48a8ff3..073479b8 100644
      {
        "fecha": "2026-12-28",
        "tipo": "mejora",
+-- 
+2.43.0
+
+
+From 7b0103214d88fa0d645ef4f492800d31193f7a40 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 09:27:42 +0000
+Subject: [PATCH 11/11] =?UTF-8?q?1724=20=E2=80=94=20App:=20Firebase=20cone?=
+ =?UTF-8?q?ctado=20y=20la=20versi=C3=B3n=20para=20Google=20Play?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                    |  8 ++++++++
+ app-movil/app.json             |  2 +-
+ app-movil/google-services.json | 29 +++++++++++++++++++++++++++++
+ app-movil/src/base/version.js  |  2 +-
+ normas/interfaz.md             |  3 +++
+ 5 files changed, 42 insertions(+), 2 deletions(-)
+ create mode 100644 app-movil/google-services.json
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 8cad8cad..7a6225ce 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-28 (959) — PINGU-Claude (1724 — App: Firebase conectado y la versión para Google Play)
++
++- Google ha verificado la cuenta. `app-movil/google-services.json` (no es secreto) con `googleServicesFile` en app.json; `FIREBASE_CUENTA` ya está en Netlify.
++- Paquete 20, `versionCode` 122. Es la primera que se firma con la **clave de subida**, que NO está en el repo: la guarda PINGU. La definitiva la lleva Google.
++
++**Pendiente**: ejecutar la 1708, «sube» (Netlify solo coge la variable al desplegar) y, con la app ya en Play Console, añadir la huella de la clave de
++Google a `.well-known/assetlinks.json`: sin ella los enlaces de pokedoc.es no abren la app instalada desde Google Play. La web no cambia.
++
+ ## 2026-12-28 (958) — PINGU-Claude (1723 — Web: marcar varias cartas arrastrando)
+ 
+ - **Móvil**: mantener una carta y, sin soltar, arrastrar. Ya marcando, de lado marca (o quita, si empiezas en una marcada); arriba y abajo se desliza la página.
+diff --git a/app-movil/app.json b/app-movil/app.json
+index 6db2a212..e6c9ae1c 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -17,7 +17,7 @@
+       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
+       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
+       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 121, "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
++    "android": { "package": "es.pokedoc.app", "versionCode": 122, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
+       "intentFilters": [{ "action": "VIEW", "autoVerify": true, "category": ["DEFAULT", "BROWSABLE"], "data": [
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/carta/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/guia/" },
+diff --git a/app-movil/google-services.json b/app-movil/google-services.json
+new file mode 100644
+index 00000000..042c2cf5
+--- /dev/null
++++ b/app-movil/google-services.json
+@@ -0,0 +1,29 @@
++{
++  "project_info": {
++    "project_number": "246955260352",
++    "project_id": "pokedoc-50d61",
++    "storage_bucket": "pokedoc-50d61.firebasestorage.app"
++  },
++  "client": [
++    {
++      "client_info": {
++        "mobilesdk_app_id": "1:246955260352:android:c0cf82739024e0022fb025",
++        "android_client_info": {
++          "package_name": "es.pokedoc.app"
++        }
++      },
++      "oauth_client": [],
++      "api_key": [
++        {
++          "current_key": "AIzaSyDUX2XCm5PlHTvst1BULT33A8eDtBUc5o0"
++        }
++      ],
++      "services": {
++        "appinvite_service": {
++          "other_platform_oauth_client": []
++        }
++      }
++    }
++  ],
++  "configuration_version": "1"
++}
+\ No newline at end of file
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index f30acd82..9c01f7b5 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,5 +1,5 @@
+ // El número de esta app (y `ultima` de app-version.json, en la web, al publicarla). Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 19
++export const PAQUETE = 20
+ export const VERSION = '1.0.1'
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 0e6f86f2..ae31137c 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -983,3 +983,6 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+ - **Una lista de cartas de la app lleva `Elegir` + `usarEleccion`** (1722), con su botón de Seleccionar y su `BarraDeElegir`. El gesto no se crea de
+   nuevo a mitad (Android suelta el dedo), y lo que hace la barra se puede deshacer.
+ - **Una variable no se llama como algo importado**: un `const E` tapó los euros y tiró Buscar entero.
++- **Cada versión que se sube a Google Play lleva un `versionCode` mayor** (1724) y va firmada con la clave de subida de PINGU, que no se guarda en el
++  repo ni en un registro de GitHub (son públicos). Un APK suelto y el de Google Play
++  no se instalan uno encima del otro: Google firma con la suya.
 -- 
 2.43.0
 
