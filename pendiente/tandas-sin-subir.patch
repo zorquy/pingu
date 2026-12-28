@@ -1,7 +1,7 @@
 From 225dba11e61cd57ffa709948973dd86efae98e94 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 23:07:51 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?1733:=20buscar=20por=20el=20nombre=20y=20al?=
+Subject: [PATCH 1/3] =?UTF-8?q?1733:=20buscar=20por=20el=20nombre=20y=20al?=
  =?UTF-8?q?go=20m=C3=A1s=20(web=20y=20apps)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -823,7 +823,7 @@ index 840f059c..aa4e681f 100644
 From 9adff61c55e1ceb9e4b1d7ed47b285498a00c8bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 23:18:56 +0000
-Subject: [PATCH 2/2] 1734: foro, aviso de ventas de fuera y cerrar un tema con
+Subject: [PATCH 2/3] 1734: foro, aviso de ventas de fuera y cerrar un tema con
  su motivo (web y apps)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -1310,6 +1310,60 @@ index 00000000..bbd9f5ec
 +select 'ok' as "1734",
 +  (select cierre from public.forum_threads where id = '75b00c3a-8532-443a-8e9e-818a5156b52f') as tema_de_wallapop,
 +  (select body_html like '%Ventas, en Cambios.%' from public.forum_posts where id = '5fbcde2c-8939-432a-a819-3b07d132b8d9') as normas_al_dia;
+-- 
+2.43.0
+
+
+From 143b7dae110e457c6441262f456a96167af7908f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 23:19:25 +0000
+Subject: [PATCH 3/3] App 1.0.1 (125): el buscador y el foro
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                   | 2 +-
+ app-movil/app.json            | 2 +-
+ app-movil/src/base/version.js | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 0c2b52b8..dbcca24b 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -12,7 +12,7 @@ antes de cada push (ver CLAUDE.md). Formato:
+ - **Fallo, app**: un tema cerrado te quitaba el hueco de responder sin explicar nada.
+ - **SQL**: `supabase-migration-1734-temas-cerrados.sql` (columna `cierre`, y «Ventas, en Cambios» en las normas fijadas). La web y las apps
+   funcionan antes y después. `supabase-esquema-actual.sql`, regenerado.
+-- **Pendiente**: subir 1733 y 1734 a la web con el próximo «sube»; ejecutar los SQL 1732 y 1734; a las apps llegan con la 125.
++- **Pendiente**: subir 1733 y 1734 a la web con el próximo «sube»; ejecutar los SQL 1732 y 1734; a las apps llegan con la 125 (app 1.0.1, `versionCode` 125, ya puesto).
+ 
+ ## 2026-12-29 (969) — PINGU-Claude (1733 — Buscar por el nombre y algo más)
+ 
+diff --git a/app-movil/app.json b/app-movil/app.json
+index 1aad6573..247c5c78 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -17,7 +17,7 @@
+       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
+       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
+       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 124, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
++    "android": { "package": "es.pokedoc.app", "versionCode": 125, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
+       "intentFilters": [{ "action": "VIEW", "autoVerify": true, "category": ["DEFAULT", "BROWSABLE"], "data": [
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/carta/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/guia/" },
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index 8e2fc698..0cd688ad 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,5 +1,5 @@
+ // El número de esta app (y `ultima` de app-version.json, en la web, al publicarla). Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 22
++export const PAQUETE = 23
+ export const VERSION = '1.0.1'
 -- 
 2.43.0
 
