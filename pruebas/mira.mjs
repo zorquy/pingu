@@ -1,1 +1,3 @@
-import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright')
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
+const b = await chromium.launch(); const [d] = process.argv.slice(2)
+await Promise.all([[1200, 'dark'], [390, 'light']].map(async ([w, c]) => { const x = await b.newContext({ viewport: { width: w, height: 900 }, colorScheme: c }); const p = await x.newPage(); await p.goto('file://' + d + '/index.html'); await p.waitForTimeout(500); console.log(w, await p.evaluate(() => [document.documentElement.scrollWidth, [...document.images].filter((i) => !i.naturalWidth).length])); await p.screenshot({ path: `${d}/../pro/p${w}.png`, fullPage: true }) })); await b.close()
