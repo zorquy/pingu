@@ -226,3 +226,9 @@
   `tienda_oferta_lineas`; `precio` es el total de todas. Quien lea una oferta mira si trae `lineas` antes de pintar «la
   carta». Aceptar reserva todas o ninguna, los precios los pone la base y una venta es un ticket. Las cuentas que ve la
   gente, en `js/tienda-pedido-puro.js` (web y apps). El «+» solo sale si `tienda_condiciones` dice `pedidos`.
+- **Poner precio a algo que espera en «Por poner» lo saca a la venta** (1731): quien escriba `tienda_stock.precio` llama también a
+  `tienda_poner_a_la_venta`. Si no, la línea tiene precio y sigue oculta y sin poder cobrarse.
+- **Un sellado lleva idioma, y se elige** (1731): el `lang` del catálogo es `en` para todo lo occidental, no el de la caja. La bandera sale allí
+  donde salga el sellado (escaparate, pedido, oferta).
+- **En la app, ninguna pieza con un campo de escribir se declara dentro de otra** (1731): el teclado se cierra tras la primera letra. Lo mira
+  `herramientas/app-movil/campos-dentro.mjs`. Y la foto de un producto, siempre con `FotoProducto`.

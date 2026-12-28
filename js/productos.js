@@ -135,6 +135,18 @@ export function precioDeProducto(f) {
 export function idiomasDeProducto(f) {
   return idiomaDelProducto(f) === 'ja' || f?.market === 'JP' ? ['ja'] : ['es', 'en', 'de', 'fr', 'it']
 }
+// El idioma en que se apunta un sellado: el último que se usó, si ese producto
+// sale en él; si no, el primero suyo (1731). Uno para la colección y la tienda.
+const CLAVE_IDIOMA = 'pokedoc-prod-idioma'
+export function idiomaParaApuntar(f) {
+  const suyos = idiomasDeProducto(f)
+  let visto = null
+  try { visto = localStorage.getItem(CLAVE_IDIOMA) } catch {}
+  return suyos.includes(visto) ? visto : suyos[0]
+}
+export function recordarIdiomaDeProducto(id) {
+  try { localStorage.setItem(CLAVE_IDIOMA, id) } catch {}
+}
 export const nombreDeIdioma = (id) => {
   const n = NOMBRE_DE_IDIOMA[id] || String(id || '')
   return n ? n[0].toUpperCase() + n.slice(1) : ''

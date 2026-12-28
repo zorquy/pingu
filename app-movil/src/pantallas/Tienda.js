@@ -28,6 +28,15 @@ import { cartasPorClaves, claveDeCarta } from '../../../js/mi-coleccion/datos.js
 import { findOrCreateConversation } from '../../../js/messages.js'
 import { euros } from '../../../js/cardmarket.js'
 
+// Las visitas al escaparate, para el Panel de la tienda: una por móvil y día, como en la web. Desde la app no se
+// contaba ninguna (1731). `qr`: quien llega por el código de su mostrador.
+function contarVisita(id, qr) {
+  const clave = `pd-visto-tienda-${id}`, hoy = new Date().toLocaleDateString('sv')
+  if (globalThis.localStorage?.getItem(clave) === hoy) return
+  globalThis.localStorage?.setItem(clave, hoy)
+  supabase.rpc('tienda_contar_visita', { p_tienda: id, p_qr: Boolean(qr) }).then(() => {}, () => {})
+}
+
 // Desde un enlace solo se sabe su nombre de usuario.
 export default function Tienda(props) {
   const { id, username } = props.route.params
@@ -43,6 +52,7 @@ function LaTienda({ route, navigation }) {
   const t = usarTema(); const s = useSafeAreaInsets(); const yo = usarYo(); const { width } = useWindowDimensions(); const w = (width - 2 * M - 12) / 2
   const [sec, setSec] = useState(buscas ? 'lista' : ''); const [b, setB] = useState(''); const tb = usarRetardo(b, 300)
   useLayoutEffect(() => navigation.setOptions({ title: '' }), [])
+  useEffect(() => { if (id !== yo) contarVisita(id, route.params.qr) }, [id, yo])
   const q = useInfiniteQuery({ queryKey: ['tienda', id, sec, tb], placeholderData: keepPreviousData, initialPageParam: 0, getNextPageParam: (u, P) => { const n = P.reduce((a, x) => a + (x?.filas.length || 0), 0); return u && n < u.total ? n : undefined }, queryFn: async ({ pageParam }) => { const d = lanzar(await supabase.rpc('tienda_escaparate', { p_tienda: id, p_filtros: { ...(sec === 'lista' ? { de_tu_lista: true } : sec ? { seccion: sec } : {}), ...(tb ? { q: tb } : {}) }, p_orden: 'recientes', p_desde: pageParam, p_cuantas: 40 })); return d ? conSuCarta(d) : null } })
   const d = q.data?.pages[0]; const L = useMemo(() => (q.data?.pages || []).flatMap((x) => x?.filas || []), [q.data])
   const pr = useQuery({ queryKey: ['tienda-productos', L.filter((x) => x.product_id).map((x) => x.product_id).join()], enabled: L.some((x) => x.product_id), queryFn: async () => new Map(lanzar(await supabase.from('tcg_products').select('*').in('id', L.filter((x) => x.product_id).map((x) => x.product_id))).map((x) => [x.id, x])) })

@@ -11,6 +11,7 @@ import { useNavigation } from '@react-navigation/native'
 import { useHeaderHeight } from '@react-navigation/elements'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+import { fondoDeFoto } from '../piezas/FotoProducto'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
@@ -100,5 +101,5 @@ function Reacciones({ L, onPress }) {
 // Una carta o un producto mandado en el hilo: con su foto, y al tocarla se abre.
 function CartaDeMensaje({ x, A, alMantener }) {
   const t = usarTema(); const nav = useNavigation(); const carta = x.card_id && A.c.get(claveDeCarta(x.card_id, x.market)), caja = x.product_id && A.p.get(Number(x.product_id))
-  return <Toque hunde={0.98} onLongPress={alMantener} onPress={() => (carta ? nav.navigate('Carta', { id: carta.id, market: carta.market, carta }) : caja && nav.navigate('Producto', { producto: caja }))} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, width: 268, padding: 10, borderRadius: 20, marginBottom: 4, backgroundColor: t.caja }}>{carta ? <Carta carta={carta} ancho={62} /> : <View style={{ width: 62, height: 86, borderRadius: 8, padding: 5, backgroundColor: caja ? '#fff' : t.cajaAlta }}>{caja && <Image source={caja.image} style={{ flex: 1 }} contentFit="contain" />}</View>}<View style={{ flex: 1, gap: 6 }}><Texto tipo="fuerte" numberOfLines={2}>{x.nombre || 'Una carta'}</Texto>{x.idioma && <Marcas x={{ ...x, product_id: x.product_id || null }} sinVersion />}{x.precio > 0 && <Texto tipo="titulo">{E(x.precio)}</Texto>}</View></Toque>
+  return <Toque hunde={0.98} onLongPress={alMantener} onPress={() => (carta ? nav.navigate('Carta', { id: carta.id, market: carta.market, carta }) : caja && nav.navigate('Producto', { producto: caja }))} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, width: 268, padding: 10, borderRadius: 20, marginBottom: 4, backgroundColor: t.caja }}>{carta ? <Carta carta={carta} ancho={62} /> : <View style={{ width: 62, height: 86, borderRadius: 8, padding: 5, backgroundColor: caja ? fondoDeFoto(t) : t.cajaAlta }}>{caja && <Image source={caja.image} style={{ flex: 1 }} contentFit="contain" />}</View>}<View style={{ flex: 1, gap: 6 }}><Texto tipo="fuerte" numberOfLines={2}>{x.nombre || 'Una carta'}</Texto>{x.idioma && <Marcas x={{ ...x, product_id: x.product_id || null }} sinVersion />}{x.precio > 0 && <Texto tipo="titulo">{E(x.precio)}</Texto>}</View></Toque>
 }

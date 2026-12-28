@@ -7,6 +7,7 @@ import { useNavigation } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { usarParte } from '../navegacion'
 import { M, usarTema } from '../base/tema'
+import { FotoProducto } from '../piezas/FotoProducto'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { Texto } from '../piezas/Texto'
@@ -24,7 +25,7 @@ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 
 // Las cartas y los productos de una lista de fichas de stock.
 const conDibujo = async (F) => { const cs = F.filter((x) => x.card_id), ps = [...new Set(F.map((x) => x.product_id).filter(Boolean))]; const [C, P] = await Promise.all([cs.length ? cartasPorClaves(cs) : new Map(), ps.length ? supabase.from('tcg_products').select('id,name,image').in('id', ps).then((r) => r.data || []) : []]); return F.map((x) => ({ ...x, carta: x.card_id ? C.get(`${x.card_id}|${x.market || 'WEST'}`) : null, producto: P.find((p) => p.id === x.product_id) })).filter((x) => x.carta || x.producto) }
-const Dibujo = ({ x, ancho }) => x.carta ? <Carta carta={x.carta} ancho={ancho} /> : <View style={{ width: ancho, height: ancho / 0.716, borderRadius: 10, padding: 5, backgroundColor: '#fff' }}><Image source={x.producto?.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" /></View>
+const Dibujo = ({ x, ancho }) => x.carta ? <Carta carta={x.carta} ancho={ancho} /> : <FotoProducto src={x.producto?.image} estilo={{ width: ancho, height: ancho / 0.716, borderRadius: 10, padding: 5 }} />
 const Precio = ({ x }) => { const p = Number(x.precio_antes) > 0; return <View style={{ position: 'absolute', left: 5, bottom: 5, paddingHorizontal: 8, height: 25, borderRadius: 13, justifyContent: 'center', backgroundColor: p ? '#e5484d' : 'rgba(8,16,24,.88)' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{euros(x.precio)}</Texto></View> }
 const usarAgenda = () => useQuery({ queryKey: ['agenda-tiendas'], queryFn: async () => { const d = lanzar(await supabase.rpc('tiendas_agenda', { p_cuantas: 50 })); const F = await conDibujo(d.tiendas.flatMap((s) => (s.destacadas || []).map((x) => ({ ...x, de: s.user_id })))); return { ...d, tiendas: d.tiendas.map((s) => ({ ...s, id: s.user_id, vista: F.filter((x) => x.de === s.user_id) })) } } })
 export default function Tiendas() {

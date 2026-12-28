@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Tiendas: el sellado, a tu precio e idioma", "texto": "Al meter una caja o un sobre eliges si está en español, inglés u otro idioma, y al ponerle precio sale a la venta.", "enlace": "/para-tiendas" },
     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Busca una carta por su versión", "texto": "Escribe «charizard metal» o «charizard 1.ª edición» y sale justo esa versión, con su foto.", "enlace": "/cartas" },
     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Las cartas japonesas cargan mucho antes", "texto": "Las fotos de 81 expansiones japonesas pesan ahora mucho menos, así que salen antes y gastan menos datos.", "enlace": "/cartas?catalogo=JP" },
     { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Las versiones de una carta, otra vez a la vista", "texto": "En el ordenador, el botón de añadir tapaba las versiones de la carta (1.ª edición, Metal…). Ya se ven y puedes elegir.", "enlace": "/mi-coleccion?ver=cartas" },

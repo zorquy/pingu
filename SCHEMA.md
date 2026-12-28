@@ -108572,6 +108572,25 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1731 — El sellado de las tiendas: precio, idioma y foto
+
+**El campo que se cerraba.** En `AjustarCompra` el campo del dinero (`Dinero`) se declaraba DENTRO de la hoja. Para React eso es una pieza nueva
+en cada pintado: desmonta el campo, se pierde el foco y solo entra la primera cifra. Fuera, y `campos-dentro.mjs` busca la familia entera.
+
+**El precio, línea a línea.** `EntrarStock` solo ofrecía porcentajes sobre el mercado; lo que no tenía mercado acababa en «Por poner» sin decirlo.
+Cada línea trae su `CampoDePrecio`; el porcentaje rellena las que no se han tocado. «Sin precio» se elige aparte.
+
+**Poner precio es poner a la venta.** `tienda_stock.por_poner` solo lo quitaba `tienda_poner_a_la_venta`; editar el precio dejaba la línea oculta y
+sin poder cobrarse. Web y app la llaman tras guardar (en `escribirStock`, antes). La función solo toca las que esperaban.
+
+**El idioma del sellado.** Se guardaba `lang` del catálogo, que en occidental es siempre `en`. Ahora se elige (`idiomasDeProducto`) y se recuerda
+en `pokedoc-prod-idioma`; el precio de Cardmarket es el de ese idioma. Los apuntados antes no se corrigen solos: nadie sabe cuáles eran.
+
+**La foto de producto.** Llegan transparentes (30 de 30 miradas), así que el fondo lo pone la pantalla: `FotoProducto`/`fondoDeFoto(t)`, blanco en
+claro y `cajaAlta` en oscuro.
+
+**La visita desde la app.** `tienda_contar_visita` solo la llamaba la web. Una por móvil y día; `qr` si el enlace trae `utm_source=qr`.
+
 ## Tanda 1730 — La versión, en el buscador y en la carta; el escáner de una en una
 
 **La versión escrita.** `versionEnBusqueda(texto)` (`js/version-dicha.js`) separa «charizard metal» en resto y versión. Solo cuenta cuando lo escrito

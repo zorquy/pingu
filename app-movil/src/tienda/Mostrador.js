@@ -37,8 +37,8 @@ import { buscarProductos } from '../../../js/productos-valor.js'
 import { notasDeCasa } from '../../../js/mi-coleccion/gradeo.js'
 import { PAGOS_COMPRA, PAGOS_VENTA, PCT_CAMBIO, cuentaDeCambio, cuentaDeCompra, cuentaDeMostrador, pctConPaso, precioCobrado, repartirTotal, skuDe } from '../../../js/tiendas-puro.js'
 import { lineaDeVenta, mensajeDe, releer, usarVender, usarVendible } from './datos'
-import { guardar, leerDe, leerPct, paraLaBase, usarLineasDeCompra, valeDe } from './lineas'
-import { AZUL, Bola, CampoDePrecio, Dibujo, E, Grande, LineaDe, Marcas, ORO, PAGO, Segmento, nombreDeLinea } from './piezas'
+import { guardar, leerDe, leerPct, paraLaBase, recordarIdiomaSellado, usarLineasDeCompra, valeDe } from './lineas'
+import { AZUL, Bola, CampoDePrecio, Dibujo, E, Grande, IdiomaDeSellado, LineaDe, Marcas, ORO, PAGO, Segmento, nombreDeLinea } from './piezas'
 import { subirFotoDeLote } from './fotos'
 import { Recibo } from './Recibo'
 import { medias } from './medias'
@@ -79,7 +79,7 @@ export default function Mostrador({ route, navigation }) {
 
 // ── Elegir cartas: de tu stock (vender) o de todo el catálogo (comprar) ──
 // `que`: 'vender' o 'comprar'. Lo usa también EntrarStock, con `que = 'comprar'` y sin precios de compra.
-export function Elegir({ que, V, vender, setV, C, pct, ponerPct, entrada, ponerEntrada, listo, textoListo, iconoListo, color, sinPagar, sellado, conLote }) {
+export function Elegir({ que, V, vender, setV, C, pct, ponerPct, entrada, ponerEntrada, listo, textoListo, iconoListo, color, sinPagar, conCoste, sellado, conLote }) {
   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const esVenta = que === 'vender'
   const [abre, setAbre] = useState(false); const [linea, setLinea] = useState(null); const [dice, setDice] = useState({ t: 'Pon la carta delante' }); const [luz, setLuz] = useState(null); const [duda, setDuda] = useState(null)
   // Un lote se mete preguntando ya por cuánto: suelto, se quedaba a 0 € abajo sin que se viera.
@@ -114,7 +114,7 @@ export function Elegir({ que, V, vender, setV, C, pct, ponerPct, entrada, ponerE
       : <View style={{ flex: 1, paddingTop: 62 }}>{esVenta ? <DelStock {...{ stock, V, setV, vender, ponerEntrada }} /> : <DelCatalogo {...{ C, ponerEntrada, sinPagar, sellado, meterLote }} />}</View>}
     {L.length > 0 && <Pie {...{ L, n, total, color }} pct={!esVenta && !sinPagar ? pct : null} ajustar={!esVenta && !sinPagar ? setLinea : null} abrir={() => setAbre(true)} texto={textoListo} icono={iconoListo} listo={seguir} />}
     <Hoja abierta={abre && !linea} alCerrar={() => setAbre(false)} titulo={`${cuantas(L, n)} · ${E(total)}`}><View>{!esVenta && !sinPagar && <Porcentaje pct={pct} poner={ponerPct} />}{L.map((l) => (esVenta ? <DeVenta key={l.id} l={l} abrir={() => setLinea(l)} /> : <DeCompra key={l.clave} l={l} sinPagar={sinPagar} abrir={() => setLinea(l)} />))}</View></Hoja>
-    {esVenta ? <AjustarVenta l={V.find((x) => x.id === linea?.id)} cerrar={() => setLinea(null)} cambiar={(c) => setV((x) => x.map((y) => (y.id === linea.id ? { ...y, ...c } : y)))} quitar={() => { setV((x) => x.filter((y) => y.id !== linea.id)); setLinea(null) }} /> : <AjustarCompra l={C.L.find((x) => x.clave === linea?.clave)} sinPagar={sinPagar} cerrar={() => setLinea(null)} cambiar={(c) => C.cambiar(linea.clave, c)} quitar={() => { C.quitar(linea.clave); setLinea(null) }} />}
+    {esVenta ? <AjustarVenta l={V.find((x) => x.id === linea?.id)} cerrar={() => setLinea(null)} cambiar={(c) => setV((x) => x.map((y) => (y.id === linea.id ? { ...y, ...c } : y)))} quitar={() => { setV((x) => x.filter((y) => y.id !== linea.id)); setLinea(null) }} /> : <AjustarCompra l={C.L.find((x) => x.clave === linea?.clave)} sinPagar={sinPagar} conCoste={conCoste} cerrar={() => setLinea(null)} cambiar={(c) => C.cambiar(linea.clave, c)} quitar={() => { C.quitar(linea.clave); setLinea(null) }} />}
   </View>
 }
 const DeVenta = ({ l, abrir }) => <LineaDe x={{ ...l, unidades: 1 }} debajo={l.ubicacion} onPress={abrir} derecha={<View style={{ alignItems: 'flex-end' }}>{l.cobrar != null && l.cobrar !== l.lista && <Texto tipo="nota" color="medio" estilo={{ textDecorationLine: 'line-through' }}>{E(l.lista)}</Texto>}<Texto tipo="titulo" color={precioCobrado(l) == null ? 'ambar' : 'texto'}>{precioCobrado(l) == null ? 'Ponle precio' : E(precioCobrado(l))}</Texto>{l.vender > 1 && <Texto tipo="nota" color="medio">×{l.vender}</Texto>}</View>} />
@@ -182,16 +182,18 @@ function AjustarVenta({ l, cerrar, cambiar, quitar }) {
     {v.lista > 0 && <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M }}>{[5, 10, 15, 20].map((k) => { const x = Math.round(v.lista * (100 - k)) / 100; return <Toque key={k} vibra="toque" onPress={() => cambiar({ cobrar: x })} estilo={{ flex: 1, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: v.cobrar === x ? 'rgba(60,200,192,.3)' : t.caja }}><Texto tipo="fuerte">−{k} %</Texto></Toque> })}</View>}
     {v.unidades > 1 && <Unidades n={v.vender} max={v.unidades} poner={(n) => cambiar({ vender: n })} />}</View></Hoja>
 }
-function AjustarCompra({ l, cerrar, cambiar, quitar, sinPagar }) {
+// Fuera de la hoja a propósito: definida dentro, cada pintado la hacía nueva, el teclado se cerraba tras la primera
+// cifra y no se podía escribir un precio (1731). Lo vigila `campos-dentro.mjs`.
+const Dinero = ({ x, n, poner, clave }) => { const t = usarTema(); return <View style={{ flex: 1, borderRadius: 22, paddingVertical: 12, backgroundColor: t.caja, alignItems: 'center', gap: 4 }}><Texto tipo="nota" color="medio">{x}</Texto><CampoDePrecio key={`${clave}${x}`} valor={n} pista="¿?" alCambiar={poner} nombre={x} /></View> }
+function AjustarCompra({ l, cerrar, cambiar, quitar, sinPagar, conCoste }) {
   const v = usarUltima(l); const t = usarTema(); const [casa, setCasa] = useState(null); if (!v) return null
   const g = v.gradeo ? v.gradeo.split(' ')[0] : null
   const foto = async (cam) => { const r = await (cam ? Fotos.requestCameraPermissionsAsync().then((p) => (p.granted ? Fotos.launchCameraAsync({ quality: 0.7 }) : null)) : Fotos.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 })); const f = r?.assets?.[0]; if (f) cambiar({ foto: f, rutaFoto: null }) }
-  const Dinero = ({ x, n, poner, pista }) => <View style={{ flex: 1, borderRadius: 22, paddingVertical: 12, backgroundColor: t.caja, alignItems: 'center', gap: 4 }}><Texto tipo="nota" color="medio">{x}</Texto><CampoDePrecio key={`${v.clave}${x}`} valor={n} pista={pista} alCambiar={poner} nombre={x} /></View>
   return <Hoja abierta={Boolean(l)} alCerrar={cerrar} titulo={v.lote ? 'Lote' : nombreDeLinea(v)} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave icono="trash" texto="Quitar" onPress={quitar} estilo={{ flex: 1 }} /><Boton texto="Listo" onPress={cerrar} estilo={{ flex: 1 }} /></View>}><View style={{ gap: 16 }}>
-    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}><Dinero x="Vale" n={v.vale ?? v.cm} pista="¿?" poner={(x) => cambiar({ vale: x })} />{!sinPagar && <Dinero x="Pagas" n={v.pagas} pista="¿?" poner={(x) => cambiar({ pagas: x, tocado: x != null })} />}</View>
+    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}><Dinero clave={v.clave} x={conCoste ? 'Tu precio' : 'Vale'} n={conCoste ? v.precio ?? valeDe(v) : v.vale ?? v.cm} poner={(x) => cambiar(conCoste ? { precio: x } : { vale: x })} />{!sinPagar && <Dinero clave={v.clave} x="Pagas" n={v.pagas} poner={(x) => cambiar({ pagas: x, tocado: x != null })} />}{conCoste && <Dinero clave={v.clave} x="Te costó" n={v.coste} poner={(x) => cambiar({ coste: x })} />}</View>
     {v.lote ? <><View style={{ paddingHorizontal: M, flexDirection: 'row', alignItems: 'center' }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>Cuántas cartas son</Texto><CampoDePrecio key={v.clave} valor={v.cartas} sufijo="" pista="unas…" alCambiar={(x) => cambiar({ cartas: x ? Math.round(x) : null })} nombre="Cuántas cartas" /></View>
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, alignItems: 'center' }}>{v.foto && <Image source={v.foto.uri} style={{ width: 72, height: 72, borderRadius: 14 }} contentFit="cover" />}<Boton suave icono="camera" texto="Hacer una foto" onPress={() => foto(true)} estilo={{ flex: 1 }} /><Boton suave icono="image" onPress={() => foto(false)} /></View><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>Lo sacas carta a carta cuando tengas un rato: en Stock, toca el + y entra en Lotes.</Texto></>
-      : <>{v.carta && !v.gradeo && <Copia v={v} carta={v.carta} sinCantidad poner={(c) => cambiar(c.idioma ? { ...c, idiomaSeguro: true } : c)} />}
+      : <>{v.producto && <IdiomaDeSellado producto={v.producto} idioma={v.idioma} poner={(i) => { recordarIdiomaSellado(i); cambiar({ idioma: i }) }} />}{v.carta && !v.gradeo && <Copia v={v} carta={v.carta} sinCantidad poner={(c) => cambiar(c.idioma ? { ...c, idiomaSeguro: true } : c)} />}
         {v.carta && <View style={{ gap: 9 }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}><Ficha texto="Sin gradear" puesta={!v.gradeo} onPress={() => { setCasa(null); cambiar({ gradeo: null }) }} />{['PSA', 'BGS', 'CGC'].map((c) => <Ficha key={c} texto={c} icono="medal" puesta={g === c} onPress={() => { setCasa(c); cambiar({ gradeo: `${c} ${notasDeCasa(c)[0]}` }) }} />)}</Deslizable>{(g || casa) && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{notasDeCasa(g || casa).slice(0, 12).map((n) => <Ficha key={n} texto={n} puesta={v.gradeo === `${g} ${n}`} onPress={() => cambiar({ gradeo: `${g} ${n}` })} />)}</Deslizable>}</View>}
         <Unidades n={v.unidades} poner={(n) => cambiar({ unidades: n })} /></>}
   </View></Hoja>

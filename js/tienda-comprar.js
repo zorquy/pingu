@@ -48,6 +48,7 @@ import { showToast } from './toast.js'
 import { hojaInyectada } from './hoja.js'
 import { IDIOMAS, ESTADOS, euros, valorDe, valorGradeado, precioDeFila, idiomasParaAnadirEn, versionesDelIdioma } from './cardmarket.js'
 import { banderaHtml, lengua } from './precio-vista.js'
+import { idiomaParaApuntar, idiomasDeProducto, nombreDeIdioma, precioDeProductoEnIdioma, recordarIdiomaDeProducto } from './productos.js'
 import { CASAS_A_ELEGIR, chapaDeGradeoHtml } from './gradeo-elegir.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
 import { notasDeCasa } from './mi-coleccion/gradeo.js'
@@ -210,6 +211,10 @@ function alPulsar(e) {
     const idi = t.closest('[data-idioma]')
     if (idi) {
       actual.idioma = idi.dataset.idioma
+      if (actual.producto) {
+        recordarIdiomaDeProducto(actual.idioma)
+        return recalcular(actual) || pintarFicha()
+      }
       recordar(claveIdioma(actual.market), actual.idioma)
       actual.versiones = versionesDe(actual)
       if (!actual.versiones.some((v) => v.id === actual.variante)) actual.variante = actual.versiones[0]?.id || 'normal'
@@ -565,7 +570,7 @@ function versionesDe(l) {
 // Lo que vale en Cardmarket: el mínimo de SU idioma y su versión (la 900); una
 // gradeada, por su casa y nota (1234) si Cardmarket la tiene; un producto, el suyo.
 function cmDe(l) {
-  if (l.producto) return Number(l.producto.cm_lowest_es ?? l.producto.cm_lowest_eu ?? l.producto.cm_lowest) || null
+  if (l.producto) return precioDeProductoEnIdioma(l.producto, l.idioma)?.valor || null
   if (!l.filaPrecio) return null
   const pr = precioDeFila(l.filaPrecio, { variante: l.variante })
   return (l.gradeo ? valorGradeado(pr, l.gradeo) : null) || valorDe(pr, l.idioma) || null
@@ -582,7 +587,7 @@ async function tasar(f) {
   if (!f) return
   const l = { clave: `${f.clave}#${Date.now()}`, que: f.que, unidades: 1, estado: f.producto ? 'sellado' : 'NM', gradeo: null, tocado: false, vale: null, todas: [], reglas: sinReglas(), filaPrecio: null }
   if (f.producto) {
-    Object.assign(l, { producto: f.producto, market: f.producto.market === 'JP' ? 'JP' : 'WEST', idioma: f.producto.lang || 'en', variante: 'normal', idiomas: [], versiones: [] })
+    Object.assign(l, { producto: f.producto, market: f.producto.market === 'JP' ? 'JP' : 'WEST', idioma: idiomaParaApuntar(f.producto), variante: 'normal', idiomas: idiomasDeProducto(f.producto).map((id) => ({ id, nombre: nombreDeIdioma(id) })), versiones: [] })
   } else {
     const market = f.carta.market || 'WEST'
     const base = market === 'JP' ? idiomasParaAnadirEn('JP', [], null) : OCCIDENTALES
@@ -627,6 +632,7 @@ function pintarFicha() {
   $('#tdcFicha').innerHTML = `
     <button type="button" class="tdc-volver" data-tdc="buscar">‹ Buscar otra</button>
     <div class="tdc-ficha-top">${fotoHtml(l, true)}<div class="tdv-linea-que"><strong>${escapeHtml(nombre)}</strong><small class="tdm-chapas">${chapaDe(l.que)}<span>${escapeHtml(detalle)}</span></small></div></div>
+    ${l.producto && l.idiomas.length > 1 ? `<div><p class="tdm-etq">Idioma</p><div class="tdc-elige" role="group" aria-label="Idioma">${l.idiomas.map((i) => elige('data-idioma', i.id, i.id === l.idioma, `${banderaHtml(i.id)}<span>${escapeHtml(i.id.toUpperCase())}</span>`, i.nombre)).join('')}</div></div>` : ''}
     ${l.carta ? `
       <div><p class="tdm-etq">Idioma</p><div class="tdc-elige" role="group" aria-label="Idioma">${l.idiomas.map((i) => elige('data-idioma', i.id, i.id === l.idioma, `${banderaHtml(i.id)}<span>${escapeHtml(i.id.toUpperCase())}</span>`, i.nombre)).join('')}</div></div>
       <div><p class="tdm-etq">Cómo está</p>
@@ -638,7 +644,7 @@ function pintarFicha() {
       </div>
       ${l.versiones.length > 1 ? `<div><p class="tdm-etq">Versión</p><div class="tdc-elige" role="group" aria-label="Versión">${l.versiones.map((v) => elige('data-version-elige', v.id, v.id === l.variante, escapeHtml(v.nombre))).join('')}</div></div>` : ''}` : ''}
     <div class="tdc-precios">
-      <div class="tdc-cm-fila"><span>Cardmarket${l.carta ? ` · ${escapeHtml(l.gradeo || `${l.idioma.toUpperCase()} · ${l.estado}`)}` : ''}</span><b>${l.cm ? euros(l.cm) : 'Sin precio'}</b></div>
+      <div class="tdc-cm-fila"><span>Cardmarket · ${escapeHtml(l.gradeo || (l.producto ? l.idioma.toUpperCase() : `${l.idioma.toUpperCase()} · ${l.estado}`))}</span><b>${l.cm ? euros(l.cm) : 'Sin precio'}</b></div>
       <div class="tdm-dos-campos">
         <label class="tdm-campo"><span>Vale</span><span class="tdm-input"><input type="number" inputmode="decimal" min="0" step="0.01" data-vale value="${dinero(l.vale)}" placeholder="${l.cm ? coma(l.cm) : 'Lo que vale'}" /> €</span></label>
         ${enLote() ? '' : `<label class="tdm-campo"><span>${rotuloPagas()}</span><span class="tdm-input tdc-pagas"><input type="number" inputmode="decimal" min="0" step="0.01" data-pagas value="${dinero(l.pagas)}" placeholder="${enCambio() ? 'Lo que cuenta' : 'Lo que pagas'}" /> €</span></label>`}

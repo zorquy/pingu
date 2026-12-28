@@ -58,7 +58,7 @@ export function pantallaDe(url, tienda = esTienda) {
   if (p[0] === 'usuario' && p[1] && q.get('cambio')) return ['EnPersona', { username: p[1] }]
   if (p[0] === 'escaner') return ['Escaner', { para: q.get('para') }]
   // Una carta en el enlace de alguien es siempre la de una tienda (`tienda_la_tiene`).
-  if ((p[0] === 'usuario' && p[1] && q.get('carta')) || (p[0] === 'tiendas' && p[1])) return ['Tienda', { username: p[1], ...(q.get('carta') && { carta: q.get('carta') }) }]
+  if ((p[0] === 'usuario' && p[1] && q.get('carta')) || (p[0] === 'tiendas' && p[1])) return ['Tienda', { username: p[1], ...(q.get('carta') && { carta: q.get('carta') }), ...(q.get('utm_source') === 'qr' && { qr: true }) }]
   if (p[0] === 'perfil' && q.get('ver') === 'logros') return ['Logros']
   if (p[0] === 'perfil') return miUsuario && !q.get('sugerencias') ? ['Persona', { username: miUsuario }] : null
   if (p[0] === 'usuario' && p[1]) return ['Persona', { username: p[1] }]

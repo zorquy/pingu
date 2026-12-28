@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react'
 import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
 import { ESTADO_POR_DEFECTO } from '../../../js/cardmarket.js'
 import { pagasPorPct } from '../../../js/tiendas-puro.js'
+import { idiomasDeProducto, precioDeProductoEnIdioma } from '../../../js/productos.js'
 import { valorDeCopia } from '../datos/coleccion'
 import { idiomaGuardado } from '../pantallas/Carta'
 import { versionDe } from '../pantallas/Escaner'
@@ -13,15 +14,20 @@ export const leerPct = (k, d) => { const v = Number(globalThis.localStorage?.get
 export const guardar = (k, v) => globalThis.localStorage?.setItem(k, String(v))
 export const leerDe = (k, lista, d) => { const v = globalThis.localStorage?.getItem(k); return lista.includes(v) ? v : d }
 
-export const cmDeProducto = (p) => Number(p.cm_lowest_es ?? p.cm_lowest_eu ?? p.cm_lowest) || null
+export const cmDeProducto = (p, idioma) => precioDeProductoEnIdioma(p, idioma)?.valor || null
+// El idioma de un sellado: el último que usaste, si ese producto sale en él. El catálogo solo dice el del nombre
+// («Elite Trainer Box»), así que hasta la 1731 una caja en español entraba siempre como inglesa.
+const IDIOMA_SELLADO = 'pokedoc-prod-idioma'
+export const idiomaDeSellado = (p) => { const L = idiomasDeProducto(p); return leerDe(IDIOMA_SELLADO, L, L[0]) }
+export const recordarIdiomaSellado = (i) => guardar(IDIOMA_SELLADO, i)
 export const valeDe = (l) => (l.vale != null && Number.isFinite(l.vale) ? l.vale : l.cm ?? null)
 const conPagas = (l, pct) => (l.tocado ? l : { ...l, pagas: pagasPorPct(valeDe(l), pct) })
-const conCm = (l) => (l.carta && l.P ? { ...l, cm: valorDeCopia({ card_id: l.carta.id, market: l.market, idioma: l.idioma, variante: l.variante, gradeo: l.gradeo, cantidad: 1 }, l.P) } : l)
+const conCm = (l) => (l.producto ? { ...l, cm: cmDeProducto(l.producto, l.idioma) } : l.carta && l.P ? { ...l, cm: valorDeCopia({ card_id: l.carta.id, market: l.market, idioma: l.idioma, variante: l.variante, gradeo: l.gradeo, cantidad: 1 }, l.P) } : l)
 
 // `x`: { carta } o { producto }, con lo que se sepa (idioma, de la cámara).
 export const lineaNueva = ({ carta, producto, idioma, idiomaSeguro }) => (carta
   ? { clave: `l${++cuenta}`, carta, card_id: carta.id, market: carta.market || 'WEST', idioma: idioma || idiomaGuardado(carta.market || 'WEST'), idiomaSeguro: idiomaSeguro !== false, estado: ESTADO_POR_DEFECTO, variante: versionDe(carta), gradeo: null, unidades: 1, cm: null, vale: null, pagas: null }
-  : { clave: `l${++cuenta}`, producto, product_id: producto.id, market: producto.market === 'JP' ? 'JP' : 'WEST', idioma: producto.lang || 'en', idiomaSeguro: true, estado: 'sellado', variante: 'normal', unidades: 1, cm: cmDeProducto(producto), vale: null, pagas: null })
+  : { clave: `l${++cuenta}`, producto, product_id: producto.id, market: producto.market === 'JP' ? 'JP' : 'WEST', idioma: idioma || idiomaDeSellado(producto), idiomaSeguro: true, estado: 'sellado', variante: 'normal', unidades: 1, cm: cmDeProducto(producto, idioma || idiomaDeSellado(producto)), vale: null, pagas: null })
 export const loteNuevo = () => ({ clave: `l${++cuenta}`, lote: true, unidades: 1, vale: null, cartas: null, pagas: null, foto: null })
 
 // La lista viva. Cambiar el tanto por ciento mueve lo que pagas de todas las que no has tocado a mano.

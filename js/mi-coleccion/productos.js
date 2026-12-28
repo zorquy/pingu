@@ -377,9 +377,9 @@ async function cargarSets() {
   return true
 }
 
-const productoDeStock = (f) => ({ id: f.id, product_id: Number(f.product_id), idioma: f.idioma, cantidad: f.unidades, pagado: f.coste ?? null })
+const productoDeStock = (f) => ({ id: f.id, product_id: Number(f.product_id), idioma: f.idioma, cantidad: f.unidades, pagado: f.coste ?? null, precio: f.precio ?? null })
 async function misProductosDeTienda(tiendaId) {
-  const { data, error } = await supabase.from('tienda_stock').select('id,product_id,idioma,unidades,coste').eq('tienda_id', tiendaId).not('product_id', 'is', null).gt('unidades', 0)
+  const { data, error } = await supabase.from('tienda_stock').select('id,product_id,idioma,unidades,coste,precio').eq('tienda_id', tiendaId).not('product_id', 'is', null).gt('unidades', 0)
   if (error) return null
   return (data || []).map(productoDeStock)
 }
@@ -393,8 +393,8 @@ async function cambiarEnStock(id, idioma, linea, nueva) {
   }
   const f = fichas.get(id)
   const r = linea
-    ? await tabla().update({ unidades: nueva }).eq('id', linea.id).select('id,product_id,idioma,unidades,coste').single()
-    : await tabla().insert({ product_id: id, estado: 'sellado', variante: 'normal', idioma: idioma || f?.lang || 'en', market: f?.market === 'JP' ? 'JP' : 'WEST', unidades: nueva }).select('id,product_id,idioma,unidades,coste').single()
+    ? await tabla().update({ unidades: nueva }).eq('id', linea.id).select('id,product_id,idioma,unidades,coste,precio').single()
+    : await tabla().insert({ product_id: id, estado: 'sellado', variante: 'normal', idioma: idioma || f?.lang || 'en', market: f?.market === 'JP' ? 'JP' : 'WEST', unidades: nueva }).select('id,product_id,idioma,unidades,coste,precio').single()
   if (r.error) throw r.error
   if (!r.data) throw new Error('No se ha podido guardar en tu stock.')
   mios = linea ? mios.map((m) => (m === linea ? productoDeStock(r.data) : m)) : [...mios, productoDeStock(r.data)]
@@ -545,7 +545,7 @@ function pintarMandoDeFicha(f) {
   sitio.innerHTML = mios === null
     ? ''
     : n
-      ? `<p class="mc-prodf-tienes">${n === 1 ? 'Lo tienes' : `Tienes ${n}`}</p><div class="mc-prodf-copias">${copias.map((m) => `<div class="mc-prodf-linea">${mandoDeLineaHtml(f, m, { conNombre: true })}${pagadoDeLineaHtml(f, m)}</div>`).join('')}</div>${balanceDeFichaHtml(f, copias)}${idiomasDeProducto(f).length > 1 ? `<button type="button" class="mc-prod-anadir mc-prodf-otro" data-prod-anadir="${f.id}">+ En otro idioma</button>` : ''}`
+      ? `<p class="mc-prodf-tienes">${n === 1 ? 'Lo tienes' : `Tienes ${n}`}</p><div class="mc-prodf-copias">${copias.map((m) => `<div class="mc-prodf-linea">${mandoDeLineaHtml(f, m, { conNombre: true })}${pagadoDeLineaHtml(f, m)}${precioDeLineaHtml(f, m)}</div>`).join('')}</div>${balanceDeFichaHtml(f, copias)}${idiomasDeProducto(f).length > 1 ? `<button type="button" class="mc-prod-anadir mc-prodf-otro" data-prod-anadir="${f.id}">+ En otro idioma</button>` : ''}`
       : mandoHtml(f, [])
 }
 
@@ -554,6 +554,36 @@ function pagadoDeLineaHtml(f, m) {
   const idioma = m.idioma ? ` en ${nombreDeIdioma(m.idioma).toLowerCase()}` : ''
   const valor = m.pagado == null ? '' : importeDeCampo(m.pagado)
   return `<label class="mc-prodf-pagado"><span>${esStockDeTienda() ? 'Coste' : 'Pagaste'}</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="€ / ud." value="${escapeHtml(valor)}" data-prod-pagado="${escapeHtml(String(m.id))}" data-prod="${f.id}" aria-label="${escapeHtml(`${esStockDeTienda() ? 'Coste' : 'Lo que pagaste'} por unidad de ${f.name}${idioma} (€)`)}" /></label>`
+}
+
+// Una tienda pone aquí también a cuánto lo vende (1731): sin esto, lo que metía
+// desde la Colección salía en su escaparate «Sin precio».
+function precioDeLineaHtml(f, m) {
+  if (!m?.id || !esStockDeTienda()) return ''
+  const idioma = m.idioma ? ` en ${nombreDeIdioma(m.idioma).toLowerCase()}` : ''
+  return `<label class="mc-prodf-pagado"><span>Tu precio</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="€ / ud." value="${m.precio == null ? '' : escapeHtml(importeDeCampo(m.precio))}" data-prod-precio="${escapeHtml(String(m.id))}" aria-label="Tu precio por cada ${escapeHtml(f.name)}${escapeHtml(idioma)}, en euros" /></label>`
+}
+async function guardarPrecio(campo) {
+  const linea = (mios || []).find((m) => String(m.id) === campo.dataset.prodPrecio)
+  if (!linea) return
+  const crudo = campo.value.trim()
+  const valor = crudo ? dineroDe(crudo) : null
+  const antes = linea.precio ?? null
+  const comoEstaba = () => { campo.value = antes == null ? '' : importeDeCampo(antes) }
+  if (crudo && valor == null) {
+    comoEstaba()
+    return showToast('Escribe solo el importe, por ejemplo 89,95.', 'error')
+  }
+  if ((antes == null ? null : Number(antes)) === valor) return
+  const r = await supabase.from('tienda_stock').update({ precio: valor }).eq('id', linea.id).select('id')
+  if (r.error || !r.data?.length) {
+    comoEstaba()
+    return showToast(r.error?.message || 'No se ha podido guardar el precio.', 'error')
+  }
+  linea.precio = valor
+  // Si esperaba en «Por poner», con precio sale a la venta.
+  if (valor != null) await supabase.rpc('tienda_poner_a_la_venta', { p_ids: [linea.id], p_precio: valor })
+  showToast(valor == null ? 'Quitado tu precio.' : 'Precio guardado.', 'success')
 }
 
 const importeDeCampo = (n) => Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false })
@@ -812,9 +842,11 @@ export async function abrir(contexto) {
     d?.addEventListener('change', (e) => {
       const campo = e.target.closest('input[data-prod-pagado]')
       if (campo) void guardarPagado(campo)
+      const precio = e.target.closest('input[data-prod-precio]')
+      if (precio) void guardarPrecio(precio)
     })
     d?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && e.target.closest('input[data-prod-pagado]')) e.target.blur()
+      if (e.key === 'Enter' && e.target.closest('input[data-prod-pagado], input[data-prod-precio]')) e.target.blur()
     })
     // Al lado no es modal: Escape la cierra igual.
     document.addEventListener('keydown', (e) => {

@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (967) — PINGU-Claude (1731 — Repaso de tiendas: el sellado se vende a tu precio, y productos en oscuro)
+
+- **App, fallo gordo**: al comprar o meter en stock no se podía escribir el precio (el teclado se cerraba tras la primera cifra) y un sellado
+  sin precio de mercado se quedaba escondido. Ahora cada línea lleva su precio (`tienda/EntrarStock.js`, `Mostrador.js`, `Stock.js`, `datos.js`).
+- **Web y apps**: ponerle precio a algo de «Por poner» lo saca a la venta; el sellado lleva su idioma, que antes entraba siempre como inglés
+  (`js/tienda-stock.js`, `tienda-comprar.js`, `productos.js`, `perfil-tienda.js`, `tienda-pedido.js`, `mensajes-oferta.js`, `css/tienda.css`,
+  `tienda/lineas.js`, `piezas.js`, `piezas/Pedido.js`).
+- **Web, /cartas de una tienda**: la ficha de un sellado tiene «Tu precio» (`js/mi-coleccion/productos.js`, `datos.js`).
+- **App**: las visitas a una tienda no se contaban (`pantallas/Tienda.js`, `enlaces.js`) y las fotos de producto ya no van sobre blanco en
+  oscuro (`piezas/FotoProducto.js`, nuevo). En la web ya iban bien.
+- `test-tanda-1731.mjs` y `herramientas/app-movil/campos-dentro.mjs`. Sin SQL.
+- **Sin probar en un móvil.** La parte de la app va en la 124.
+- Pendiente: los sellados ya apuntados siguen como inglés hasta que cada tienda los corrija; propuesta de lo que le falta a la app de tienda.
+
 ## 2026-12-28 (966) — PINGU-Claude (1730 — Versiones en el buscador y en la carta, y escáner de una en una)
 
 - **Buscar por versión (web PC, móvil y apps)**: «charizard metal», «charizard 1.ª edición», «eevee master ball» enseñan solo esa versión, con su

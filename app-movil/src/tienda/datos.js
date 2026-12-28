@@ -106,8 +106,9 @@ export function usarCambiarStock() {
   const yo = usarYo()
   const pintar = (id, c) => cliente.setQueriesData({ queryKey: [K, yo] }, (d) => { const p = (F) => F.map((x) => (x.id === id ? { ...x, ...c } : x)); return Array.isArray(d) ? p(d) : d?.pages ? { ...d, pages: d.pages.map((g) => (g.filas ? { ...g, filas: p(g.filas) } : g)) } : d })
   return useMutation({
-    mutationFn: async ({ id, ...c }) => { const r = await supabase.from('tienda_stock').update({ ...c, updated_at: new Date().toISOString() }).eq('id', id).select('id'); if (r.error) throw r.error; if (!r.data?.length) throw new Error('No se ha podido guardar') },
-    onMutate: ({ id, ...c }) => pintar(id, c), onError: (e) => avisar(mensajeDe(e), 'error'), onSettled: releer,
+    // `aLaVenta`: si esperaba en «Por poner», la base la saca de ahí y la enseña (con el precio nuevo o el que tuviera).
+    mutationFn: async ({ id, aLaVenta, ...c }) => { const r = await supabase.from('tienda_stock').update({ ...c, updated_at: new Date().toISOString() }).eq('id', id).select('id'); if (r.error) throw r.error; if (!r.data?.length) throw new Error('No se ha podido guardar'); if (!aLaVenta) return 0; const v = await supabase.rpc('tienda_poner_a_la_venta', { p_ids: [id], p_precio: c.precio ?? null }); if (v.data?.puestas) avisar('A la venta'); return v.data?.puestas || 0 },
+    onMutate: ({ id, aLaVenta, ...c }) => pintar(id, c), onError: (e) => avisar(mensajeDe(e), 'error'), onSettled: releer,
   })
 }
 

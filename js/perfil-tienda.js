@@ -117,7 +117,8 @@ function baldosaHtml(f) {
   // Una gradeada lleva su etiqueta sobre la foto y no dice estado (1234).
   // El idioma con su bandera (1263, PINGU: «el estado se ve con iconos… el
   // idioma no se ve con banderas»): bandera + sigla, como en el resto de la web.
-  const idioma = f.product_id || !f.idioma ? '' : `<span class="pt-idioma">${banderaHtml(f.idioma)}${escapeHtml(String(f.idioma).toUpperCase())}</span>`
+  const idioma = !f.idioma ? '' : `<span class="pt-idioma">${banderaHtml(f.idioma)}${escapeHtml(String(f.idioma).toUpperCase())}</span>`
+  // Un sellado también dice en qué idioma está (1731): no es la misma caja.
   const detalle = f.product_id ? 'Sellado' : f.variante && f.variante !== 'normal' ? nombreDeVariante(f.variante) : ''
   const trozos = [detalle, f.unidades > 1 ? `${f.unidades} uds.` : ''].filter(Boolean).join(' · ')
   const resto = trozos ? `${idioma ? ' · ' : ''}${trozos}` : ''

@@ -81,7 +81,7 @@ export function lineasDePedidoHtml(o, { deCarta = (l) => cartas.get(l.card_id), 
     const marca = l.gradeo ? chapaDeGradeoHtml(l.gradeo) : l.product_id ? '' : chapaDeEstadoHtml(l.estado)
     const version = l.variante && l.variante !== 'normal' ? `<span title="${escapeHtml(nombreDeVariante(l.variante))}">${chapaDeVersionHtml(l.variante, { nombre: false, enLinea: true })}<span class="sr-only">${escapeHtml(nombreDeVariante(l.variante))}</span></span>` : ''
     return `<li data-linea="${escapeHtml(l.id)}"${l.quitada ? ' class="quitada"' : ''}><span class="msg-oft-foto${l.product_id ? ' msg-oft-producto' : ''}">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}</span>
-      <span class="msg-oft-que"><b>${escapeHtml(nombre)}</b><span class="msg-oft-chapas">${l.idioma && !l.product_id ? lengua(l.idioma) : ''}${marca}${version}${l.unidades > 1 ? `<span>× ${l.unidades}</span>` : ''}${l.quitada ? '<span>Ya no la tenía</span>' : falta ? `<span class="msg-oft-falta">${l.quedan > 0 ? `Solo te ${l.quedan === 1 ? 'queda 1' : `quedan ${l.quedan}`}` : 'Ya no te queda'}</span>` : ''}</span></span>
+      <span class="msg-oft-que"><b>${escapeHtml(nombre)}</b><span class="msg-oft-chapas">${l.idioma ? lengua(l.idioma) : ''}${marca}${version}${l.unidades > 1 ? `<span>× ${l.unidades}</span>` : ''}${l.quitada ? '<span>Ya no la tenía</span>' : falta ? `<span class="msg-oft-falta">${l.quedan > 0 ? `Solo te ${l.quedan === 1 ? 'queda 1' : `quedan ${l.quedan}`}` : 'Ya no te queda'}</span>` : ''}</span></span>
       <span class="msg-oft-linea-precio">${escapeHtml(euros(Number(l.precio_tienda) * l.unidades))}</span></li>`
   }).join('')}</ul>`
 }

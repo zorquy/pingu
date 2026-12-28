@@ -45,7 +45,7 @@ function fotoDe(l) {
 }
 
 // Las señas de una línea, con iconos: bandera, estado (o la nota) y versión.
-export const senasDeLinea = (l) => `${l.idioma && !l.product_id ? lengua(l.idioma) : ''}${l.gradeo ? chapaDeGradeoHtml(l.gradeo) : l.product_id ? '<span>Sellado</span>' : chapaDeEstadoHtml(l.estado)}${l.variante && l.variante !== 'normal' ? `<span title="${escapeHtml(nombreDeVariante(l.variante))}">${chapaDeVersionHtml(l.variante, { nombre: false, enLinea: true })}<span class="sr-only">${escapeHtml(nombreDeVariante(l.variante))}</span></span>` : ''}`
+export const senasDeLinea = (l) => `${l.idioma ? lengua(l.idioma) : ''}${l.gradeo ? chapaDeGradeoHtml(l.gradeo) : l.product_id ? '<span>Sellado</span>' : chapaDeEstadoHtml(l.estado)}${l.variante && l.variante !== 'normal' ? `<span title="${escapeHtml(nombreDeVariante(l.variante))}">${chapaDeVersionHtml(l.variante, { nombre: false, enLinea: true })}<span class="sr-only">${escapeHtml(nombreDeVariante(l.variante))}</span></span>` : ''}`
 
 // ── El «+» ──
 export function botonMasHtml(f) {

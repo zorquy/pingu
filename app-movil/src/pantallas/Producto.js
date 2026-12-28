@@ -10,6 +10,7 @@ import { lanzar } from '../base/datos'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { M, Seccion, usarTema } from '../base/tema'
+import { FotoProducto, fondoDeFoto } from '../piezas/FotoProducto'
 import { usarPonerSellado, usarSellado } from '../datos/sellado'
 import { BotonDeCabecera } from '../navegacion'
 import { Bandera } from '../piezas/Bandera'
@@ -25,7 +26,7 @@ import { idiomaDe } from '../../../js/cardmarket.js'
 import { productosPorIds } from '../../../js/productos-valor.js'
 import { cuentaDelPack, enlaceCardmarketDeProducto, enlaceTcgplayerDeProducto, esPreventa, idiomasDeProducto, nombreDeIdioma, nombreDeTipo, pagadoDeLineas, precioDeProducto, preciosPorIdioma, relacionConPvp, rutaDeProducto, tipoDeProducto } from '../../../js/productos.js'
 
-const Miniatura = ({ src, n }) => <View style={{ width: 54, height: 54, borderRadius: 14, padding: 5, backgroundColor: '#fff' }}>{!!src && <Image source={src} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" />}{n > 1 && <View style={{ position: 'absolute', right: -5, top: -5, minWidth: 24, height: 22, paddingHorizontal: 5, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e4b44a' }}><Texto tipo="nota" color="#08131c" estilo={{ fontFamily: 'Inter_700Bold' }}>×{n}</Texto></View>}</View>
+const Miniatura = ({ src, n }) => <View style={{ width: 54, height: 54, borderRadius: 14, padding: 5, backgroundColor: fondoDeFoto(usarTema()) }}>{!!src && <Image source={src} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" />}{n > 1 && <View style={{ position: 'absolute', right: -5, top: -5, minWidth: 24, height: 22, paddingHorizontal: 5, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e4b44a' }}><Texto tipo="nota" color="#08131c" estilo={{ fontFamily: 'Inter_700Bold' }}>×{n}</Texto></View>}</View>
 const Paso = ({ icono, nombre, onPress }) => <Toque accessibilityLabel={nombre} vibra="toque" hunde={0.85} onPress={onPress} estilo={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={icono} tamano={19} color="medio" /></Toque>
 
 export default function Producto({ route, navigation }) {
@@ -45,7 +46,7 @@ export default function Producto({ route, navigation }) {
   if (!f.name) return q.isPending ? <Siluetas n={3} alto={160} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="package" titulo="Ese producto ya no está" />
   return <Seccion value="Colección"><View style={{ flex: 1 }}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: s.bottom + 110 }}>
-      <View style={{ marginHorizontal: M, height: width * 0.72, borderRadius: 28, padding: 22, backgroundColor: '#fff' }}><Image source={f.image} style={{ flex: 1 }} contentFit="contain" /></View>
+      <FotoProducto src={f.image} estilo={{ marginHorizontal: M, height: width * 0.72, borderRadius: 28, padding: 22 }} />
       <View style={{ paddingHorizontal: M, paddingTop: 16, gap: 5 }}><Texto tipo="grande">{f.name}</Texto><Texto color="medio">{[nombreDeTipo(f.tipo), f.release_date && `${esPreventa(f) ? 'Sale' : 'Salió'} el ${new Date(`${f.release_date}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}`].filter(Boolean).join(' · ')}</Texto></View>
       <View style={{ marginHorizontal: M, marginTop: 16, borderRadius: 26, overflow: 'hidden', backgroundColor: t.caja }}>
         <View style={{ paddingHorizontal: 18, paddingTop: 16 }}><Texto tipo="chico" color="medio">{p ? `El más barato en ${p.donde}` : 'En Cardmarket'}</Texto><Texto tipo="cifra">{p ? E(p.valor) : 'Sin precio'}</Texto>{f.cm_avg30 > 0 && <Texto tipo="chico" color="medio">Media de 30 días: {E(f.cm_avg30)}</Texto>}{f.pvp_eur != null && <Texto tipo="chico" color="medio">PVP {E(f.pvp_eur)}{pvp ? ` · ${pvp.texto}` : ''}</Texto>}</View>

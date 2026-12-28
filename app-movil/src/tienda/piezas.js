@@ -1,8 +1,9 @@
 // Las piezas del modo tienda: la línea de stock, su dibujo, sus marcas y los botones grandes.
+import { idiomasDeProducto, nombreDeIdioma } from '../../../js/productos.js'
 import { useState } from 'react'
 import { TextInput, View } from 'react-native'
-import { Image } from 'expo-image'
 import { LETRA, M, usarAcento, usarTema } from '../base/tema'
+import { FotoProducto } from '../piezas/FotoProducto'
 import { Bandera } from '../piezas/Bandera'
 import { Carta } from '../piezas/Carta'
 import { Icono } from '../piezas/Icono'
@@ -18,15 +19,20 @@ export const VERDE = '#34d399', ORO = '#e4b44a', AZUL = '#7cbae4', ROSA = '#f16d
 export const nombreDeLinea = (x) => x.nombre || (x.carta ? nombreDeCarta(x.carta) : x.producto?.name) || 'Producto'
 export const setDeLinea = (x) => (x.product_id ? 'Sellado' : [nombreDeSet(x.carta?.tcg_sets || {}), x.numero || x.carta?.local_id].filter(Boolean).join(' · '))
 
+// En qué idioma está un sellado: las banderas de los que existen, a un toque.
+export function IdiomaDeSellado({ producto, idioma, poner }) {
+  const t = usarTema(); const a = usarAcento(); const L = idiomasDeProducto(producto || {}); if (L.length < 2) return null
+  return <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M }}>{L.map((i) => <Toque key={i} vibra="toque" accessibilityLabel={nombreDeIdioma(i)} accessibilityState={{ selected: i === idioma }} onPress={() => poner(i)} estilo={{ flex: 1, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: i === idioma ? a.color : 'transparent', backgroundColor: i === idioma ? `${a.color}26` : t.caja }}><Bandera idioma={i} ancho={30} /></Toque>)}</View>
+}
 export const Marcas = ({ x, sinVersion }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1 }}><Bandera idioma={x.idioma} ancho={22} />{x.product_id ? <Texto tipo="nota" color="medio">Sellado</Texto> : <Chapa estado={x.estado} gradeo={x.gradeo} />}{!sinVersion && x.variante && x.variante !== 'normal' && !x.product_id && <Version id={x.variante} />}</View>
 export function Dibujo({ x, ancho, calidad }) {
-  return x.carta ? <Carta carta={x.carta} ancho={ancho} calidad={calidad} /> : <View style={{ width: ancho, height: ancho / 0.716, borderRadius: Math.max(5, ancho * 0.06), padding: ancho * 0.05, backgroundColor: '#fff' }}><Image source={x.producto?.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" /></View>
+  return x.carta ? <Carta carta={x.carta} ancho={ancho} calidad={calidad} /> : <FotoProducto src={x.producto?.image} estilo={{ width: ancho, height: ancho / 0.716, borderRadius: Math.max(5, ancho * 0.06), padding: ancho * 0.05 }} />
 }
 export function LineaDe({ x, derecha, onPress, onLongPress, puesta, debajo }) {
   const t = usarTema(); const a = usarAcento()
   return <Toque hunde={0.985} onPress={onPress} onLongPress={onLongPress} disabled={!onPress} accessibilityState={{ selected: Boolean(puesta) }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76, paddingVertical: 8, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya, opacity: x.unidades === 0 ? 0.55 : 1 }}>
     <View><Dibujo x={x} ancho={44} />{puesta && <View style={{ position: 'absolute', inset: 0, borderRadius: 5, borderWidth: 2, borderColor: a.color }} />}</View>
-    <View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(x)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Marcas x={x} />{!!debajo && <Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flexShrink: 1 }}>{debajo}</Texto>}</View></View>{derecha}
+    <View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeLinea(x)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>{(x.idioma || x.estado || x.gradeo || x.product_id) && <Marcas x={x} />}{!!debajo && <Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flexShrink: 1 }}>{debajo}</Texto>}</View></View>{derecha}
   </Toque>
 }
 export function Grande({ texto, icono, onPress, desactivado, color, tinta, suave, estilo, vibra = 'golpe' }) {

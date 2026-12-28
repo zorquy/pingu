@@ -13,7 +13,7 @@ import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
 import { nombreDeCarta, nombreDeSet } from './catalogo-series.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
 import { IDIOMAS, ESTADOS, euros, valorDe, precioDeFila, valorGradeado, idiomasParaAnadirEn, versionesDelIdioma, enlaceCardmarket } from './cardmarket.js'
-import { enlaceCardmarketDeProducto } from './productos.js'
+import { enlaceCardmarketDeProducto, idiomaParaApuntar, idiomasDeProducto, nombreDeIdioma, precioDeProductoEnIdioma, recordarIdiomaDeProducto } from './productos.js'
 import { idiomasDeSetSinEsperar, reglasDeVersiones, sinReglas } from './idiomas-de-set.js'
 import { variantesDeCarta, nombreDeVariante } from './mi-coleccion/variantes.js'
 import { rarezaDeCarta } from './rarezas-nombres.js'
@@ -216,7 +216,7 @@ async function completarCartas(filas) {
 async function completarProductos(filas) {
   const ids = [...new Set(filas.filter((f) => f.product_id && !est.productos.has(String(f.product_id))).map((f) => f.product_id))]
   if (!ids.length) return
-  const { data } = await supabase.from('tcg_products').select('id,name,image,tipo,lang,cardmarket_id').in('id', ids)
+  const { data } = await supabase.from('tcg_products').select('id,name,image,tipo,lang,market,cardmarket_id,cm_lowest,cm_lowest_es,cm_lowest_eu,cm_lowest_de,cm_lowest_fr,cm_lowest_it').in('id', ids)
   for (const p of data || []) est.productos.set(String(p.id), p)
 }
 
@@ -422,6 +422,11 @@ async function guardarEnLinea(input) {
     poner(antes)
     return showToast('No se ha podido guardar.', 'error')
   }
+  if (campo === 'precio' && nuevo != null && await ponerALaVenta([f.id], nuevo)) {
+    f.visible = true
+    showToast('A la venta.', 'success')
+    pintarPorPoner()
+  }
   input.classList.add('tds-guardado')
   setTimeout(() => input.classList.remove('tds-guardado'), 1200)
 }
@@ -603,6 +608,22 @@ function dialogo(id, clase, html) {
   return d
 }
 
+// En qué idioma está un sellado (1731): el catálogo solo sabe el de su nombre, y
+// una caja en español entraba siempre como inglesa.
+function idiomasDeSelladoHtml(producto, elegido) {
+  const suyos = idiomasDeProducto(producto)
+  const lista = elegido && !suyos.includes(elegido) ? [...suyos, elegido] : suyos
+  return `<fieldset class="tds-idiomas"${lista.length < 2 ? ' hidden' : ''}><legend>Idioma</legend>${lista.map((i) => `<label title="${escapeHtml(nombreDeIdioma(i))}"><input type="radio" name="idioma" value="${escapeHtml(i)}"${i === elegido ? ' checked' : ''} />${banderaHtml(i)}<span>${escapeHtml(i.toUpperCase())}</span></label>`).join('')}</fieldset>`
+}
+
+// Ponerle precio a algo que esperaba en «Por poner» ES ponerlo a la venta
+// (1731): si no, se guardaba el precio y seguía oculto y sin poder venderse.
+// La base solo toca las que esperaban. Devuelve cuántas han salido.
+async function ponerALaVenta(ids, precio = null) {
+  const { data } = await supabase.rpc('tienda_poner_a_la_venta', { p_ids: ids, p_precio: precio })
+  return data?.puestas || 0
+}
+
 async function abrirAnadir() {
   const d = dialogo('tdsAnadir', 'tds-anadir', `
     <div class="tds-dialogo-cuerpo">
@@ -710,7 +731,7 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base 
     <p class="tds-form-titulo"><strong>${escapeHtml(titulo)}</strong>${carta ? `<small>${escapeHtml(nombreDeSet(carta.tcg_sets) || carta.set_id)} · ${escapeHtml(carta.local_id || '')}</small>` : ''}${fila ? `<small class="tds-sku">SKU <span>${escapeHtml(skuDe({ ...fila, numero: carta?.local_id || fila.numero }, carta?.tcg_sets?.tcg_online_code))}</span></small>` : ''}</p>
     ${fotoDeFichaHtml(carta, elProducto)}
     ${fila && !esProducto && conFotos() ? fotosDeFichaHtml(fila) : ''}
-    ${esProducto ? '' : `${gradeoHtml(v.gradeo || '')}
+    ${esProducto ? idiomasDeSelladoHtml(elProducto || { market }, v.idioma || idiomaParaApuntar(elProducto)) : `${gradeoHtml(v.gradeo || '')}
     ${fila && carta ? `<p class="tds-nota tds-otra-copia">${fila.gradeo ? '¿Tienes otra con otra nota?' : '¿Tienes otra en otro estado o idioma?'} <button type="button" class="link-btn" data-otra-copia>Añádela aparte</button>${fila.unidades > 1 ? ` Lo que cambies aquí cambia las ${fila.unidades}.` : ''}</p>` : ''}
     <label class="tds-version${versionesDe(idioma).length > 1 ? '' : ' hidden'}">Versión<select name="variante"></select></label>
     <div class="tds-form-fila">
@@ -778,8 +799,7 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base 
     const gradeo = form.querySelector('[name="gradeo"]')?.value || ''
     let deLaCasa = false
     if (esProducto) {
-      const p = producto || est.productos.get(String(fila?.product_id))
-      cm = fila?.cm ?? p?.cm_lowest_es ?? p?.cm_lowest_eu ?? p?.cm_lowest ?? null
+      cm = precioDeProductoEnIdioma(elProducto, form.querySelector('[name="idioma"]:checked')?.value)?.valor ?? fila?.cm ?? null
     } else if (filaPrecio) {
       const pr = precioDeFila(filaPrecio, { variante: sel?.value || 'normal' })
       const g = gradeo ? valorGradeado(pr, gradeo) : null
@@ -801,7 +821,7 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base 
       : `Sin precio de Cardmarket para este idioma.${ver}`
   }
   pintarCm()
-  form.querySelector('[name="idioma"]')?.addEventListener('change', () => { ponerVersiones(); pintarCm() })
+  for (const x of form.querySelectorAll('[name="idioma"]')) x.addEventListener('change', () => { ponerVersiones(); pintarCm() })
   form.querySelector('[name="estado"]')?.addEventListener('change', pintarCm)
   // Con cápsula, el estado no aplica: se esconde (se guarda NM).
   engancharGradeo(form, (g) => {
@@ -880,7 +900,10 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base 
       notas: (datos.notas || '').trim() || null,
       updated_at: new Date().toISOString(),
     }
-    if (!esProducto) {
+    if (esProducto) {
+      if (datos.idioma) linea.idioma = datos.idioma
+      if (!fila && datos.idioma) recordarIdiomaDeProducto(datos.idioma)
+    } else {
       const gradeo = (datos.gradeo || '').trim() || null
       Object.assign(linea, { idioma: datos.idioma, estado: gradeo ? 'NM' : datos.estado, variante: sel?.value || 'normal', gradeo })
     }
@@ -902,12 +925,13 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base 
       : await supabase.from('tienda_stock').insert({
           ...linea,
           tienda_id: perfil.id,
-          ...(esProducto ? { product_id: Number(producto.id), estado: 'sellado', idioma: producto.lang || 'en', variante: 'normal', market: producto.market === 'JP' ? 'JP' : 'WEST' } : { card_id: carta.id, market }),
+          ...(esProducto ? { product_id: Number(producto.id), estado: 'sellado', variante: 'normal', market: producto.market === 'JP' ? 'JP' : 'WEST' } : { card_id: carta.id, market }),
         }).select('id')
     if (boton) boton.disabled = false
     // Una escritura que la política no deja pasar vuelve vacía (la 510).
     if (r.error || !(r.data && r.data.length)) return (error.textContent = `No se ha podido guardar${r.error?.message ? `: ${r.error.message}` : ''}.`)
-    showToast(fila ? 'Guardado.' : `Añadida: ${titulo}.`, 'success')
+    const sale = fila && precio != null && await ponerALaVenta([fila.id], precio)
+    showToast(sale ? 'A la venta.' : fila ? 'Guardado.' : `Añadid${esProducto ? 'o' : 'a'}: ${titulo}.`, 'success')
     pedir()
     if (seguir) {
       form.classList.add('hidden')
@@ -954,6 +978,7 @@ function abrirPrecioBloque() {
     e.preventDefault()
     const { data, error } = await supabase.rpc('tienda_stock_precio_bloque', { p_ids: ids, p_pct: num(form.pct.value) || 0, p_redondeo: form.redondeo.value })
     if (error) return (form.querySelector('.tds-error').textContent = error.message || 'No se ha podido.')
+    await ponerALaVenta(ids)
     d.close()
     showToast(`Precio puesto a ${data?.cambiadas ?? 0}${data?.sin_cardmarket ? `; ${data.sin_cardmarket} sin precio de Cardmarket se quedan como estaban` : ''}.`, 'success')
     est.marcadas.clear()
@@ -1225,7 +1250,7 @@ export function montarStock(destino, { perfil: p }) {
           <span class="tds-menu-caja">
             <button type="button" class="btn-primary tds-boton tds-anadir" data-tds-menu="anadir" aria-haspopup="menu" aria-expanded="false"><span aria-hidden="true">+</span><span>Añadir</span></button>
             <span class="tds-menu" role="menu" data-menu="anadir" hidden>
-              <button type="button" role="menuitem" data-tds="anadir">${icons.search(18)}<span><b>Buscar una carta</b><small>Por nombre o número</small></span></button>
+              <button type="button" role="menuitem" data-tds="anadir">${icons.search(18)}<span><b>Una carta o un sellado</b><small>Lo buscas y le pones tu precio</small></span></button>
               <a role="menuitem" href="/cartas">${icons.layers(18)}<span><b>Desde la Colección</b><small>Por expansión, Pokédex o producto, de golpe</small></span></a>
               <button type="button" role="menuitem" data-tds="importar">${icons.upload(18)}<span><b>Importar un CSV</b><small>De tu Excel</small></span></button>
               <button type="button" role="menuitem" data-tds="comprar">${icons.coins(18)}<span><b>Comprar a un cliente</b><small>Tasa sus cartas y entran con su coste</small></span></button>

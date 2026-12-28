@@ -135,6 +135,9 @@ async function stockDe(tiendaId, { mercado = null, cardId = null, cardIds = null
 }
 
 async function escribirStock(id, columnas) {
+  // Si esperaba en «Por poner», ponerle precio la saca a la venta (1731). Antes de
+  // escribir, para que la línea vuelva ya a la vista.
+  if (columnas.precio != null) await supabase.rpc('tienda_poner_a_la_venta', { p_ids: [id], p_precio: columnas.precio })
   const { data, error } = await supabase.from('tienda_stock').update(columnas).eq('id', id).select(COLUMNAS_STOCK)
   if (error) throw traducir(error)
   if (!data?.length) throw new Error('No se ha podido guardar: esa línea no es de tu stock o ya no existe.')
