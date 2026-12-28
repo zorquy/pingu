@@ -4,6 +4,17 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (953) — PINGU-Claude (1718 — Retos: la clasificación, los de hoy y los tuyos)
+
+PINGU: en la app, a Retos le faltaba lo que en el PC va al lado.
+
+- **App**: debajo de los seis, tres cajas: Clasificación (semana o mes, y los diez primeros aparte), Hoy han jugado (cuánto se acierta en cada uno) y
+  Tus retos (cuatro semanas, y se comparte). Al acabar un reto, cuánta gente lo ha clavado hoy.
+- **Web en el móvil**: la clasificación sale de «Tu historial» y se ve debajo de los seis. **En el PC no cambia**: ya la tenía al lado.
+
+Ficheros: `app-movil/src/piezas/RetosDeTodos.js`, `pantallas/Clasificacion.js`, `datos/retos-*.js`, `retos.html`, `js/retos.js`, `js/clasificacion.js`, `css/retos.css`.
+Prueba: `test-tanda-1718.mjs` y las de pantalla de /retos. **Llega**: la web, con el próximo «sube»; la app, con el próximo APK y TestFlight.
+
 ## 2026-12-27 (952) — PINGU-Claude (1717 — App: temas)
 
 - **Ajustes › Tema**: PokeDoc, Fuego, Agua, Planta, Rayo, Psíquico, Siniestro, Dragón y Navidad. Gratis, y cada uno en claro y en oscuro.

@@ -34,6 +34,13 @@
   ],
   "entradas": [
     {
+      "fecha": "2026-12-28",
+      "tipo": "mejora",
+      "titulo": "La clasificación de los retos, a la vista",
+      "texto": "En el móvil, la clasificación de la semana ya sale debajo de los seis retos, sin tener que abrir nada.",
+      "enlace": "/retos#clasificacion"
+    },
+    {
       "fecha": "2026-12-27",
       "tipo": "mejora",
       "titulo": "Tu envío en Correos, con un toque",

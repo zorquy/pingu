@@ -20,11 +20,13 @@ import { HAY_HISTORIAS, aInstagram } from '../../modules/casa'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { colorDeCarta } from './Carta'
 import { Medalla } from './Tuyo'
+import { Semanas } from '../piezas/RetosDeTodos'
+import { num } from '../piezas/bloques'
 
 const FONDOS = [['#5a2c8a', '#1b1140'], ['#1f5a7c', '#0b2033'], ['#8f1f33', '#35091a'], ['#1f8f60', '#0a2b1f'], ['#c8860f', '#3d2503'], ['#22303c', '#0b1219']]
-const TITULO = { carta: ['Mi última joya', 'La busco', 'La cambio'], logro: ['¡Conseguido!'], torneo: ['¡Campeón!'] }
+const TITULO = { carta: ['Mi última joya', 'La busco', 'La cambio'], logro: ['¡Conseguido!'], torneo: ['¡Campeón!'], mes: ['Mi mes en PokeDoc'] }
 export default function Historia({ route, navigation }) {
-  const { que, carta, set, logro, torneo } = route.params; const { perfil } = usarSesion(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions()
+  const { que, carta, set, logro, torneo, mes } = route.params; const { perfil } = usarSesion(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions()
   const fondos = useMemo(() => (carta ? [[colorDeCarta(carta), '#0b1219'], ...FONDOS] : que === 'torneo' ? [FONDOS[4], ...FONDOS.filter((_, i) => i !== 4)] : FONDOS), [])
   const [f, setF] = useState(0); const [k, setK] = useState(0); const [va, setVa] = useState(false); const ref = useRef(null)
   useLayoutEffect(() => navigation.setOptions({ headerShown: false }), [])
@@ -46,9 +48,10 @@ export default function Historia({ route, navigation }) {
       {que === 'carta' && <Carta carta={carta} ancho={w * 0.7} calidad="high" prioridad="high" estilo={{ transform: [{ rotate: '-3deg' }], boxShadow: `0 ${18 * u}px ${42 * u}px rgba(0,0,0,.55)` }} />}
       {que === 'logro' && <Medalla x={logro} tamano={150 * u} />}
       {que === 'torneo' && <View style={{ alignItems: 'center' }}><Pokemon dex={torneo.dex || 887} tamano={210 * u} /><Icono nombre="crown" tamano={50 * u} color="#e4b44a" /></View>}
+      {que === 'mes' && <View style={{ alignSelf: 'stretch' }}><Semanas dias={mes.dias} ancho={w - 36 * u} hueco={5 * u} alto={30 * u} vacia="rgba(255,255,255,.12)" /></View>}
       <View style={{ alignItems: 'center', gap: 5 * u }}>
-        <T tipo="grande" numberOfLines={2} estilo={{ fontSize: 23 * u, lineHeight: 28 * u }}>{que === 'carta' ? nombreDeCarta(carta) : que === 'logro' ? logro.title : torneo.nombre}</T>
-        <T tipo="chico" numberOfLines={2} estilo={{ fontSize: 13 * u, lineHeight: 18 * u, opacity: 0.8 }}>{que === 'carta' ? set : que === 'logro' ? logro.description : torneo.texto}</T>
+        <T tipo="grande" numberOfLines={2} estilo={{ fontSize: 23 * u, lineHeight: 28 * u }}>{que === 'carta' ? nombreDeCarta(carta) : que === 'logro' ? logro.title : que === 'mes' ? `${num(mes.jugados)} ${mes.jugados === 1 ? 'reto' : 'retos'}` : torneo.nombre}</T>
+        <T tipo="chico" numberOfLines={2} estilo={{ fontSize: 13 * u, lineHeight: 18 * u, opacity: 0.8 }}>{que === 'carta' ? set : que === 'logro' ? logro.description : que === 'mes' ? `Mejor racha: ${mes.racha} ${mes.racha === 1 ? 'día' : 'días'}\n${mes.perfectos} con los seis hechos` : torneo.texto}</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * u, marginTop: 12 * u, paddingHorizontal: 13 * u, height: 28 * u, borderRadius: 14 * u, backgroundColor: 'rgba(255,255,255,.16)' }}><T tipo="fuerte" estilo={{ fontSize: 12.5 * u, lineHeight: 17 * u }}>{perfil?.username ? `@${perfil.username} · ` : ''}pokedoc.es</T></View>
       </View>
     </View></View></View>

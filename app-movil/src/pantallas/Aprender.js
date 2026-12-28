@@ -12,7 +12,7 @@ import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { M, Seccion, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
-import { lanzar } from '../base/datos'
+import { cliente, lanzar } from '../base/datos'
 import { Texto } from '../piezas/Texto'
 import { Toque } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -21,6 +21,8 @@ import { Hoja } from '../piezas/Hoja'
 import { Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio } from '../piezas/base'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { prepararRetos, usarRetosDeHoy } from './Retos'
+import { COLOR_RETO } from '../base/color-reto'
+import { RetosDeTodos } from '../piezas/RetosDeTodos'
 import { otraLibre } from '../../../js/retos-libre.js'
 import { RETOS } from '../../../js/retos-xp.js'
 import { GLOSARIO } from '../../../js/glosario-datos.js'
@@ -97,20 +99,20 @@ function Cursos() {
     {sigue && <Toque onPress={() => nav.navigate('Curso', { slug: sigue.slug })} estilo={{ marginHorizontal: M, marginBottom: 14, padding: 18, borderRadius: 24, gap: 12, backgroundColor: t.caja }}><Texto tipo="chico" color="medio">{hechos ? `${hechos} de ${C.length} hechos` : 'Aprende jugando, en cinco minutos'}</Texto><Texto tipo="titulo">{sigue.title}</Texto><Boton texto={pr?.p[sigue.id]?.status === 'started' ? 'Seguir' : 'Empezar'} icono="play" onPress={() => nav.navigate('Curso', { slug: sigue.slug })} /></Toque>}
     <Temas temas={temas.filter((c) => C.some((g) => g.category_id === c.id))} cuantas={(c) => { const L = C.filter((g) => g.category_id === c.id), h = L.filter((g) => pr?.m[g.id]).length; return h ? `${h} de ${L.length}` : `${L.length} ${L.length === 1 ? 'curso' : 'cursos'}` }} alElegir={(c) => nav.navigate('TemaDeGuias', { tema: c, cursos: true })} /></>}</ScrollView>
 }
-export const COLOR_RETO = { carta: '#7c4fd0', caro: '#c2700c', silueta: '#0e8fa8', ordena: '#22875a', expansion: '#be3b72', parejas: '#2f6fb5' }
 function Retos() {
   const p = usarParte('retos')
   const nav = useNavigation()
   const t = usarTema()
   const { width } = useWindowDimensions()
-  const { hechos, racha, releer } = usarRetosDeHoy()
+  const { hechos, racha } = usarRetosDeHoy()
   const w = (width - 2 * M - 12) / 2
   const n = RETOS.filter((r) => hechos[r.juego]).length
   // Los que te quedan bajan mientras miras la lista: al tocar uno, ya está.
   useEffect(() => { const x = setTimeout(() => prepararRetos(RETOS.map((r) => r.juego).filter((j) => !hechos[j])), 500); return () => clearTimeout(x) }, [n])
-  return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={releer} />}>
+  return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={() => cliente.invalidateQueries({ queryKey: ['retos'] })} />}>
     <View style={{ marginHorizontal: M, marginBottom: 14, padding: 18, borderRadius: 24, backgroundColor: t.caja, gap: 12 }}><View style={{ flexDirection: 'row', alignItems: 'center' }}><Texto tipo="titulo" estilo={{ flex: 1 }}>{n === 6 ? '¡Los seis de hoy!' : n ? `Te quedan ${6 - n}` : 'Seis retos para hoy'}</Texto>{racha > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre="flame" tamano={20} color="ambar" /><Texto tipo="fuerte" color="ambar">{racha}</Texto></View>}</View><View style={{ flexDirection: 'row', gap: 6 }}>{RETOS.map((r) => <View key={r.juego} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: hechos[r.juego] ? COLOR_RETO[r.juego] : t.cajaAlta }} />)}</View></View>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{RETOS.map((r) => { const h = hechos[r.juego]; return <Toque key={r.juego} onPress={() => nav.navigate('Reto', { juego: r.juego, libre: h ? otraLibre() : undefined })} estilo={{ width: w, height: 148, borderRadius: 24, padding: 16, backgroundColor: COLOR_RETO[r.juego], opacity: 1 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Icono nombre={r.icono} tamano={34} color="#fff" />{h && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 11, borderRadius: 17, backgroundColor: 'rgba(8,16,24,.5)' }}><Icono nombre="refreshCw" tamano={16} color="#fff" /><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_600SemiBold' }}>Otra</Texto></View>}</View><View style={{ flex: 1 }} /><Texto tipo="fuerte" color="#fff" numberOfLines={2}>{r.titulo}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 }}>{h && <Icono nombre="checkCircle" tamano={15} color="#fff" />}<Texto tipo="nota" color="#ffffffd9">{h ? (h.xp ? `+${h.xp} XP` : 'Hecho') : r.chips[0]}</Texto></View></Toque> })}</View>
+    <RetosDeTodos />
   </ScrollView>
 }
 const plano = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()

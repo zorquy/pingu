@@ -291,8 +291,9 @@
   es un 301 a `/retos`. Un reto nuevo es una entrada de `RETOS`
   (`js/retos-xp.js`), su rama en `retos_xp` (la base) y en la regla de
   `retos_resultados_juego`, en la MISMA migración, y su ficha en el menú.
-  El menú de /retos cabe en una pantalla del móvil: lo que no es jugar va
-  plegado en «Tu historial» y se carga al abrirlo; si añades algo, va ahí.
+  Los seis de /retos caben en una pantalla del móvil. Debajo, a la vista, solo
+  la clasificación (1718, PINGU: en el móvil no la encontraba nadie); lo demás
+  va plegado en «Tu historial» y se carga al abrirlo; si añades algo, va ahí.
   En el PC (desde 1.000 px) la liga de la semana va AL LADO (1154,
   `js/retos-liga.js`: los cinco primeros y tú, de `portada_clasificacion`)
   y los retos a dos columnas; en el móvil esa columna no se pide.

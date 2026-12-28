@@ -181,29 +181,35 @@ function pintarDia(hechos, numeros, session) {
   pararCuenta = () => clearInterval(t)
 }
 
-async function pintarLiga(session) {
+async function pintarLiga(session, semana = null) {
   const caja = $('rtLiga')
   if (!caja) return
   const { montarClasificacion } = await import('./clasificacion.js')
-  if (await montarClasificacion(caja, session)) caja.classList.remove('hidden')
+  if (await montarClasificacion(caja, session, semana)) caja.classList.remove('hidden')
+}
+
+// En el PC la liga ya va al lado: la clasificación entera se guarda arriba de
+// «Tu historial». En el móvil se queda a la vista, debajo de los seis (1718).
+const enPc = () => window.matchMedia('(min-width: 1000px)').matches
+function guardarLigaEnElHistorial() {
+  $('rtHistorialCuerpo')?.prepend($('rtLiga'))
+  $('rtLiga')?.classList.remove('rt-liga-movil')
+  if ($('rtHistorialQue')) $('rtHistorialQue').textContent = 'La clasificación, «Hoy en PokeDoc», tus logros y tus últimos 60 días'
 }
 
 function irAClasificacion() {
   if (location.hash !== '#clasificacion') return
   const d = $('rtHistorial')
-  if (!d) return
-  d.open = true
+  if (d?.contains($('rtLiga'))) d.open = true
   setTimeout(() => $('rtLiga')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400)
 }
 
 async function pintarLigaLado(session, numeros) {
   const caja = $('rtLigaLado')
-  const enPc = caja && window.matchMedia('(min-width: 1000px)').matches
-  if (!enPc && !session) return
   const { data, error } = await supabase.rpc('portada_clasificacion', { p_periodo: 'semana' })
   if (error || !data) return
   ponerPuestoEnPildora(data?.tu?.puesto)
-  if (!enPc) return
+  if (!caja || !enPc()) return pintarLiga(session, data).then(irAClasificacion)
   caja.innerHTML = ligaLadoHtml(data, { racha: numeros?.racha || 0, conSesion: Boolean(session), estilo: avatarStyle })
   caja.hidden = false
   caja.parentElement?.classList.add('con-liga')
@@ -231,7 +237,7 @@ function prepararHistorial(session, numeros) {
   const abrir = () => {
     if (!d.open || pedido) return
     pedido = true
-    pintarLiga(session).catch(() => {})
+    if (d.contains($('rtLiga'))) pintarLiga(session).catch(() => {})
     import('./retos-comunidad.js').then(({ pintarComunidad }) => pintarComunidad($('rtComunidad'), session)).catch(() => {})
     pintarLogros(numeros, session).catch(() => {})
     pintarCalendario(numeros)
@@ -243,6 +249,7 @@ function prepararHistorial(session, numeros) {
 }
 
 async function arrancar() {
+  if (enPc()) guardarLigaEnElHistorial()
   // Lo del navegador se pinta YA (sin esperar a la base).
   for (const j of Object.keys(ID_ESTADO)) pintarJuego(j, resumenDe(j, null))
   for (const [j, hasta] of Object.entries(NUEVO_HASTA)) {

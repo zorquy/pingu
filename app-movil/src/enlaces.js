@@ -74,6 +74,7 @@ export function pantallaDe(url, tienda = esTienda) {
   if (reto) return ['Reto', { juego: reto.juego, reta: retaDeLaDireccion(u.search) }]
   if (p[0] === 'curso' && p[1]) return ['Curso', { slug: p[1] }]
   if (p[0] === 'creadores' && p[1]) return null
+  if (p[0] === 'retos' && u.hash === '#clasificacion') return ['Clasificacion']
   if (p[0] === 'mi-coleccion') { const x = deMiColeccion(q, ancla); if (x) return x }
   if (p[0] === 'tu-2026') return p[1] ? null : ['TuAnio']
   if (p[0] === 'rep' && p[1]) return ['Repeticion', { id: p[1] }]

@@ -1,5 +1,5 @@
-// LA CLASIFICACIÓN DE LOS RETOS (844 en la portada; desde la 1188, en /retos
-// → «Tu historial», porque la portada pasó a ser un mosaico sin ella).
+// LA CLASIFICACIÓN DE LOS RETOS (844 en la portada; desde la 1188, en /retos,
+// porque la portada pasó a ser un mosaico sin ella).
 //
 import { supabase } from './supabase.js'
 import { escapeHtml } from './app.js'
@@ -40,12 +40,13 @@ export function clasificacionHtml(d, { periodo = 'semana', conSesion = false } =
     ${tuHtml}`
 }
 
-// La pinta /retos dentro de «Tu historial» (la caja es `#rtLiga`), que es
-// adonde llevan los «Ver la clasificación». Devuelve false si no se ha
-// podido preguntar.
-export async function montarClasificacion(caja, session) {
+// La pinta /retos (la caja es `#rtLiga`): en el móvil debajo de los seis y en
+// el PC dentro de «Tu historial» (1718). Es adonde llevan los «Ver la
+// clasificación». Devuelve false si no se ha podido preguntar.
+export async function montarClasificacion(caja, session, deLaSemana = null) {
   if (!caja) return false
-  const cache = {}
+  // La semana ya la puede traer quien llama (/retos la pide para tu puesto).
+  const cache = deLaSemana ? { semana: deLaSemana } : {}
   const pedir = async (periodo) => {
     if (!cache[periodo]) {
       const { data, error } = await supabase.rpc('portada_clasificacion', { p_periodo: periodo })

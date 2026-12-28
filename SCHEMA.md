@@ -108572,6 +108572,13 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1718 — Lo de todos, en Retos
+
+`RetosDeTodos` (`piezas/RetosDeTodos.js`) usa `portada_clasificacion`, `retos_comunidad` y `retos_mis_numeros`, las de la web; sus claves empiezan por
+`retos` y se vuelven a pedir al acabar uno. Las cuentas van en `datos/retos-cuentas.js`, sin pantalla. El tanto por ciento del final sale de
+`retos_estadisticas` y se calla con menos de cinco jugadores (`GENTE_MINIMA`). En la web, `#rtLiga` está en el HTML antes de `#rtHistorial`; desde
+1.000 px, `guardarLigaEnElHistorial` lo mete dentro antes de pintar. `montarClasificacion` admite la semana ya pedida para no pedirla dos veces.
+
 ## Tanda 1717 — Los temas de la app
 
 `TEMAS` (`base/tema.js`): cada tema cambia el fondo, las cajas, la raya, la barra y el color que manda (`acento`, que gana al de la sección). Los colores

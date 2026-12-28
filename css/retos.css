@@ -223,7 +223,17 @@
   font-weight: 700;
 }
 
-/* Tu historial, plegado: la liga, «Hoy en PokeDoc», los logros y los días. */
+/* La clasificación en el móvil: su caja, debajo de los seis (1718). */
+.rt-liga-movil {
+  margin-bottom: var(--e-md);
+  padding: var(--e-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  scroll-margin-top: 80px;
+}
+
+/* Tu historial, plegado: «Hoy en PokeDoc», los logros y los días. */
 .rt-historial {
   margin-bottom: var(--e-xl);
   border: 1px solid var(--border);

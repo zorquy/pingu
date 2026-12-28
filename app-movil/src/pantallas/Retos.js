@@ -21,7 +21,9 @@ import { Icono } from '../piezas/Icono'
 import { Pokemon } from '../piezas/Pokemon'
 import { Carta, PROPORCION } from '../piezas/Carta'
 import { Boton, Fallo, Silueta, Siluetas, Vacio, deLaWeb } from '../piezas/base'
-import { COLOR_RETO } from './Aprender'
+import { COLOR_RETO } from '../base/color-reto'
+import { hoyDeEseReto } from '../datos/retos-cuentas'
+import { usarHoyDeUnReto } from '../datos/retos-de-todos'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { FlashList } from '@shopify/flash-list'
 import { ElegirSet } from '../piezas/ElegirSet'
@@ -287,6 +289,7 @@ function Final({ juego, libre, reta, dia, p, pub, navigation }) {
   const siguiente = RETOS.find((r) => r.juego !== juego && !hechos[r.juego])
   const c = useQuery({ queryKey: ['carta-reto', E.respuesta], enabled: Boolean(E.respuesta), queryFn: async () => lanzar(await supabase.from('tcg_cards').select('id, market, set_id, local_id, name, name_es, name_en, image_path, image_scrydex, image_tcggo').eq('id', E.respuesta).eq('market', 'WEST').maybeSingle()) })
   const [proxima] = useState(() => otraLibre(libre))
+  const hoy = hoyDeEseReto(juego, usarHoyDeUnReto(juego, dia, !libre && juego !== 'parejas').data)
   useEffect(() => { if (yo && !libre) { releer(); mirarLogros(yo, null, releer) } vibrar(gano ? 'bien' : 'mal'); (async () => { if (siguiente) await prepararRetos([siguiente.juego]); await prepararRetos([juego], proxima) })() }, [])
   return <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: 16, padding: 20 }}>
     {juego === 'silueta' && <Animated.View entering={ZoomIn.springify().damping(12)}><Pokemon dex={E.buena} tamano={Math.min(260, width * 0.66)} /></Animated.View>}
@@ -295,6 +298,7 @@ function Final({ juego, libre, reta, dia, p, pub, navigation }) {
     {tira && <Puntos tira={tira} n={5} />}
     <Texto color="#ffffffd9" centro>{tira ? (bien === 5 ? '¡Pleno!' : gano ? 'Muy bien.' : 'A la próxima.') : gano ? (juego === 'parejas' ? '¡Todas las parejas!' : `A la ${['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'][intentos - 1] || 'última'}.`) : 'Prueba con otra.'}</Texto>
     <Animated.View entering={FadeIn.delay(300)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, height: 48, borderRadius: 24, backgroundColor: '#ffffff26' }}><Icono nombre="zap" tamano={22} color="#fde047" /><Texto tipo="titulo" color="#fff">{libre ? 'Por gusto' : yo ? `+${xp} XP` : `Con cuenta: +${xp} XP`}</Texto></Animated.View>
+    {hoy && <Animated.View entering={FadeIn.delay(450)} accessible accessibilityLabel={`${hoy.texto}, el ${hoy.por} %`} style={{ alignSelf: 'stretch', gap: 9, padding: 16, borderRadius: 22, backgroundColor: '#ffffff1f' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><Texto tipo="fuerte" color="#fff">{hoy.texto}</Texto><Texto tipo="titulo" color="#fff">{hoy.por} %</Texto></View><View style={{ height: 10, borderRadius: 5, backgroundColor: '#ffffff30' }}><View style={{ width: `${hoy.por}%`, height: 10, borderRadius: 5, backgroundColor: '#fde047' }} /></View></Animated.View>}
     {reta && !libre && <CaraACara reta={reta} juego={juego} dia={dia} E={E} />}
     <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 14 }}>{!libre && <Blanco texto="Retar a un amigo" icono="users" color="#be185d" onPress={() => retar(RETOS.find((x) => x.juego === juego), dia, E)} />}{siguiente && <Blanco texto={`Siguiente: ${siguiente.titulo}`} icono={siguiente.icono} onPress={() => navigation.replace('Reto', { juego: siguiente.juego })} />}<Blanco texto="Jugar otra" icono="refreshCw" onPress={() => navigation.replace('Reto', { juego, libre: proxima })} /><Toque onPress={navigation.goBack} estilo={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><Texto tipo="boton" color="#fff">Volver</Texto></Toque></View>
   </ScrollView>
