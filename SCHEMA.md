@@ -108572,6 +108572,19 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1735 — App: lo nuevo a la vista, los avisos dentro y las flechas del foro
+
+- **Lo nuevo se quedaba escondido encima de la lista** (PINGU: «la notificación está arriba, tienes que bajar un poco»). La app abre con lo
+  guardado y pide lo de ahora; al llegar un aviso por arriba, FlashList —hecha para chats— sube con él para no mover lo que se lee. Medido: 70 puntos
+  por debajo del principio con un aviso nuevo; ahora, 0. `piezas/Lista.js` la envuelve con `maintainVisibleContentPosition: { disabled: true }`.
+  Un tema lo vuelve a encender cuando estás a más de una pantalla del principio (o llegas desde un aviso): ahí sí molesta que se mueva.
+- **El número de Comunidad** era el de los mensajes privados: fuera. La web lo quitó en la 1169b.
+- **Avisos que sacaban a la web**: los del panel del equipo («PokeDoc esta semana»), un alta, una sugerencia. `abrirAviso` ya no abre nunca el
+  navegador: los lee enteros en su hoja, con «Abrir el panel en la web» si se quiere ir.
+- **Sin páginas en un tema**: el más largo tiene 65 mensajes, y la lista solo dibuja lo que se ve. La flecha llega al final de un toque
+  (`usarFlechas`: animada hasta seis pantallas, de golpe si hay más) y solo sale con más de pantalla y media de tema.
+- `test-tanda-1735.mjs` ejecuta `abrirAviso` con todos los enlaces que escribe la base, con cuenta de persona y de tienda.
+
 ## Tanda 1734 — En el foro: ventas de fuera, y cerrar un tema con su motivo
 
 PINGU, con un tema «Venta en wallapop» delante: «esto se debería prohibir y cerrar el tema, ya tenemos una plataforma que son los Cambios».

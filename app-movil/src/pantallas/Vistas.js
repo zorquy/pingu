@@ -2,7 +2,7 @@
 // un Pokémon, el modo evento, sacar y meter la colección. Las cuentas son las de la web.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Image } from 'expo-image'
 import Svg, { Circle } from 'react-native-svg'

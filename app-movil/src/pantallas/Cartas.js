@@ -2,7 +2,7 @@
 // productos sellados. Arriba, el catálogo con su bandera.
 import { memo, useMemo, useState } from 'react'
 import { View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'

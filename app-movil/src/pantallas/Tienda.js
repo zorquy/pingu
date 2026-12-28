@@ -1,7 +1,7 @@
 // Una tienda: su escaparate, con el precio a la vista y «Escribir» siempre a mano.
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Linking, View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

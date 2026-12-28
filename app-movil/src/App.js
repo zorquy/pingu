@@ -33,7 +33,6 @@ import { SinCobertura } from './piezas/SinCobertura'
 import { conCerrojo } from './piezas/Cerrojo'
 import { DejarWidgets } from './datos/widgets'
 import { AlEntrar } from './datos/alEntrar'
-import { usarNoLeidos } from './datos/avisos'
 import { AvisosDelMovil } from './datos/avisos-movil'
 import { abrirAviso } from './datos/abrir-aviso'
 import { OfrecerAvisos } from './piezas/OfrecerAvisos'
@@ -108,14 +107,14 @@ if (__DEV__) { globalThis.__nav = nav; globalThis.__ir = (u) => nav.navigate(...
 // Lo que enseña lo que vale tu colección, detrás de la huella si la has puesto.
 const MisCartasCerrada = conCerrojo(MisCartas)
 const CON_CERROJO = Object.fromEntries(['Movimientos', 'Estadisticas', 'ImagenDeColeccion'].map((n) => [n, conCerrojo(Vistas[n])]))
+// Sin número en Comunidad (1735): contaba los mensajes privados, que ya van en el sobre de arriba, y los del foro van en la campana.
 function Secciones() {
-  const { mensajes } = usarNoLeidos()
   return (
     <Pestanas.Navigator tabBar={(p) => <Barra {...p} />} screenOptions={{ headerShown: false, lazy: true, animation: 'fade' }}>
       <Pestanas.Screen name="Inicio" component={Inicio} />
       <Pestanas.Screen name="Aprender" component={Aprender} />
       <Pestanas.Screen name="Colección" component={Coleccion} />
-      <Pestanas.Screen name="Comunidad" component={Comunidad} options={{ tabBarBadge: mensajes || undefined }} />
+      <Pestanas.Screen name="Comunidad" component={Comunidad} />
       <Pestanas.Screen name="Jugar" component={Jugar} />
     </Pestanas.Navigator>
   )

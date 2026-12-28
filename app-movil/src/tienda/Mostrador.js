@@ -3,7 +3,7 @@
 // cerrar ni al pasar de Vender a Comprar o a Cambio.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BackHandler, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/native'
 import { onlineManager, useQuery } from '@tanstack/react-query'

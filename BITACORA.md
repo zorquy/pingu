@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (971) — PINGU-Claude (1735 — App: avisos, mensajes y temas largos)
+
+- **Apps (Android y iPhone); en la web no toca nada**: Avisos, Mensajes y todas las listas ya no esconden lo nuevo encima al abrirse
+  (`app-movil/src/piezas/Lista.js`, nuevo: toda lista sale de ahí); Comunidad deja de contar los mensajes privados (`App.js`); un aviso sin
+  pantalla en la app se lee entero dentro y a la web se va solo con su botón (`datos/abrir-aviso.js`, `piezas/AvisoEntero.js`); y un tema largo
+  lleva una flecha para bajar al final y, abajo del todo, para subir (`piezas/Flechas.js`, nuevo; `pantallas/Tema.js`).
+- **Pendiente**: llega con la 125. Lo de la 970 sigue igual: 1733 y 1734 esperan el «sube», y los SQL 1732 y 1734, a ejecutar.
+
 ## 2026-12-29 (970) — PINGU-Claude (1734 — Foro: ventas de fuera y temas cerrados con motivo)
 
 - **Web (PC y móvil) y apps**: al escribir «Wallapop», «Vinted»… en un tema nuevo sale un aviso que lleva a Cambios (no impide publicar), y al

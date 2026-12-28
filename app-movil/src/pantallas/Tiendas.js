@@ -1,7 +1,7 @@
 // Las tiendas: un escaparate con lo de todas y, al lado, cada tienda con lo suyo.
 import { useMemo, useState } from 'react'
 import { ScrollView, View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'

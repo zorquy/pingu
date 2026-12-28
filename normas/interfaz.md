@@ -938,6 +938,9 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Un aviso se abre siempre con `abrirAviso`** (1690, `datos/abrir-aviso.js`), y lleva a LO QUE DICE, no a su sección: el trato, el cruce con
   esa persona, el mensaje del foro. Al crear un tipo de aviso con un enlace nuevo, se añade a `pantallaDe` y se pasa `test-tanda-1690.mjs`,
   que compara con los enlaces que escribe la base.
+  **Tocar un aviso nunca abre el navegador** (1735): lo que no tiene pantalla se lee en su hoja, y el botón de ahí lleva a la web.
+- **Toda lista sale de `piezas/Lista.js`**, nunca de `@shopify/flash-list` (1735): la de fábrica esconde encima lo que llega nuevo al abrir.
+  Solo un chat pide lo contrario. Y una lista muy larga de leer lleva `usarFlechas(lista)`: `{...p}` en la lista y `{flecha}` encima.
 - **Una copia de alguien lleva siempre sus señas** (1691; en la foto, una Good y una Excellent son iguales): `senasHtml` en la web y
   `<Senas x={copia} />` en la app. No juntes las copias de una persona solo por carta e idioma: cuentan el estado, el gradeo y la versión.
 - **El día de un reto es UTC, y lo dice su tablero** (1692, `datos/reto-del-dia.js`): nunca la fecha de España ni la del móvil. Con otra

@@ -1,7 +1,7 @@
 // Cambios: el mercado, lo que quieres, lo que das y los cruces, con sus filtros y lo que está en curso.
 import { memo, useEffect, useMemo, useState } from 'react'
 import { View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { usarParte } from '../navegacion'

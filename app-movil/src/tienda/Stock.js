@@ -2,7 +2,7 @@
 // catálogo para meter más. El PC sigue siendo para importar un CSV o cambiar cien precios.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'

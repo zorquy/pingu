@@ -2,7 +2,7 @@
 // se ven, así que una de 300 va igual de suelta que una de 20.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { M, Seccion, usarAcento, usarTema } from '../base/tema'
 import { Texto } from '../piezas/Texto'

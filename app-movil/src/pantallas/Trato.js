@@ -1,7 +1,7 @@
 // Un cambio de principio a fin: la mesa donde se propone y el trato, con lo que toca ahora arriba.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Alert, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { scheduleOnRN } from 'react-native-worklets'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'

@@ -1,7 +1,7 @@
 // Aprender: las guías por temas, los cursos, los retos del día y el glosario.
 import { memo, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { ScrollView, View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'

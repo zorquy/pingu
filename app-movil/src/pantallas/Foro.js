@@ -1,7 +1,7 @@
 // Comunidad: el foro (recientes y salas), los eventos, la gente y los creadores.
 import { memo, useLayoutEffect, useMemo, useState } from 'react'
 import { ScrollView, View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'

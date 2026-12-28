@@ -2,7 +2,7 @@
 // siete días; cobrarla y entregarla la saca del stock. Los mismos pasos que en la web.
 import { useLayoutEffect, useState } from 'react'
 import { ScrollView, TextInput, View } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
 import { usarParte } from '../navegacion'

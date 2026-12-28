@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, TextInput, View, useWindowDimensions } from 'react-native'
 import * as Clipboard from 'expo-clipboard'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'

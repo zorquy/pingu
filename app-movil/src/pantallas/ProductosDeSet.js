@@ -1,7 +1,7 @@
 // Lo sellado de una expansión (1719): sobres, cajas y ETB, con su foto y su precio. Al tocar, la ficha del producto.
 import { useLayoutEffect, useMemo, useState } from 'react'
 import { View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { M, Seccion, usarTema } from '../base/tema'
 import { fondoDeFoto } from '../piezas/FotoProducto'

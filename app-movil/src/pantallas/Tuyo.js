@@ -1,7 +1,7 @@
 // Lo que cuelga de «Tú»: los logros, lo guardado, tu código QR e invitar a un amigo.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, Share, View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
+import { FlashList } from '../piezas/Lista'
 import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path } from 'react-native-svg'
 import { useQuery } from '@tanstack/react-query'
