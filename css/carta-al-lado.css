@@ -60,6 +60,12 @@
   grid-column: 1 / -1;
 }
 
+/* En el pop-up el botón va suelto debajo de la foto y comparte fila con las versiones; aquí las tapaba (1728). */
+.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdVersiones,
+.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdAcciones {
+  grid-row: auto;
+}
+
 .mc-editor.mc-al-lado .mc-ficha-datos > #mcEdAcciones {
   justify-self: stretch;
   grid-template-columns: 48px minmax(0, 1fr) 48px;

@@ -108572,6 +108572,13 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1728 — La carta al lado: el botón, debajo de las versiones
+
+`mi-coleccion.css` pone `#mcEdVersiones` y `#mcEdAcciones` en `grid-row: 2` desde 761 px, porque en el pop-up el botón va suelto (absoluto) debajo de
+la foto. Al lado (1687) el botón vuelve a la rejilla y caían uno sobre otro: `carta-al-lado.css` les pone `grid-row: auto`.
+`marcar(id, version)`: con las versiones separadas hay varias casillas con el mismo `data-carta`; se marca la de `data-variante` igual a
+`versionDeLaFicha`, y si no hay ninguna (apiladas, o una copia tuya), todas las de la carta, como antes.
+
 ## Tanda 1727 — La ronda en Android, sin servicio en primer plano
 
 El servicio `dataSync` (1682) miraba el torneo cada 20 segundos con la app cerrada. Google Play exige declararlo (Contenido de la aplicación › Permisos

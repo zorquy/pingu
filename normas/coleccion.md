@@ -46,7 +46,8 @@
   (`seDesplazaDeLado`), y las tarjetas de precio son los enlaces (sin botón).
   En el ordenador, con ratón y 1360 px o más, la ficha va AL LADO de la rejilla
   (1687, PINGU la pidió; `carta-al-lado.js` lleva el mismo `#mcEditor` a un panel
-  sin modal: flechas para la siguiente, Escape para cerrar). Más estrecho, el
+  sin modal: flechas para la siguiente, Escape para cerrar; lleva sus filas, no
+  las del pop-up, o el botón tapa las versiones, 1728). Más estrecho, el
   pop-up ANCHO y modal de siempre (921): la carta a la izquierda, los datos en
   dos columnas a la derecha. Un mando nuevo de la ficha se mira en los DOS. Una hoja
   que se abra DENTRO de la ficha en el móvil (versión, tus copias) lleva

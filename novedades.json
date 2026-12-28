@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Las versiones de una carta, otra vez a la vista", "texto": "En el ordenador, el botón de añadir tapaba las versiones de la carta (1.ª edición, Metal…). Ya se ven y puedes elegir.", "enlace": "/mi-coleccion?ver=cartas" },
     { "fecha": "2026-12-28", "tipo": "nuevo", "titulo": "Marca varias cartas arrastrando", "texto": "En el móvil, mantén una carta y arrastra el dedo. En el ordenador, pulsa Seleccionar y dibuja un rectángulo, o usa Mayúsculas y clic.", "enlace": "/mi-coleccion?ver=cartas" },
     {
       "fecha": "2026-12-28",

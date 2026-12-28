@@ -1797,8 +1797,8 @@ function abrirEditor(l) {
   pintarPasosDeLaFicha()
   const yaAbierta = d.open
   // En una pantalla grande, al lado de la lista (1687); si no, el pop-up.
-  if (yaAbierta) alLado?.alPasar(l.card_id)
-  else if (alLado?.cabeAlLado()) alLado.abrirAlLado(d, { pasar: (p) => void abrirVecino(p), cual: () => cartaAbierta })
+  if (yaAbierta) alLado?.alPasar(l.card_id, versionDeLaFicha)
+  else if (alLado?.cabeAlLado()) alLado.abrirAlLado(d, { pasar: (p) => void abrirVecino(p), cual: () => cartaAbierta, version: versionDeLaFicha })
   else {
     d.showModal()
     d.tabIndex = -1

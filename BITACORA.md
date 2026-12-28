@@ -4,6 +4,13 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (964) — PINGU-Claude (1728 — Web PC: el botón de añadir ya no tapa las versiones)
+
+- Con la carta al lado (PC grande), «Añadir Metal» caía encima de la fila de versiones: las dos cosas llevaban la misma fila de la rejilla, que era
+  para el pop-up. `css/carta-al-lado.css` las separa. En el pop-up, en el móvil y en las apps no pasaba.
+- Y con «Separar» se marcaban todas las versiones de la carta abierta: `carta-al-lado.js` marca solo la suya.
+- `test-tanda-1728-pantalla.mjs`. Pendiente: propuesta de las versiones en el buscador de la app y del escáner de una en una.
+
 ## 2026-12-28 (963) — PINGU-Claude (1727 — App Android 123: la ronda, sin servicio en primer plano)
 
 - Google Play no dejaba enviar la prueba cerrada sin declarar el servicio de la ronda con un vídeo. Quitado: `Ronda.kt` es ahora un aviso fijo normal
