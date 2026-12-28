@@ -40,6 +40,8 @@ export function tuMesa(d, r, m, yo) {
   if (r.status !== 'active') return { ...base, fase: 'pronto' }
   if (m.status === 'disputed') return { ...base, fase: 'disputa' }
   if (conCheckin(d) && !listo && Date.now() < cierreDeCheckin(r, d.T.checkin_minutes)) return { ...base, fase: 'estoy', hasta: cierreDeCheckin(r, d.T.checkin_minutes) }
+  // Tú estás y tu rival no (1720): hasta cuándo se le espera. Sin check-in no se espera a nadie.
+  if (conCheckin(d) && listo && !listoEl) Object.assign(base, { falta: cierreDeCheckin(r, d.T.checkin_minutes) })
   if (bo !== 3) return { ...base, fase: mio(0) ? 'espera' : 'juega', juego: 0, dicho: mio(0), rivalDice: suyo(0), marcador: null }
   const conf = {}; for (const n of [1, 2, 3]) { const a = rep.find((x) => n0(x) === n && x.reporter_id === m.player_a_id), b = rep.find((x) => n0(x) === n && x.reporter_id === m.player_b_id); const c = a && b && reconcileReports(a.result, b.result); if (c) conf[n] = c.result }
   const s = serieBo3(conf), juego = s.siguiente || 3

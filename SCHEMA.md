@@ -108572,6 +108572,12 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1720 — Código, avisos y premios en el torneo de la app
+
+La lista de la app filtraba `is_private = false`, y la web dice de ellos «se ve como los demás, pero hace falta el código». `inscribirse` manda ya
+`p_codigo`. Los avisos son los de `tournament_updates` con `kind = 'aviso'`. `tuMesa` da `falta` (hasta cuándo se espera al rival) solo si hay check-in,
+tú lo has hecho y él no; al vencer, `NoLlega` llama a `torneos_reclamar_ausencia` cada diez segundos hasta que la mesa se cierra.
+
 ## Tanda 1719 — Quién tiene lo que buscas, en la app
 
 `datos/encontrar.js`: `tiendas_con_mis_deseos` más el escaparate de cada una con `de_tu_lista` (tres cartas de muestra), y `evento_cruces`. `LaTengo` no

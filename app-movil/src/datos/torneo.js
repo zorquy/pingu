@@ -52,7 +52,9 @@ const rpc = async (f, a) => { const { data, error } = await supabase.rpc(f, a); 
 const releer = (slug) => cliente.invalidateQueries({ queryKey: ['torneo', slug] })
 export const accion = async (slug, f) => { try { return await f() } finally { await releer(slug) } }
 // ── De quien juega ──
-export const inscribirse = (T, tcg, cola) => accion(T.slug, () => rpc('torneos_inscribirse', { p_torneo: T.id, p_tcg_live: tcg, p_cola: cola, p_codigo: null }).then((r) => { ofrecerAvisos('torneo'); return r }))
+export const inscribirse = (T, tcg, cola, codigo) => accion(T.slug, () => rpc('torneos_inscribirse', { p_torneo: T.id, p_tcg_live: tcg, p_cola: cola, p_codigo: codigo || null }).then((r) => { ofrecerAvisos('torneo'); return r }))
+// El rival no ha dicho que está y se acabó el tiempo: la base cierra la mesa (lo haría sola en menos de un minuto).
+export const reclamarAusencia = (T, m) => accion(T.slug, () => rpc('torneos_reclamar_ausencia', { p_partida: m.id }))
 export const darmeDeBaja = (T, i, ronda) => accion(T.slug, () => rpc('torneos_dar_de_baja', { p_inscripcion: i.id }))
 export const estoy = (T, m) => accion(T.slug, () => rpc('torneos_checkin', { p_partida: m.id }))
 export const reportar = (T, m, r, juego) => accion(T.slug, () => rpc('torneos_reportar', { p_partida: m.id, p_resultado: r, p_juego: juego }))

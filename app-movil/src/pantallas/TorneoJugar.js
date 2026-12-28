@@ -27,7 +27,7 @@ import { Camino, TuLista } from './Torneo'
 import { QR } from './Tuyo'
 import { AvisarRonda } from '../piezas/OfrecerAvisos'
 import { usarRondaViva } from '../datos/ronda-viva'
-import { estoy, llamarJuez, quitarReporte, reportar, usarTorneo } from '../datos/torneo'
+import { estoy, llamarJuez, quitarReporte, reclamarAusencia, reportar, usarTorneo } from '../datos/torneo'
 import { estadoDeMesa, nombreDeRonda, recordDe, tuMesa } from '../datos/torneo-reglas'
 
 const MORADO = ['#4c2a9e', '#2a1a5e', '#7c2338']
@@ -56,6 +56,7 @@ export function TuMesa({ route, navigation }) {
     <View style={{ borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden', paddingBottom: 20 }}><LinearGradient colors={MORADO} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />{barra(`Mesa ${mesa.table_number}`, <Chapa texto={r.phase === 'top_cut' ? nombreDeRonda(d, r) : `Ronda ${r.round_number} de ${d.T.swiss_rounds}`} color="#ddd2ff" />)}
       <View style={{ alignItems: 'center', paddingVertical: 8 }}>{r.ends_at ? <RelojGrande ronda={r} minutos={d.T.round_time_minutes} claro /> : <Icono nombre="trophy" tamano={80} color={ORO} />}</View>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginTop: 8 }}>{jug(de.get(yo), yo, true)}<View style={{ alignItems: 'center', minWidth: 84 }}>{m.marcador ? <><Texto tipo="cifra" color="#fff">{m.marcador[0]}-{m.marcador[1]}</Texto><View style={{ flexDirection: 'row', gap: 6 }}>{[1, 2, 3].map((n) => <View key={n} style={{ width: n === m.juego ? 20 : 11, height: 11, borderRadius: 6, backgroundColor: { gana: '#4ade80', pierde: '#ff8080', empate: '#a9b8c4' }[m.confirmados[n]] || (n === m.juego ? '#fff' : 'rgba(255,255,255,.3)') }} />)}</View></> : <Texto tipo="grande" color="rgba(255,255,255,.55)">VS</Texto>}</View>{jug(rival, m.rival)}</View></View>
+    {m.falta && !m.rivalDice && !m.dicho && <NoLlega m={m} rival={rival} alAcabar={() => reclamarAusencia(d.T, mesa)} />}
     {m.fase === 'estoy' ? <Estoy m={m} rival={rival} va={va} onPress={() => { vibrar('bien'); hacer(() => estoy(d.T, mesa)) }} />
       : m.fase === 'disputa' ? <Animated.View entering={FadeIn} style={{ padding: M, paddingTop: 26, gap: 14, alignItems: 'center' }}><View style={{ width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: AMBAR }}><Icono nombre="shield" tamano={42} color="#2a1a04" /></View><Texto tipo="grande" centro>No habéis dicho lo mismo</Texto><Texto color="medio" centro>Un juez lo mira y decide. Cuéntaselo en el chat de la mesa.</Texto><Boton texto="Abrir el chat" icono="messageSquare" onPress={() => setHoja('chat')} /></Animated.View>
       : m.fase === 'espera' ? <Animated.View key={m.juego} entering={FadeIn} style={{ padding: M, paddingTop: 26, gap: 16, alignItems: 'center' }}><Animated.View entering={ZoomIn.springify().damping(13)} style={{ width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: { win: VERDE, draw: '#5b7081', loss: '#d64550' }[m.dicho] }}><Icono nombre={{ win: 'check', draw: 'arrowLeftRight', loss: 'x' }[m.dicho]} tamano={44} color="#fff" /></Animated.View><Texto tipo="grande" centro>{{ win: 'Has dicho que ganas', draw: 'Has dicho empate', loss: 'Has dicho que pierdes' }[m.dicho]}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Avatar perfil={rival} tamano={30} /><Texto color="medio">Falta que lo diga {nombreDe(rival)}</Texto></View><Boton suave texto="Me he equivocado" icono="refreshCw" desactivado={va} onPress={() => hacer(() => quitarReporte(d.T, mesa, m.juego))} /></Animated.View>
@@ -71,6 +72,13 @@ export function TuMesa({ route, navigation }) {
     <Juez abierta={hoja === 'juez'} cerrar={() => setHoja(null)} llamar={async (motivo, detalle) => { setHoja(null); await hacer(() => llamarJuez(d.T, mesa, yo, motivo, detalle)); vibrar('bien'); avisar('Va un juez', 'bien') }} ya={d.C.some((c) => c.match_id === mesa.id)} />
     <TuLista abierta={hoja === 'mazo'} cerrar={() => setHoja(null)} x={{ ...x, yo, navigation }} />
   </View></Seccion>
+}
+// Tú estás y él no (1720). Al acabar el tiempo la mesa se cierra sola, y ganas: aquí solo se cuenta y se pide ya.
+function NoLlega({ m, rival, alAcabar }) {
+  const t = usarTema(); const q = usarReloj(m.falta), fin = q <= 0; const pedir = useRef(alAcabar); pedir.current = alAcabar
+  // Si el reloj del móvil va adelantado, la base dice «pronto»: se vuelve a pedir a los diez segundos.
+  useEffect(() => { if (!fin) return; const pide = () => pedir.current().catch(() => {}); pide(); const k = setInterval(pide, 10_000); return () => clearInterval(k) }, [fin])
+  return <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 13, marginHorizontal: M, marginTop: 18, padding: 14, borderRadius: 24, backgroundColor: t.caja }}><View style={{ opacity: 0.45 }}><Avatar perfil={rival} tamano={48} /></View><View style={{ flex: 1 }}><Texto tipo="fuerte">{nombreDe(rival)} no ha llegado</Texto><Texto tipo="chico" color="medio">{fin ? 'Se acabó su tiempo: la ronda es tuya' : 'Si no aparece, ganas la ronda'}</Texto></View>{!fin && <Texto tipo="grande" color="ambar" estilo={{ fontVariant: ['tabular-nums'] }}>{mmss(q)}</Texto>}</View>
 }
 function Estoy({ m, rival, va, onPress }) {
   const q = usarReloj(m.hasta)

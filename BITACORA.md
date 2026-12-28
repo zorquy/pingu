@@ -4,6 +4,15 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (955) — PINGU-Claude (1720 — App: el torneo, con código, avisos y premios)
+
+- **Los torneos con código no salían en la app ni se podía entrar.** Ahora salen con su candado, y «Tengo un código» abre la hoja para escribirlo.
+- **El último aviso** de quien organiza, arriba, y los demás al tocarlo. **Los premios**, en podio, en Info.
+- **Tu rival no llega**: se ve cuánto le queda y, al acabar, la app lo pide como la web y ganas la ronda. No hay «esperar cinco minutos más»: la base
+  cierra esas mesas sola cada minuto, y el botón habría mentido.
+
+Prueba: `test-tanda-1720.mjs`. **Llega** con el próximo APK y TestFlight. La web no cambia: ya lo tenía.
+
 ## 2026-12-28 (954) — PINGU-Claude (1719 — App: quién tiene lo que buscas, y los productos de una expansión)
 
 - **Escáner**: debajo del precio, «Tienes 2», «La buscas» o «Te falta». El visor no cambia.
