@@ -8,7 +8,7 @@ const FILAS = { 'base2-1': ['Unlimited', '1st Edition', 'Prerelease'].map((etiqu
 globalThis.__F = FILAS; globalThis.__fresca = 0
 const d = mkdtempSync('/tmp/ver-')
 writeFileSync(`${d}/v.mjs`, lee('datos/versiones.js')
-  .replace(/import \{ useQuery \}[^\n]*/, 'const useQuery = () => ({})')
+  .replace(/import \{[^}]*useQuery \}[^\n]*/, 'const keepPreviousData = null, useQuery = () => ({})')
   .replace(/import \{ cliente \}[^\n]*/, 'const cliente = { fetchQuery: (o) => o.queryFn() }')
   .replace(/import \{ cartasPorIds[^\n]*/, "const claveDeCarta = (id) => id, versionesDeSets = () => [], versionesDeCartas = async ([id]) => (id === 'roto' ? Promise.reject(new Error('red')) : globalThis.__F[id] || []), cartasPorIds = async ([id]) => { globalThis.__fresca++; return new Map([[id, { id, set_id: 'sv08', rarity: 'Common', variants: { normal: true, reverse: true } }]]) }")
   .replace(/import \{ reglasDeVersiones \}[^\n]*/, "const reglasDeVersiones = async (s) => ({ set: new Map(s === 'sv08' ? [['pt', new Set(['reverse'])]] : []), cartas: new Map() })")
@@ -28,7 +28,7 @@ check('sin red, se sigue con lo que ya se sabe', (await mirarVersiones({ id: 'ro
 check('la corriente: normal, unlimited, holo', versionCorriente([{ id: 'reverse' }, { id: 'normal' }]) === 'normal' && versionCorriente([{ id: 'primera' }, { id: 'holo' }]) === 'holo' && versionCorriente([]) === 'normal')
 const C = lee('pantallas/Carta.js'), M = lee('pantallas/MenuDeCarta.js'), E = lee('pantallas/Escaner.js'), H = lee('pantallas/HojaDeAlbum.js')
 check('en la ficha no se añade hasta elegir', /desactivado=\{versiones\.mirando \|\| !cual\}/.test(C) && /<CualVersion/.test(C))
-check('la versión tocada no se pierde al llegar la carta entera', /\{ \.\.\.pide\.data, __variante, __nombre \}/.test(C) && /__variante, __nombre, \.\.\.llana/.test(C))
+check('la versión tocada no se pierde al llegar la carta entera', /\{ \.\.\.pide\.data, __variante: cual, __nombre:/.test(C) && /dicha\[`\$\{id\}\|\$\{market\}`\] \|\| __variante/.test(C) && /__variante, __nombre, __imagen, \.\.\.llana/.test(C))
 check('«La doy» sin tenerla también pregunta', /setAnadir\('darla'\)/.test(C))
 check('al mantener pulsada, la lista de versiones', /<ElegirVersion/.test(M) && !/variantesDeCarta/.test(M))
 check('el escáner y la hoja preguntan al añadir, no al leer', /faltaVersion\(quedan\)/.test(E) && /faltaVersion\(C\)/.test(H) && [E, H].every((x) => /<PreguntarVersiones/.test(x)))

@@ -5,7 +5,7 @@ let fails = 0
 const check = (l, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${!ok && extra !== '' ? ' — ' + JSON.stringify(extra).slice(0, 400) : ''}`) }
 // La cuenta de verdad, con las reglas de la web y sin la red.
 const d = mkdtempSync('/tmp/sep-')
-writeFileSync(`${d}/v.mjs`, lee('datos/versiones.js').replace(/import \{ useQuery \}[^\n]*\n/, 'const useQuery = () => null\n').replace(/import \{ cliente \}[^\n]*\n/, 'const cliente = null\n').replace(/import \{ cartasPorIds[^\n]*\n/, "const cartasPorIds = null, versionesDeCartas = null, claveDeCarta = (id, m) => `${id}|${m || 'WEST'}`, versionesDeSets = () => []\n").replace(/import \{ reglasDeVersiones \}[^\n]*\n/, 'const reglasDeVersiones = null\n').replaceAll('../../../js', `${R}/js`))
+writeFileSync(`${d}/v.mjs`, lee('datos/versiones.js').replace(/import \{[^}]*useQuery \}[^\n]*\n/, 'const useQuery = () => null\n').replace(/import \{ cliente \}[^\n]*\n/, 'const cliente = null\n').replace(/import \{ cartasPorIds[^\n]*\n/, "const cartasPorIds = null, versionesDeCartas = null, claveDeCarta = (id, m) => `${id}|${m || 'WEST'}`, versionesDeSets = () => []\n").replace(/import \{ reglasDeVersiones \}[^\n]*\n/, 'const reglasDeVersiones = null\n').replaceAll('../../../js', `${R}/js`))
 const { separarVersiones } = await import(`${d}/v.mjs`)
 const c = (id, x = {}) => ({ id, market: 'WEST', set_id: 'sv08', local_id: id.split('-')[1], name: id, rarity: 'Common', variants: { normal: true, reverse: true }, ...x })
 const cartas = [c('sv08-1'), c('sv08-2'), c('sv08-3', { rarity: 'Double rare', variants: { holo: true } })]

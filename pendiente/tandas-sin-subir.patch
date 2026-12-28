@@ -1,7 +1,7 @@
 From 93e6a4d9ca1680fe90f8e1558372d8e497fcc1d1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 12:36:21 +0000
-Subject: [PATCH 1/3] =?UTF-8?q?1727=20=E2=80=94=20App=20Android=20123:=20l?=
+Subject: [PATCH 1/4] =?UTF-8?q?1727=20=E2=80=94=20App=20Android=20123:=20l?=
  =?UTF-8?q?a=20ronda,=20sin=20servicio=20en=20primer=20plano?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -463,7 +463,7 @@ index ae31137c..54bf0c68 100644
 From aa03112fb2ba3f7b6e498e27c5f93e7f0d0b52f1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 20:31:56 +0000
-Subject: [PATCH 2/3] =?UTF-8?q?1728:=20el=20bot=C3=B3n=20de=20a=C3=B1adir?=
+Subject: [PATCH 2/4] =?UTF-8?q?1728:=20el=20bot=C3=B3n=20de=20a=C3=B1adir?=
  =?UTF-8?q?=20ya=20no=20tapa=20las=20versiones=20con=20la=20carta=20al=20l?=
  =?UTF-8?q?ado?=
 MIME-Version: 1.0
@@ -621,7 +621,7 @@ index 073479b8..5b58ce34 100644
 From 7019473f7733b47c27b1136b4fcf721ee43b165d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 20:52:44 +0000
-Subject: [PATCH 3/3] =?UTF-8?q?1729:=20fotos=20japonesas=20ligeras,=20desc?=
+Subject: [PATCH 3/4] =?UTF-8?q?1729:=20fotos=20japonesas=20ligeras,=20desc?=
  =?UTF-8?q?argas=20que=20se=20colgaban=20y=20cartas=20chinas=20en=20el=20e?=
  =?UTF-8?q?sc=C3=A1ner?=
 MIME-Version: 1.0
@@ -1121,6 +1121,799 @@ index 5b58ce34..2618df9e 100644
      { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Las versiones de una carta, otra vez a la vista", "texto": "En el ordenador, el botón de añadir tapaba las versiones de la carta (1.ª edición, Metal…). Ya se ven y puedes elegir.", "enlace": "/mi-coleccion?ver=cartas" },
      { "fecha": "2026-12-28", "tipo": "nuevo", "titulo": "Marca varias cartas arrastrando", "texto": "En el móvil, mantén una carta y arrastra el dedo. En el ordenador, pulsa Seleccionar y dibuja un rectángulo, o usa Mayúsculas y clic.", "enlace": "/mi-coleccion?ver=cartas" },
      {
+-- 
+2.43.0
+
+
+From 560004e5338e1f1a6e50089122c68cbbb91f4fb0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 21:03:56 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?1730:=20buscar=20por=20versi=C3=B3n=20(web?=
+ =?UTF-8?q?=20y=20app),=20versiones=20en=20la=20carta=20y=20esc=C3=A1ner?=
+ =?UTF-8?q?=20de=20una=20en=20una?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                             | 12 +++++++
+ SCHEMA.md                               | 15 +++++++++
+ app-movil/src/datos/buscar.js           |  4 ++-
+ app-movil/src/datos/precio.js           |  2 +-
+ app-movil/src/datos/versiones.js        | 12 ++++---
+ app-movil/src/pantallas/Buscar.js       | 31 +++++++++++++++---
+ app-movil/src/pantallas/Carta.js        | 30 ++++++++++-------
+ app-movil/src/pantallas/Coleccion.js    |  5 +--
+ app-movil/src/pantallas/Escaner.js      | 24 +++++++++++---
+ app-movil/src/piezas/Camara.js          | 11 ++++---
+ app-movil/src/piezas/Carta.js           |  5 +--
+ app-movil/src/piezas/CualVersion.js     | 19 ++++++++---
+ app-movil/src/piezas/DeLaCarta.js       |  2 +-
+ app-movil/src/piezas/FiltrosDeCartas.js |  4 +--
+ js/buscador.js                          |  5 +--
+ js/buscar-cartas.js                     |  9 ++++++
+ js/mi-coleccion.js                      | 20 ++++++++----
+ js/version-dicha.js                     | 43 +++++++++++++++++++++++++
+ normas/coleccion.md                     |  2 ++
+ normas/interfaz.md                      |  2 ++
+ novedades.json                          |  1 +
+ 21 files changed, 208 insertions(+), 50 deletions(-)
+ create mode 100644 js/version-dicha.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 26bd2289..d271f5e9 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-28 (966) — PINGU-Claude (1730 — Versiones en el buscador y en la carta, y escáner de una en una)
++
++- **Buscar por versión (web PC, móvil y apps)**: «charizard metal», «charizard 1.ª edición», «eevee master ball» enseñan solo esa versión, con su
++  foto. `js/version-dicha.js` (nuevo), `js/buscar-cartas.js`, `js/buscador.js`, `js/mi-coleccion.js`.
++- **App**: Apilar/Separar y filtro «Versión» en el buscador (`pantallas/Buscar.js`, `piezas/FiltrosDeCartas.js`), y una tira de versiones en la
++  carta: cambia foto, precio y botón (`pantallas/Carta.js`, `piezas/CualVersion.js`, `datos/versiones.js`, `datos/precio.js`).
++- **App, escáner**: «De una en una» (reconoce y se para hasta «Escanear la siguiente», se recuerda) y fila «La misma, en asiático»
++  (`pantallas/Escaner.js`, `piezas/Camara.js`).
++- `test-tanda-1730.mjs`. La 1710 y la 1714 se han puesto al día (importaciones y el sitio de la foto de la versión).
++- **Sin probar en un móvil**: visto en la versión de ordenador con el lector simulado. Va en la 124.
++- Pendiente (PINGU): repaso de las tiendas en web y apps; el sellado no se deja poner a la venta desde la cuenta de tienda.
++
+ ## 2026-12-28 (965) — PINGU-Claude (1729 — Miniaturas que no cargaban, y cartas chinas en el escáner)
+ 
+ - **Fotos japonesas ligeras (web PC, móvil y apps)**: 81 expansiones iban a la foto grande de TCGGO; ahora van primero a la pequeña de TCGdex
+diff --git a/SCHEMA.md b/SCHEMA.md
+index ebac135a..dc5ed033 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1730 — La versión, en el buscador y en la carta; el escáner de una en una
++
++**La versión escrita.** `versionEnBusqueda(texto)` (`js/version-dicha.js`) separa «charizard metal» en resto y versión. Solo cuenta cuando lo escrito
++tal cual no encuentra nada: «energía metal» y «poké ball» son cartas. Va ANTES que las parecidas. `buscarComoEnCartas` pide el resto, mira qué
++cartas tienen esa versión (`tcg_card_versions` y las de la propia carta) y devuelve `version`; quien pinta separa y enseña solo esa casilla.
++
++**La foto de la versión.** Las casillas llevan `__imagen` y va la primera de la cadena. `recyclingKey` lleva la versión: sin eso, al reciclar la fila
++la Metal se quedaba con la foto de la normal.
++
++**De una en una.** Parada, la cámara SIGUE mirando y no da ninguna (`callada`). Si se apagara, al seguir no sabría si delante hay otra carta (o la
++misma repetida) o la que ya dio, y se perdería el idioma, que a veces se lee después que el dibujo. La clave es `serie`, que cambia con cada carta que entra.
++
++**La misma, en asiático.** Las japonesas del mismo Pokémon o entrenador, para elegir a mano cuando el escáner da la occidental. Al tocar una se
++quita la variante, porque las de la occidental no existen en la japonesa, y el idioma pasa a japonés salvo que ya fuera chino o coreano.
++
+ ## Tanda 1729 — Miniaturas ligeras y cartas chinas en el escáner
+ 
+ **Fotos.** De 60 cartas japonesas al azar, 49 salían de TCGGO con 768 KB de media (hasta 2,2 MB); las occidentales de TCGdex pesan 18 KB. TCGdex tiene la
+diff --git a/app-movil/src/datos/buscar.js b/app-movil/src/datos/buscar.js
+index 4cf5aba5..907aac06 100644
+--- a/app-movil/src/datos/buscar.js
++++ b/app-movil/src/datos/buscar.js
+@@ -5,8 +5,10 @@ import { usarSets } from './coleccion'
+ import * as B from '../../../js/buscar-cartas.js'
+ 
+ export function usarRetardo(v, ms = 220) { const [x, setX] = useState(v); useEffect(() => { const t = setTimeout(() => setX(v), ms); return () => clearTimeout(t) }, [v, ms]); return x }
++// `version`: la que se ha escrito («charizard metal»); se enseña solo esa.
+ export function usarBusqueda(texto, market = 'WEST', limite = 40) {
+   const t = usarRetardo(texto.trim())
+   const { sets } = usarSets(market)
+-  return useQuery({ queryKey: ['buscar', market, t.toLowerCase(), limite], enabled: t.length > 1, staleTime: 10 * 60_000, placeholderData: keepPreviousData, queryFn: async () => { const r = await B.buscarComoEnCartas(t, limite, { market, sets }); return r.lista || [] } })
++  const { data, isPending, isFetching, isError, refetch } = useQuery({ queryKey: ['buscar-cartas', market, t.toLowerCase(), limite], enabled: t.length > 1, staleTime: 10 * 60_000, placeholderData: keepPreviousData, queryFn: async () => { const r = await B.buscarComoEnCartas(t, limite, { market, sets }); return { lista: r.lista || [], version: r.version || null } } })
++  return { data: data?.lista, version: data?.version || null, isPending, isFetching, isError, refetch }
+ }
+diff --git a/app-movil/src/datos/precio.js b/app-movil/src/datos/precio.js
+index 07c0c8ce..6dbaa176 100644
+--- a/app-movil/src/datos/precio.js
++++ b/app-movil/src/datos/precio.js
+@@ -1,3 +1,3 @@
+ // Lo que vale una carta del catálogo, con la misma cuenta que la web.
+ import { valorDeCopia } from './coleccion'
+-export const precioRealDe = (precios, carta, idioma) => { if (!precios || !carta) return null; const v = valorDeCopia({ card_id: carta.id, market: carta.market, idioma: idioma || (carta.market === 'JP' ? 'ja' : 'en'), variante: 'normal', cantidad: 1 }, precios); return v > 0 ? v : null }
++export const precioRealDe = (precios, carta, idioma) => { if (!precios || !carta) return null; const v = valorDeCopia({ card_id: carta.id, market: carta.market, idioma: idioma || (carta.market === 'JP' ? 'ja' : 'en'), variante: carta.__variante || 'normal', cantidad: 1 }, precios); return v > 0 ? v : null }
+diff --git a/app-movil/src/datos/versiones.js b/app-movil/src/datos/versiones.js
+index 5f788010..f62bc2a7 100644
+--- a/app-movil/src/datos/versiones.js
++++ b/app-movil/src/datos/versiones.js
+@@ -1,13 +1,15 @@
+ // Las versiones de una expansión, cada una en su casilla (1710): las mismas cuentas que «Separar» en la web.
+-import { useQuery } from '@tanstack/react-query'
++import { keepPreviousData, useQuery } from '@tanstack/react-query'
+ import { cliente } from '../base/datos'
+ import { cartasPorIds, claveDeCarta, versionesDeCartas, versionesDeSets } from '../../../js/mi-coleccion/datos.js'
+ import { IDIOMAS, versionesDelIdioma } from '../../../js/cardmarket.js'
+ import { reglasDeVersiones } from '../../../js/idiomas-de-set.js'
+-import { corregirVersionesImposibles, nombreDeVariante, pegarVersiones, variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
++import { corregirVersionesImposibles, nombreDeVariante, pegarVersiones, variantesDeCarta, versionDeVariante } from '../../../js/mi-coleccion/variantes.js'
+ import { idsDeColeccion } from '../../../js/catalogo-series.js'
+ 
+ export const usarVersionesDeSet = (id, market, hace) => useQuery({ queryKey: ['versiones-set', market, id], staleTime: 12 * 36e5, enabled: Boolean(hace && id), queryFn: () => versionesDeSets([...new Set([id, ...idsDeColeccion(id)])], market) })
++// Las de lo que se ha encontrado al buscar: ahí hay cartas de muchas expansiones y llegan sin sus `variants`.
++export const usarVersionesDeVarias = (cartas) => useQuery({ queryKey: ['versiones-buscadas', cartas.map((c) => c.id).join()], staleTime: 12 * 36e5, enabled: cartas.length > 0, placeholderData: keepPreviousData, queryFn: async () => { const ids = cartas.map((c) => c.id), [filas, llenas] = await Promise.all([versionesDeCartas(ids), cartasPorIds(ids, cartas[0].market || 'WEST')]); return { filas, llenas: [...llenas.values()] } } })
+ // Copias, no las cartas de la caché: pegar versiones escribe en ellas. Una versión tuya que no esté en el catálogo también sale.
+ export function separarVersiones(cartas, filas, lineas) {
+   const C = cartas.map((c) => ({ ...c })); pegarVersiones(C, filas)
+@@ -15,7 +17,7 @@ export function separarVersiones(cartas, filas, lineas) {
+   const L = corregirVersionesImposibles((lineas || []).filter((l) => de.has(k(l))).map((l) => ({ ...l })), (l) => de.get(k(l)))
+   const cuantas = new Map(), tuyas = new Map()
+   for (const l of L) { const v = l.variante || 'normal'; cuantas.set(`${k(l)}|${v}`, (cuantas.get(`${k(l)}|${v}`) || 0) + (Number(l.cantidad) || 1)); tuyas.set(k(l), (tuyas.get(k(l)) || new Set()).add(v)) }
+-  const casillas = new Map([...de].map(([clave, c]) => { const V = variantesDeCarta(c); return [clave, [...V, ...[...(tuyas.get(clave) || [])].filter((v) => !V.some((x) => x.nuestro === v)).map((v) => ({ nuestro: v, nombre: nombreDeVariante(v) }))].map((v) => ({ ...c, __variante: v.nuestro, __nombre: v.nombre }))] }))
++  const casillas = new Map([...de].map(([clave, c]) => { const V = variantesDeCarta(c); return [clave, [...V, ...[...(tuyas.get(clave) || [])].filter((v) => !V.some((x) => x.nuestro === v)).map((v) => ({ nuestro: v, nombre: nombreDeVariante(v) }))].map((v) => ({ ...c, __variante: v.nuestro, __nombre: v.nombre, __imagen: versionDeVariante(c, v.nuestro)?.imagen || null }))] }))
+   return { casillas, tengo: (c) => cuantas.get(`${claveDeCarta(c.id, c.market)}|${c.__variante}`) || 0 }
+ }
+ 
+@@ -32,7 +34,7 @@ async function pedirVersiones(carta) {
+ // Sin mapas dentro: esto se guarda en el móvil como texto.
+ function armar(c, hay, reglas) {
+   const todas = deCarta(c)
+-  return { hay, todas, por: Object.fromEntries(IDIOMAS.map((i) => [i.id, versionesDelIdioma(todas, reglas, i.id, c.id).versiones.map(({ id, nombre }) => ({ id, nombre }))])) }
++  return { hay, todas, fotos: Object.fromEntries(todas.map((v) => [v.id, versionDeVariante(c, v.id)?.imagen]).filter(([, f]) => f)), por: Object.fromEntries(IDIOMAS.map((i) => [i.id, versionesDelIdioma(todas, reglas, i.id, c.id).versiones.map(({ id, nombre }) => ({ id, nombre }))])) }
+ }
+ // Las de muchas a la vez (1722), en dos preguntas por catálogo y no en dos por carta. Con mala señal, lo que ya se sabe.
+ export async function versionesDeVarias(cartas) {
+@@ -51,7 +53,7 @@ export const versionesEn = (V, idioma, carta) => V?.por?.[idioma] || V?.todas ||
+ export const mirarVersiones = (carta) => cliente.fetchQuery({ ...consulta(carta), staleTime: 12 * 36e5 }).catch(() => null)
+ export function usarVersiones(carta, hace = true) {
+   const q = useQuery({ ...consulta(carta), enabled: Boolean(hace && carta?.id) })
+-  return { de: (idioma) => versionesEn(q.data, idioma, carta), mirando: q.isPending && q.fetchStatus === 'fetching' }
++  return { todas: q.data?.todas || [], foto: (id) => q.data?.fotos?.[id] || null, de: (idioma) => versionesEn(q.data, idioma, carta), mirando: q.isPending && q.fetchStatus === 'fetching' }
+ }
+ // La que se pone si nadie dice nada: la corriente, nunca la 1.ª edición (en las antiguas va la primera de la lista).
+ export const versionCorriente = (L) => ['normal', 'unlimited', 'holo'].find((id) => L.some((v) => v.id === id)) || L[0]?.id || 'normal'
+diff --git a/app-movil/src/pantallas/Buscar.js b/app-movil/src/pantallas/Buscar.js
+index 2c79786a..f6592a78 100644
+--- a/app-movil/src/pantallas/Buscar.js
++++ b/app-movil/src/pantallas/Buscar.js
+@@ -5,7 +5,7 @@ import { Image } from 'expo-image'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { keepPreviousData, useQuery } from '@tanstack/react-query'
+ import Almacen from 'expo-sqlite/kv-store'
+-import { M, Seccion, usarTema } from '../base/tema'
++import { M, Seccion, usarAcento, usarTema } from '../base/tema'
+ import { supabase } from '../base/supabase'
+ import { Texto } from '../piezas/Texto'
+ import { Toque } from '../piezas/Toque'
+@@ -18,6 +18,12 @@ import { Vecinas } from '../piezas/abrir'
+ import { BarraDeElegir, BotonDeElegir, Elegir, TiraDeElegir, usarActiva } from '../piezas/Elegir'
+ import { claveDeCasilla, usarEleccion } from '../piezas/eleccion'
+ import { usarBusqueda, usarRetardo } from '../datos/buscar'
++import { separarVersiones, versionCorriente, usarVersionesDeVarias } from '../datos/versiones'
++import { FiltrosDeCartas, OrdenDeCartas, cuantosPuestos, filtrar } from '../piezas/FiltrosDeCartas'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
++import { Version } from '../piezas/Senas'
++import { nombreDeVariante, pegarVersiones } from '../../../js/mi-coleccion/variantes.js'
++import { esDeVersion } from '../../../js/version-dicha.js'
+ import { logosDe, nombreSet, usarSets } from '../datos/coleccion'
+ import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { precioRealDe } from '../datos/precio'
+@@ -25,16 +31,28 @@ import { E } from '../piezas/dinero'
+ import { buscarProductos } from '../../../js/productos-valor.js'
+ import { nombreDeTipo, precioDeProducto } from '../../../js/productos.js'
+ 
++const llenasConVersiones = (L, V) => { const C = L.map((c) => ({ ...c })); pegarVersiones(C, V?.filas || []); return C }
+ const plano = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+ export default function Buscar({ navigation }) {
+   const t = usarTema(); const s = useSafeAreaInsets(); const { width } = useWindowDimensions()
+   const [b, setB] = useState(''); const [market, setMarket] = useState('WEST'); const [antes, setAntes] = useState([])
+   useEffect(() => { Almacen.getItem('pd-buscado').then((x) => x && setAntes(JSON.parse(x)), () => {}) }, [])
+   const guardar = (x) => { if (x.trim().length < 3) return; const L = [x.trim(), ...antes.filter((y) => plano(y) !== plano(x.trim()))].slice(0, 8); setAntes(L); Almacen.setItem('pd-buscado', JSON.stringify(L)).catch(() => {}) }
+-  const q = usarBusqueda(b, market, 60)
++  const q = usarBusqueda(b, market, 60), dicha = b.trim().length > 1 ? q.version : null
++  const [f, setF] = useState({}); const [hoja, setHoja] = useState(false); const [separarSi, setSeparar] = useState(() => leerPreferencia('separar') === '1'), separar = separarSi || Boolean(dicha || f.impresion)
++  const a = usarAcento()
+   const cartas = b.trim().length > 1 ? q.data || [] : []
+   const precios = useQuery({ queryKey: ['precios', cartas.map((c) => c.id).join()], enabled: cartas.length > 0, queryFn: () => preciosGuardados(cartas.map((c) => c.id)) })
+   const { sets } = usarSets(market)
++  const V = usarVersionesDeVarias(cartas).data
++  const llenas = useMemo(() => { const D = new Map((V?.llenas || []).map((c) => [c.id, c])); return cartas.map((c) => ({ ...c, ...(D.get(c.id) || {}) })) }, [cartas, V])
++  const Sep = useMemo(() => separarVersiones(llenas, V?.filas || [], []), [llenas, V])
++  // Apiladas, el precio es el de la versión corriente: el del Charizard de Base Set salía a 54.800 €, que es la Shadowless.
++  const precioDe = (c) => { const L = c.__variante ? [] : Sep.casillas.get(`${c.id}|${c.market || market}`) || []; return precioRealDe(precios.data, L.length > 1 ? { ...c, __variante: versionCorriente(L.map((x) => ({ id: x.__variante }))) } : c) }
++  const P = useMemo(() => new Map(cartas.map((c) => [c.id, precioDe(c) || 0])), [cartas, precios.data, Sep])
++  const ver = useMemo(() => { const F = { ...f, impresion: null }, base = f.orden ? filtrar(llenas, F, () => 0, P) : (() => { const si = new Set(filtrar(llenas, F, () => 0, P).map((c) => c.id)); return llenas.filter((c) => si.has(c.id)) })(); const va = (v) => (!dicha || esDeVersion(dicha, v)) && (!f.impresion || v === f.impresion); return separar ? base.flatMap((c) => Sep.casillas.get(`${c.id}|${c.market || market}`) || [c]).filter((c) => !c.__variante || va(c.__variante)) : base }, [llenas, f, Sep, separar, P, dicha])
++  const cuantas = (c) => Sep.casillas.get(`${c.id}|${c.market || market}`)?.length || 1, puestos = cuantosPuestos(f)
++  const mando = { height: 42, paddingHorizontal: 11, borderRadius: 21, flexGrow: 1, flexDirection: 'row', gap: 5, alignItems: 'center', justifyContent: 'center' }, letra = { fontFamily: 'Inter_600SemiBold', fontSize: 13 }
+   const S = useMemo(() => { const n = plano(b.trim()); return n.length < 2 ? [] : sets.filter((x) => plano(`${nombreSet(x)} ${x.name_en} ${x.tcg_online_code}`).includes(n)).slice(0, 4) }, [b, sets])
+   const tb = usarRetardo(plano(b.trim()).replace(/[%_,()]/g, ' '), 320)
+   const otros = useQuery({ queryKey: ['buscar-otros', tb], enabled: tb.length > 2, placeholderData: keepPreviousData, queryFn: async () => { const [g, p, f] = await Promise.all([supabase.from('guides').select('id, slug, title, kind, cover_image').not('published_at', 'is', null).ilike('search_norm', `%${tb}%`).limit(5), supabase.from('user_profiles').select('id, username, display_name, avatar_url').eq('is_banned', false).is('borrado_at', null).ilike('search_norm', `%${tb}%`).limit(4), supabase.from('forum_threads').select('id, title, post_count, last_post_at').ilike('title', `%${b.trim()}%`).limit(4)]); return { g: g.data || [], p: p.data || [], f: f.data || [] } } })
+@@ -42,7 +60,7 @@ export default function Buscar({ navigation }) {
+   const w = (width - 2 * M - 20) / 3
+   // Elegir varias (1722): lo encontrado va en un rollo normal, así que se le dice dónde está para seguir en el borde.
+   const eleccion = usarEleccion(), activa = usarActiva(eleccion), rollo = useRef(null), donde = useRef(0), lista = useRef({ donde: () => donde.current, scrollTo: (o) => rollo.current?.scrollTo(o) })
+-  const firma = cartas.map((c) => `${c.id}|${c.market}`).join(), porElegir = useMemo(() => cartas.map((c) => ({ k: claveDeCasilla(c), carta: c })), [firma])
++  const firma = ver.map(claveDeCasilla).join(), porElegir = useMemo(() => ver.map((c) => ({ k: claveDeCasilla(c), carta: c })), [firma])
+   useEffect(() => eleccion.salir(), [market])
+   const vacio = b.trim().length < 2
+   const O = vacio ? null : otros.data
+@@ -52,12 +70,17 @@ export default function Buscar({ navigation }) {
+       <View style={{ flexDirection: 'row', gap: 8, padding: M, paddingBottom: 6 }}><Ficha texto="Occidental" puesta={market === 'WEST'} onPress={() => setMarket('WEST')} /><Ficha texto="Japonés" puesta={market === 'JP'} onPress={() => setMarket('JP')} />{cartas.length > 1 && !activa && <BotonDeElegir E={eleccion} estilo={{ marginLeft: 'auto' }} />}</View>
+       {vacio ? (antes.length ? <><Tramo titulo="Lo último" estilo={{ marginTop: 12, marginBottom: 0 }} />{antes.map((x) => <Fila key={x} izquierda={<Icono nombre="clock" tamano={20} color="medio" />} titulo={x} onPress={() => setB(x)} />)}</> : <Vacio icono="search" titulo="¿Qué buscas?" texto="Prueba con «Charizard», «199», «OBF 125» o el nombre de alguien." />) : <>
+         {S.length > 0 && <><Tramo titulo="Expansiones" estilo={{ marginTop: 10, marginBottom: 0 }} />{S.map((x) => <Fila key={x.id} izquierda={<Image source={logosDe(x)[0]} style={{ width: 78, height: 40 }} contentFit="contain" />} titulo={nombreSet(x)} debajo={x.tcg_online_code} onPress={() => navigation.navigate('Expansion', { id: x.id, market: x.market, set: x })} />)}</>}
+-        {q.isPending ? <Siluetas n={3} alto={150} /> : cartas.length > 0 ? <><Tramo titulo="Cartas" estilo={{ marginTop: 18 }} /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, rowGap: 16, paddingHorizontal: M }}><Vecinas L={cartas}>{cartas.map((c) => <CartaConPrecio key={`${c.id}|${c.market}`} carta={c} ancho={w} precio={precioRealDe(precios.data, c)} debajo={`${c.tcg_sets?.tcg_online_code || c.set_id.toUpperCase()} · ${c.local_id}`} />)}</Vecinas></View></> : !S.length && !sellado.length && !O?.g.length && !O?.p.length && !O?.f.length && <Vacio icono="search" titulo="Nada con ese nombre" />}
++        {q.isPending ? <Siluetas n={3} alto={150} /> : cartas.length > 0 ? <><Tramo titulo="Cartas" estilo={{ marginTop: 18 }} /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, paddingHorizontal: M, marginBottom: 14 }}>
++          {!dicha && <View style={{ flexDirection: 'row', flexGrow: 2, padding: 4, borderRadius: 21, backgroundColor: t.caja }}>{[[false, 'Apilar', 'cards'], [true, 'Separar', 'separar']].map(([v, x, i]) => <Toque key={x} vibra="toque" accessibilityState={{ selected: separar === v }} onPress={() => { setSeparar(v); guardarPreferencia('separar', v ? '1' : '0'); if (!v && f.impresion) setF({ ...f, impresion: null }) }} estilo={[mando, { height: 34, paddingHorizontal: 9, borderRadius: 17, backgroundColor: separar === v ? a.color : 'transparent' }]}><Icono nombre={i} tamano={15} color={separar === v ? a.tinta : 'medio'} /><Texto tipo="chico" color={separar === v ? a.tinta : 'medio'} estilo={letra}>{x}</Texto></Toque>)}</View>}
++          <OrdenDeCartas f={f} poner={setF} sin="Ordenar" estilo={[mando, { backgroundColor: t.caja }]} letra={letra} />
++          <Toque accessibilityLabel="Filtros" vibra="toque" onPress={() => setHoja(true)} estilo={[mando, { backgroundColor: puestos ? a.color : t.caja }]}><Icono nombre="sliders" tamano={15} color={puestos ? a.tinta : 'texto'} /><Texto tipo="chico" color={puestos ? a.tinta : 'texto'} estilo={letra}>{puestos ? String(puestos) : 'Filtros'}</Texto></Toque>
++        </View>{dicha && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: M, marginBottom: 14 }}><Version id={dicha} tamano={18} /><Texto tipo="chico" color="medio">Solo la versión {nombreDeVariante(dicha)}</Texto></View>}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, rowGap: 16, paddingHorizontal: M }}><Vecinas L={ver}>{ver.map((c) => <CartaConPrecio key={`${c.id}|${c.market}|${c.__variante || ''}`} carta={c} versiones={separar ? 0 : cuantas(c)} ancho={w} precio={precioDe(c)} debajo={c.__variante && cuantas(c) > 1 ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 18 }}><Version id={c.__variante} tamano={14} /><Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flex: 1 }}>{c.__nombre}</Texto></View> : `${c.tcg_sets?.tcg_online_code || c.set_id.toUpperCase()} · ${c.local_id}`} />)}</Vecinas></View></> : !S.length && !sellado.length && !O?.g.length && !O?.p.length && !O?.f.length && <Vacio icono="search" titulo="Nada con ese nombre" />}
+         {sellado.length > 0 && <><Tramo titulo="Sellado" estilo={{ marginBottom: 0 }} />{sellado.map((x) => { const v = precioDeProducto(x); return <Fila key={x.id} izquierda={<View style={{ width: 58, height: 58, borderRadius: 14, padding: 5, backgroundColor: '#fff' }}><Image source={x.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" /></View>} titulo={x.name} lineas={2} debajo={nombreDeTipo(x.tipo)} derecha={v ? <Texto tipo="fuerte">{E(v.valor)}</Texto> : null} onPress={() => navigation.navigate('Producto', { producto: x })} /> })}</>}
+         {O?.p.length > 0 && <><Tramo titulo="Gente" estilo={{ marginBottom: 0 }} />{O.p.map((x) => <Fila key={x.id} izquierda={<Avatar perfil={x} />} titulo={nombreDe(x)} debajo={`@${x.username}`} onPress={() => navigation.navigate('Persona', { username: x.username, id: x.id, perfil: x })} />)}</>}
+         {O?.g.length > 0 && <><Tramo titulo="Guías y noticias" estilo={{ marginBottom: 0 }} />{O.g.map((x) => <Fila key={x.id} izquierda={x.cover_image ? <Image source={x.cover_image} style={{ width: 64, height: 46, borderRadius: 12 }} contentFit="cover" /> : <Icono nombre="bookOpen" tamano={24} color="medio" />} titulo={x.title} lineas={2} onPress={() => navigation.navigate('Guia', { slug: x.slug, previa: x })} />)}</>}
+         {O?.f.length > 0 && <><Tramo titulo="En el foro" estilo={{ marginBottom: 0 }} />{O.f.map((x) => <Fila key={x.id} izquierda={<Icono nombre="messageSquare" tamano={24} color="medio" />} titulo={x.title} lineas={2} onPress={() => navigation.navigate('Tema', { id: x.id, titulo: x.title })} />)}</>}
+       </>}
+     </ScrollView></Elegir><BarraDeElegir E={eleccion} />
++    <FiltrosDeCartas abierta={hoja} cerrar={() => setHoja(false)} cartas={[...Sep.casillas.values()].length ? llenasConVersiones(llenas, V) : llenas} f={f} poner={setF} precios={P} cuantas={ver.length} sinOrden />
+   </View></Seccion>
+ }
+diff --git a/app-movil/src/pantallas/Carta.js b/app-movil/src/pantallas/Carta.js
+index 57ca6d41..b6dabc46 100644
+--- a/app-movil/src/pantallas/Carta.js
++++ b/app-movil/src/pantallas/Carta.js
+@@ -42,8 +42,8 @@ import { cartasPorIds } from '../../../js/mi-coleccion/datos.js'
+ import { quienDaEsta } from '../../../js/mi-coleccion/cambios.js'
+ import { seriesDisponibles, serieDe, valorDeFila } from '../../../js/carta-historial.js'
+ import { nombreDeVariante, versionPosible } from '../../../js/mi-coleccion/variantes.js'
+-import { CualVersion } from '../piezas/CualVersion'
+-import { usarVersiones } from '../datos/versiones'
++import { CualVersion, TiraDeVersiones } from '../piezas/CualVersion'
++import { usarVersiones, versionCorriente } from '../datos/versiones'
+ 
+ const COLOR_TIPO = { Fire: '#c2410c', Water: '#1d6fb8', Grass: '#2f8f4a', Lightning: '#b98a06', Psychic: '#7c3aed', Fighting: '#9a4a1f', Darkness: '#2c3e50', Metal: '#64748b', Fairy: '#c0478a', Dragon: '#8a6d1d', Colorless: '#6b7785' }
+ // El catálogo trae unos tipos en inglés y otros en español.
+@@ -83,12 +83,15 @@ export default function Carta({ route, navigation }) {
+   const id = L[i].id, market = L[i].market || 'WEST'
+   // La versión tocada (separadas por versiones) no es de la carta sino de por dónde se ha entrado: se quita de lo que se
+   // guarda y se vuelve a poner aquí. Si no, al llegar la ficha entera se perdía y se añadía la normal (1714).
+-  const { __variante, __nombre, ...llana } = L[i], previa = llana.name || llana.name_es || llana.name_en ? llana : undefined
++  const { __variante, __nombre, __imagen, ...llana } = L[i], previa = llana.name || llana.name_es || llana.name_en ? llana : undefined
+   const pide = useQuery({ queryKey: ['carta', market, id || ruta], initialData: previa, initialDataUpdatedAt: 0, staleTime: 864e5, queryFn: async () => {
+     if (id) return (await cartasPorIds([id], market)).get(id) || null
+     const c = candidatosDeRuta(`/carta/${ruta}`)
+     return elegirCartaDeRuta([...(await cartasPorIds(c)).values()]) || null
+-  } }), carta = useMemo(() => (pide.data && __variante ? { ...pide.data, __variante, __nombre } : pide.data), [pide.data, __variante, __nombre])
++  } }), ver = usarVersiones(pide.data), [dicha, setDicha] = useState({})
++  // Con varias versiones siempre hay una puesta: su foto, su precio y su botón son los de esa.
++  const cual = dicha[`${id}|${market}`] || __variante || (ver.todas.length > 1 ? versionCorriente(ver.todas) : null)
++  const carta = useMemo(() => (pide.data && cual ? { ...pide.data, __variante: cual, __nombre: ver.todas.find((x) => x.id === cual)?.nombre || __nombre || nombreDeVariante(cual), __imagen: ver.foto(cual) || (cual === __variante ? __imagen : null) } : pide.data), [pide.data, cual, ver.todas.length])
+   const W = Math.min(width * 0.7, (height * 0.46) * PROPORCION), H = W / PROPORCION
+   const X = (width - W) / 2, Y = s.top + 58, paso = width * 0.86
+   const p = useSharedValue(0) // 0 en su miniatura, 1 aquí
+@@ -138,7 +141,7 @@ export default function Carta({ route, navigation }) {
+             <Animated.ScrollView ref={rollo} onScroll={lista} scrollEventThrottle={16} bounces={false} overScrollMode="never" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: s.bottom + 110 }}>
+               <GestureDetector gesture={Gesture.Race(lado, dos)}><View accessible accessibilityLabel={`${carta ? nombreDeCarta(carta) : 'Carta'}${ultima ? `, ${i + 1} de ${L.length}` : ''}`} accessibilityActions={ultima ? [{ name: 'increment' }, { name: 'decrement' }] : undefined} accessibilityRole={ultima ? 'adjustable' : 'image'}
+                 onAccessibilityAction={(e) => { const n = Math.max(0, Math.min(ultima, i + (e.nativeEvent.actionName === 'increment' ? 1 : -1))); pos.value = n; pasar(n) }} style={{ height: Y + H + 18 }} /></GestureDetector>
+-              <Animated.View style={texto}>{carta ? <Contenido key={`${carta.id}|${market}`} carta={carta} market={market} /> : pide.isError ? <Fallo reintentar={pide.refetch} /> : pide.isSuccess ? <Vacio icono="cards" titulo="Esa carta no está" texto="Búscala por su nombre o su número." /> : <View style={{ padding: M, gap: 12 }}><Silueta alto={30} ancho={200} /><Silueta alto={46} ancho={150} /></View>}</Animated.View>
++              <Animated.View style={texto}>{carta ? <Contenido key={`${carta.id}|${market}`} carta={carta} market={market} versiones={ver.todas} ponerVersion={(v) => setDicha((x) => ({ ...x, [`${id}|${market}`]: v }))} /> : pide.isError ? <Fallo reintentar={pide.refetch} /> : pide.isSuccess ? <Vacio icono="cards" titulo="Esa carta no está" texto="Búscala por su nombre o su número." /> : <View style={{ padding: M, gap: 12 }}><Silueta alto={30} ancho={200} /><Silueta alto={46} ancho={150} /></View>}</Animated.View>
+             </Animated.ScrollView>
+           </GestureDetector>
+           {[i - 1, i, i + 1].map((k) => (L[k] ? <Grande key={k} {...{ k, i, i0, pos, p, tira, tx, baja, g, base, desde, W, H, X, Y, paso }} enfocada={k === i} carta={k === i ? carta || previa : L[k]} /> : null))}
+@@ -160,21 +163,25 @@ export const Redondo = ({ icono, nombre, onPress }) => <Toque accessibilityLabel
+ 
+ const IDIOMA_CLAVE = 'pd-app-idioma'
+ export const idiomaGuardado = (market) => (market === 'JP' ? 'ja' : globalThis.localStorage?.getItem(IDIOMA_CLAVE) || 'es')
+-function Contenido({ carta, market }) {
++function Contenido({ carta, market, versiones, ponerVersion }) {
++  const variante = carta.__variante || 'normal'
+   const t = usarTema()
+   const { width } = useWindowDimensions()
+   const [idioma, setIdioma] = useState(() => idiomaGuardado(market))
+   const [leido, setLeido] = useState(null)
+   const precios = usarPrecioDeCarta(carta.id)
+-  const valor = precios.data ? valorDeCopia({ card_id: carta.id, idioma, variante: 'normal', cantidad: 1 }, precios.data) : null
++  const valor = precios.data ? valorDeCopia({ card_id: carta.id, idioma, variante, cantidad: 1 }, precios.data) : null
+   const historia = useQuery({ queryKey: ['historia', carta.id], staleTime: 36e5, queryFn: async () => { const { data, error } = await supabase.from('tcg_card_history').select('*').eq('card_id', carta.id).order('dia').limit(1000); if (error) throw error; return data } })
+   const puntos = useMemo(() => { const F = historia.data || []; const s = seriesDisponibles(F, idioma)[0]; return s && s !== 'tp' && s !== 'm30' ? serieDe(F, (f) => valorDeFila(f, s)).slice(-180) : [] }, [historia.data, idioma])
++  // La gráfica es de la carta corriente: debajo de otra versión sería el precio de otra cosa.
++  // Y si su último punto no se parece al precio de hoy, también lo es, aunque diga ser suya.
++  const ultimo = puntos.at(-1)?.valor, hoy = Number(valor?.valor ?? valor), suya = versiones.length < 2 || (variante === versionCorriente(versiones) && (!hoy || !ultimo || Math.max(hoy, ultimo) / Math.min(hoy, ultimo) < 2))
+   const c = puntos.length > 1 ? puntos.at(-1).valor - puntos[0].valor : 0
+   const { data: lineas } = usarLineas()
+   const mias = (lineas || []).filter((l) => l.card_id === carta.id && (l.market || 'WEST') === market)
+   const cambiar = usarCambiarLinea()
+   const nav = useNavegar(); const { sets } = usarSets(market); const setSuyo = sets.find((x) => x.id === carta.set_id)
+-  const de = (l) => (precios.data ? valorDeCopia({ card_id: carta.id, idioma: l, variante: 'normal', cantidad: 1 }, precios.data) : null)
++  const de = (l) => (precios.data ? valorDeCopia({ card_id: carta.id, idioma: l, variante, cantidad: 1 }, precios.data) : null)
+   const lenguas = market === 'JP' ? ['ja', 'ko', 'zh'] : ['es', 'en', 'de', 'fr', 'it']
+   const dan = useQuery({ queryKey: ['dan', carta.id], queryFn: () => quienDaEsta(carta.id), staleTime: 60_000, retry: false })
+   const [editar, setEditar] = useState(null); const [lengua, setLengua] = useState(false)
+@@ -184,11 +191,12 @@ function Contenido({ carta, market }) {
+         <Texto tipo="grande" centro>{nombreDeCarta(carta)}</Texto>
+         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Rareza valor={rarezaDeCarta(carta)} tamano={18} /><Texto tipo="chico" color="medio" centro>{[rarezaDeCarta(carta), carta.local_id && `${carta.local_id}${carta.tcg_sets?.card_count_official ? `/${carta.tcg_sets.card_count_official}` : ''}`].filter(Boolean).join(' · ')}</Texto></View>
+       </View>
++      {versiones.length > 1 && <TiraDeVersiones L={versiones} puesta={variante} elegir={ponerVersion} />}
+       {/* El precio de cada idioma, a la vista: su bandera abre Cardmarket con ese idioma puesto. La gráfica se cambia arriba. */}
+       <View style={{ marginHorizontal: M, marginTop: 16, borderRadius: 26, overflow: 'hidden', backgroundColor: t.caja }}>
+         <View style={{ flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 18, paddingTop: 16 }}><View style={{ flex: 1 }}>{leido ? <Texto tipo="chico" color="medio">{new Date(`${leido.dia}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</Texto> : <Toque vibra="toque" accessibilityLabel={`La más barata en ${idiomaDe(idioma).nombre.toLowerCase()}. Cambiar de idioma`} hitSlop={12} onPress={() => setLengua(true)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Texto tipo="chico" color="medio">La más barata en {idiomaDe(idioma).nombre.toLowerCase()}</Texto><Icono nombre="chevronDown" tamano={15} color="medio" /></Toque>}{precios.isPending ? <Silueta alto={42} ancho={140} radio={10} /> : <Texto tipo="cifra">{valor || leido ? euros(leido?.valor ?? valor) : 'Sin precio'}</Texto>}</View>
+-          {!leido && puntos.length > 1 && Math.abs(c) >= 0.01 && <View style={{ alignItems: 'flex-end', paddingBottom: 6 }}><Texto tipo="fuerte" color={c >= 0 ? 'bien' : 'mal'}>{c >= 0 ? '▲' : '▼'} {euros(Math.abs(c))}</Texto><Texto tipo="nota" color="medio">en {puntos.length} días</Texto></View>}</View>
+-        {puntos.length > 2 && <View style={{ marginTop: 6 }}><Grafica puntos={puntos} suelo={0.16} ancho={width - 2 * M} alto={104} color={c >= 0 ? t.bien : t.mal} alLeer={setLeido} /></View>}
++          {suya && !leido && puntos.length > 1 && Math.abs(c) >= 0.01 && <View style={{ alignItems: 'flex-end', paddingBottom: 6 }}><Texto tipo="fuerte" color={c >= 0 ? 'bien' : 'mal'}>{c >= 0 ? '▲' : '▼'} {euros(Math.abs(c))}</Texto><Texto tipo="nota" color="medio">en {puntos.length} días</Texto></View>}</View>
++        {suya && puntos.length > 2 && <View style={{ marginTop: 6 }}><Grafica puntos={puntos} suelo={0.16} ancho={width - 2 * M} alto={104} color={c >= 0 ? t.bien : t.mal} alLeer={setLeido} /></View>}
+         <PreciosPorIdioma L={lenguas.map((l) => [l, de(l), enCardmarket(carta, precios.data, l)])} puesta={idioma} />
+       </View>
+       <SiLaQuiero carta={carta} />
+@@ -236,7 +244,7 @@ function Pie({ carta, market, estilo, donde }) {
+       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 12, backgroundColor: t.fondo }}>
+         <Toque accessibilityLabel={deseo ? 'Quitar de Quiero' : 'La quiero'} accessibilityState={{ selected: Boolean(deseo) }} vibra="golpe" onPress={con(() => { late.value = latido(); quiero.mutate({ carta, deseo }) })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: deseo ? '#f472b62e' : t.caja }}><Animated.View style={corazon}><Icono nombre="heart" tamano={24} color={deseo ? '#f472b6' : 'texto'} /></Animated.View></Toque>
+         <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = muelle(1, { rigidez: 200 }); const V = versiones.de(idiomaGuardado(market)); if (!mia && !carta.__variante && (versiones.mirando || V.length > 1)) return setAnadir('darla'); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: carta.__variante || V[0]?.id || 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
+-        <Boton texto={mia ? 'Añadir otra' : 'La tengo'} icono="plus" vibra="golpe" onPress={con(() => setAnadir(true))} estilo={{ flex: 1, minHeight: 54, borderRadius: 27 }} />
++        <Boton texto={mia ? 'Añadir otra' : carta.__variante && versiones.de(idiomaGuardado(market)).length > 1 ? `Tengo la ${carta.__nombre}` : 'La tengo'} icono="plus" vibra="golpe" onPress={con(() => setAnadir(true))} estilo={{ flex: 1, minHeight: 54, borderRadius: 27 }} />
+       </View>
+       <Anadir abierta={Boolean(anadir)} darla={anadir === 'darla'} alCerrar={() => setAnadir(false)} versiones={versiones} suyas={todas} {...{ carta, market, donde }} />
+     </Animated.View>
+diff --git a/app-movil/src/pantallas/Coleccion.js b/app-movil/src/pantallas/Coleccion.js
+index fe711f75..8f17d068 100644
+--- a/app-movil/src/pantallas/Coleccion.js
++++ b/app-movil/src/pantallas/Coleccion.js
+@@ -15,7 +15,7 @@ import { Icono } from '../piezas/Icono'
+ import { Flotante } from '../piezas/Flotante'
+ import { conCerrojo } from '../piezas/Cerrojo'
+ import { Grafica } from '../piezas/Grafica'
+-import { Carta } from '../piezas/Carta'
++import { Carta, PROPORCION } from '../piezas/Carta'
+ import { Avatar, Boton, Fallo, Ficha, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
+ import { cambioDesde, logosDe, nombreSet, usarCuantas, usarDeseos, usarLineas, usarMejores, usarSets, usarValor } from '../datos/coleccion'
+ import { cartasPorClaves, claveDeLineaEnMercado, historicoDeExtremos } from '../../../js/mi-coleccion/datos.js'
+@@ -120,13 +120,14 @@ function Ultimas() {
+   if (!q.data) return null
+   return <><Tramo titulo="Últimas añadidas" onPress={() => nav.navigate('MisCartas')} /><Vecinas L={L.map((l) => q.data.get(claveDeLineaEnMercado(l))).filter(Boolean)}><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((l) => { const c = q.data.get(claveDeLineaEnMercado(l)); return c && <CartaConPrecio key={l.id} carta={c} ancho={84} debajo={haceCuanto(l.created_at).replace(/^hace /, '')} /> })}</Deslizable></Vecinas></>
+ }
+-export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, ancho, n, debajo, apagada, clave }) {
++export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, ancho, n, debajo, apagada, clave, versiones }) {
+   const nav = useNavigation()
+   const abrir = usarAbrir(nav, carta, clave), k = clave || claveDeCasilla(carta), m = usarMarca(k), eligiendo = typeof m === 'boolean'
+   return (
+     <Toque ref={abrir.ref} onPress={abrir.tocar} onLongPress={abrir.mantener} delayLongPress={300} {...(eligiendo && { accessibilityRole: 'checkbox', accessibilityState: { checked: m } })} accessibilityLabel={`${nombreDeCarta(carta)}${precio ? `, ${euros(precio)}` : ''}`} estilo={{ width: ancho, gap: 6 }}>
+       <Carta carta={carta} ancho={ancho} apagada={apagada && !eligiendo} /><Marca k={k} ancho={ancho} />
+       {n > 0 && !eligiendo && <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, paddingHorizontal: 7, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b8a60' }}>{n > 1 ? <Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{n}</Texto> : <Icono nombre="check" tamano={15} color="#fff" />}</View>}
++      {versiones > 1 && <View style={{ position: 'absolute', right: 5, top: ancho / PROPORCION - 29, height: 24, paddingHorizontal: 8, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(8,14,20,.86)' }}><Icono nombre="separar" tamano={13} color="#fff" /><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{versiones}</Texto></View>}
+       {precio > 0 && <Texto tipo="fuerte">{euros(precio)}</Texto>}
+       {typeof debajo === 'string' ? <Texto tipo="nota" color="medio" numberOfLines={1}>{debajo}</Texto> : debajo}
+     </Toque>
+diff --git a/app-movil/src/pantallas/Escaner.js b/app-movil/src/pantallas/Escaner.js
+index 83b1ba51..e4f67980 100644
+--- a/app-movil/src/pantallas/Escaner.js
++++ b/app-movil/src/pantallas/Escaner.js
+@@ -26,11 +26,13 @@ import { usarAnadir, valorDeCopia } from '../datos/coleccion'
+ import { usarElOrdenador } from '../datos/al-ordenador'
+ import { IDIOMAS, ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
+ import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
+-import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
++import { useQuery } from '@tanstack/react-query'
++import { supabase } from '../base/supabase'
++import { COLUMNAS_CARTA, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { PreguntarVersiones } from '../piezas/CualVersion'
+ import { mirarVersiones, versionCorriente, versionesEn } from '../datos/versiones'
+ 
+-const CLAVE_SOLAS = 'pd-escaner-solas', CLAVE_IDIOMA = 'pd-escaner-idioma'
++const CLAVE_SOLAS = 'pd-escaner-solas', CLAVE_IDIOMA = 'pd-escaner-idioma', CLAVE_UNA = 'pd-escaner-una'
+ const PANEL = 252
+ const guardado = (k) => globalThis.localStorage?.getItem(k) || ''
+ const guardar = (k, v) => globalThis.localStorage?.setItem(k, v)
+@@ -52,6 +54,10 @@ export default function Escaner({ navigation, route }) {
+   const mw = Math.min(width * 0.8, hueco * PROPORCION), mh = mw / PROPORCION, mx = (width - mw) / 2, my = s.top + 66 + (hueco - mh) / 2
+ 
+   const [pregunta, setPregunta] = useState(null)
++  // De una en una: al reconocer una carta se para, y no mira otra hasta que se lo dices.
++  const [una, setUna] = useState(() => guardado(CLAVE_UNA) === '1'); const [parada, setParada] = useState(false)
++  const seguir = () => { vibrar('toque'); setParada(false); setDice({ t: 'Pon la siguiente delante' }) }
++  const cambiarModo = () => { const v = !una; setUna(v); guardar(CLAVE_UNA, v ? '1' : '0'); setParada(false); setDice({ t: v ? 'De una en una' : 'Una detrás de otra' }) }
+   const cambiar = (id, c) => setL((x) => x.map((y) => (y.id === id ? { ...y, ...(typeof c === 'function' ? c(y) : c) } : y)))
+   const meter = (f) => { anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: f.variante, cantidad: f.cantidad }); cambiar(f.id, { hecha: true }) }
+   const pedirPrecio = (id, carta) => { alMirar(carta, (c) => cambiar(id, c)); preciosGuardados([carta.id]).then((P) => cambiar(id, { P }), () => {}) }
+@@ -59,7 +65,7 @@ export default function Escaner({ navigation, route }) {
+     const f = { ...x, idioma: x.idioma || ((x.carta.market || 'WEST') === 'JP' ? 'ja' : ASIATICOS.includes(ultimo.current) ? 'es' : ultimo.current), estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 }
+     if (x.idiomaSeguro) ultimo.current = f.idioma
+     setDuda(null); setVuela(x.carta); vuelo.value = 0; vuelo.value = withTiming(1, { duration: 380 }); setTimeout(() => setVuela((v) => (v === x.carta ? null : v)), 390)
+-    setL((l) => [f, ...l]); pedirPrecio(f.id, x.carta)
++    setL((l) => [f, ...l]); pedirPrecio(f.id, x.carta); if (una) setParada(true)
+   }
+   const alIdioma = (id, i) => { ultimo.current = i; setL((x) => x.map((y) => (y.id === id && !y.hecha && !y.tocado ? { ...y, idioma: i, idiomaSeguro: true } : y))) }
+   // La base tardó en contestar y salió sin foto: en cuanto conteste, se rellena (y las parecidas de «O una de estas»).
+@@ -95,16 +101,18 @@ export default function Escaner({ navigation, route }) {
+   const tocada = L.find((f) => f.id === toca)
+   if (!HAY_LECTOR) return <Vacio icono="camera" titulo="Aquí no hay escáner" texto="Funciona en la app del móvil. Mientras, puedes buscarla." boton="Buscar una carta" onPress={() => navigation.replace('Buscar')} />
+   return <Seccion value="Colección"><View style={{ flex: 1, backgroundColor: '#05090d' }}>
+-    <Camara marco={[mx, my, mw, mh]} idioma={idioma} leyendo={!toca && !ajustes && !pregunta && !todasAbierta && !mal} luz={luz?.puesta} alLuz={(hay) => setLuz(hay ? { puesta: false } : null)} decir={setDice} alCarta={alCarta} alIdioma={alIdioma} alDuda={(T, elegir) => setDuda(T && { T, elegir })} />
++    <Camara marco={[mx, my, mw, mh]} idioma={idioma} callada={parada} leyendo={!toca && !ajustes && !pregunta && !todasAbierta && !mal} luz={luz?.puesta} alLuz={(hay) => setLuz(hay ? { puesta: false } : null)} decir={setDice} alCarta={alCarta} alIdioma={alIdioma} alDuda={(T, elegir) => setDuda(T && { T, elegir })} />
+     <View style={{ position: 'absolute', left: 8, right: 8, top: s.top + 6, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+       <Redondo icono="x" nombre="Cerrar" onPress={navigation.goBack} />
+       <View accessibilityLiveRegion="polite" style={{ flex: 1, minHeight: 46, borderRadius: 23, paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: dice.bien ? 'rgba(11,138,96,.94)' : dice.mal ? 'rgba(180,40,40,.94)' : dice.duda ? 'rgba(154,98,6,.96)' : 'rgba(0,0,0,.5)' }}>{(dice.bien || dice.duda) && <Icono nombre={dice.bien ? 'check' : 'helpCircle'} tamano={18} color="#fff" />}<Texto tipo="fuerte" color="#fff" centro numberOfLines={2} estilo={{ flexShrink: 1 }}>{dice.t}</Texto></View>
+       <Redondo icono="search" nombre="Buscarla" onPress={buscar} />
+     </View>
+     <View style={{ position: 'absolute', right: 8, bottom: s.bottom + PANEL + 16, gap: 10 }}>
++      <Redondo icono={una ? 'smartphone' : 'cards'} nombre={una ? 'De una en una. Pasar a seguidas' : 'Seguidas. Pasar a de una en una'} onPress={cambiarModo} />
+       {luz && <Redondo icono="zap" nombre={luz.puesta ? 'Apagar la luz' : 'Encender la luz'} onPress={() => setLuz({ puesta: !luz.puesta })} />}
+       {HAY_HOJAS && <Redondo icono="layoutGrid" nombre="Una hoja de álbum entera" onPress={() => navigation.replace('HojaDeAlbum')} />}<Redondo icono="image" nombre="Leer una foto" onPress={deFoto} /><Redondo icono="sliders" nombre="Ajustes del escáner" onPress={() => setAjustes(true)} />
+     </View>
++    {parada && <Toque hunde={0.98} accessibilityLabel="Escanear la siguiente" onPress={seguir} estilo={{ position: 'absolute', left: mx, top: my, width: mw, height: mh, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: 'rgba(5,9,13,.72)' }}><View style={{ width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }}><Icono nombre="camera" tamano={34} color="#0b1218" /></View><Texto tipo="fuerte" color="#fff">Escanear la siguiente</Texto></Toque>}
+     <Panel {...{ s, L, n, total, valor, quedan, todas, duda, buscar, idiomaFijo: idioma, yo, pc }} poner={(id, c) => { if (c.idioma) { ultimo.current = c.idioma; c.tocado = true; c.idiomaSeguro = true } cambiar(id, c) }} alTocar={setToca} abrirTodas={() => setTodasAbierta(true)} elegir={(c) => { const d = duda; setDuda(null); d.elegir(c) }} />
+     {vuela && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: mw, height: mh }, volando]}><Carta carta={vuela} ancho={mw} calidad="low" /></Animated.View>}
+     <Hoja abierta={ajustes} alCerrar={() => setAjustes(false)} titulo="Escáner"><View>
+@@ -157,7 +165,15 @@ export function Ajustar({ f, cerrar, cambiar, quitar, ver, pedirPrecio, noEra })
+   return <Hoja abierta={Boolean(f)} alCerrar={cerrar} titulo={v ? nombreDeCarta(v.carta) : ' '} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Quitar" icono="trash" onPress={quitar} estilo={{ flex: 1 }} /><Boton texto="Listo" onPress={cerrar} estilo={{ flex: 1 }} /></View>}>{v && <View style={{ gap: 16 }}>
+     {v.hecha ? <View style={{ paddingHorizontal: M, gap: 12, alignItems: 'center' }}><Carta carta={v.carta} ancho={150} /><Texto color="medio">Ya está en tu colección</Texto><Boton suave texto="Ver la carta" onPress={() => ver(v.carta)} /></View> : <>
+       {v.otras?.length > 0 && <View style={{ gap: 9 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>O una de estas</Texto><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{[v.carta, ...v.otras].map((c, i) => <Toque key={`${c.id}${i}`} vibra="toque" accessibilityLabel={nombreDeCarta(c)} onPress={() => { if (!i) return; cambiar({ carta: c, otras: [v.carta, ...v.otras.filter((o) => o !== c)], variante: versionDe(c), versionDicha: false, V: null, P: null }); pedirPrecio(c) }} estilo={{ borderRadius: 9, borderWidth: 3, borderColor: i ? 'transparent' : '#e4b44a' }}><Carta carta={c} ancho={88} /></Toque>)}</Deslizable></View>}
++      <EnAsia carta={v.carta} poner={(c) => { cambiar({ carta: c, idioma: ASIATICOS.includes(v.idioma) ? v.idioma : 'ja', idiomaSeguro: true, tocado: true, variante: versionDe(c), versionDicha: false, V: null, P: null, otras: [v.carta, ...(v.otras || []).filter((x) => x.id !== c.id)] }); pedirPrecio?.(c) }} />
+       <Copia v={v} carta={v.carta} poner={(c) => cambiar(c.idioma ? { ...c, tocado: true, idiomaSeguro: true } : c.variante ? { ...c, versionDicha: true } : c)} />
+       <Toque vibra="toque" onPress={noEra} estilo={{ flexDirection: 'row', gap: 9, minHeight: 46, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="flag" tamano={18} color="medio" /><Texto tipo="fuerte" color="medio">No era esta</Texto></Toque></>}
+   </View>}</Hoja>
+ }
++
++// La misma carta en su edición asiática: el catálogo no trae las chinas, pero sí la japonesa de cada dibujo.
++function EnAsia({ carta, poner }) {
++  const { data } = useQuery({ queryKey: ['en-asia', carta.id], enabled: (carta.market || 'WEST') === 'WEST' && Boolean(carta.name_en || carta.name), queryFn: async () => { const { data } = await supabase.from('tcg_cards').select(COLUMNAS_CARTA).eq('market', 'JP').ilike('name_en', String(carta.name_en || carta.name).replace(/['’]/g, '%')).limit(12); return (data || []).sort((a, b) => (b.illustrator === carta.illustrator) - (a.illustrator === carta.illustrator)).slice(0, 4) } })
++  if (!data?.length) return null
++  return <View style={{ gap: 9 }}><View style={{ flexDirection: 'row', gap: 7, alignItems: 'center', paddingHorizontal: M }}><Texto tipo="chico" color="medio" estilo={{ marginRight: 2 }}>La misma, en asiático</Texto>{['ja', 'zh', 'ko'].map((l) => <Bandera key={l} idioma={l} ancho={20} />)}</View><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{data.map((c) => <Toque key={c.id} vibra="toque" accessibilityLabel={`${nombreDeCarta(c)}, ${nombreDeSet(c.tcg_sets || {})}`} onPress={() => poner(c)} estilo={{ gap: 4 }}><Carta carta={c} ancho={78} /><Texto tipo="nota" color="medio" centro>{c.tcg_sets?.tcg_online_code} {c.local_id}</Texto></Toque>)}</Deslizable></View>
++}
+diff --git a/app-movil/src/piezas/Camara.js b/app-movil/src/piezas/Camara.js
+index 17b0df06..5884f838 100644
+--- a/app-movil/src/piezas/Camara.js
++++ b/app-movil/src/piezas/Camara.js
+@@ -54,11 +54,14 @@ export function usarPistas() {
+   return useMemo(() => { const T = [...occ, ...jp]; return { codigos: T.map((x) => x.tcg_online_code), promos: T.filter((x) => /promo/i.test(`${x.name_en || ''} ${x.name || ''}`)).map((x) => x.tcg_online_code) } }, [occ, jp])
+ }
+ 
++// `callada` (1730, «De una en una»): sigue mirando pero no da ninguna. Así, al seguir, sabe si la carta es otra (o la misma
++// repetida) o si sigue siendo la que ya dio, y el idioma que se lee tarde aún llega.
+ // `marco`: [x, y, ancho, alto] en puntos. `decir({t, bien, mal, duda})`: el mensaje de arriba.
+-export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, luz, alLuz, decir, alCarta, alDuda, alIdioma, alto }) {
++export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, callada = false, luz, alLuz, decir, alCarta, alDuda, alIdioma, alto }) {
+   const { width, height: pantalla } = useWindowDimensions(); const height = alto || pantalla; const enfocada = useIsFocused()
+   const [permiso, pedir] = useCameraPermissions(); const pistas = usarPistas()
+   const M = useRef(null); const c = useRef({ dada: null, id: 0, buscada: null, duda: '', visto: Date.now(), dicho: '' })
++  const calla = useRef(callada); calla.current = callada
+   const verde = useSharedValue(0), ve = useSharedValue(0); const Q = useSharedValue(null)
+   useEffect(() => { M.current = mirador({ ...pistas, idioma }); c.current.duda = '' }, [pistas, idioma])
+   const di = (x) => { if (c.current.dicho !== x.t) { c.current.dicho = x.t; decir(x) } }
+@@ -78,7 +81,7 @@ export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, luz, a
+       if (e.id && !idioma) { const j = m.juzgar(); if (j.idiomaSeguro && j.idioma !== e.idioma) { e.idioma = j.idioma; alIdioma?.(e.id, j.idioma) } }
+       return
+     }
+-    if (m.vistas < 2) return
++    if (calla.current || m.vistas < 2) return
+     const j = m.juzgar(); if (!j.carta) return
+     if (e.pedidas !== j.carta.id) { e.pedidas = j.carta.id; traer([j.carta, ...j.otras]).then((F) => { const u = cadenaDeEscaneo(F[0], null, 'low')[0]; if (typeof u === 'string') Image.prefetch(u) }).catch(() => {}) }
+     // Se ha leído un número que no es de ninguna de las que se le parecen: puede ser una carta sin
+@@ -102,8 +105,8 @@ export function Camara({ marco: [mx, my, mw, mh], idioma, leyendo = true, luz, a
+   const alVer = ({ nativeEvent: x }) => {
+     const m = M.current, e = c.current; if (!m) return
+     if (m.visto(x)) { if (e.duda) { e.duda = ''; alDuda(null) } }
+-    ve.value = withTiming(x.hay ? 1 : 0, { duration: 140 }); Q.value = x.hay ? x.esquinas : null
+-    if (x.hay) { e.visto = Date.now(); revisar() } else if (Date.now() - e.visto > SIN_VER) di({ t: 'No veo ninguna carta. Con luz va mejor' })
++    ve.value = withTiming(x.hay ? 1 : 0, { duration: 140 }); Q.value = x.hay && !calla.current ? x.esquinas : null
++    if (x.hay || calla.current) { e.visto = Date.now(); if (x.hay) revisar() } else if (Date.now() - e.visto > SIN_VER) di({ t: 'No veo ninguna carta. Con luz va mejor' })
+   }
+   const alLeer = ({ nativeEvent: x }) => { if (x.foto) FOTOS.set(x.serie, x.foto); const m = M.current; if (!m?.leido(x)) return; const n = m.numero; if (n && c.current.pedido !== n.clave) { c.current.pedido = n.clave; conNumero(n.formas, n.total).then((L) => { if (M.current === m && L.length) { m.sumar(n.serie, L); revisar() } }) } revisar() }
+   const borde = useAnimatedStyle(() => ({ borderColor: verde.value > 0.05 ? '#34d399' : ve.value > 0.5 ? '#e4b44a' : 'rgba(255,255,255,.85)', transform: [{ scale: 1 + verde.value * 0.03 }] }))
+diff --git a/app-movil/src/piezas/Carta.js b/app-movil/src/piezas/Carta.js
+index 6b2000bc..2c596c7e 100644
+--- a/app-movil/src/piezas/Carta.js
++++ b/app-movil/src/piezas/Carta.js
+@@ -16,7 +16,8 @@ export const PROPORCION = 63 / 88
+ const COLGADA = [12000, 20000, 30000], SIN_NOMBRE = 1300
+ export const Carta = memo(function Carta({ carta, ancho, calidad = 'low', apagada = false, radio, estilo, prioridad }) {
+   const t = usarTema()
+-  const cadena = useMemo(() => cadenaDeEscaneo(carta || {}, null, calidad), [carta, calidad])
++  // Una versión con foto propia (la Metal, una Master Ball) enseña la suya.
++  const cadena = useMemo(() => [...(carta?.__imagen ? [carta.__imagen] : []), ...cadenaDeEscaneo(carta || {}, null, calidad)], [carta, calidad])
+   const [fallo, setFallo] = useState({ de: null, n: 0, vez: 0 })
+   const n = fallo.de === cadena ? fallo.n : 0, vez = fallo.de === cadena ? fallo.vez : 0, clave = `${n}|${vez}`
+   const llegada = useRef({}), viva = useRef(0), [tarda, setTarda] = useState(false), ya = () => llegada.current.cadena === cadena && llegada.current.clave === clave
+@@ -36,7 +37,7 @@ export const Carta = memo(function Carta({ carta, ancho, calidad = 'low', apagad
+     <View style={[{ width: ancho, height: ancho / PROPORCION, borderRadius: r, overflow: 'hidden', backgroundColor: t.cajaAlta }, estilo]}>
+       {tarda && cadena[n] && !ya() && nombre}
+       {cadena[n]
+-        ? <Image key={vez} source={cadena[n]} placeholder={calidad === 'high' ? cadenaDeEscaneo(carta || {}, null, 'low')[n] : null} placeholderContentFit="cover" recyclingKey={`${carta?.id}|${carta?.market}`} style={{ flex: 1, opacity: apagada ? 0.32 : 1 }} contentFit="cover" cachePolicy="memory-disk" transition={120} priority={prioridad}
++        ? <Image key={vez} source={cadena[n]} placeholder={calidad === 'high' && !carta?.__imagen ? cadenaDeEscaneo(carta || {}, null, 'low')[n] : null} placeholderContentFit="cover" recyclingKey={`${carta?.id}|${carta?.market}|${carta?.__variante || ''}`} style={{ flex: 1, opacity: apagada ? 0.32 : 1 }} contentFit="cover" cachePolicy="memory-disk" transition={120} priority={prioridad}
+             onError={otra} onProgress={() => { viva.current = Date.now() }} onLoad={(e) => { llegada.current = { cadena, clave }; if (tarda) setTarda(false); if (/pokemontcg\.io/.test(cadena[n]) && e.source?.width === 640 && e.source?.height === 892) otra() }} />
+         : nombre}
+     </View>
+diff --git a/app-movil/src/piezas/CualVersion.js b/app-movil/src/piezas/CualVersion.js
+index 6cb405f6..2dcec694 100644
+--- a/app-movil/src/piezas/CualVersion.js
++++ b/app-movil/src/piezas/CualVersion.js
+@@ -1,10 +1,11 @@
+ // ¿CUÁL TIENES? Si una carta existe en varias versiones se pregunta siempre, como en la web (1714): antes entraba la
+ // primera de la lista sin decir nada, y en las antiguas esa es la 1.ª edición.
+-import { useEffect, useState } from 'react'
+-import { View } from 'react-native'
++import { useEffect, useRef, useState } from 'react'
++import { View, useWindowDimensions } from 'react-native'
+ import { Image } from 'expo-image'
+ import { SvgXml } from 'react-native-svg'
+-import { M, usarTema } from '../base/tema'
++import { M, usarAcento, usarTema } from '../base/tema'
++import { Deslizable } from './Deslizable'
+ import { deLaWeb, Boton } from './base'
+ import { Carta } from './Carta'
+ import { Hoja } from './Hoja'
+@@ -15,15 +16,23 @@ import { versionCorriente } from '../datos/versiones'
+ import { dibujoDeVersion, iconoDeVersion } from '../../../js/mi-coleccion/iconos-version.js'
+ import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
+ 
+-export function DibujoDeVersion({ id, tamano = 24 }) {
++export function DibujoDeVersion({ id, tamano = 24, color }) {
+   const t = usarTema(), d = dibujoDeVersion(id)
+-  return d?.tipo === 'bola' ? <Image source={deLaWeb(`/assets/versiones/${d.clave}.png`)} style={{ width: tamano, height: tamano }} contentFit="contain" cachePolicy="memory-disk" /> : <SvgXml xml={iconoDeVersion(id, tamano)} width={tamano} height={tamano} color={t.texto} />
++  return d?.tipo === 'bola' ? <Image source={deLaWeb(`/assets/versiones/${d.clave}.png`)} style={{ width: tamano, height: tamano }} contentFit="contain" cachePolicy="memory-disk" /> : <SvgXml xml={iconoDeVersion(id, tamano)} width={tamano} height={tamano} color={color || t.texto} />
+ }
+ export function CualVersion({ versiones, puesta, tienes, elegir }) {
+   const t = usarTema()
+   return <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M }}>{versiones.map((v) => { const si = puesta === v.id, n = tienes?.(v.id) || 0; return <Toque key={v.id} vibra="toque" accessibilityRole="radio" accessibilityLabel={`${v.nombre}${n ? `, tienes ${n}` : ''}`} accessibilityState={{ checked: si }} onPress={() => elegir(v.id)} estilo={{ flexGrow: 1, flexBasis: '46%', minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 19, backgroundColor: t.caja, borderWidth: 2, borderColor: si ? '#e4b44a' : 'transparent' }}>
+     <DibujoDeVersion id={v.id} /><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={2}>{v.nombre}</Texto>{n > 0 && <Texto tipo="nota" color="medio">Tienes {n}</Texto>}</View>{si && <Icono nombre="check" tamano={18} color="#e4b44a" />}</Toque> })}</View>
+ }
++// Las versiones de una carta en una fila, en su ficha: tocar una cambia la foto, el precio y lo que se añade.
++export function TiraDeVersiones({ L, puesta, elegir }) {
++  const t = usarTema(), a = usarAcento(), { width } = useWindowDimensions(), tira = useRef(null), sitios = useRef({})
++  // La puesta, a la vista: al llegar desde «charizard metal» quedaba fuera de la fila.
++  const traer = (id, animated) => { const x = sitios.current[id]; if (x) tira.current?.scrollTo({ x: Math.max(0, x.x + x.width / 2 - width / 2), animated }) }
++  useEffect(() => traer(puesta, true), [puesta])
++  return <View style={{ paddingTop: 14 }}><Deslizable ref={tira} contentContainerStyle={{ gap: 8, paddingHorizontal: M, flexGrow: 1, justifyContent: 'center' }}>{[...L].sort((x, y) => (y.id === versionCorriente(L)) - (x.id === versionCorriente(L))).map((v) => { const si = v.id === puesta; return <View key={v.id} onLayout={(e) => { sitios.current[v.id] = e.nativeEvent.layout; if (si) traer(v.id, false) }}><Toque vibra="toque" accessibilityRole="radio" accessibilityLabel={v.nombre} accessibilityState={{ checked: si }} onPress={() => elegir(v.id)} estilo={{ height: 42, paddingHorizontal: 13, borderRadius: 21, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: si ? a.color : t.caja }}><DibujoDeVersion id={v.id} tamano={18} color={si ? a.tinta : null} /><Texto tipo="chico" color={si ? a.tinta : 'texto'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{v.nombre}</Texto></Toque></View> })}</Deslizable></View>
++}
+ // De una en una, las que quedan por decir: `fichas` = [{ id, carta, versiones }]. Al acabar, un mapa id → versión.
+ export function PreguntarVersiones({ fichas, alAcabar, alCerrar, tienes }) {
+   const [dichas, setDichas] = useState({}); const [u, setU] = useState(fichas)
+diff --git a/app-movil/src/piezas/DeLaCarta.js b/app-movil/src/piezas/DeLaCarta.js
+index 43fb1dd9..5d4646ef 100644
+--- a/app-movil/src/piezas/DeLaCarta.js
++++ b/app-movil/src/piezas/DeLaCarta.js
+@@ -38,7 +38,7 @@ export function PreciosPorIdioma({ L, puesta }) {
+ }
+ // Su página de Cardmarket, ya filtrada por el idioma.
+ export function enCardmarket(carta, precios, idioma) {
+-  const p = precios ? precioDeLinea({ card_id: carta.id, idioma, variante: 'normal' }, precios, new Map()) : null
++  const p = precios ? precioDeLinea({ card_id: carta.id, idioma, variante: carta.__variante || 'normal' }, precios, new Map()) : null
+   return enlaceCardmarket({ idProduct: p?.idProduct, url: p?.url, dudoso: p?.dudoso, idioma, nombre: [carta.name_en || carta.name, carta.local_id].filter(Boolean).join(' ') })
+ }
+ export function DeLaCarta({ carta, market, idioma, valor }) {
+diff --git a/app-movil/src/piezas/FiltrosDeCartas.js b/app-movil/src/piezas/FiltrosDeCartas.js
+index f5a3b36d..6716cefa 100644
+--- a/app-movil/src/piezas/FiltrosDeCartas.js
++++ b/app-movil/src/piezas/FiltrosDeCartas.js
+@@ -42,8 +42,8 @@ export function FiltrosDeCartas({ abierta, cerrar, cartas, f, poner, precios, cu
+ }
+ // El orden, fuera de los filtros (1710): dice el puesto y abre su hoja.
+ const CORTO = { numero: 'Número', precio: 'Precio', rareza: 'Rareza', nombre: 'Nombre' }
+-export function OrdenDeCartas({ f, poner, estilo, letra }) {
++export function OrdenDeCartas({ f, poner, estilo, letra, sin }) {
+   const [abierta, setAbierta] = useState(false); const t = usarTema(); const a = usarAcento(); const v = f.orden || 'numero'
+-  return <><Toque vibra="toque" accessibilityLabel={`Ordenar: ${CORTO[v]}`} onPress={() => setAbierta(true)} estilo={estilo}><Texto tipo="chico" numberOfLines={1} estilo={letra}>{CORTO[v]}</Texto><Icono nombre="chevronDown" tamano={14} color="medio" /></Toque>
++  return <><Toque vibra="toque" accessibilityLabel={`Ordenar: ${CORTO[v]}`} onPress={() => setAbierta(true)} estilo={estilo}><Texto tipo="chico" numberOfLines={1} estilo={letra}>{sin && !f.orden ? sin : CORTO[v]}</Texto><Icono nombre="chevronDown" tamano={14} color="medio" /></Toque>
+     <Hoja abierta={abierta} alCerrar={() => setAbierta(false)} titulo="Ordenar">{ORDENES.map((o, i) => <Toque key={o.id} vibra="toque" hunde={0.985} accessibilityState={{ selected: v === o.id }} onPress={() => { poner({ ...f, orden: o.id }); setAbierta(false) }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 58, marginHorizontal: M, borderBottomWidth: i < ORDENES.length - 1 ? 1 : 0, borderColor: t.raya }}><Icono nombre={ICONO_ORDEN[o.id]} tamano={20} color={v === o.id ? a.color : 'medio'} /><Texto tipo="fuerte" estilo={{ flex: 1 }}>{o.nombre}</Texto>{v === o.id && <Icono nombre="check" tamano={20} color={a.color} />}</Toque>)}</Hoja></>
+ }
+diff --git a/js/buscador.js b/js/buscador.js
+index bceb37db..9505b079 100644
+--- a/js/buscador.js
++++ b/js/buscador.js
+@@ -65,13 +65,14 @@ const CONSULTAS = {
+       .then((setsJp) => buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'JP', sets: setsJp }))
+       .then((r) => ({ total: r.lista.length, hayMas: r.lista.length >= TOPE_CARTAS }))
+       .catch(() => null)
+-    const { lista, porIlustrador, parecidas, leida } = await buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'WEST', sets })
++    const { lista, porIlustrador, parecidas, version, leida } = await buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'WEST', sets })
+     const todas = ordenarPorExpansion(lista, leida, sets)
+     // B2: la carta que lo escrito señala, arriba y en grande.
+     const mejor = mejorResultado(todas, leida)
+     const cartas = todas.slice(0, limite)
+     if (mejor && !cartas.includes(mejor)) cartas.unshift(mejor)
+-    if (cartas.length) {
++    // Buscada una versión (1730), el precio de la corriente sería el de otra cosa.
++    if (cartas.length && !version) {
+       const { data: precios } = await supabase.from('tcg_card_prices').select('*').in('card_id', cartas.map((c) => c.id))
+       const porId = new Map((precios || []).map((p) => [p.card_id, p]))
+       for (const c of cartas) c.valor = valorDe(precioDeFila(porId.get(c.id)), 'es')
+diff --git a/js/buscar-cartas.js b/js/buscar-cartas.js
+index 4644c8d6..ef47c04e 100644
+--- a/js/buscar-cartas.js
++++ b/js/buscar-cartas.js
+@@ -2,6 +2,7 @@ import { supabase } from './supabase.js'
+ import { normalizeSearch } from './texto.js'
+ import { esDelTCG, deSetVisible } from './catalogo-series.js'
+ import { rarezaEnBusqueda } from './rarezas-nombres.js'
++import { cartasConVersion, versionEnBusqueda } from './version-dicha.js'
+ import { entenderBusqueda, partirBusqueda, filtroDeNumero, conPrefijoPegado, prefijoSuelto, expansionEnBusqueda, tocaProbarExpansion } from './mi-coleccion/busqueda.js'
+ 
+ // Ni TCG Pocket (694) ni las cartas de un set escondido (826).
+@@ -109,6 +110,14 @@ export async function buscarComoEnCartas(crudo, limite, { sets = [], ...opciones
+   let lista = await buscarCartas(texto, limite, { ...opciones, sets, setIds: leida.setIds })
+   // «mew 151» puede ser el set o el Pokémon: si como set no hay nada, como nombre.
+   if (!lista.length && leida.codigo) lista = await buscarCartas(normalizeSearch(crudo), limite, { ...opciones, sets })
++  // «charizard metal» (1730): no hay carta que se llame así, pero sí un Charizard con esa versión.
++  const dicha = lista.length ? null : versionEnBusqueda(normalizeSearch(crudo))
++  if (dicha) {
++    const suya = entenderBusqueda(dicha.resto, sets), busca = normalizeSearch(suya.texto)
++    const todas = await buscarCartas(busca, Math.max(limite, 600), { ...opciones, sets, setIds: suya.setIds })
++    const con = todas.length ? await cartasConVersion(todas, dicha.id, opciones.market).catch(() => []) : []
++    if (con.length) return { lista: con.slice(0, limite), porIlustrador: false, parecidas: false, version: dicha.id, leida: { ...suya, ...partirBusqueda(busca) } }
++  }
+   let porIlustrador = false
+   if (!lista.length) {
+     lista = await buscarPorIlustrador(texto, limite, opciones)
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index e6605120..e0d418f9 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -66,6 +66,7 @@ import { abrirEnsenar, celebrarSetCompleto, celebrarAnadida } from './mi-colecci
+ import { engancharPellizco } from './mi-coleccion/pellizco.js'
+ import { montarColumnaFiltros } from './mi-coleccion/filtros-columna.js'
+ import { entenderBusqueda, partirBusqueda } from './mi-coleccion/busqueda.js'
++import { esDeVersion } from './version-dicha.js'
+ import { buscarCartas as buscarCartasComun, buscarPorIlustrador as buscarPorIlustradorComun, buscarComoEnCartas } from './buscar-cartas.js'
+ import { albumesDeLaLateral, albumesHtml, engancharArrastre } from './mi-coleccion/arrastrar-a-album.js'
+ import { encolar, vaciarCola, copiaDeColeccion, guardarCopia } from './mi-coleccion/cola.js'
+@@ -3324,6 +3325,10 @@ function alternarLinea(...a) { return selMod?.alternarLinea(...a) }
+ 
+ let turnoBuscarTodo = 0
+ let ultimaBusqueda = []
++// La versión escrita al buscar («charizard metal», 1730): se ve solo esa, aunque esté puesto «Apilar».
++let versionBuscada = null
++const buscarPorVersiones = () => album.split || Boolean(versionBuscada)
++const resultadosDe = (c) => (buscarPorVersiones() ? variantesConLasTuyas(c).filter((v) => !versionBuscada || esDeVersion(versionBuscada, v.nuestro)).map((v) => resultadoHtml(c, v)).join('') : resultadoHtml(c))
+ const filtrosCatalogo = filtrosCatalogoVacios()
+ let ordenCatalogo = 'salida'
+ let sentidoCatalogo = null
+@@ -3414,6 +3419,7 @@ async function buscarEnTodo({ variantes = null } = {}) {
+     lista = r.lista
+     porIlustrador = r.porIlustrador
+     parecidas = r.parecidas
++    if (mio === turnoBuscarTodo) versionBuscada = r.version || null
+   } catch (error) {
+     if (mio !== turnoBuscarTodo) return
+     caja.innerHTML = `<p class="empty-state">${escapeHtml(error.message)}</p>`
+@@ -3426,7 +3432,7 @@ async function buscarEnTodo({ variantes = null } = {}) {
+   if (cuenta) {
+     const cuantas = lista.length ? `${lista.length} ${lista.length === 1 ? 'carta' : 'cartas'}` : ''
+     const tope = lista.length >= TOPE ? ' · hay más, afina la búsqueda' : ''
+-    cuenta.textContent = cuantas + (porIlustrador ? ' · por ilustrador' : '') + (parecidas ? ' · nada exacto, las más parecidas' : '') + tope
++    cuenta.textContent = cuantas + (porIlustrador ? ' · por ilustrador' : '') + (versionBuscada ? ` · solo la versión ${nombreDeVariante(versionBuscada)}` : '') + (parecidas ? ' · nada exacto, las más parecidas' : '') + tope
+   }
+   // Aquí el tope de la consulta manda: con 120 de vuelta pueden ser más.
+   rotularVer('mcBuscarFiltrosVer', lista.length, { mas: lista.length >= TOPE })
+@@ -3434,16 +3440,18 @@ async function buscarEnTodo({ variantes = null } = {}) {
+   const versiones = versionesDeLaLista(lista)
+   afinar = { serie: '', set: '', que: afinar.que }
+   if (!todosLosSets) await cargarSets().catch(() => null)
+-  if (album.split) await versiones
++  if (buscarPorVersiones()) await versiones
+   if (mio !== turnoBuscarTodo) return
+   pintarResultadosBuscar()
+-  const conEllas = album.split
++  const conEllas = buscarPorVersiones()
+   void versiones.then(() => { if (!conEllas && album.split && mio === turnoBuscarTodo) pintarResultadosBuscar() })
+ }
+ 
+ let afinar = { serie: '', set: '', que: 'todas' }
+ function resultadoHtml(c, v = null) {
+-  const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
++  // La Metal o la Master Ball tienen su foto.
++  const propia = v ? versionDeVariante(c, v.nuestro)?.imagen : null
++  const escaneo = atributosDeEscaneo([...(propia ? [propia] : []), ...cadenaDeEscaneo(c)])
+   const n = esMia ? tengoDe(c.id, v?.nuestro || null) : 0
+   const vs = n && !v ? versionesQueTienes(c, tengoDe) : []
+   const marcas = esMia ? marcaDeTengoHtml(n, vs) + quieroHtml(c.id, n) : ''
+@@ -3495,7 +3503,7 @@ function pintarResultadosBuscar() {
+   const porExpansion = ordenPorExpansion(ordenCatalogo)
+   const grupos = porExpansion ? gruposPorExpansion(lista, { enOrden: true }) : [{ set: null, cartas: lista }]
+   caja.innerHTML = grupos.map((g) => {
+-    if (!g.set) return g.cartas.map((c) => (album.split ? variantesConLasTuyas(c).map((v) => resultadoHtml(c, v)).join('') : resultadoHtml(c))).join('')
++    if (!g.set) return g.cartas.map(resultadosDe).join('')
+     const set = sets.get(g.set.id) || g.set
+     const logos = contexto.logosDeSet(set)
+     const tengoDeSet = new Set(lineas.filter((l) => cartas.get(l.card_id)?.set_id === g.set.id).map((l) => l.card_id)).size
+@@ -3504,7 +3512,7 @@ function pintarResultadosBuscar() {
+     return `<div class="mc-bus-grupo" data-grupo-set="${escapeHtml(g.set.id)}">
+         <span class="mc-bus-grupo-logo">${logos.length ? `<img ${atributosDeEscaneo(logos, 'this.remove()')} alt="" width="96" height="48" loading="lazy" />` : ''}</span>
+         <span class="mc-bus-grupo-texto"><b>${escapeHtml(nombreDeSet(set) || g.set.id)}</b><small>${escapeHtml(partes.join(' · '))}</small></span>
+-      </div>${g.cartas.map((c) => (album.split ? variantesConLasTuyas(c).map((v) => resultadoHtml(c, v)).join('') : resultadoHtml(c))).join('')}`
++      </div>${g.cartas.map(resultadosDe).join('')}`
+   }).join('')
+ }
+ function pintarQueDeBuscar() {
+diff --git a/js/version-dicha.js b/js/version-dicha.js
+new file mode 100644
+index 00000000..348f0360
+--- /dev/null
++++ b/js/version-dicha.js
+@@ -0,0 +1,43 @@
++// LA VERSIÓN, ESCRITA AL BUSCAR (1730): «charizard metal», «pikachu master ball», «charizard 1.ª edición».
++// Solo cuenta si lo escrito tal cual no encuentra nada: «energía metal» y «poké ball» son cartas.
++// `como` son las palabras; `es`, los `variante` del catálogo (varianteDeEtiqueta) que valen.
++const VERSIONES = [
++  { id: 'metal', como: /\bmetal(ic[ao])?\b/, es: /^metal$/ },
++  { id: 'primera', como: /\b(1(\.?\s?[aªº]|st)?|primera|first)\.?\s?ed(ition|icion)?\b\.?/, es: /^(primera|1st-edition)/ },
++  { id: 'shadowless', como: /\bshadowless\b|\bsin sombra\b/, es: /^shadowless/ },
++  { id: 'unlimited', como: /\bunlimited\b|\bilimitada\b/, es: /^unlimited/ },
++  { id: 'master-ball', como: /\bmaster ?ball\b/, es: /^master-ball/ },
++  { id: 'poke-ball', como: /\bpoke ?ball\b/, es: /^poke-ball/ },
++  { id: 'dusk-ball', como: /\bdusk ?ball\b/, es: /^dusk-ball/ },
++  { id: 'love-ball', como: /\blove ?ball\b/, es: /^love-ball/ },
++  { id: 'friend-ball', como: /\bfriend ?ball\b/, es: /^friend-ball/ },
++  { id: 'quick-ball', como: /\bquick ?ball\b/, es: /^quick-ball/ },
++  { id: 'reverse', como: /\breverse( holo)?\b/, es: /reverse/ },
++  { id: 'cosmos-holo', como: /\bcosmos( holo)?\b/, es: /cosmos/ },
++  { id: 'jumbo', como: /\bjumbo\b/, es: /^jumbo/ },
++  { id: 'staff', como: /\bstaff\b/, es: /^staff/ },
++  { id: 'pokemon-center', como: /\bpokemon center\b/, es: /^pokemon-center/ },
++  { id: 'prerelease', como: /\bprerelease\b|\bpresentacion\b/, es: /^prerelease/ },
++]
++
++// `texto` ya pasado por `normalizeSearch`. Sin nada más que la versión no hay carta que buscar.
++export function versionEnBusqueda(texto) {
++  for (const { id, como } of VERSIONES) {
++    if (!como.test(texto)) continue
++    const resto = texto.replace(como, ' ').replace(/\s+/g, ' ').trim()
++    return resto.length > 1 ? { id, resto } : null
++  }
++  return null
++}
++export const esDeVersion = (id, variante) => Boolean(VERSIONES.find((v) => v.id === id)?.es.test(variante || ''))
++
++// Las que tienen esa versión, con sus versiones pegadas. Lo que pesa entra solo cuando se usa.
++export async function cartasConVersion(cartas, id, market = 'WEST') {
++  const [{ versionesDeCartas, cartasPorIds }, { pegarVersiones, variantesDeCarta }] = await Promise.all([import('./mi-coleccion/datos.js'), import('./mi-coleccion/variantes.js')])
++  const sin = cartas.filter((c) => c.variants === undefined || c.rarity === undefined).map((c) => c.id)
++  const [filas, llenas] = await Promise.all([versionesDeCartas(cartas.map((c) => c.id)), sin.length ? cartasPorIds(sin, market) : new Map()])
++  const copias = cartas.map((c) => ({ ...c, ...(llenas.get(c.id) || {}) }))
++  pegarVersiones(copias, filas)
++  const si = new Set(copias.filter((c) => variantesDeCarta(c).some((v) => esDeVersion(id, v.nuestro))).map((c) => c.id))
++  return cartas.filter((c) => si.has(c.id))
++}
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 1d09a73e..74b24b44 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -852,3 +852,5 @@
+   «Añadir». El botón del Panel sale al equipo (`escanerDelMovil`): al publicar la app, se quita la pregunta.
+ - **El seguimiento se abre con `enCorreos(numero)`** (1715), en la web y en la app, y siempre se copia el número: si Correos cambia su página, se
+   pega y ya. Los envíos de un trato salen de `enviosDelTrato(o)`, nunca de mirar `envio_tipo` a mano.
++- **La versión escrita al buscar solo cuenta si lo literal no da nada** (1730, `js/version-dicha.js`): «energía metal» y «poké ball» son cartas. Una
++  versión nueva que la gente nombre entra en esa lista, que leen la web y la app.
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 29946e3e..7c9c1876 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -992,3 +992,5 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   mismo antes de pasar a algo más pesado. Lo reconocido por el escáner no espera a la base: sale y luego se rellena.
+ - **Una carta china o coreana es, en el catálogo, la japonesa con otro idioma** (1729). El escáner no da por segura una carta si su gemela del otro
+   catálogo se parece casi igual y aún no ha leído nada.
++- **Una casilla de una versión lleva `__variante` y `__imagen`** (1730), y `recyclingKey` con las dos: si no, al reciclar la fila se ve la foto de otra.
++- **Parar el escáner no es apagar la cámara** (1730, `callada`): sigue mirando para saber si la carta de delante es otra, y no da ninguna.
+diff --git a/novedades.json b/novedades.json
+index 2618df9e..2b54dfd5 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Busca una carta por su versión", "texto": "Escribe «charizard metal» o «charizard 1.ª edición» y sale justo esa versión, con su foto.", "enlace": "/cartas" },
+     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Las cartas japonesas cargan mucho antes", "texto": "Las fotos de 81 expansiones japonesas pesan ahora mucho menos, así que salen antes y gastan menos datos.", "enlace": "/cartas?catalogo=JP" },
+     { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Las versiones de una carta, otra vez a la vista", "texto": "En el ordenador, el botón de añadir tapaba las versiones de la carta (1.ª edición, Metal…). Ya se ven y puedes elegir.", "enlace": "/mi-coleccion?ver=cartas" },
+     { "fecha": "2026-12-28", "tipo": "nuevo", "titulo": "Marca varias cartas arrastrando", "texto": "En el móvil, mantén una carta y arrastra el dedo. En el ordenador, pulsa Seleccionar y dibuja un rectángulo, o usa Mayúsculas y clic.", "enlace": "/mi-coleccion?ver=cartas" },
 -- 
 2.43.0
 
