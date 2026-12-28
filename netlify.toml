@@ -8,6 +8,12 @@
 [build]
   command = "node herramientas/antes-de-salir.mjs && node herramientas/generar-huellas.mjs"
 
+# Netlify para el despliegue si ve algo con pinta de clave (1725b). Esta es la de
+# Firebase para Android: no es secreta, va dentro de la app. Se deja pasar SOLO
+# este valor; el resto se sigue vigilando.
+[build.environment]
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyDUX2XCm5PlHTvst1BULT33A8eDtBUc5o0"
+
 [functions]
   directory = "netlify/functions"
 

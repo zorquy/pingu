@@ -4,6 +4,11 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (961) — PINGU-Claude (1725b — Netlify paraba el despliegue por la clave de google-services.json)
+
+- La subida de la 1713 a la 1725 no se publicó: «Exposed secrets detected». `netlify.toml` deja pasar solo ese valor
+  (`SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES`); es público, va dentro de la app.
+
 ## 2026-12-28 (960) — PINGU-Claude (1725 — Privacidad: cómo borrar tu cuenta, con enlace propio)
 
 - `/privacidad#borrar-cuenta`: Google Play pide una dirección que explique el borrado y que se lea sin entrar. Dice lo que hace `cuenta_borrar` (qué se

@@ -178,3 +178,6 @@
   misma cuenta en los dos. Un tipo que no pueda esperar se añade en ambos y en `avisos-reglas.js` de la app.
 - **Los avisos «para volver» son uno al día entre TODOS** (1706, PINGU aprobó «uno al día y nunca de noche»): un motivo nuevo entra en
   `aviso_para_volver`, no en una función aparte, y reserva su día en `avisos_volver`. Lleva siempre un dato tuyo; nada de «te echamos de menos».
+- **Netlify no despliega si ve algo con pinta de clave en el repo** (1725b: `google-services.json` dejó la web sin publicar, y desde fuera
+  solo se nota en que no cambia). Si el valor es público de verdad, se apunta ESE valor en `SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES`
+  (netlify.toml); nunca se apaga la vigilancia entera. Si es secreto, fuera del repo y se cambia la clave.
