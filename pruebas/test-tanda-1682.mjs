@@ -22,9 +22,10 @@ ok('se sigue mientras se juega, y desde dos horas antes', tocaRonda(T({ status: 
 ok('no se sigue si no juegas, en cola, en una liga o ya acabado', !tocaRonda(T({ status: 'in_progress' }), null) && !tocaRonda(T({ status: 'in_progress' }), { status: 'waitlisted' }) && !tocaRonda(T({ status: 'in_progress', format: 'league' }), yo) && !tocaRonda(T({ status: 'finished' }), yo, en(1)))
 
 const K = lee('modules/casa/android/src/main/java/es/pokedoc/casa/Ronda.kt'), X = lee('modules/casa/android/src/main/AndroidManifest.xml'), E = lee('src/enlaces.js')
-ok('el servicio lee solo lo público: ni sesión ni escritura', !/Authorization|requestMethod|doOutput/.test(K))
-ok('declara su tipo y el permiso que Android le pide', /foregroundServiceType="dataSync"/.test(X) && /FOREGROUND_SERVICE_DATA_SYNC/.test(X))
-ok('para solo: al acabar, al cancelarse y a las seis horas', /"finished" \|\| estado == "cancelled"/.test(K) && /onTimeout/.test(K))
+// Desde la 1727 no hay servicio: Google Play pide un vídeo por cada uno.
+ok('la ronda es un aviso normal, sin servicio en primer plano', !/FOREGROUND_SERVICE|foregroundServiceType|"\.Ronda"/.test(X.replace(/<!--[\s\S]*?-->/g, '')) && !/Service\(\)|startForeground/.test(K))
+ok('caduca sola: con la app cerrada nadie la corrige', /setTimeoutAfter\(if \(hasta > 0\) quedan else SIN_RELOJ\)/.test(K) && /mesa <= 0 \|\| \(hasta > 0 && quedan <= 0\)\) \{ quitar\(c\); return false/.test(K))
+ok('sin permiso de avisos no se intenta', /POST_NOTIFICATIONS\) != PackageManager\.PERMISSION_GRANTED\) return false/.test(K))
 ok('los enlaces de los avisos abren la mesa y la conversación', /'mesa'\) return \['TuMesa'/.test(E) && (E.match(/\['Conversacion', \{ id: q\.get\('c'\)/g) || []).length === 2)
 ok('la tarea se declara al cargar, no dentro de una pantalla', /^if \(HAY_AVISOS\) \{\n  Tareas\.defineTask/m.test(lee('src/datos/avisos-movil.js')))
 ok('la descripción del plugin está en app.json', /"expo-background-task"/.test(lee('app.json')))

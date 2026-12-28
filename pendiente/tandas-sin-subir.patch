@@ -1,0 +1,461 @@
+From 93e6a4d9ca1680fe90f8e1558372d8e497fcc1d1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 12:36:21 +0000
+Subject: [PATCH] =?UTF-8?q?1727=20=E2=80=94=20App=20Android=20123:=20la=20?=
+ =?UTF-8?q?ronda,=20sin=20servicio=20en=20primer=20plano?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |   8 +
+ SCHEMA.md                                     |   8 +
+ app-movil/app.json                            |   2 +-
+ .../casa/android/src/main/AndroidManifest.xml |   6 +-
+ .../main/java/es/pokedoc/casa/CasaModule.kt   |   4 +-
+ .../src/main/java/es/pokedoc/casa/Ronda.kt    | 159 ++++--------------
+ app-movil/modules/casa/index.js               |  10 +-
+ app-movil/src/base/version.js                 |   2 +-
+ app-movil/src/datos/avisos-movil.js           |   4 +-
+ app-movil/src/datos/avisos-reglas.js          |   2 +-
+ app-movil/src/datos/ronda-viva.js             |  32 ++--
+ app-movil/src/piezas/OfrecerAvisos.js         |   7 +-
+ normas/interfaz.md                            |   6 +-
+ 13 files changed, 82 insertions(+), 168 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 595216d4..b140042c 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-28 (963) — PINGU-Claude (1727 — App Android 123: la ronda, sin servicio en primer plano)
++
++- Google Play no dejaba enviar la prueba cerrada sin declarar el servicio de la ronda con un vídeo. Quitado: `Ronda.kt` es ahora un aviso fijo normal
++  con mesa, rival y cuenta atrás, con los mismos datos que la isla del iPhone (`pintarRonda`/`quitarRonda`, `HAY_RONDA`).
++- Se pierde en Android, con la app CERRADA: que cambie solo a la ronda siguiente y que suene al salir la mesa, al empezar y a falta de cinco minutos.
++  Pendiente para que vuelva, y también en el iPhone: que lo mande el servidor (Firebase y Apple).
++- versionCode 123, `PAQUETE` 21. Solo la app de Android; ni la web ni el iPhone cambian.
++
+ ## 2026-12-28 (962) — PINGU-Claude (1726 — Los enlaces de pokedoc.es abren la app de Google Play)
+ 
+ - `.well-known/assetlinks.json`: las TRES huellas de firma de Google (clásica, poscuántica y anterior), además de la que había. La 1.0.1 (122) ya
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 07a3ce94..e10f1c07 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1727 — La ronda en Android, sin servicio en primer plano
++
++El servicio `dataSync` (1682) miraba el torneo cada 20 segundos con la app cerrada. Google Play exige declararlo (Contenido de la aplicación › Permisos
++de servicios en primer plano) con el enlace a un vídeo, y Android 15 lo corta a las seis horas. Ahora `Ronda.kt` es un `object` con `pintar` y `quitar`:
++un aviso `ongoing` con `usesChronometer` hacia atrás, que lo lleva Android solo. Caduca (`setTimeoutAfter`) al acabar el tiempo, o a los 90 minutos si la
++ronda no ha empezado, porque con la app cerrada nadie puede corregirlo. Sin mesa (descanso, entre rondas) no se enseña nada.
++Fuera también los permisos `FOREGROUND_SERVICE_DATA_SYNC` y el `WAKE_LOCK` propio.
++
+ ## Tanda 1726 — Enlaces de pokedoc.es en la app de Google Play
+ 
+ `assetlinks.json` lleva todas las huellas SHA-256 de Play Console › Protegida con Play › Firma de aplicaciones: Google rota la clave y un Android
+diff --git a/app-movil/app.json b/app-movil/app.json
+index e6c9ae1c..e9a84d52 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -17,7 +17,7 @@
+       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
+       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
+       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 122, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
++    "android": { "package": "es.pokedoc.app", "versionCode": 123, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
+       "intentFilters": [{ "action": "VIEW", "autoVerify": true, "category": ["DEFAULT", "BROWSABLE"], "data": [
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/carta/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/guia/" },
+diff --git a/app-movil/modules/casa/android/src/main/AndroidManifest.xml b/app-movil/modules/casa/android/src/main/AndroidManifest.xml
+index af9b616e..a9fc8b43 100644
+--- a/app-movil/modules/casa/android/src/main/AndroidManifest.xml
++++ b/app-movil/modules/casa/android/src/main/AndroidManifest.xml
+@@ -4,12 +4,9 @@
+   <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+   <!-- Para saber si está Instagram y mandarle la historia. -->
+   <queries><package android:name="com.instagram.android" /></queries>
+-  <!-- El aviso fijo de tu ronda (Ronda.kt): sigue mirando con la app cerrada y la pantalla apagada. -->
+-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
++  <!-- El aviso fijo de tu ronda (Ronda.kt). Sin servicio en primer plano: Google Play pide un vídeo para cada uno (1727). -->
+   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+   <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+-  <uses-permission android:name="android.permission.WAKE_LOCK" />
+   <application>
+     <!-- El icono de los avisos, para los que manda la app (`avisos-movil.js`). -->
+     <meta-data android:name="expo.modules.notifications.default_notification_icon" android:resource="@drawable/casa_aviso" />
+@@ -17,7 +14,6 @@
+     <service android:name=".Azulejo" android:exported="true" android:label="@string/casa_escaner" android:icon="@drawable/casa_azulejo" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+       <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+     </service>
+-    <service android:name=".Ronda" android:exported="false" android:foregroundServiceType="dataSync" />
+     <receiver android:name=".Coleccion" android:exported="false" android:label="@string/casa_coleccion">
+       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+       <meta-data android:name="android.appwidget.provider" android:resource="@xml/casa_coleccion" />
+diff --git a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
+index 4d7a03fc..cd876a20 100644
+--- a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
++++ b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
+@@ -36,8 +36,8 @@ class CasaModule : Module() {
+     }
+ 
+     // Tu ronda en la pantalla de bloqueo (Ronda.kt). Falso si no puede (sin permiso de avisos).
+-    Function("empezarRonda") { datos: String -> Ronda.empezar(ctx.applicationContext, datos) }
+-    Function("pararRonda") { Ronda.parar(ctx.applicationContext) }
++    AsyncFunction("pintarRonda") { datos: String -> Ronda.pintar(ctx.applicationContext, datos) }
++    AsyncFunction("quitarRonda") { Ronda.quitar(ctx.applicationContext) }
+ 
+     // Instagram tiene una puerta para las historias dentro de «compartir». Si un día cambia de
+     // nombre, se le manda igual y pregunta dónde ponerla.
+diff --git a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Ronda.kt b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Ronda.kt
+index ff3f33cb..637dddde 100644
+--- a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Ronda.kt
++++ b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Ronda.kt
+@@ -5,145 +5,48 @@ import android.app.Notification
+ import android.app.NotificationChannel
+ import android.app.NotificationManager
+ import android.app.PendingIntent
+-import android.app.Service
+ import android.content.Context
+ import android.content.Intent
+ import android.content.pm.PackageManager
+-import android.content.pm.ServiceInfo
+ import android.net.Uri
+ import android.os.Build
+-import android.os.Handler
+-import android.os.HandlerThread
+-import android.os.IBinder
+-import android.os.PowerManager
+-import java.net.HttpURLConnection
+-import java.net.URL
+-import java.time.OffsetDateTime
+-import org.json.JSONArray
+ import org.json.JSONObject
+ 
+-// TU RONDA, EN LA PANTALLA DE BLOQUEO (tanda 1682). Mientras juegas un torneo, un aviso fijo dice tu mesa, tu rival
+-// y lo que queda; y suena al salir la mesa, al empezar y a falta de cinco minutos, con la app cerrada. Mira cada
+-// 20 segundos lo que cualquiera puede ver del torneo (rondas y mesas), así que no necesita tu sesión.
+-class Ronda : Service() {
+-  private var hilo: HandlerThread? = null
+-  private var mano: Handler? = null
+-  private var despierto: PowerManager.WakeLock? = null
+-  private var datos = JSONObject()
+-  private val nombres = HashMap<String, String>()
+-
+-  override fun onBind(i: Intent?): IBinder? = null
+-
+-  override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
+-    if (i?.action == PARAR) { fin(); return START_NOT_STICKY }
+-    datos = try { JSONObject(i?.getStringExtra("datos") ?: "{}") } catch (_: Exception) { JSONObject() }
+-    canales(this)
+-    // Android exige enseñar el aviso a los pocos segundos de arrancar, antes de saber nada.
+-    val n = aviso("Tu torneo", datos.optString("nombre"), null)
+-    try { if (Build.VERSION.SDK_INT >= 29) startForeground(FIJO, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(FIJO, n) } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
+-    if (datos.optString("torneo").isEmpty()) { fin(); return START_NOT_STICKY }
+-    if (hilo == null) {
+-      hilo = HandlerThread("ronda").also { it.start(); mano = Handler(it.looper) }
+-      despierto = (getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "pokedoc:ronda").also { it.acquire(6 * 3600_000L) }
+-    }
+-    mano?.removeCallbacksAndMessages(null); mano?.post(::mirar)
+-    return START_REDELIVER_INTENT
+-  }
+-
+-  // Desde Android 15 un aviso así dura seis horas seguidas; abrir la app vuelve a contarlas de cero.
+-  override fun onTimeout(id: Int, tipo: Int) { suena("cansado", "Seguimos cuando abras PokeDoc", "Tu móvil solo nos deja mirar seis horas seguidas"); fin() }
+-  override fun onDestroy() { hilo?.quitSafely(); hilo = null; mano = null; despierto?.let { if (it.isHeld) it.release() }; despierto = null; super.onDestroy() }
+-  private fun fin() { if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+-
+-  private fun mirar() {
+-    val sigue = try { paso() } catch (_: Exception) { true } // sin cobertura se deja lo último y se vuelve a probar
+-    if (sigue) mano?.postDelayed(::mirar, 20_000) else fin()
+-  }
+-
+-  // Devuelve falso cuando ya no hay nada que mirar.
+-  private fun paso(): Boolean {
+-    val t = datos.getString("torneo"); val yo = datos.getString("yo"); val nombre = datos.optString("nombre")
+-    val T = pide("tournaments?id=eq.$t&select=status").optJSONObject(0) ?: return false
+-    val estado = T.optString("status")
+-    if (estado == "finished" || estado == "cancelled") { suena("fin", if (estado == "finished") "Ha terminado: mira cómo has quedado" else "Se ha cancelado", nombre); return false }
+-    val r = pide("rounds?tournament_id=eq.$t&select=id,round_number,phase,status,ends_at&order=round_number.desc&limit=1").optJSONObject(0)
+-    val n = r?.optInt("round_number") ?: 0; val ronda = if (r?.optString("phase") == "top_cut") "La final" else "Ronda $n"
+-    if (r == null || r.optString("status") == "finished") { fijo(if (n == 0) "Aún no ha empezado" else "Esperando la siguiente ronda", nombre, null); return true }
+-    val id = r.getString("id")
+-    val m = pide("tournament_matches?round_id=eq.$id&or=(player_a_id.eq.$yo,player_b_id.eq.$yo)&select=table_number,status,player_a_id,player_b_id").optJSONObject(0)
+-    if (m == null) { fijo("$ronda: esta no la juegas", nombre, null); return true }
+-    val otro = if (m.optString("player_a_id") == yo) m.optString("player_b_id") else m.optString("player_a_id")
+-    val quien = if (otro.isEmpty() || otro == "null") "" else de(otro)
+-    val mesa = "Mesa ${m.optInt("table_number")}" + if (quien.isEmpty()) "" else " contra $quien"
+-    val como = m.optString("status")
+-    if (como == "bye") { suena("$id-libre", "$ronda: descansas", "Tienes la ronda ganada"); fijo("$ronda: descansas", nombre, null); return true }
+-    if (como !in VIVAS) { fijo("Tu mesa ha terminado", "Te avisamos al salir la siguiente", null); return true }
+-    if (r.optString("status") == "pending") { suena("$id-mesa", mesa, "$ronda · aún no ha empezado, ve yendo"); fijo(mesa, "$ronda · aún no ha empezado", null); return true }
+-    val hasta = if (r.isNull("ends_at")) null else try { OffsetDateTime.parse(r.getString("ends_at")).toInstant().toEpochMilli() } catch (_: Exception) { null }
+-    suena("$id-empieza", "Empieza: $mesa", ronda)
+-    val quedan = (hasta ?: 0) - System.currentTimeMillis()
+-    if (hasta != null && quedan in 1..300_000) suena("$id-cinco", if (quedan > 240_000) "Quedan 5 minutos" else "Queda poco", mesa)
+-    fijo(mesa, if (hasta != null && quedan <= 0) "$ronda · se ha acabado el tiempo" else ronda, hasta?.takeIf { quedan > 0 })
+-    return true
+-  }
+-
+-  private fun de(id: String) = nombres.getOrPut(id) { pide("user_profiles?id=eq.$id&select=display_name,username").optJSONObject(0)?.let { p -> p.optString("display_name").takeIf { it.isNotBlank() && it != "null" } ?: p.optString("username") } ?: "" }
+-  private fun pide(ruta: String): JSONArray {
+-    val h = URL("${datos.getString("base")}/rest/v1/$ruta").openConnection() as HttpURLConnection
+-    h.connectTimeout = 8000; h.readTimeout = 8000; h.setRequestProperty("apikey", datos.getString("clave"))
+-    try { return JSONArray(h.inputStream.use { it.bufferedReader().readText() }) } finally { h.disconnect() }
+-  }
+-
+-  private var ultimo = ""
+-  private fun fijo(titulo: String, debajo: String, hasta: Long?) {
+-    val k = "$titulo|$debajo|$hasta"; if (k == ultimo) return; ultimo = k
+-    avisos(this).notify(FIJO, aviso(titulo, debajo, hasta))
+-  }
+-
+-  private fun abrir(ruta: String, n: Int) = PendingIntent.getActivity(this, n, Intent(Intent.ACTION_VIEW, Uri.parse("es.pokedoc.app://torneo/${datos.optString("slug")}/$ruta")).setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+-
+-  private fun aviso(titulo: String, debajo: String, hasta: Long?): Notification {
+-    val b = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, VIVA) else @Suppress("DEPRECATION") Notification.Builder(this))
+-      .setSmallIcon(R.drawable.casa_aviso).setColor(MORADO).setContentTitle(titulo).setContentText(debajo).setOngoing(true).setOnlyAlertOnce(true)
+-      .setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_PROGRESS).setContentIntent(abrir("mesa", 1))
+-    if (hasta != null) {
++// TU RONDA, EN LA PANTALLA DE BLOQUEO. Mientras juegas, un aviso fijo con tu mesa, tu rival y la cuenta atrás, que la lleva
++// Android solo. Hasta la 1727 era un servicio en primer plano que miraba cada 20 segundos; Google Play pide declararlo con un
++// vídeo. Ahora es un aviso normal, como la isla del iPhone: lo pinta la app, y cerrada no puede cambiarlo. Por eso caduca:
++// decir una mesa que ya no es la tuya es peor que no decir nada.
++object Ronda {
++  private const val CANAL = "ronda"; private const val FIJO = 1682
++  private const val MORADO = 0xFF7D5BD0.toInt()
++  private const val SIN_RELOJ = 90 * 60_000L // la mesa ya se sabe, pero la ronda aún no ha empezado
++
++  private fun avisos(c: Context) = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
++
++  // Los mismos datos que la isla (`laRonda`). Falso si no hay nada que enseñar o no hay permiso.
++  fun pintar(c: Context, datos: String): Boolean {
++    val d = JSONObject(datos); val mesa = d.optInt("mesa")
++    val hasta = if (d.isNull("hasta")) 0L else d.optLong("hasta"); val quedan = hasta - System.currentTimeMillis()
++    if (mesa <= 0 || (hasta > 0 && quedan <= 0)) { quitar(c); return false }
++    if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
++    if (Build.VERSION.SDK_INT >= 26) avisos(c).createNotificationChannel(NotificationChannel(CANAL, "Tu ronda, en directo", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC })
++    val rival = d.optString("rival"); val slug = d.optString("slug")
++    val b = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, CANAL) else @Suppress("DEPRECATION") Notification.Builder(c))
++      .setSmallIcon(R.drawable.casa_aviso).setColor(MORADO).setContentTitle("Mesa $mesa" + if (rival.isEmpty()) "" else " contra $rival")
++      .setContentText(d.optString("ronda") + if (hasta > 0) "" else " · aún no ha empezado").setOngoing(true).setOnlyAlertOnce(true)
++      .setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_PROGRESS).setContentIntent(abrir(c, slug, "mesa", 1))
++    if (hasta > 0) {
+       b.setWhen(hasta).setShowWhen(true).setUsesChronometer(true); if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true)
+-      b.addAction(accion("Mi mesa", "mesa", 1)).addAction(accion("Llamar al juez", "mesa?ver=juez", 2))
++      b.addAction(accion("Mi mesa", abrir(c, slug, "mesa", 1))).addAction(accion("Llamar al juez", abrir(c, slug, "mesa?ver=juez", 2)))
+     } else b.setShowWhen(false)
+-    if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
++    if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(if (hasta > 0) quedan else SIN_RELOJ)
+     // En Android 16, además, sale arriba junto a la hora con el tiempo que queda.
+     b.extras.putBoolean("android.requestPromotedOngoing", true)
+-    return b.build()
+-  }
+-  private fun accion(texto: String, ruta: String, n: Int) = Notification.Action.Builder(null as android.graphics.drawable.Icon?, texto, abrir(ruta, n)).build()
+-
+-  // Lo que suena, una vez por cosa: si el móvil reinicia el servicio no se repite.
+-  private fun suena(que: String, titulo: String, debajo: String) {
+-    val p = getSharedPreferences("casa", Context.MODE_PRIVATE); val dichos = p.getStringSet("rondaDicho", emptySet())!!
+-    val k = "${datos.optString("torneo")}-$que"; if (k in dichos) return
+-    p.edit().putStringSet("rondaDicho", (dichos.filter { it.startsWith(datos.optString("torneo")) } + k).toSet()).apply()
+-    val b = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, SUENA) else @Suppress("DEPRECATION") Notification.Builder(this).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL))
+-      .setSmallIcon(R.drawable.casa_aviso).setColor(MORADO).setContentTitle(titulo).setContentText(debajo).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(abrir("mesa", 1))
+-    avisos(this).notify(SONORO, b.build())
++    avisos(c).notify(FIJO, b.build())
++    return true
+   }
++  fun quitar(c: Context) = avisos(c).cancel(FIJO)
+ 
+-  companion object {
+-    const val PARAR = "parar"; const val VIVA = "ronda"; const val SUENA = "torneos"; const val FIJO = 1682; const val SONORO = 1683
+-    private const val MORADO = 0xFF7D5BD0.toInt()
+-    private val VIVAS = setOf("pending", "active", "awaiting_confirmation", "disputed")
+-    fun avisos(c: Context) = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-    fun canales(c: Context) {
+-      if (Build.VERSION.SDK_INT < 26) return
+-      avisos(c).createNotificationChannels(listOf(
+-        NotificationChannel(VIVA, "Tu ronda, en directo", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC },
+-        NotificationChannel(SUENA, "Torneos", NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true); lockscreenVisibility = Notification.VISIBILITY_PUBLIC },
+-      ))
+-    }
+-    fun empezar(c: Context, datos: String): Boolean {
+-      if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
+-      val i = Intent(c, Ronda::class.java).putExtra("datos", datos)
+-      return try { if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i) else c.startService(i); true } catch (_: Exception) { false }
+-    }
+-    fun parar(c: Context) { try { c.stopService(Intent(c, Ronda::class.java)) } catch (_: Exception) {} }
+-  }
++  private fun abrir(c: Context, slug: String, ruta: String, n: Int) = PendingIntent.getActivity(c, n, Intent(Intent.ACTION_VIEW, Uri.parse("es.pokedoc.app://torneo/$slug/$ruta")).setPackage(c.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
++  private fun accion(texto: String, a: PendingIntent) = Notification.Action.Builder(null as android.graphics.drawable.Icon?, texto, a).build()
+ }
+diff --git a/app-movil/modules/casa/index.js b/app-movil/modules/casa/index.js
+index c290a68d..f4c58c9d 100644
+--- a/app-movil/modules/casa/index.js
++++ b/app-movil/modules/casa/index.js
+@@ -4,9 +4,10 @@ import { requireOptionalNativeModule } from 'expo'
+ 
+ const nativo = requireOptionalNativeModule('PokeDocCasa')
+ export const HAY_CASA = Boolean(nativo)
+-// Lo de cada sistema: el servicio de la ronda, el azulejo y la historia de Instagram son de Android; la isla y el buscador, del iPhone.
+-export const HAY_SERVICIO = Boolean(nativo?.empezarRonda), HAY_AZULEJO = Boolean(nativo?.ponerAzulejo), HAY_HISTORIAS = Boolean(nativo?.aInstagram)
+-export const HAY_ISLA = Boolean(nativo?.pintarRonda), HAY_BUSCADOR = Boolean(nativo?.indexar)
++// Lo de cada sistema: el azulejo y la historia de Instagram son de Android; el buscador, del iPhone. La ronda la tienen los dos.
++export const HAY_AZULEJO = Boolean(nativo?.ponerAzulejo), HAY_HISTORIAS = Boolean(nativo?.aInstagram)
++export const HAY_RONDA = Boolean(nativo?.pintarRonda), HAY_BUSCADOR = Boolean(nativo?.indexar)
++// Tu ronda en la pantalla de bloqueo: en el iPhone, también en la isla; en Android, un aviso fijo (Ronda.kt).
+ export const pintarRonda = async (d) => { try { return Boolean(await nativo?.pintarRonda(JSON.stringify(d))) } catch { return false } }
+ export const quitarRonda = () => { nativo?.quitarRonda?.().catch(() => {}) }
+ export const indexar = (L) => nativo?.indexar(JSON.stringify(L))
+@@ -17,8 +18,5 @@ export const dejarWidgets = (datos) => { try { nativo?.dejarWidgets(JSON.stringi
+ export const pegarWidget = (cual) => { try { return Boolean(nativo?.pegarWidget(cual)) } catch { return false } }
+ // «Escanear» en los ajustes rápidos de Android. Falso si hay que ponerlo a mano.
+ export const ponerAzulejo = () => { try { return Boolean(nativo?.ponerAzulejo()) } catch { return false } }
+-// Tu ronda, fija en la pantalla de bloqueo mientras dura el torneo (Ronda.kt).
+-export const empezarRonda = (datos) => { try { return Boolean(nativo?.empezarRonda(JSON.stringify(datos))) } catch { return false } }
+-export const pararRonda = () => { try { nativo?.pararRonda() } catch {} }
+ // Falso si no hay Instagram: entonces se usa la hoja de compartir de siempre.
+ export const aInstagram = async (uri) => { try { return Boolean(await nativo?.aInstagram(uri)) } catch { return false } }
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index 9c01f7b5..1f35bfd7 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,5 +1,5 @@
+ // El número de esta app (y `ultima` de app-version.json, en la web, al publicarla). Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 20
++export const PAQUETE = 21
+ export const VERSION = '1.0.1'
+diff --git a/app-movil/src/datos/avisos-movil.js b/app-movil/src/datos/avisos-movil.js
+index 2c464673..268d0183 100644
+--- a/app-movil/src/datos/avisos-movil.js
++++ b/app-movil/src/datos/avisos-movil.js
+@@ -1,7 +1,7 @@
+ // LOS AVISOS DEL MÓVIL (tanda 1682). Llegan de fuera al momento (1703 y 1708, abajo). De respaldo, cada cuarto de hora, más o
+ // menos, el móvil despierta la app un momento y ella mira si hay algo nuevo tuyo; ahí
+-// quien manda es el móvil: con la batería baja espera, y si cierras la app a la fuerza en el iPhone no la despierta. El
+-// torneo no puede esperar, y en Android tiene lo suyo (`ronda-viva.js`).
++// quien manda es el móvil: con la batería baja espera, y si cierras la app a la fuerza en el iPhone no la despierta. Tu
++// ronda va aparte (`ronda-viva.js`).
+ import { useEffect } from 'react'
+ import { AppState, Platform } from 'react-native'
+ import * as N from 'expo-notifications'
+diff --git a/app-movil/src/datos/avisos-reglas.js b/app-movil/src/datos/avisos-reglas.js
+index 98335b1d..d1a68cd8 100644
+--- a/app-movil/src/datos/avisos-reglas.js
++++ b/app-movil/src/datos/avisos-reglas.js
+@@ -25,7 +25,7 @@ const H = 3600e3
+ // Desde dos horas antes: así te llega la primera ronda sin tener la app abierta.
+ export const tocaRonda = (T, mia, ahora = Date.now()) => Boolean(T && mia && mia.status === 'active' && T.format !== 'league' && (T.status === 'in_progress' || (['registration_open', 'registration_closed'].includes(T.status) && Date.parse(T.start_at) - ahora < 2 * H && ahora - Date.parse(T.start_at) < 6 * H)))
+ 
+-// Lo que enseña la isla del iPhone. Los mismos casos que `Ronda.kt`.
++// Lo que enseñan la isla del iPhone y el aviso de Android (`Ronda.kt`), que solo sale si hay mesa.
+ const VIVAS = new Set(['pending', 'active', 'awaiting_confirmation', 'disputed'])
+ export function laRonda({ d, ronda, mesa, de }, yo) {
+   const T = d.T, base = { torneo: quitar(T.name), slug: T.slug, mesa: 0, rival: '', ronda: ronda ? (ronda.phase === 'top_cut' ? 'La final' : `Ronda ${ronda.round_number}`) : 'Entre rondas', hasta: null }
+diff --git a/app-movil/src/datos/ronda-viva.js b/app-movil/src/datos/ronda-viva.js
+index a4c9da3b..d7f9ca0d 100644
+--- a/app-movil/src/datos/ronda-viva.js
++++ b/app-movil/src/datos/ronda-viva.js
+@@ -1,23 +1,23 @@
+-// Tu ronda, en la pantalla de bloqueo (tanda 1682): mientras juegas, un aviso fijo con tu mesa, tu rival y lo que queda, que
+-// suena al empezar cada ronda. En Android lo lleva un servicio propio (`modules/casa`, Ronda.kt), que sigue con la app
+-// cerrada. En el iPhone sale también en la isla (targets/widgets), pero una app cerrada no puede mirar sola: la cuenta atrás sigue,
+-// y la ronda siguiente se ve al abrirla. Para que cambie sola hacen falta avisos desde el servidor, y para eso, la cuenta de Apple.
++// Tu ronda, en la pantalla de bloqueo (tanda 1682): mientras juegas, un aviso fijo con tu mesa, tu rival y lo que queda. En el iPhone
++// sale también en la isla (targets/widgets); en Android es un aviso normal (`modules/casa`, Ronda.kt; hasta la 1727, un servicio). Una app
++// cerrada no puede mirar sola: la cuenta atrás sigue, y la ronda siguiente se ve al abrirla. Para que cambie sola hacen falta
++// avisos desde el servidor.
+ import { useEffect, useState } from 'react'
+-import { AppState } from 'react-native'
+-import { HAY_ISLA, HAY_SERVICIO, empezarRonda, pararRonda, pintarRonda, quitarRonda } from '../../modules/casa'
+-import { BASE, CLAVE } from '../base/supabase'
++import { AppState, Platform } from 'react-native'
++import { HAY_RONDA, pintarRonda, quitarRonda } from '../../modules/casa'
+ import { comoEstanLosAvisos, pedirAvisos } from './avisos-movil'
+-import { laRonda, quitar, tocaRonda } from './avisos-reglas'
++import { laRonda, tocaRonda } from './avisos-reglas'
+ import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
+ 
++// La isla del iPhone no necesita el permiso de avisos; el aviso de Android, sí.
++const SIN_PERMISO = Platform.OS === 'ios'
++
+ export function usarRondaViva(x, yo) {
+-  const T = x.d?.T, toca = (HAY_SERVICIO || (HAY_ISLA && T?.status === 'in_progress')) && tocaRonda(T, x.mia), [puede, setPuede] = useState(null), [quiere, setQuiere] = useState(leerPreferencia('ronda-viva') !== 'no')
+-  useEffect(() => { if (!toca) return; if (HAY_ISLA) return setPuede('si'); const m = () => comoEstanLosAvisos().then(setPuede, () => {}); m(); const s = AppState.addEventListener('change', (e) => e === 'active' && m()); return () => s.remove() }, [toca])
++  const T = x.d?.T, toca = HAY_RONDA && T?.status === 'in_progress' && tocaRonda(T, x.mia), [puede, setPuede] = useState(null), [quiere, setQuiere] = useState(leerPreferencia('ronda-viva') !== 'no')
++  useEffect(() => { if (!toca) return; if (SIN_PERMISO) return setPuede('si'); const m = () => comoEstanLosAvisos().then(setPuede, () => {}); m(); const s = AppState.addEventListener('change', (e) => e === 'active' && m()); return () => s.remove() }, [toca])
+   const va = toca && quiere && puede === 'si'
+-  const isla = va && HAY_ISLA ? JSON.stringify(laRonda(x, yo)) : null
+-  useEffect(() => { if (isla) pintarRonda(JSON.parse(isla)) }, [isla])
+-  useEffect(() => { if (HAY_ISLA && T && (['finished', 'cancelled'].includes(T.status) || (va && !x.mia))) quitarRonda() }, [T?.status, va, Boolean(x.mia)])
+-  useEffect(() => { if (va && HAY_SERVICIO) empezarRonda({ torneo: T.id, slug: T.slug, nombre: quitar(T.name), yo, base: BASE, clave: CLAVE }) }, [va, T?.id, yo])
+-  useEffect(() => { if (HAY_SERVICIO && T && x.mia === null && T.status === 'in_progress') pararRonda() }, [T?.status, x.mia === null])
+-  return { toca, va, puede, poner: async (si) => { guardarPreferencia('ronda-viva', si ? 'si' : 'no'); setQuiere(si); if (!si) { pararRonda(); if (HAY_ISLA) quitarRonda(); return true } const p = puede === 'si' || await pedirAvisos(); setPuede(p ? 'si' : 'no'); return p } }
++  const pinta = va ? JSON.stringify(laRonda(x, yo)) : null
++  useEffect(() => { if (pinta) pintarRonda(JSON.parse(pinta)) }, [pinta])
++  useEffect(() => { if (HAY_RONDA && T && (['finished', 'cancelled'].includes(T.status) || (va && !x.mia))) quitarRonda() }, [T?.status, va, Boolean(x.mia)])
++  return { toca, va, puede, poner: async (si) => { guardarPreferencia('ronda-viva', si ? 'si' : 'no'); setQuiere(si); if (!si) { quitarRonda(); return true } const p = puede === 'si' || await pedirAvisos(); setPuede(p ? 'si' : 'no'); return p } }
+ }
+diff --git a/app-movil/src/piezas/OfrecerAvisos.js b/app-movil/src/piezas/OfrecerAvisos.js
+index f2757cbb..5214f974 100644
+--- a/app-movil/src/piezas/OfrecerAvisos.js
++++ b/app-movil/src/piezas/OfrecerAvisos.js
+@@ -1,12 +1,11 @@
+ // Pedir los avisos (tanda 1682). Al hacer algo que tendrá respuesta (1696, base/ofrecer.js), que es cuando se entiende
+ // para qué sirven. Una vez; luego queda en Avisos y en Ajustes. El móvil solo deja preguntar una o dos veces en la vida: antes va esto.
+ import { useEffect, useState } from 'react'
+-import { AppState, Linking, Switch, View } from 'react-native'
++import { AppState, Linking, Platform, Switch, View } from 'react-native'
+ import { M, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
+ import { alOfrecer } from '../base/ofrecer'
+-import { HAY_SERVICIO } from '../../modules/casa'
+ import { comoEstanLosAvisos, HAY_AVISOS, pedirAvisos } from '../datos/avisos-movil'
+ import { Boton } from './base'
+ import { Hoja } from './Hoja'
+@@ -34,8 +33,8 @@ export function AvisosApagados() {
+   const t = usarTema(), [como, pedir] = usarAvisosDelMovil(); if (!HAY_AVISOS || !como || como === 'si') return null
+   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, margin: M, padding: 16, borderRadius: 24, backgroundColor: t.caja }}><Icono nombre="bell" tamano={26} color="#f0a940" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Tu móvil no te avisa</Texto><Toque vibra="toque" onPress={pedir} estilo={{ height: 44, paddingHorizontal: 18, borderRadius: 22, justifyContent: 'center', backgroundColor: t.texto }}><Texto tipo="chico" color={t.fondo} estilo={{ fontFamily: 'Inter_600SemiBold' }}>Activar</Texto></Toque></View>
+ }
+-// En tu torneo: la ronda en la pantalla de bloqueo (solo Android; `v` es `usarRondaViva`).
++// En tu torneo: la ronda en la pantalla de bloqueo (`v` es `usarRondaViva`).
+ export function AvisarRonda({ v }) {
+   const t = usarTema(); if (!v.toca || v.puede == null) return null
+-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, padding: 16, borderRadius: 24, backgroundColor: t.caja }}><Icono nombre="bell" tamano={26} color={v.va ? '#9d7bf5' : 'medio'} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte">Tu ronda, con el móvil bloqueado</Texto><Texto tipo="chico" color="medio">{HAY_SERVICIO ? "Mesa, rival y tiempo. Suena al empezar" : "Mesa, rival y tiempo, también en la isla"}</Texto></View><Switch accessibilityLabel="Tu ronda en la pantalla de bloqueo" value={v.va} onValueChange={async (si) => { if (!(await v.poner(si)) && si) Linking.openSettings() }} trackColor={{ true: '#7d5bd0', false: t.cajaAlta }} thumbColor="#fff" /></View>
++  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, padding: 16, borderRadius: 24, backgroundColor: t.caja }}><Icono nombre="bell" tamano={26} color={v.va ? '#9d7bf5' : 'medio'} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte">Tu ronda, con el móvil bloqueado</Texto><Texto tipo="chico" color="medio">{Platform.OS === 'ios' ? 'Mesa, rival y tiempo, también en la isla' : 'Mesa, rival y tiempo que queda'}</Texto></View><Switch accessibilityLabel="Tu ronda en la pantalla de bloqueo" value={v.va} onValueChange={async (si) => { if (!(await v.poner(si)) && si) Linking.openSettings() }} trackColor={{ true: '#7d5bd0', false: t.cajaAlta }} thumbColor="#fff" /></View>
+ }
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index ae31137c..54bf0c68 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -925,11 +925,13 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   los busca en toda la app en un segundo. Se pasa siempre antes de compilar.
+ - **Un aviso del móvil sale de `datos/avisos-movil.js`** (1682): trae lo que hay en `user_notifications`, así que un tipo nuevo de la web
+   suena solo en la app. Si su enlace no lo conoce `enlaces.js`, se abre la web: añádelo ahí. Una app cerrada no puede mirar más a menudo
+-  que cada cuarto de hora; lo que no puede esperar (una ronda) va en un servicio con aviso fijo (`Ronda.kt`), y solo en Android.
++  que cada cuarto de hora. **Nada de servicios en primer plano** (1727): Google Play pide declarar cada uno con un vídeo, y sin él no deja
++  ni enviar la prueba. La ronda es un aviso fijo normal con su cuenta atrás (`Ronda.kt`), y lo que tenga que llegar con la app cerrada,
++  por Firebase. Antes de subir un AAB se miran sus permisos: ningún `FOREGROUND_SERVICE_…` con apellido.
+ - **Los widgets y la isla del iPhone son otra app** (1686, `app-movil/targets/widgets`, con `@bacons/apple-targets`): no ven nada de la
+   nuestra. Reciben lo que deja `dejarWidgets` en el grupo `group.es.pokedoc.app`, y piden cosas dejando una ruta que recoge
+   `loQueAbre`. `RondaAttributes` está escrita dos veces (ahí y en `modules/casa/ios`): si cambia una, cambia la otra. `HAY_CASA` ya no
+-  quiere decir «Android»: lo de cada sistema se pregunta con `HAY_SERVICIO`, `HAY_AZULEJO`, `HAY_ISLA`…
++  quiere decir «Android»: lo de cada sistema se pregunta con `HAY_AZULEJO`, `HAY_BUSCADOR`… o `Platform.OS`; la ronda (`HAY_RONDA`) la tienen los dos.
+ - **Lo que la app comparte con la web no toca la página al cargarse** (1688): en un móvil hay `window` pero no `location` ni `document`, y un
+   `window.location.pathname` suelto en `notifications.js` dejó la app sin arrancar. En el navegador (`mira.sh`) no se ve. Lo caza
+   `test-app-arranque.mjs`: se pasa siempre que la app importe algo nuevo de `js/`, y la app se ABRE en el emulador antes de dar un APK.
+-- 
+2.43.0
+

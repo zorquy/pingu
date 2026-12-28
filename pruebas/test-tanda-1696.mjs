@@ -24,7 +24,7 @@ const E = lee(`${A}src/enlaces.js`), M = lee(`${A}android/app/src/main/AndroidMa
 const rutas = j.android.intentFilters[0].data.map((d) => d.pathPrefix)
 const deEnlaces = E.slice(E.indexOf('export function pantallaDe'), E.indexOf('export const destino'))
 check('cada ruta que abre la app tiene su pantalla', rutas.length >= 10 && rutas.every((r) => deEnlaces.includes(`p[0] === '${r.replaceAll('/', '')}'`)), rutas)
-check('  …y están las mismas en el Android que se compila, comprobadas', rutas.every((r) => M.includes(`android:pathPrefix="${r}"`)) && (M.match(/pathPrefix/g) || []).length === rutas.length && /<intent-filter android:autoVerify="true">/.test(M))
+check('  …y están las mismas en el Android que se compila, comprobadas', rutas.every((r) => M.includes(`android:pathPrefix="${r}"`)) && (M.match(/pathPrefix/g) || []).length === rutas.length && /<intent-filter android:autoVerify="true"[^>]*>/.test(M))
 check('ni la raíz, ni /admin, ni entrar: eso es de la web', !rutas.some((r) => ['/', '/admin', '/auth', '/tienda'].includes(r.replace(/\/$/, '') || '/')))
 const al = JSON.parse(lee(`${REPO}/.well-known/assetlinks.json`))
 check('la web dice que esa app es la suya', al[0].target.package_name === 'es.pokedoc.app' && /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(al[0].target.sha256_cert_fingerprints[0]))
