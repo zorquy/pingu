@@ -23,7 +23,7 @@ const T = (fondo, caja, cajaAlta, raya, barra, color, tinta) => ({ fondo, caja, 
 // En claro, el gris de los textos pequeños va un punto más oscuro: sobre una caja teñida no llegaba a leerse bien.
 const C = (...x) => ({ ...T(...x), medio: '#48636f' })
 export const TEMAS = {
-  clasico: { nombre: 'PokeDoc', dex: 393 },
+  clasico: { nombre: 'PokeDoc', dex: 875 }, // Eiscue: la mascota
   fuego: { nombre: 'Fuego', letra: 'R', dex: 6, oscuro: T('#170b08', '#2a1611', '#38201a', '#38211a', '#20110d', '#ff8a4c', '#260c02'), claro: C('#fdf5f1', '#ffffff', '#fbe7de', '#f3ddd3', '#ffffff', '#c2410c', '#fff') },
   agua: { nombre: 'Agua', letra: 'W', dex: 9, oscuro: T('#06131d', '#0f2434', '#173348', '#173044', '#0b1c2a', '#54b8f5', '#02131f'), claro: C('#f1f8fd', '#ffffff', '#dfeffa', '#d3e6f3', '#ffffff', '#0b6cad', '#fff') },
   planta: { nombre: 'Planta', letra: 'G', dex: 3, oscuro: T('#08140d', '#13261a', '#1c3626', '#1b3324', '#0e1d14', '#5fcf86', '#04170b'), claro: C('#f3faf4', '#ffffff', '#e0f2e4', '#d3e8d8', '#ffffff', '#14793f', '#fff') },
