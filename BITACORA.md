@@ -4,6 +4,11 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-28 (960) — PINGU-Claude (1725 — Privacidad: cómo borrar tu cuenta, con enlace propio)
+
+- `/privacidad#borrar-cuenta`: Google Play pide una dirección que explique el borrado y que se lea sin entrar. Dice lo que hace `cuenta_borrar` (qué se
+  borra y qué queda como «Usuario borrado»): si cambia una cosa, cambia la otra. Web en PC y móvil; las apps abren la misma página.
+
 ## 2026-12-28 (959) — PINGU-Claude (1724 — App: Firebase conectado y la versión para Google Play)
 
 - Google ha verificado la cuenta. `app-movil/google-services.json` (no es secreto) con `googleServicesFile` en app.json; `FIREBASE_CUENTA` ya está en Netlify.

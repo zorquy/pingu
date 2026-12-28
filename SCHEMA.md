@@ -108572,6 +108572,15 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1725 — Privacidad: cómo borrar tu cuenta
+
+`/privacidad#borrar-cuenta` (h3 con `id`, dentro del punto 10): la dirección que pide Google Play, legible sin entrar. Cuenta lo mismo que `cuenta_borrar`.
+
+## Tanda 1724 — App: Firebase y la versión para Google Play
+
+`app-movil/google-services.json` + `googleServicesFile`: el prebuild mete el complemento de Google. Los avisos salen de `netlify/lib/fcm.mjs` con
+`FIREBASE_CUENTA` (1708). Paquete 20, `versionCode` 122. La clave de subida no está en el repo.
+
 ## Tanda 1723 — Marcar arrastrando, en la web
 
 `arrastrar-marcas.js` se engancha al documento una vez, con el módulo de seleccionar, y conoce las rejillas por su clase de «marcando» (`REJILLAS`).
