@@ -1,7 +1,7 @@
 From 93e6a4d9ca1680fe90f8e1558372d8e497fcc1d1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 12:36:21 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?1727=20=E2=80=94=20App=20Android=20123:=20l?=
+Subject: [PATCH 1/3] =?UTF-8?q?1727=20=E2=80=94=20App=20Android=20123:=20l?=
  =?UTF-8?q?a=20ronda,=20sin=20servicio=20en=20primer=20plano?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -463,7 +463,7 @@ index ae31137c..54bf0c68 100644
 From aa03112fb2ba3f7b6e498e27c5f93e7f0d0b52f1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 20:31:56 +0000
-Subject: [PATCH 2/2] =?UTF-8?q?1728:=20el=20bot=C3=B3n=20de=20a=C3=B1adir?=
+Subject: [PATCH 2/3] =?UTF-8?q?1728:=20el=20bot=C3=B3n=20de=20a=C3=B1adir?=
  =?UTF-8?q?=20ya=20no=20tapa=20las=20versiones=20con=20la=20carta=20al=20l?=
  =?UTF-8?q?ado?=
 MIME-Version: 1.0
@@ -614,6 +614,513 @@ index 073479b8..5b58ce34 100644
      { "fecha": "2026-12-28", "tipo": "nuevo", "titulo": "Marca varias cartas arrastrando", "texto": "En el móvil, mantén una carta y arrastra el dedo. En el ordenador, pulsa Seleccionar y dibuja un rectángulo, o usa Mayúsculas y clic.", "enlace": "/mi-coleccion?ver=cartas" },
      {
        "fecha": "2026-12-28",
+-- 
+2.43.0
+
+
+From 7019473f7733b47c27b1136b4fcf721ee43b165d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 20:52:44 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?1729:=20fotos=20japonesas=20ligeras,=20desc?=
+ =?UTF-8?q?argas=20que=20se=20colgaban=20y=20cartas=20chinas=20en=20el=20e?=
+ =?UTF-8?q?sc=C3=A1ner?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   | 12 +++++++
+ SCHEMA.md                                     | 17 ++++++++++
+ .../java/es/pokedoc/lector/LectorModule.kt    | 11 ++++---
+ .../main/java/es/pokedoc/lector/LectorView.kt | 11 ++++---
+ .../main/java/es/pokedoc/lector/Lectores.kt   | 13 +++++++-
+ .../modules/lector/ios/LectorModule.swift     | 26 +++++++++++-----
+ app-movil/src/base/escaner-decidir.js         | 13 +++++---
+ app-movil/src/base/idioma-de-texto.js         |  5 +++
+ app-movil/src/pantallas/Escaner.js            | 14 +++++++--
+ app-movil/src/piezas/Camara.js                |  8 ++++-
+ app-movil/src/piezas/Carta.js                 | 31 ++++++++++++++-----
+ js/escaneo-carta.js                           | 13 ++++++++
+ js/mi-coleccion/escaner-buscar.js             |  2 +-
+ normas/catalogo.md                            |  2 ++
+ normas/interfaz.md                            |  4 +++
+ novedades.json                                |  1 +
+ 16 files changed, 148 insertions(+), 35 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 34076adf..26bd2289 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-28 (965) — PINGU-Claude (1729 — Miniaturas que no cargaban, y cartas chinas en el escáner)
++
++- **Fotos japonesas ligeras (web PC, móvil y apps)**: 81 expansiones iban a la foto grande de TCGGO; ahora van primero a la pequeña de TCGdex
++  (`LIGERAS_JP` y `rutaLigeraJaponesa` en `js/escaneo-carta.js`). En la app, SV9a pasa de ~1,7 MB por foto a 27 KB.
++- **App**: una descarga que se cuelga se vuelve a pedir (`piezas/Carta.js`) y el hueco dice qué carta es. El escáner ya no espera a la base para
++  enseñar lo reconocido: a los 2,5 s sale con lo que hay y luego se rellena.
++- **Cartas chinas y coreanas en el escáner**: el catálogo no las tiene; se propone la japonesa (mismo dibujo) con su idioma puesto.
++  Lector de Android (Kotlin) y de iPhone (Swift), `escaner-decidir.js`, `idioma-de-texto.js`.
++- Ficheros: los de arriba, `Camara.js`, `Escaner.js`, `js/mi-coleccion/escaner-buscar.js`. `test-tanda-1729.mjs`.
++- **Sin probar en un móvil**: aquí no hay emulador (sin KVM) y el Swift no se ha compilado. Antes de dar la 124: abrirla y escanear una china.
++- Pendiente: que PINGU elija en la propuesta de versiones y escáner; el prototipo está en `pruebas`, `pendiente/prototipo-versiones.patch`.
++
+ ## 2026-12-28 (964) — PINGU-Claude (1728 — Web PC: el botón de añadir ya no tapa las versiones)
+ 
+ - Con la carta al lado (PC grande), «Añadir Metal» caía encima de la fila de versiones: las dos cosas llevaban la misma fila de la rejilla, que era
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 1e27b091..ebac135a 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,23 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1729 — Miniaturas ligeras y cartas chinas en el escáner
++
++**Fotos.** De 60 cartas japonesas al azar, 49 salían de TCGGO con 768 KB de media (hasta 2,2 MB); las occidentales de TCGdex pesan 18 KB. TCGdex tiene la
++foto japonesa de muchos sets aunque `image_path` esté vacío, en `ja/<SERIE>/<SET>/<NNN>/low.webp`. `LIGERAS_JP` es la lista de los 81 en los que se
++comprobó que el dibujo coincide (540 iguales de 561 con foto); `m1s_ja`, `swsh6h_ja` y `swsh1h_ja` quedan fuera porque no coincide. Si falla, sigue TCGGO.
++Solo números, con tres cifras. Sin migración: la ruta se deduce al pintar.
++
++**Descargas colgadas.** El cliente HTTP de React Native no caduca nunca (los tres topes a 0), así que con mala señal no había `onError` y el hueco quedaba
++vacío. `Carta` mira si llega algo (`onProgress`): sin nada en 12, 20 y 30 s pide otra vez LA MISMA (`key`), y solo después la siguiente. Pasar antes a otra
++fuente empeoraba: la siguiente pesa más. Agotada la cadena, vuelve a empezar al recuperar la señal (`onlineManager`).
++
++**Chino y coreano.** El dibujo empata con la occidental y sin leer el número ganaba ella. Con 40 cartas de Taiwán, sin número: 9 bien y 14 mal dadas por
++seguras; ahora 31 y 0, y la buena entre las propuestas en las 40 (medido con imágenes limpias y otro lector, no con el del móvil). Cambia: (1) si las dos
++gemelas están a menos de 0,12, la primera lectura se hace con el lector asiático; (2) `idiomaDeTexto` distingue zh (chino sin kana) y ko (hangul);
++(3) `idiomaDe` pone ese idioma a la carta del catálogo japonés; (4) sin nada leído y con la gemela cerca no se da por segura (`aciegas`).
++Una carta que solo salió en China sigue sin aparecer: no está en el catálogo.
++
+ ## Tanda 1728 — La carta al lado: el botón, debajo de las versiones
+ 
+ `mi-coleccion.css` pone `#mcEdVersiones` y `#mcEdAcciones` en `grid-row: 2` desde 761 px, porque en el pop-up el botón va suelto (absoluto) debajo de
+diff --git a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorModule.kt b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorModule.kt
+index ba28203f..34143a30 100644
+--- a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorModule.kt
++++ b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorModule.kt
+@@ -74,11 +74,14 @@ class LectorModule : Module() {
+ 
+   // Qué pone la carta, y lo que ya se sabe de su dibujo.
+   private fun leer(ctx: Context, foto: Bitmap, m: Fotos.Vista, idioma: String): Map<String, Any> {
+-    val lengua = if (idioma.isNotEmpty()) idioma else if (m.parecidas.firstOrNull()?.fila?.split('\t')?.getOrNull(1) == "JP") "ja" else ""
+-    val lector = Lectores.para(lengua); val L = mutableListOf<Map<String, Any>>(); var retrato = ""
+-    for (toda in listOf(true, false)) {
++    val L = mutableListOf<Map<String, Any>>(); var retrato = ""
++    // Entera, con los dos lectores si el dibujo no decide entre la occidental y su gemela japonesa; la franja, con el suyo.
++    val suya = if (idioma.isNotEmpty()) idioma else Lectores.lenguaDe(m.parecidas, false)
++    val enteras = (if (idioma.isNotEmpty()) listOf(idioma) else listOf(Lectores.lenguaDe(m.parecidas, true), suya)).distinct()
++    for ((toda, lengua) in enteras.map { true to it } + (false to suya)) {
++      val lector = Lectores.para(lengua)
+       val h = Lectores.hoja(foto, m.esquinas, toda, m.girada)
+-      if (toda) retrato = Lectores.guardar(ctx, h, "foto-${System.currentTimeMillis()}")
++      if (toda && retrato.isEmpty()) retrato = Lectores.guardar(ctx, h, "foto-${System.currentTimeMillis()}")
+       val t = Tasks.await(lector.process(InputImage.fromBitmap(h, 0)))
+       L += Lectores.lineas(t, h.width, h.height) { if (toda) it else Lectores.alturaEnLaCarta(it) }; h.recycle()
+     }
+diff --git a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorView.kt b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorView.kt
+index dd601503..3e237282 100644
+--- a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorView.kt
++++ b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorView.kt
+@@ -108,7 +108,8 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
+   private var sinCarta = 0
+   private var distintas = 0
+   private var serie = 0
+-  private var turno = 0
++  // Las lecturas de esta carta: empieza por la carta entera, que es la que dice el idioma.
++  private var lecturas = 0
+   private var retrato: Pair<Int, String>? = null
+   private val sesion = System.currentTimeMillis()
+ 
+@@ -135,7 +136,7 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
+     val w = mw * width / e * Huellas.ALREDEDOR
+     val m = Huellas.buscarCarta(foto, RectF(cx - w / 2, cy - w * 2 / 3, cx + w / 2, cy + w * 2 / 3))
+     if (m.hay < 0) {
+-      if (++sinCarta == SIN_CARTA) { media = null; cuantas = 0; serie++ }
++      if (++sinCarta == SIN_CARTA) { media = null; cuantas = 0; lecturas = 0; serie++ }
+       onVisto(mapOf("hay" to false, "serie" to serie, "ms" to (System.currentTimeMillis() - ahora).toInt()))
+       return
+     }
+@@ -153,7 +154,7 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
+       if (s < OTRA_CARTA) {
+         // Un fotograma movido tampoco se parece: hacen falta dos seguidos para que sea otra.
+         if (++distintas < 2) return
+-        media = null; cuantas = 0; serie++
++        media = null; cuantas = 0; lecturas = 0; serie++
+       }
+     }
+     distintas = 0
+@@ -165,8 +166,8 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
+     onVisto(mapOf("hay" to true, "serie" to serie, "vistas" to cuantas, "esquinas" to esq, "parecidas" to v.map { mapOf("fila" to it.fila, "parecido" to it.parecido.toDouble()) }, "ms" to (System.currentTimeMillis() - ahora).toInt()))
+     if (!ocupado.compareAndSet(false, true)) return
+     // Un turno, la carta entera (el idioma y el nombre); al otro, el número y el nombre ampliados.
+-    val toda = turno++ % 2 == 0; val s = serie
+-    val lengua = if (idioma.isNotEmpty()) idioma else if (v.firstOrNull()?.fila?.split('\t')?.getOrNull(1) == "JP") "ja" else ""
++    val k = lecturas++; val toda = k % 2 == 0; val s = serie
++    val lengua = if (idioma.isNotEmpty()) idioma else Lectores.lenguaDe(v, k % 4 < 2)
+     var tira: Bitmap? = null
+     try {
+       tira = Lectores.hoja(foto, m.esquinas, toda, girada)
+diff --git a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/Lectores.kt b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/Lectores.kt
+index c1c27031..946d6d21 100644
+--- a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/Lectores.kt
++++ b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/Lectores.kt
+@@ -25,9 +25,20 @@ object Lectores {
+   private var latino: TextRecognizer? = null
+   private var japones: TextRecognizer? = null
+ 
++  // CON QUÉ OJOS SE LEE. Si la carta que más se le parece es japonesa, con el lector asiático, que lee también letras
++  // latinas. Y si es occidental pero su gemela japonesa se le parece casi igual, el dibujo no decide y hay que leer con los
++  // dos: una carta china leída solo con el latino no dice nada, y salía la occidental con toda seguridad (1729).
++  private const val GEMELA = 0.12f
++  fun mercado(p: Huellas.Parecida): String = p.fila.split('\t').getOrNull(1) ?: ""
++  fun lenguaDe(p: List<Huellas.Parecida>, tambienAsiatico: Boolean): String {
++    val a = p.firstOrNull() ?: return ""
++    if (mercado(a) == "JP") return "ja"
++    return if (tambienAsiatico && p.any { mercado(it) == "JP" && a.parecido - it.parecido < GEMELA }) "ja" else ""
++  }
++
+   @Synchronized
+   fun para(idioma: String): TextRecognizer =
+-    if (idioma == "ja") japones ?: TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build()).also { japones = it }
++    if (idioma == "ja" || idioma == "zh") japones ?: TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build()).also { japones = it }
+     else latino ?: TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).also { latino = it }
+ 
+   fun lineas(t: Text, ancho: Int, alto: Int, altura: (Double) -> Double): List<Map<String, Any>> =
+diff --git a/app-movil/modules/lector/ios/LectorModule.swift b/app-movil/modules/lector/ios/LectorModule.swift
+index 34c1c17e..304cd941 100644
+--- a/app-movil/modules/lector/ios/LectorModule.swift
++++ b/app-movil/modules/lector/ios/LectorModule.swift
+@@ -67,17 +67,26 @@ enum Hoja { static let hilo = DispatchQueue(label: "es.pokedoc.lector.hoja"); st
+ 
+ enum Lector {
+   static func contar(_ f: CIImage, _ v: Huellas.Vista, idioma: String) -> [String: Any] {
+-    let lengua = !idioma.isEmpty ? idioma : lenguaDe(v.parecidas)
++    // Entera, con los dos lectores si el dibujo no decide entre la occidental y su gemela japonesa; la franja, con el suyo.
++    let suya = !idioma.isEmpty ? idioma : lenguaDe(v.parecidas), primera = !idioma.isEmpty ? idioma : lenguaDe(v.parecidas, tambienAsiatico: true)
++    let vueltas: [(Bool, String)] = [(true, primera)] + (primera == suya ? [] : [(true, suya)]) + [(false, suya)]
+     var lineas: [[String: Any]] = [], retrato = ""
+-    for toda in [true, false] { if let h = hoja(f, v.esquinas, toda: toda, girada: v.girada) { if toda { retrato = guardar(h, "foto-\(Int(Date().timeIntervalSince1970 * 1000))") }; lineas += leer(h, idioma: lengua) { toda ? $0 : alturaEnLaCarta($0) } } }
++    for (toda, lengua) in vueltas { if let h = hoja(f, v.esquinas, toda: toda, girada: v.girada) { if toda, retrato.isEmpty { retrato = guardar(h, "foto-\(Int(Date().timeIntervalSince1970 * 1000))") }; lineas += leer(h, idioma: lengua) { toda ? $0 : alturaEnLaCarta($0) } } }
+     return ["lineas": lineas, "parecidas": lista(v.parecidas), "hay": v.hay, "foto": retrato, "esquinas": v.esquinas.flatMap { [Double($0.x / f.extent.width), Double($0.y / f.extent.height)] }]
+   }
+   static let idiomas: [String: [String]] = [
+     "es": ["es-ES", "en-US"], "en": ["en-US"], "fr": ["fr-FR", "en-US"], "de": ["de-DE", "en-US"],
+-    "it": ["it-IT", "en-US"], "pt": ["pt-BR", "en-US"], "ja": ["ja-JP", "en-US"],
++    "it": ["it-IT", "en-US"], "pt": ["pt-BR", "en-US"], "ja": ["ja-JP", "en-US"], "zh": ["zh-Hant", "zh-Hans", "en-US"], "ko": ["ko-KR", "en-US"],
+     "": ["en-US", "es-ES", "fr-FR", "de-DE", "it-IT", "pt-BR"]
+   ]
+-  static func lenguaDe(_ p: [Huellas.Parecida]) -> String { (p.first?.fila.split(separator: "\t", omittingEmptySubsequences: false).dropFirst().first).map { $0 == "JP" ? "ja" : "" } ?? "" }
++  static func esJaponesa(_ p: Huellas.Parecida) -> Bool { p.fila.split(separator: "\t", omittingEmptySubsequences: false).dropFirst().first == "JP" }
++  // Si es occidental pero su gemela japonesa se le parece casi igual, el dibujo no decide: hay que leer con los dos lectores,
++  // porque una carta china leída solo con el latino no dice nada y salía la occidental con toda seguridad (1729).
++  static func lenguaDe(_ p: [Huellas.Parecida], tambienAsiatico: Bool = false) -> String {
++    guard let a = p.first else { return "" }
++    if esJaponesa(a) { return "ja" }
++    return tambienAsiatico && p.contains { esJaponesa($0) && a.parecido - $0.parecido < 0.12 } ? "ja" : ""
++  }
+   static func lista(_ p: [Huellas.Parecida]) -> [[String: Any]] { p.map { ["fila": $0.fila, "parecido": Double($0.parecido)] } }
+ 
+   // Lo que se lee, ya enderezado: entera, o la franja del nombre y la del número ampliadas (Lectores.kt).
+@@ -156,7 +165,7 @@ class LectorView: ExpoView, AVCaptureVideoDataOutputSampleBufferDelegate {
+   private let letras = DispatchQueue(label: "es.pokedoc.lector.letras")
+   private var leyendoLetras = false
+   private var media: [Float]?
+-  private var cuantas = 0, sinCarta = 0, distintas = 0, serie = 0, turno = 0
++  private var cuantas = 0, sinCarta = 0, distintas = 0, serie = 0, lecturas = 0
+   private var ultima = Date.distantPast
+   private var retratada = -1, retrato = ""
+   private let sesionId = Int(Date().timeIntervalSince1970)
+@@ -233,7 +242,7 @@ class LectorView: ExpoView, AVCaptureVideoDataOutputSampleBufferDelegate {
+     let m = H.buscarCarta(foto, CGRect(x: cx - w / 2, y: cy - w * 2 / 3, width: w, height: w * 4 / 3))
+     if m.hay < 0 {
+       sinCarta += 1
+-      if sinCarta == 3 { media = nil; cuantas = 0; serie += 1 }
++      if sinCarta == 3 { media = nil; cuantas = 0; lecturas = 0; serie += 1 }
+       onVisto(["hay": false, "serie": serie, "ms": ms()])
+       return
+     }
+@@ -247,7 +256,7 @@ class LectorView: ExpoView, AVCaptureVideoDataOutputSampleBufferDelegate {
+     if let a = media, zip(a, h).reduce(0, { $0 + $1.0 * $1.1 }) < 0.55 {
+       distintas += 1
+       if distintas < 2 { return }
+-      media = nil; cuantas = 0; serie += 1
++      media = nil; cuantas = 0; lecturas = 0; serie += 1
+     }
+     distintas = 0
+     let k = Float(min(cuantas, 6))
+@@ -258,7 +267,8 @@ class LectorView: ExpoView, AVCaptureVideoDataOutputSampleBufferDelegate {
+     onVisto(["hay": true, "serie": serie, "vistas": cuantas, "esquinas": esq, "parecidas": Lector.lista(v), "ms": ms()])
+     if leyendoLetras { return }
+     leyendoLetras = true
+-    let toda = turno % 2 == 0, s = serie, lengua = idioma.isEmpty ? Lector.lenguaDe(v) : idioma; turno += 1
++    // Las lecturas de esta carta: empieza por la carta entera, que es la que dice el idioma.
++    let toda = lecturas % 2 == 0, s = serie, lengua = idioma.isEmpty ? Lector.lenguaDe(v, tambienAsiatico: lecturas % 4 < 2) : idioma; lecturas += 1
+     // La hoja se saca aquí, con la foto aún viva; leerla va aparte y no para la cámara.
+     let hoja = Lector.hoja(foto, m.esquinas, toda: toda, girada: girada)
+     letras.async {
+diff --git a/app-movil/src/base/escaner-decidir.js b/app-movil/src/base/escaner-decidir.js
+index 5304556b..db46f573 100644
+--- a/app-movil/src/base/escaner-decidir.js
++++ b/app-movil/src/base/escaner-decidir.js
+@@ -53,12 +53,13 @@ export function mirador({ codigos = [], promos = [], idioma = '' } = {}) {
+   }
+ }
+ 
++export const ASIATICOS = ['ja', 'zh', 'ko'], esAsiatico = (l) => ASIATICOS.includes(l)
+ export function juzgar(e, idioma = '') {
+   const lengua = lenguaDe(e.P)
+   const [cod] = mejor(e.codigos), N = [...e.numeros].map(([k, n]) => { const [num, total] = k.split('/'); return { F: new Set(formasDeNumero(num)), total: Number(total) || 0, n } })
+-  const enJp = idioma ? idioma === 'ja' : lengua.idioma === 'ja' ? true : lengua.segura ? false : null
++  const enJp = idioma ? esAsiatico(idioma) : esAsiatico(lengua.idioma) ? true : lengua.segura ? false : null
+   const T = [...e.V, ...(e.N || []).filter((x) => !e.V.some((y) => y.c.id === x.c.id && y.c.market === x.c.market))]
+-  const R = T.filter(({ c }) => !idioma || (c.market === 'JP') === (idioma === 'ja')).map(({ c, s }) => {
++  const R = T.filter(({ c }) => !idioma || (c.market === 'JP') === esAsiatico(idioma)).map(({ c, s }) => {
+     let p = s, casa = false
+     const t = c.tcg_sets?.card_count_official
+     // De los números leídos, el que mejor le va a esta carta; si se ha leído más veces, pesa más.
+@@ -77,7 +78,9 @@ export function juzgar(e, idioma = '') {
+   }).sort((a, b) => b.p - a.p)
+   const [a, b] = R
+   if (!a) return { carta: null, otras: [], segura: false, idioma: null, fuerza: 0 }
+-  const segura = a.p - (b?.p ?? 0) >= SEPARA && (a.s >= PARECE || a.casa)
++  // Con su gemela del otro catálogo igual de parecida, decide el texto: hasta leer algo no se da por buena (1729).
++  const gemela = R.some((x) => (x.c.market === 'JP') !== (a.c.market === 'JP') && a.s - x.s < 0.12), aciegas = !idioma && gemela && !e.leidas && Date.now() - e.desde < 1500
++  const segura = !aciegas && a.p - (b?.p ?? 0) >= SEPARA && (a.s >= PARECE || a.casa)
+   // Si no es segura, las que quedan cerca: son las que se enseñan.
+   const otras = R.slice(1).filter((x) => a.p - x.p < 0.2).slice(0, 5).map((x) => x.c)
+   const [num, veces] = mejor(e.numeros)
+@@ -87,8 +90,8 @@ export function juzgar(e, idioma = '') {
+ // El idioma de ESTA carta: las japonesas, en japonés; las demás, lo que diga el texto, y sabiendo
+ // ya cuál es, también cómo se llama en cada idioma.
+ function idiomaDe(c, lengua, e) {
+-  if (c.market === 'JP') return { idioma: 'ja', idiomaSeguro: true }
+-  const P = { ...e.P }; delete P.ja
++  if (c.market === 'JP') return { idioma: ASIATICOS.find((l) => l !== 'ja' && l === lengua.idioma) || 'ja', idiomaSeguro: true }
++  const P = { ...e.P }; for (const l of ASIATICOS) delete P[l]
+   const es = c.name_es, en = c.name_en || c.name
+   if (es && en && parecido(es, en) < 0.75) for (const n of e.nombres) { const x = parecido(n, es), y = parecido(n, en); if (Math.max(x, y) > 0.7 && Math.abs(x - y) > 0.2) P[x > y ? 'es' : 'en'] = (P[x > y ? 'es' : 'en'] || 0) + 1.5 }
+   const l = lenguaDe(P)
+diff --git a/app-movil/src/base/idioma-de-texto.js b/app-movil/src/base/idioma-de-texto.js
+index b10046dc..7a798967 100644
+--- a/app-movil/src/base/idioma-de-texto.js
++++ b/app-movil/src/base/idioma-de-texto.js
+@@ -18,6 +18,11 @@ export function idiomaDeTexto(lineas) {
+   const P = Object.fromEntries(Object.keys(V).map((l) => [l, 0])); const t = lineas.map((l) => l.texto).join(' ')
+   const kana = (t.match(/[\u3040-\u30ff]/g) || []).length
+   if (kana >= 4) P.ja = kana
++  // Chino: caracteres chinos y ni un kana (un texto japonés de verdad no pasa de dos renglones sin alguno). Coreano: hangul.
++  // El catálogo no tiene esas cartas, pero su edición es la asiática: el mismo dibujo y casi siempre el número de la japonesa.
++  const han = (t.match(/[\u4e00-\u9fff]/g) || []).length, hangul = (t.match(/[\uac00-\ud7af]/g) || []).length
++  if (han >= 8 && kana * 12 < han) P.zh = han / 2
++  if (hangul >= 4) P.ko = hangul
+   const T = plano(t).match(/[a-z]{2,}/g) || []
+   for (const w of T) {
+     let L = DE.get(w), k = w.length >= 6 ? 2 : w.length >= 4 ? 1 : 0.5
+diff --git a/app-movil/src/pantallas/Escaner.js b/app-movil/src/pantallas/Escaner.js
+index 3a752355..83b1ba51 100644
+--- a/app-movil/src/pantallas/Escaner.js
++++ b/app-movil/src/pantallas/Escaner.js
+@@ -14,7 +14,8 @@ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Bandera, idiomasDe } from '../piezas/Bandera'
+ import { Carta, PROPORCION } from '../piezas/Carta'
+-import { Camara, cartaDeFoto, usarPistas } from '../piezas/Camara'
++import { ASIATICOS } from '../base/escaner-decidir'
++import { Camara, cartaDeFoto, usarPistas, fichasDe, sinFicha } from '../piezas/Camara'
+ import { Hoja } from '../piezas/Hoja'
+ import { Boton, Fila, Vacio } from '../piezas/base'
+ import { Copia } from '../piezas/Copia'
+@@ -55,12 +56,19 @@ export default function Escaner({ navigation, route }) {
+   const meter = (f) => { anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: f.variante, cantidad: f.cantidad }); cambiar(f.id, { hecha: true }) }
+   const pedirPrecio = (id, carta) => { alMirar(carta, (c) => cambiar(id, c)); preciosGuardados([carta.id]).then((P) => cambiar(id, { P }), () => {}) }
+   const alCarta = (x) => {
+-    const f = { ...x, idioma: x.idioma || ((x.carta.market || 'WEST') === 'JP' ? 'ja' : ultimo.current), estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 }
++    const f = { ...x, idioma: x.idioma || ((x.carta.market || 'WEST') === 'JP' ? 'ja' : ASIATICOS.includes(ultimo.current) ? 'es' : ultimo.current), estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 }
+     if (x.idiomaSeguro) ultimo.current = f.idioma
+     setDuda(null); setVuela(x.carta); vuelo.value = 0; vuelo.value = withTiming(1, { duration: 380 }); setTimeout(() => setVuela((v) => (v === x.carta ? null : v)), 390)
+     setL((l) => [f, ...l]); pedirPrecio(f.id, x.carta)
+   }
+   const alIdioma = (id, i) => { ultimo.current = i; setL((x) => x.map((y) => (y.id === id && !y.hecha && !y.tocado ? { ...y, idioma: i, idiomaSeguro: true } : y))) }
++  // La base tardó en contestar y salió sin foto: en cuanto conteste, se rellena (y las parecidas de «O una de estas»).
++  const flacas = L.filter((f) => [f.carta, ...(f.otras || [])].some(sinFicha)), fila = flacas.map((f) => f.id).join()
++  useEffect(() => {
++    if (!fila) return undefined
++    const ir = () => flacas.forEach((f) => fichasDe([f.carta, ...(f.otras || [])]).then(([carta, ...otras]) => !sinFicha(carta) && cambiar(f.id, (y) => (y.carta.id === carta.id ? { carta, otras: otras.filter((o) => !sinFicha(o)) } : {}))).catch(() => {}))
++    let k = 0; ir(); const r = setInterval(() => (++k > 6 ? clearInterval(r) : ir()), 8000); return () => clearInterval(r)
++  }, [fila])
+   // Si viene del QR del ordenador, no se guarda nada aquí: las cartas salen allí y se añaden allí.
+   const pc = usarElOrdenador(route?.params?.para, L, { quitar: (id) => setL((x) => x.filter((y) => String(y.id) !== id)), hecha: (id) => setL((x) => x.map((y) => (String(y.id) === id ? { ...y, hecha: true } : y))) })
+   // «Añadir solas»: con un momento para que se lea el idioma, que a veces llega después.
+@@ -102,7 +110,7 @@ export default function Escaner({ navigation, route }) {
+     <Hoja abierta={ajustes} alCerrar={() => setAjustes(false)} titulo="Escáner"><View>
+       <Fila titulo="Añadir solas" debajo="Cada carta entra al reconocerla, en su versión corriente" izquierda={<Icono nombre="zap" tamano={26} color="medio" />} derecha={<Switch accessibilityLabel="Añadir solas" value={solas} onValueChange={(v) => { setSolas(v); guardar(CLAVE_SOLAS, v ? '1' : '0') }} trackColor={{ true: '#0b8a60', false: '#33424f' }} thumbColor="#fff" />} />
+       <Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M, marginTop: 16, marginBottom: 4 }}>Todas en este idioma</Texto>
+-      {[{ id: '', nombre: 'El que ponga la carta' }, ...IDIOMAS.filter((i) => ['es', 'en', 'ja', 'fr', 'de', 'it', 'pt'].includes(i.id))].map((i) => <Fila key={i.id} titulo={i.nombre} izquierda={i.id ? <Bandera idioma={i.id} ancho={34} /> : <Icono nombre="sparkles" tamano={26} color="medio" />} derecha={i.id === idioma && <Icono nombre="check" color="bien" />} onPress={() => { setIdioma(i.id); guardar(CLAVE_IDIOMA, i.id); setAjustes(false); vibrar() }} />)}
++      {[{ id: '', nombre: 'El que ponga la carta' }, ...IDIOMAS.filter((i) => ['es', 'en', 'ja', 'zh', 'ko', 'fr', 'de', 'it', 'pt'].includes(i.id))].map((i) => <Fila key={i.id} titulo={i.nombre} izquierda={i.id ? <Bandera idioma={i.id} ancho={34} /> : <Icono nombre="sparkles" tamano={26} color="medio" />} derecha={i.id === idioma && <Icono nombre="check" color="bien" />} onPress={() => { setIdioma(i.id); guardar(CLAVE_IDIOMA, i.id); setAjustes(false); vibrar() }} />)}
+     </View></Hoja>
+     <Hoja abierta={todasAbierta && !toca} alCerrar={() => setTodasAbierta(false)} titulo={`${n} ${n === 1 ? 'carta' : 'cartas'}${total > 0 ? ` · ${euros(total)}` : ''}`} pie={!pc && quedan.length > 0 && <Boton ancho icono="plus" vibra={null} texto={quedan.length === 1 ? 'Añadirla' : `Añadir las ${quedan.length}`} onPress={todas} />}>
+       <View>{L.map((f) => <Fila key={f.id} izquierda={<Carta carta={f.carta} ancho={44} />} titulo={nombreDeCarta(f.carta)} debajo={`${nombreDeSet(f.carta.tcg_sets || {})} · ${numeroDe(f.carta)}`} derecha={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}><Bandera idioma={f.idioma} ancho={24} /><Texto tipo="fuerte">{valor(f) ? euros(valor(f)) : ''}</Texto>{f.hecha && <Icono nombre="check" color="bien" />}</View>} onPress={() => setToca(f.id)} />)}</View>
+diff --git a/app-movil/src/piezas/Camara.js b/app-movil/src/piezas/Camara.js
+index b3b662c4..17b0df06 100644
+--- a/app-movil/src/piezas/Camara.js
++++ b/app-movil/src/piezas/Camara.js
+@@ -29,7 +29,13 @@ import { elegir } from '../../../js/mi-coleccion/escaner-leer.js'
+ // La fila que trae el móvil basta para saber cuál es; su foto y lo demás, de la base. Se piden en
+ // cuanto asoma, y sin cobertura se queda con lo que hay.
+ const FICHAS = new Map()
+-async function traer(cartas) {
++// Lo que el móvil sabe de ella, sin foto: la base aún no ha contestado.
++export const sinFicha = (c) => Boolean(c) && !('image_path' in c)
++// Con mala señal la base puede no contestar nunca, y la carta reconocida no salía hasta entonces (1729): se espera un
++// poco y, si no, sale con lo que hay; quien la pinta la rellena después (`sinFicha`).
++const ESPERA = 2500
++const traer = (cartas) => Promise.race([fichasDe(cartas), new Promise((r) => setTimeout(() => r(cartas.map((c) => FICHAS.get(c.id) || c)), ESPERA))])
++export async function fichasDe(cartas) {
+   const faltan = cartas.filter((c) => !FICHAS.has(c.id)).map((c) => c.id)
+   if (faltan.length) {
+     const { data } = await supabase.from('tcg_cards').select(COLUMNAS_CARTA).in('id', faltan)
+diff --git a/app-movil/src/piezas/Carta.js b/app-movil/src/piezas/Carta.js
+index a790a08f..6b2000bc 100644
+--- a/app-movil/src/piezas/Carta.js
++++ b/app-movil/src/piezas/Carta.js
+@@ -1,6 +1,7 @@
+ // La foto de una carta: la misma cadena de fuentes que la web (js/escaneo-carta.js), con la
+ // caché de imágenes del móvil. Si una falla, la siguiente; si no hay, su nombre.
+-import { memo, useMemo, useState } from 'react'
++import { memo, useEffect, useMemo, useRef, useState } from 'react'
++import { onlineManager } from '@tanstack/react-query'
+ import { View } from 'react-native'
+ import { Image } from 'expo-image'
+ import { cadenaDeEscaneo } from '../../../js/escaneo-carta.js'
+@@ -9,19 +10,35 @@ import { usarTema } from '../base/tema'
+ import { Texto } from './Texto'
+ 
+ export const PROPORCION = 63 / 88
++// En Android una descarga no caduca nunca: con mala señal se quedaba colgada y el hueco, vacío para siempre (1729). Si en
++// 12 s no llega NADA de ella se pide otra vez la misma, y así tres veces antes de probar otra fuente: con muchas a la vez, las
++// últimas solo están en la cola. Mientras, el hueco dice cuál es. Al volver la señal se empieza de nuevo.
++const COLGADA = [12000, 20000, 30000], SIN_NOMBRE = 1300
+ export const Carta = memo(function Carta({ carta, ancho, calidad = 'low', apagada = false, radio, estilo, prioridad }) {
+   const t = usarTema()
+   const cadena = useMemo(() => cadenaDeEscaneo(carta || {}, null, calidad), [carta, calidad])
+-  const [fallo, setFallo] = useState({ de: null, n: 0 })
+-  const n = fallo.de === cadena ? fallo.n : 0
++  const [fallo, setFallo] = useState({ de: null, n: 0, vez: 0 })
++  const n = fallo.de === cadena ? fallo.n : 0, vez = fallo.de === cadena ? fallo.vez : 0, clave = `${n}|${vez}`
++  const llegada = useRef({}), viva = useRef(0), [tarda, setTarda] = useState(false), ya = () => llegada.current.cadena === cadena && llegada.current.clave === clave
++  useEffect(() => {
++    if (!cadena[n]) return cadena.length ? onlineManager.subscribe((hay) => { if (hay) setFallo({ de: cadena, n: 0, vez: vez + 1 }) }) : undefined
++    if (tarda) setTarda(false)
++    if (ya()) return undefined
++    const tope = COLGADA[vez % 3]; let b
++    const mirar = (en) => { b = setTimeout(() => { if (ya()) return; const quieta = Date.now() - (viva.current || 0); if (quieta < tope) return mirar(tope - quieta); setFallo({ de: cadena, n: vez % 3 === 2 ? n + 1 : n, vez: vez + 1 }) }, en) }
++    const a = setTimeout(() => { if (!ya()) setTarda(true) }, SIN_NOMBRE); viva.current = 0; mirar(tope)
++    return () => { clearTimeout(a); clearTimeout(b) }
++  }, [cadena, clave])
+   const r = radio ?? Math.max(4, ancho * 0.045)
+-  const otra = () => setFallo({ de: cadena, n: n + 1 })
++  const otra = () => setFallo({ de: cadena, n: n + 1, vez: 0 })
++  const nombre = <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', padding: 6 }}><Texto tipo="nota" color="medio" centro numberOfLines={3}>{nombreDeCarta(carta || {})}</Texto></View>
+   return (
+     <View style={[{ width: ancho, height: ancho / PROPORCION, borderRadius: r, overflow: 'hidden', backgroundColor: t.cajaAlta }, estilo]}>
++      {tarda && cadena[n] && !ya() && nombre}
+       {cadena[n]
+-        ? <Image source={cadena[n]} placeholder={calidad === 'high' ? cadenaDeEscaneo(carta || {}, null, 'low')[n] : null} placeholderContentFit="cover" recyclingKey={`${carta?.id}|${carta?.market}`} style={{ flex: 1, opacity: apagada ? 0.32 : 1 }} contentFit="cover" cachePolicy="memory-disk" transition={120} priority={prioridad}
+-            onError={otra} onLoad={(e) => { if (/pokemontcg\.io/.test(cadena[n]) && e.source?.width === 640 && e.source?.height === 892) otra() }} />
+-        : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 6 }}><Texto tipo="nota" color="medio" centro numberOfLines={3}>{nombreDeCarta(carta || {})}</Texto></View>}
++        ? <Image key={vez} source={cadena[n]} placeholder={calidad === 'high' ? cadenaDeEscaneo(carta || {}, null, 'low')[n] : null} placeholderContentFit="cover" recyclingKey={`${carta?.id}|${carta?.market}`} style={{ flex: 1, opacity: apagada ? 0.32 : 1 }} contentFit="cover" cachePolicy="memory-disk" transition={120} priority={prioridad}
++            onError={otra} onProgress={() => { viva.current = Date.now() }} onLoad={(e) => { llegada.current = { cadena, clave }; if (tarda) setTarda(false); if (/pokemontcg\.io/.test(cadena[n]) && e.source?.width === 640 && e.source?.height === 892) otra() }} />
++        : nombre}
+     </View>
+   )
+ })
+diff --git a/js/escaneo-carta.js b/js/escaneo-carta.js
+index 1d7977f5..03a5ec38 100644
+--- a/js/escaneo-carta.js
++++ b/js/escaneo-carta.js
+@@ -61,6 +61,17 @@ export function rutaDeAssetDeTCGdex(carta, serieDeSet = null) {
+   return `${limpio(serie)}/${limpio(set)}/${limpio(numero)}`
+ }
+ 
++// LA FOTO LIGERA DE LAS JAPONESAS (1729): casi todas vienen de TCGGO y su foto es la
++// original, de 0,7 a 2,3 MB por carta. TCGdex tiene la misma en 27 KB, pero su lista en
++// japonés no la anuncia y `image_path` llega vacío. Estas son las expansiones en las que
++// se ha comprobado que está y que es la misma carta; si falta una suelta, sigue la cadena.
++const LIGERAS_JP = new Map('M4 S10D S10P S10a S10b S11 S11a S12 S12a S1W S1a S2 S2a S3 S3a S4 S4a S5I S5R S5a S6K S6a S7D S7R S8 S8a S8b S9 S9a SM10 SM10b SM11 SM11a SM11b SM12 SM12a SM1M SM1S SM2L SM3H SM3N SM4A SM4S SM5M SM5S SM6 SM6a SM6b SM7 SM7a SM7b SM8 SM8a SM8b SM9 SM9a SM9b SV10 SV1S SV1V SV1a SV2D SV2P SV2a SV3 SV3a SV4K SV4M SV4a SV5K SV5M SV5a SV6 SV6a SV7 SV7a SV8 SV8a SV9 SV9a SVG'
++  .split(' ').map((c) => [`${c.toLowerCase().replace(/^s(?=\d)/, 'swsh')}_ja`, `${/^(SV|SM|S|M)/.exec(c)[0]}/${c}`]))
++export function rutaLigeraJaponesa(carta) {
++  const set = LIGERAS_JP.get(String(carta?.set_id || '')), n = String(carta?.local_id ?? '').trim()
++  return set && carta?.market === 'JP' && /^\d{1,3}$/.test(n) ? `${set}/${n.padStart(3, '0')}` : null
++}
++
+ export function cadenaDeEscaneo(carta, codigoDeSet = null, calidad = 'low', urlDelEspejo = null) {
+   const cadena = []
+   const comoEspejo = (ruta) =>
+@@ -68,6 +79,8 @@ export function cadenaDeEscaneo(carta, codigoDeSet = null, calidad = 'low', urlD
+   const espejo = carta?.image_path ? comoEspejo(carta.image_path) : null
+   if (espejo) cadena.push(espejo)
+   const aMano = carta?.image_path ? null : rutaDeAssetDeTCGdex(carta)
++  const ligera = carta?.image_path ? null : rutaLigeraJaponesa(carta)
++  if (ligera) cadena.push(comoEspejo(ligera))
+   const deTcggo = typeof carta?.image_tcggo === 'string' && /^https?:\/\//.test(carta.image_tcggo) ? carta.image_tcggo : null
+   if (deTcggo && /^tcggo-/.test(String(carta?.id || ''))) cadena.push(deTcggo)
+   if (aMano) cadena.push(comoEspejo(aMano))
+diff --git a/js/mi-coleccion/escaner-buscar.js b/js/mi-coleccion/escaner-buscar.js
+index fedc4389..a77d777c 100644
+--- a/js/mi-coleccion/escaner-buscar.js
++++ b/js/mi-coleccion/escaner-buscar.js
+@@ -6,7 +6,7 @@ import { formasDeNumero } from './escaner-leer.js'
+ // Buscar lo leído: por número y total; si la carta no lleva total, por el código
+ // de su expansión; y si no hay ni eso, por el nombre con ese número.
+ export async function buscarLeida(leido, { columnas, mercado = 'WEST', db = supabase } = {}) {
+-  const market = leido.idioma ? (leido.idioma === 'ja' ? 'JP' : 'WEST') : mercado
++  const market = leido.idioma ? (['ja', 'zh', 'ko'].includes(leido.idioma) ? 'JP' : 'WEST') : mercado
+   const formas = formasDeNumero(leido.numero)
+   if (!formas.length) return []
+   const conSet = columnas.replace('tcg_sets(', 'tcg_sets!inner(card_count_official,')
+diff --git a/normas/catalogo.md b/normas/catalogo.md
+index bacb3e25..3cf13706 100644
+--- a/normas/catalogo.md
++++ b/normas/catalogo.md
+@@ -553,6 +553,8 @@
+   Drampa del McDonald's 2024 salía con el dorso en /carta porque el servidor no pedía
+   `image_tcggo` ni `serie_id`. Los ataques sin nombre de TCGdex en español se completan
+   con el inglés (`completarNombres`).
++- **Una japonesa sin `image_path` puede tener foto ligera en TCGdex** (1729): `LIGERAS_JP` en `js/escaneo-carta.js`. Un set nuevo entra en la lista solo
++  tras MIRAR que el dibujo coincide: hay tres que llevan las fotos cambiadas. Y mira lo que pesa una fuente antes de ponerla delante.
+ - **La cadena de escaneos va TCGdex → TCGGO → Scrydex → Limitless →
+   pokemontcg** (tanda 660; Scrydex iba primero desde la 509 y se dio de
+   baja en la 641). Una fuente que ya no se paga no va delante de las que
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 54bf0c68..29946e3e 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -988,3 +988,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+ - **Cada versión que se sube a Google Play lleva un `versionCode` mayor** (1724) y va firmada con la clave de subida de PINGU, que no se guarda en el
+   repo ni en un registro de GitHub (son públicos). Un APK suelto y el de Google Play
+   no se instalan uno encima del otro: Google firma con la suya.
++- **En Android una descarga no caduca sola** (1729): ni `onError` ni nada. Todo lo que espere a la red lleva su tope, y al cumplirse se pide otra vez lo
++  mismo antes de pasar a algo más pesado. Lo reconocido por el escáner no espera a la base: sale y luego se rellena.
++- **Una carta china o coreana es, en el catálogo, la japonesa con otro idioma** (1729). El escáner no da por segura una carta si su gemela del otro
++  catálogo se parece casi igual y aún no ha leído nada.
+diff --git a/novedades.json b/novedades.json
+index 5b58ce34..2618df9e 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Las cartas japonesas cargan mucho antes", "texto": "Las fotos de 81 expansiones japonesas pesan ahora mucho menos, así que salen antes y gastan menos datos.", "enlace": "/cartas?catalogo=JP" },
+     { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Las versiones de una carta, otra vez a la vista", "texto": "En el ordenador, el botón de añadir tapaba las versiones de la carta (1.ª edición, Metal…). Ya se ven y puedes elegir.", "enlace": "/mi-coleccion?ver=cartas" },
+     { "fecha": "2026-12-28", "tipo": "nuevo", "titulo": "Marca varias cartas arrastrando", "texto": "En el móvil, mantén una carta y arrastra el dedo. En el ordenador, pulsa Seleccionar y dibuja un rectángulo, o usa Mayúsculas y clic.", "enlace": "/mi-coleccion?ver=cartas" },
+     {
 -- 
 2.43.0
 
