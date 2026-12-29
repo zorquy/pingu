@@ -1,0 +1,1271 @@
+From 1562d5bb482c1f61498554a5551dbf80922f30ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 07:50:38 +0000
+Subject: [PATCH] 1738: Buscar y Glosario con cartas (web y apps); Inicio,
+ Logros y Avisos nuevos en la app (126)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                              | 15 +++++
+ SCHEMA.md                                | 15 +++++
+ app-movil/app.json                       |  2 +-
+ app-movil/src/App.js                     |  7 ++-
+ app-movil/src/base/version.js            |  2 +-
+ app-movil/src/datos/caras-de-avisos.js   | 42 +++++++++++++
+ app-movil/src/pantallas/Aprender.js      | 18 +-----
+ app-movil/src/pantallas/Avisos.js        | 66 ++++++++++++++++++++
+ app-movil/src/pantallas/Buscar.js        |  5 +-
+ app-movil/src/pantallas/Cuenta.js        | 46 +++-----------
+ app-movil/src/pantallas/Glosario.js      | 46 ++++++++++++++
+ app-movil/src/pantallas/Historia.js      |  2 +-
+ app-movil/src/pantallas/Inicio.js        | 32 +++++++---
+ app-movil/src/pantallas/Logros.js        | 76 ++++++++++++++++++++++++
+ app-movil/src/pantallas/Tuyo.js          | 23 +------
+ app-movil/src/piezas/AntesDeBuscar.js    | 41 +++++++++++++
+ css/buscador.css                         | 15 +++++
+ css/glosario.css                         |  4 ++
+ js/buscar-cartas.js                      | 10 ++--
+ js/busqueda-pistas.js                    |  6 +-
+ js/gamification.js                       | 20 ++++++-
+ js/glosario-cartas.js                    | 10 ++++
+ js/glosario-temas.js                     | 22 +++++++
+ js/glosario.js                           | 35 +++++------
+ js/logro-objetivo.js                     |  2 +
+ js/mas-buscadas.js                       | 22 +++++++
+ js/search.js                             | 17 ++++++
+ normas/coleccion.md                      |  2 +
+ normas/comunidad.md                      |  2 +
+ normas/interfaz.md                       |  4 ++
+ novedades.json                           |  2 +
+ supabase-esquema-actual.sql              | 26 +++++++-
+ supabase-migration-1738-mas-buscadas.sql | 28 +++++++++
+ 33 files changed, 547 insertions(+), 118 deletions(-)
+ create mode 100644 app-movil/src/datos/caras-de-avisos.js
+ create mode 100644 app-movil/src/pantallas/Avisos.js
+ create mode 100644 app-movil/src/pantallas/Glosario.js
+ create mode 100644 app-movil/src/pantallas/Logros.js
+ create mode 100644 app-movil/src/piezas/AntesDeBuscar.js
+ create mode 100644 js/glosario-cartas.js
+ create mode 100644 js/glosario-temas.js
+ create mode 100644 js/mas-buscadas.js
+ create mode 100644 supabase-migration-1738-mas-buscadas.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 7da0dc5b..ed9936da 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-29 (973) — PINGU-Claude (1738 — Buscar, Glosario, Avisos, Logros e Inicio, con dibujo)
++
++- **Web (PC y móvil) y apps**: antes de escribir, el buscador enseña «Lo que más se busca» (cuánta gente la tiene en Quiero) y las seis energías,
++  que escriben «tipo fuego» y dan todas las de fuego, las nuevas primero; y el Glosario lleva la carta de ejemplo en 20 términos.
++  `js/mas-buscadas.js`, `js/glosario-cartas.js`, `js/glosario-temas.js` (nuevos), `js/search.js`, `js/glosario.js`, `js/busqueda-pistas.js`,
++  `js/buscar-cartas.js`, `css/buscador.css`, `css/glosario.css`.
++- **Solo apps**: Inicio (los tres cuadros dicen cuándo, cuánto falta y quién habla), Logros (medallas por familias, lo que llevas de cada una y la que
++  tienes más cerca) y Avisos (por días, con la carta o la cara de quien es, montones y un botón en lo que espera respuesta). Torneos se queda como
++  estaba: lo dijo PINGU. `pantallas/Logros.js`, `Avisos.js`, `Glosario.js`, `piezas/AntesDeBuscar.js`, `datos/caras-de-avisos.js` (nuevos),
++  `pantallas/Inicio.js`, `Buscar.js`, `Tuyo.js`, `Cuenta.js`, `Aprender.js`, `js/gamification.js` (`avancesDeLogros`), `js/logro-objetivo.js`.
++- **SQL**: `supabase-migration-1738-mas-buscadas.sql` (una función que cuenta; no toca tablas). Sin ella ese trozo no sale y lo demás va igual.
++- `test-tanda-1738.mjs`. App 1.0.1 (126), `PAQUETE` 24.
++- **Pendiente**: subir la web con el próximo «sube»; ejecutar los SQL 1738 y 1734 (y el 1732 si falta). Visto y sin tocar: el primer curso que acabas
++  da de golpe seis logros que son de otra cosa (los de tema y los de quiz), porque `achievementValue` cuenta «cualquier guía» en los que no conoce.
++
+ ## 2026-12-29 (972) — PINGU-Claude (1736 — El foro, con lo último que se ha dicho; 1737 — los logros de la app)
+ 
+ - **Foro, web (PC y móvil) y apps**: de cada tema se ve la última frase, quién la dice y su foto. En Inicio, tres temas como una conversación;
+diff --git a/SCHEMA.md b/SCHEMA.md
+index d358e5ab..29d5ffc4 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1738 — Cinco pantallas con dibujo
++
++- PINGU eligió cinco de las seis zonas propuestas; Torneos se queda como está («ya sería rizar el rizo»).
++- **Lo que más se busca** sale de `cartas_mas_buscadas(p_limite)`: personas distintas por carta en `user_wants`, desde dos, 40 como mucho. Es
++  `security definer` para contar sin la RLS fila a fila; la tabla ya es de lectura pública, así que no enseña nada nuevo. `user_wants` no dice el
++  mercado: `juntarBuscadas` da la occidental si el id está en los dos. Sin la función, lista vacía y el trozo no sale.
++- **Las energías escriben «tipo fuego»**, no «fuego»: «planta» o «rayo» también son nombres y su búsqueda no cambia. `soloDeTipo` deja pasar esa
++  búsqueda sin nombre, y se ordena en la base por fecha de la expansión (`tcg_sets!inner`): con el orden por nombre, las 400 primeras eran las de la A.
++- **El Glosario**: `js/glosario-cartas.js` da la ruta de TCGdex de cada término con su idioma (miradas una a una; Base Set solo está en inglés).
++  Los temas y la palabra del día pasan a `js/glosario-temas.js`, sin pantalla, y `glosario.js` los reexporta e importa.
++- **Lo que llevas de un logro**: `checkAchievements` se parte en dos (`numerosDe`) y `avancesDeLogros` da `{lleva, meta}` con las mismas cuentas.
++  Los de un tema o un quiz no dan número: `achievementValue` cae en «cualquier guía» y sería falso.
++- **La cara de un aviso** sale de su `link` con `pantallaDe` (`datos/caras-de-avisos.js`), sin columna nueva. De un tema sin decir qué mensaje, la cara
++  solo si su último mensaje es del mismo minuto que el aviso: si no, saldría otra persona. Lo que no se sabe se queda con su icono.
++
+ ## Tanda 1736 — El foro, con lo último que se ha dicho
+ 
+ - PINGU: «los temas del foro no se ven muy apetecibles para clicar». Tres «Presentación» seguidas no dicen de qué se habla: ahora va la frase, quién
+diff --git a/app-movil/app.json b/app-movil/app.json
+index 247c5c78..03cd4d84 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -17,7 +17,7 @@
+       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
+       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
+       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 125, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
++    "android": { "package": "es.pokedoc.app", "versionCode": 126, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
+       "intentFilters": [{ "action": "VIEW", "autoVerify": true, "category": ["DEFAULT", "BROWSABLE"], "data": [
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/carta/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/guia/" },
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index ee477bad..f8b40102 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -55,7 +55,9 @@ import { EntradaQR, TuMesa } from './pantallas/TorneoJugar'
+ import { Consola, MesasDeJuez, Puerta, ResolverMesa, Tele } from './pantallas/TorneoJuez'
+ import Buscar from './pantallas/Buscar'
+ import Mensajes, { Conversacion } from './pantallas/Mensajes'
+-import { Ajustes, Avisos, Entrar, MisCartas } from './pantallas/Cuenta'
++import { Ajustes, Entrar, MisCartas } from './pantallas/Cuenta'
++import { Avisos } from './pantallas/Avisos'
++import { Logros } from './pantallas/Logros'
+ import Foto from './pantallas/Foto'
+ import Trato, { Proponer } from './pantallas/Trato'
+ import Album from './pantallas/Album'
+@@ -168,7 +170,8 @@ const lasPantallas = (
+     <Pila.Screen name="Producto" component={Producto} getId={({ params }) => String(params?.id || params?.producto?.id)} />
+     <Pila.Screen name="SuColeccion" component={Vistas.SuColeccion} />
+     {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion'].map((n) => <Pila.Screen key={n} name={n} component={CON_CERROJO[n] || Vistas[n]} />)}
+-    {['Logros', 'Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
++    <Pila.Screen name="Logros" component={Logros} />
++    {['Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
+     <Pila.Screen name="TuAnio" component={TuAnio} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+     <Pila.Screen name="Repeticiones" component={Repeticiones} />
+     <Pila.Screen name="Repeticion" component={Repeticion} />
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index 0cd688ad..4f302b00 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,5 +1,5 @@
+ // El número de esta app (y `ultima` de app-version.json, en la web, al publicarla). Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 23
++export const PAQUETE = 24
+ export const VERSION = '1.0.1'
+diff --git a/app-movil/src/datos/caras-de-avisos.js b/app-movil/src/datos/caras-de-avisos.js
+new file mode 100644
+index 00000000..aa38dc2f
+--- /dev/null
++++ b/app-movil/src/datos/caras-de-avisos.js
+@@ -0,0 +1,42 @@
++// La cara de cada aviso (1738): la foto de la carta, quien te escribe o el logro. Sale del enlace del aviso,
++// que ya dice de qué va; si no se sabe con seguridad quién ha sido, se queda su icono.
++import { useQuery } from '@tanstack/react-query'
++import { supabase } from '../base/supabase'
++import { usarYo } from '../base/sesion'
++import { pantallaDe } from '../enlaces'
++import { getAllAchievements } from '../../../js/gamification.js'
++const GENTE = 'id, username, display_name, avatar_url'
++const unos = (L) => [...new Set(L.filter(Boolean))].slice(0, 80)
++const pedir = async (hay, f) => { if (!hay.length) return []; try { return (await f(hay)).data || [] } catch { return [] } }
++export async function carasDeAvisos(avisos, yo) {
++  const D = avisos.map((x) => { const p = x.link ? pantallaDe(x.link) : null; return { x, n: p?.[0], d: p?.[1] || {} } }), de = (n, f) => unos(D.filter((y) => y.n === n).map(f))
++  const [cartas, tratos, mensajes, temas, salas, sets, logros] = await Promise.all([
++    pedir(unos([...de('Carta', (y) => y.d.id), ...de('Tienda', (y) => y.d.carta)]), (L) => supabase.from('tcg_cards').select('*, tcg_sets(*)').in('id', L)),
++    pedir(de('Trato', (y) => y.d.id), (L) => supabase.from('trade_offers').select('id, de, para').in('id', L)),
++    pedir(de('Tema', (y) => (y.d.mensaje !== 'ultimo' ? y.d.mensaje : null)), (L) => supabase.from('forum_posts').select('id, author_id').in('id', L)),
++    pedir(de('Tema', (y) => y.d.id), (L) => supabase.from('forum_threads').select('id, last_post_author_id, last_post_at').in('id', L)),
++    pedir(de('Conversacion', (y) => y.d.id), (L) => supabase.from('conversation_participants').select('conversation_id, user_id').in('conversation_id', L).neq('user_id', yo)),
++    pedir(de('Expansion', (y) => y.d.id), (L) => supabase.from('tcg_sets').select('id, logo_scrydex, logo_tcggo').in('id', L)),
++    D.some((y) => y.x.type === 'logro') ? getAllAchievements().catch(() => []) : [],
++  ])
++  // De un tema sin decir qué mensaje, solo si el último es el de ese aviso: si no, saldría la cara de otro.
++  const delTema = (y) => { const m = mensajes.find((p) => p.id === y.d.mensaje); if (m) return m.author_id; const h = temas.find((p) => p.id === y.d.id); return h && Math.abs(new Date(h.last_post_at) - new Date(y.x.created_at)) < 60_000 ? h.last_post_author_id : null }
++  const quien = (y) => { if (y.n === 'Trato') { const o = tratos.find((z) => z.id === y.d.id); return o && (o.de === yo ? o.para : o.de) } if (y.n === 'Conversacion') return salas.find((z) => z.conversation_id === y.d.id)?.user_id; if (y.n === 'Tema' && /^forum_(?!reaction)/.test(y.x.type)) return delTema(y); return null }
++  const ids = new Map(D.map((y) => [y.x.id, quien(y)])), nombres = de('Persona', (y) => y.d.username)
++  const [G, U] = await Promise.all([pedir(unos([...ids.values()]).filter((z) => z !== yo), (L) => supabase.from('user_profiles').select(GENTE).in('id', L)), pedir(nombres, (L) => supabase.from('user_profiles').select(GENTE).in('username', L))])
++  const caras = {}
++  for (const y of D) {
++    const c = cartas.find((z) => z.id === (y.n === 'Tienda' ? y.d.carta : y.n === 'Carta' ? y.d.id : null)), s = y.n === 'Expansion' && sets.find((z) => z.id === y.d.id)
++    const g = G.find((z) => z.id === ids.get(y.x.id)) || (y.n === 'Persona' && U.find((z) => z.username === y.d.username && z.id !== yo))
++    const l = y.x.type === 'logro' && logros.find((z) => String(y.x.title).endsWith(`: ${z.title}`))
++    if (l) caras[y.x.id] = { logro: { id: l.id, rarity: l.rarity, emoji: l.emoji } }
++    else if (c) caras[y.x.id] = { carta: c }
++    else if (g) caras[y.x.id] = { gente: g }
++    else if (s?.logo_scrydex || s?.logo_tcggo) caras[y.x.id] = { logo: s.logo_scrydex || s.logo_tcggo }
++  }
++  return caras
++}
++export function usarCarasDeAvisos(avisos) {
++  const yo = usarYo(), L = avisos || []
++  return useQuery({ queryKey: ['caras-de-avisos', yo, L[0]?.id, L.length], enabled: Boolean(yo && L.length), staleTime: 10 * 60_000, placeholderData: (x) => x, queryFn: () => carasDeAvisos(L, yo) }).data || {}
++}
+diff --git a/app-movil/src/pantallas/Aprender.js b/app-movil/src/pantallas/Aprender.js
+index 5ab00999..45b3b8f9 100644
+--- a/app-movil/src/pantallas/Aprender.js
++++ b/app-movil/src/pantallas/Aprender.js
+@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query'
+ import { SeccionDePartes, usarParte } from '../navegacion'
+ import { Tirar } from '../piezas/Tirar'
+ import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
+-import { M, Seccion, usarAcento, usarTema } from '../base/tema'
++import { M, Seccion, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { cliente, lanzar } from '../base/datos'
+@@ -17,15 +17,13 @@ import { Texto } from '../piezas/Texto'
+ import { Toque } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Pokemon } from '../piezas/Pokemon'
+-import { Hoja } from '../piezas/Hoja'
+-import { Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio } from '../piezas/base'
+-import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
++import { Boton, Fallo, Fila, Siluetas, Tramo, Vacio } from '../piezas/base'
+ import { prepararRetos, usarRetosDeHoy } from './Retos'
+ import { COLOR_RETO } from '../base/color-reto'
+ import { RetosDeTodos } from '../piezas/RetosDeTodos'
+ import { otraLibre } from '../../../js/retos-libre.js'
+ import { RETOS } from '../../../js/retos-xp.js'
+-import { GLOSARIO } from '../../../js/glosario-datos.js'
++import { Glosario } from './Glosario'
+ 
+ export const PARTES = [
+   { id: 'guias', texto: 'Guías', icono: 'bookOpen', Pantalla: Guias },
+@@ -115,13 +113,3 @@ function Retos() {
+     <RetosDeTodos />
+   </ScrollView>
+ }
+-const plano = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+-function Glosario() {
+-  const p = usarParte('glosario')
+-  const t = usarTema()
+-  const [b, setB] = useState('')
+-  const [x, setX] = useState(null)
+-  const L = useMemo(() => { const n = plano(b.trim()); return [...GLOSARIO].filter((g) => !n || plano([g.termino, g.en, ...(g.alias || [])].join(' ')).includes(n)).sort((a, c) => a.termino.localeCompare(c.termino, 'es')) }, [b])
+-  return <View style={{ flex: 1 }}><View style={{ paddingVertical: 8 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Reverse, slab, staple…" /></View><FlashList {...p} data={L} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" keyExtractor={(g) => g.id} contentContainerStyle={{ paddingBottom: p.abajo }} ListEmptyComponent={<Vacio icono="book" titulo="No lo tenemos" />} renderItem={({ item: g, index: i }) => <>{(!i || plano(L[i - 1].termino)[0] !== plano(g.termino)[0]) && <Texto tipo="titulo" color="medio" estilo={{ paddingHorizontal: M, paddingTop: 18 }}>{plano(g.termino)[0].toUpperCase()}</Texto>}<Fila titulo={g.termino} debajo={g.def} onPress={() => setX(g)} /></>} />
+-    <Hoja abierta={Boolean(x)} alCerrar={() => setX(null)} titulo={x?.termino || ' '}><View style={{ paddingHorizontal: M, gap: 14, paddingBottom: 12 }}>{!!x?.en && x.en !== x.termino && <Texto color="medio">En inglés: {x.en}</Texto>}<Texto estilo={{ fontSize: 17, lineHeight: 26 }}>{x?.def}</Texto>{!!x?.ejemplo && <View style={{ padding: 14, borderRadius: 16, backgroundColor: t.caja }}><Texto color="medio">{x.ejemplo}</Texto></View>}</View></Hoja></View>
+-}
+diff --git a/app-movil/src/pantallas/Avisos.js b/app-movil/src/pantallas/Avisos.js
+new file mode 100644
+index 00000000..bc0a25d8
+--- /dev/null
++++ b/app-movil/src/pantallas/Avisos.js
+@@ -0,0 +1,66 @@
++// Los avisos (1738): por días, con la foto de la carta o la cara de quien es, y un botón en lo que espera respuesta.
++import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
++import { View } from 'react-native'
++import { Image } from 'expo-image'
++import { useQuery, useQueryClient } from '@tanstack/react-query'
++import { FlashList } from '../piezas/Lista'
++import { BotonDeCabecera } from '../navegacion'
++import { M, Seccion, usarAcento, usarTema } from '../base/tema'
++import { usarYo } from '../base/sesion'
++import { supabase } from '../base/supabase'
++import { lanzar } from '../base/datos'
++import { Tirar } from '../piezas/Tirar'
++import { Texto } from '../piezas/Texto'
++import { Toque, vibrar } from '../piezas/Toque'
++import { Icono } from '../piezas/Icono'
++import { Carta } from '../piezas/Carta'
++import { Deslizable } from '../piezas/Deslizable'
++import { Avatar, Fallo, Ficha, Siluetas, Vacio } from '../piezas/base'
++import { AvisosApagados } from '../piezas/OfrecerAvisos'
++import { AvisoEntero } from '../piezas/AvisoEntero'
++import { abrirAviso } from '../datos/abrir-aviso'
++import { usarCarasDeAvisos } from '../datos/caras-de-avisos'
++import { SinCuenta } from './Coleccion'
++import { Medalla } from './Logros'
++import { seccionDeAviso } from '../../../js/numeros-seccion.js'
++import { tramoDe } from '../../../js/avisos-grupos.js'
++import { haceCuanto } from '../../../js/foro-comun.js'
++
++const ICONO_AVISO = [[/^carta_/, 'trendingUp'], [/^set_/, 'cards'], [/^reto/, 'flame'], [/mensaje|message/, 'mail'], [/foro|forum|thread|post|reply/, 'messageSquare'], [/trato|trade|offer|cruce|cambio/, 'arrowLeftRight'], [/torneo|tournament|round|match/, 'trophy'], [/guide|guia/, 'bookOpen'], [/follow|seguid/, 'user'], [/price|precio/, 'trendingUp'], [/achiev|logro/, 'medal'], [/evento/, 'calendar'], [/tienda/, 'store'], [/comment/, 'messageSquare'], [/invitado/, 'gift']]
++const DE_SECCION = { Comunidad: ['messageSquare', '#e0578a'], Jugar: ['trophy', '#8d63e0'], 'Colección': ['arrowLeftRight', '#c98f1f'], Mensajes: ['mail', '#c98f1f'] }
++const iconoDe = (x) => ICONO_AVISO.find(([r]) => r.test(x.type))?.[1] || DE_SECCION[seccionDeAviso(x.type)]?.[0] || 'bell'
++const colorDe = (x) => (/precio|price/.test(x.type) ? '#2b9d6c' : DE_SECCION[seccionDeAviso(x.type)]?.[1] || '#4c86b5')
++// Los montones de la fila de arriba. Las guías y la gente van con el foro: es lo que te dicen otros.
++const MONTONES = [['cambios', 'Cambios', 'arrowLeftRight', (x) => /^(cambio_|trade_)/.test(x.type) || seccionDeAviso(x.type) === 'Mensajes'], ['cartas', 'Cartas', 'trendingUp', (x) => seccionDeAviso(x.type) === 'Colección' && !/^(cambio_|trade_)/.test(x.type)], ['foro', 'Foro y gente', 'messageSquare', (x) => seccionDeAviso(x.type) === 'Comunidad' || /^(guide_|comment_|new_follower|creador_|private_message)/.test(x.type)], ['jugar', 'Jugar', 'trophy', (x) => seccionDeAviso(x.type) === 'Jugar']]
++// Lo que espera algo de ti, y solo mientras no lo has visto.
++const botonDe = (x) => (x.read_at || !x.link ? null : /^(forum_(reply|mention)|comment_reply|private_message)$/.test(x.type) ? 'Contestar' : /^cambio_/.test(x.type) ? 'Ver el cambio' : /^tienda_(oferta|fotos)$/.test(x.type) ? 'Ver la oferta' : x.type === 'torneo_ronda' ? 'Ver tu mesa' : null)
++
++function Cara({ x, cara, fondo }) {
++  const chapa = (abajo) => <View style={{ position: 'absolute', right: -5, bottom: abajo, width: 24, height: 24, borderRadius: 12, borderWidth: 2.5, borderColor: fondo, backgroundColor: colorDe(x), alignItems: 'center', justifyContent: 'center' }}><Icono nombre={iconoDe(x)} tamano={12} color="#fff" /></View>
++  if (cara?.carta) return <View style={{ width: 46 }}><Carta carta={cara.carta} ancho={42} />{chapa(-5)}</View>
++  if (cara?.gente) return <View style={{ width: 46, height: 46 }}><Avatar perfil={cara.gente} tamano={46} />{chapa(-5)}</View>
++  if (cara?.logro) return <View style={{ width: 46 }}><Medalla x={cara.logro} tamano={50} /></View>
++  if (cara?.logo) return <View style={{ width: 46, height: 46, justifyContent: 'center' }}><Image source={cara.logo} style={{ width: 46, height: 34 }} contentFit="contain" cachePolicy="memory-disk" />{chapa(-5)}</View>
++  return <View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colorDe(x)}2e` }}><Icono nombre={iconoDe(x)} tamano={22} color={colorDe(x)} /></View>
++}
++export function Avisos({ navigation, route }) {
++  const pide = route.params?.aviso || route.params?.titulo ? route.params : null, [leo, setLeo] = useState(null), [ver, setVer] = useState('')
++  useEffect(() => { if (pide) { setLeo(pide); navigation.setParams({ aviso: undefined, titulo: undefined, texto: undefined, fuera: undefined }) } }, [pide])
++  const yo = usarYo(), t = usarTema(), qc = useQueryClient(), a = usarAcento('Comunidad'), k = ['avisos', yo]
++  const q = useQuery({ queryKey: k, enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('user_notifications').select('id, type, title, body, link, read_at, created_at').eq('recipient_id', yo).order('created_at', { ascending: false }).limit(80)) })
++  const T = q.data || [], caras = usarCarasDeAvisos(T), hay = T.some((x) => !x.read_at)
++  const montones = MONTONES.map(([id, texto, icono, es]) => ({ id, texto, icono, L: T.filter(es) })).filter((m) => m.L.length), puesto = montones.find((m) => m.id === ver)
++  const filas = useMemo(() => { let antes = null; return (puesto ? puesto.L : T).flatMap((x) => { const d = tramoDe(x.created_at), F = d === antes ? [] : [{ id: `dia-${x.id}`, dia: d }]; antes = d; return [...F, x] }) }, [q.data, ver])
++  const todos = async () => { vibrar('bien'); const ahora = new Date().toISOString(); qc.setQueryData(k, (L) => L.map((x) => ({ ...x, read_at: x.read_at || ahora }))); await supabase.from('user_notifications').update({ read_at: ahora }).eq('recipient_id', yo).is('read_at', null); qc.invalidateQueries({ queryKey: ['no-leidos'] }) }
++  useLayoutEffect(() => navigation.setOptions({ title: 'Avisos', headerRight: () => hay ? <BotonDeCabecera icono="checkSquare" nombre="Marcar todos como leídos" onPress={todos} /> : null }), [hay])
++  if (!yo) return <SinCuenta icono="bell" titulo="Tus avisos" texto="Entra y te diremos cuándo te contestan o sube una carta tuya." />
++  const abrir = (x) => { if (!x.read_at) { qc.setQueryData(k, (L) => L.map((y) => y.id === x.id ? { ...y, read_at: new Date().toISOString() } : y)); supabase.from('user_notifications').update({ read_at: new Date().toISOString() }).eq('id', x.id).then(() => qc.invalidateQueries({ queryKey: ['no-leidos'] }), () => {}) } abrirAviso(navigation, x) }
++  return <Seccion value="Comunidad"><AvisoEntero x={leo} cerrar={() => setLeo(null)} /><FlashList data={filas} extraData={caras} keyExtractor={(x) => x.id} getItemType={(x) => (x.dia ? 'dia' : 'aviso')} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />}
++    ListHeaderComponent={<><AvisosApagados />{montones.length > 1 && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M, paddingVertical: 8 }}><Ficha texto="Todos" puesta={!puesto} onPress={() => setVer('')} />{montones.map((m) => <Ficha key={m.id} texto={m.texto} icono={m.icono} n={m.L.filter((x) => !x.read_at).length || null} puesta={puesto === m} onPress={() => setVer(m.id)} />)}</Deslizable>}</>}
++    ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="bell" titulo="Todo visto" />}
++    renderItem={({ item: x }) => {
++      if (x.dia) return <Texto tipo="titulo" estilo={{ paddingHorizontal: M, marginTop: 18, marginBottom: 8 }}>{x.dia}</Texto>
++      const b = botonDe(x)
++      return <Toque hunde={0.985} onPress={() => abrir(x)} estilo={{ flexDirection: 'row', gap: 14, paddingHorizontal: M, paddingVertical: 13, backgroundColor: x.read_at ? 'transparent' : `${a.color}1c` }}><Cara x={x} cara={caras[x.id]} fondo={t.fondo} /><View style={{ flex: 1, gap: 2 }}><View style={{ flexDirection: 'row', gap: 10 }}><Texto tipo="fuerte" numberOfLines={2} estilo={{ flex: 1 }}>{x.title}</Texto><Texto tipo="nota" color="medio" estilo={{ marginTop: 3 }}>{haceCuanto(x.created_at).replace(/^hace /, '')}</Texto></View>{!!x.body && <Texto tipo="chico" color="medio" numberOfLines={2}>{x.body}</Texto>}{b && <View style={{ alignSelf: 'flex-start', height: 36, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 18, marginTop: 8, backgroundColor: a.color }}><Texto tipo="chico" color={a.tinta} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{b}</Texto></View>}</View></Toque>
++    }} /></Seccion>
++}
+diff --git a/app-movil/src/pantallas/Buscar.js b/app-movil/src/pantallas/Buscar.js
+index 38007389..27c19ac5 100644
+--- a/app-movil/src/pantallas/Buscar.js
++++ b/app-movil/src/pantallas/Buscar.js
+@@ -19,6 +19,7 @@ import { Vecinas } from '../piezas/abrir'
+ import { BarraDeElegir, BotonDeElegir, Elegir, TiraDeElegir, usarActiva } from '../piezas/Elegir'
+ import { claveDeCasilla, usarEleccion } from '../piezas/eleccion'
+ import { usarBusqueda, usarRetardo } from '../datos/buscar'
++import { AntesDeBuscar } from '../piezas/AntesDeBuscar'
+ import { ICONO_DE_PISTA, PARA_AFINAR, quitarPista } from '../../../js/busqueda-pistas.js'
+ import { separarVersiones, versionCorriente, usarVersionesDeVarias } from '../datos/versiones'
+ import { FiltrosDeCartas, OrdenDeCartas, cuantosPuestos, filtrar } from '../piezas/FiltrosDeCartas'
+@@ -44,7 +45,7 @@ export default function Buscar({ navigation }) {
+   // 400: con 60, «Pikachu» enseñaba 60 de sus 247 y no se podía llegar a las demás.
+   const q = usarBusqueda(b, market, 400, { idioma: true }), dicha = b.trim().length > 1 ? q.version : null
+   const [f, setF] = useState({}); const [hoja, setHoja] = useState(false); const [separarSi, setSeparar] = useState(() => leerPreferencia('separar') === '1'), separar = separarSi || Boolean(dicha || f.impresion)
+-  const a = usarAcento()
++  const a = usarAcento('Colección')
+   const cartas = useMemo(() => (b.trim().length > 1 ? [...(q.data || [])].sort((x, y) => String(y.tcg_sets?.release_date || '').localeCompare(String(x.tcg_sets?.release_date || '')) || (parseInt(y.local_id, 10) || 0) - (parseInt(x.local_id, 10) || 0)) : []), [q.data, b])
+   const [cuantasVer, setCuantasVer] = useState(60); useEffect(() => setCuantasVer(60), [b, market]); const pistas = b.trim().length > 1 ? q.pistas || [] : [], enJapones = pistas.find((p) => p.tipo === 'idioma'), mirando = enJapones ? 'JP' : market
+   // Cuántas hay en el otro catálogo, cuando ya han llegado las de este.
+@@ -76,7 +77,7 @@ export default function Buscar({ navigation }) {
+     {activa ? <TiraDeElegir E={eleccion} alto={52} /> : <View style={{ flexDirection: 'row', alignItems: 'center' }}><Toque accessibilityLabel="Volver" hunde={0.88} onPress={navigation.goBack} estilo={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginRight: -10 }}><Icono nombre="arrowLeft" tamano={24} /></Toque><View style={{ flex: 1 }}><CampoDeBuscar foco={!cartas.length} valor={b} alCambiar={setB} pista="Carta, número, set, persona…" alEnviar={() => guardar(b)} /></View><Toque accessibilityLabel="Escanear una carta" vibra="toque" hunde={0.88} onPress={() => navigation.navigate('Escaner')} estilo={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginLeft: -12, marginRight: 6 }}><Icono nombre="scan" tamano={24} /></Toque></View>}
+     <Elegir E={eleccion} items={porElegir} lista={lista} lados><ScrollView ref={rollo} onScroll={(e) => { donde.current = e.nativeEvent.contentOffset.y }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScrollBeginDrag={() => guardar(b)} contentContainerStyle={{ paddingBottom: s.bottom + (activa ? 130 : 30) }}>
+       <View style={{ flexDirection: 'row', gap: 8, padding: M, paddingBottom: 6 }}><Ficha texto="Occidental" n={mirando === 'JP' && hayOtra ? hayOtra : null} puesta={mirando === 'WEST'} onPress={() => irA('WEST')} /><Ficha texto="Japonés" n={mirando === 'WEST' && hayOtra ? hayOtra : null} puesta={mirando === 'JP'} onPress={() => irA('JP')} />{cartas.length > 1 && !activa && <BotonDeElegir E={eleccion} estilo={{ marginLeft: 'auto' }} />}</View>
+-      {vacio ? (antes.length ? <><Tramo titulo="Lo último" estilo={{ marginTop: 12, marginBottom: 0 }} />{antes.map((x) => <Fila key={x} izquierda={<Icono nombre="clock" tamano={20} color="medio" />} titulo={x} derecha={<Toque accessibilityLabel={`Quitar ${x}`} vibra="toque" hunde={0.88} onPress={() => apuntar(antes.filter((y) => y !== x))} estilo={{ width: 44, height: 44, marginRight: -10, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="x" tamano={18} color="medio" /></Toque>} onPress={() => setB(x)} />)}</> : <Vacio icono="search" titulo="¿Qué buscas?" texto="Prueba con «Charizard full art», «Slowpoke Tomokazu», «OBF 125» o el nombre de alguien." />) : <>
++      {vacio ? <AntesDeBuscar antes={antes} apuntar={apuntar} poner={(x) => { Keyboard.dismiss(); setB(x) }} /> : <>
+         {S.length > 0 && <><Tramo titulo="Expansiones" estilo={{ marginTop: 10, marginBottom: 0 }} />{S.map((x) => <Fila key={x.id} izquierda={<Image source={logosDe(x)[0]} style={{ width: 78, height: 40 }} contentFit="contain" />} titulo={nombreSet(x)} debajo={x.tcg_online_code} onPress={() => navigation.navigate('Expansion', { id: x.id, market: x.market, set: x })} />)}</>}
+         {q.isPending ? <Siluetas n={3} alto={150} /> : cartas.length > 0 ? <><Tramo titulo={q.parecidas ? 'Las más parecidas' : `${ver.length} ${ver.length === 1 ? 'carta' : 'cartas'}`} estilo={{ marginTop: 18 }} />{pistas.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M, marginBottom: 12 }}>{pistas.map((p) => <Toque key={p.dicho} vibra="toque" accessibilityLabel={`Quitar ${p.rotulo}`} onPress={() => (p === enJapones ? irA('WEST') : setB(quitarPista(b, p.dicho)))} estilo={{ height: 38, borderRadius: 19, paddingLeft: 12, paddingRight: 10, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: `${a.color}2e`, borderWidth: 1, borderColor: `${a.color}88` }}><Icono nombre={ICONO_DE_PISTA[p.tipo] || 'gem'} tamano={16} /><Texto tipo="chico" estilo={letra}>{p.rotulo}</Texto><Icono nombre="x" tamano={14} color="medio" /></Toque>)}</View> : !dicha && !q.parecidas && cartas.length > 20 ? <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }} style={{ marginBottom: 12, flexGrow: 0 }}>{PARA_AFINAR.map(([x, y]) => <Ficha key={x} texto={x} onPress={() => setB(`${b.trim()} ${y}`)} />)}</Deslizable> : null}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, paddingHorizontal: M, marginBottom: 14 }}>
+           {!dicha && <View style={{ flexDirection: 'row', flexGrow: 2, padding: 4, borderRadius: 21, backgroundColor: t.caja }}>{[[false, 'Apilar', 'cards'], [true, 'Separar', 'separar']].map(([v, x, i]) => <Toque key={x} vibra="toque" accessibilityState={{ selected: separar === v }} onPress={() => { setSeparar(v); guardarPreferencia('separar', v ? '1' : '0'); if (!v && f.impresion) setF({ ...f, impresion: null }) }} estilo={[mando, { height: 34, paddingHorizontal: 9, borderRadius: 17, backgroundColor: separar === v ? a.color : 'transparent' }]}><Icono nombre={i} tamano={15} color={separar === v ? a.tinta : 'medio'} /><Texto tipo="chico" color={separar === v ? a.tinta : 'medio'} estilo={letra}>{x}</Texto></Toque>)}</View>}
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index 3fbf1bdc..846b38ed 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -1,20 +1,18 @@
+-// Tú: tu menú, tus cartas, los avisos, entrar y los ajustes.
+-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+-import { ActivityIndicator, Linking, ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
++// Tú: tus cartas, entrar y los ajustes.
++import { useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { Linking, ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
+ import { Image } from 'expo-image'
+ import { FlashList } from '../piezas/Lista'
+-import { useQuery, useQueryClient } from '@tanstack/react-query'
++import { useQuery } from '@tanstack/react-query'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+ import * as WebBrowser from 'expo-web-browser'
+ import { BotonDeCabecera } from '../navegacion'
+-import { LETRA, M, Seccion, enNavidad, temasDeHoy, usarAcento, usarTema } from '../base/tema'
++import { LETRA, M, Seccion, enNavidad, temasDeHoy, usarTema } from '../base/tema'
+ import { Deslizable } from '../piezas/Deslizable'
+ import { Pokemon } from '../piezas/Pokemon'
+ import { CambiarDeCuenta } from '../tienda/Cuentas'
+ import { APPLE, entrarConApple, entrarConCorreo, entrarConGoogle, salir, usarSesion, usarYo } from '../base/sesion'
+-import { supabase } from '../base/supabase'
+-import { lanzar } from '../base/datos'
+ import { avisar } from '../base/avisar'
+ import { usarPreferencias } from '../base/preferencias'
+ import { WEB } from '../base/arranque'
+@@ -22,34 +20,23 @@ import { PAQUETE, VERSION } from '../base/version'
+ import { ContarFallo } from '../piezas/Bienvenida'
+ import { BorrarCuenta, BotonApple, GenteBloqueada, UnirApple } from '../piezas/TuCuenta'
+ import { usarBloqueados } from '../datos/bloqueos'
+-import { abrirAviso } from '../datos/abrir-aviso'
+-import { AvisoEntero } from '../piezas/AvisoEntero'
+-import { seccionDeAviso } from '../../../js/numeros-seccion.js'
+ import { Tirar } from '../piezas/Tirar'
+ import { Texto } from '../piezas/Texto'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+-import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
+-import { CartaConPrecio, SinCuenta } from './Coleccion'
++import { Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio } from '../piezas/base'
++import { CartaConPrecio } from './Coleccion'
+ import { Vecinas } from '../piezas/abrir'
+ import { BarraDeElegir, BotonDeElegir, Elegir, cabeceraDeElegir, usarActiva } from '../piezas/Elegir'
+ import { usarEleccion } from '../piezas/eleccion'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+-import { usarNoLeidos } from '../datos/avisos'
+-import { AvisosApagados, usarAvisosDelMovil } from '../piezas/OfrecerAvisos'
++import { usarAvisosDelMovil } from '../piezas/OfrecerAvisos'
+ import { cambiarCerrojo, usarCerrojo } from '../base/cerrojo'
+ import { Hoja } from '../piezas/Hoja'
+ import { HAY_AZULEJO, HAY_CASA, pegarWidget, ponerAzulejo } from '../../modules/casa'
+ import { usarLineas, valorDeCopia } from '../datos/coleccion'
+ import { cartasPorClaves, claveDeLineaEnMercado, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+-import { NIVELES, milesXp, nivelDeXp } from '../../../js/niveles.js'
+-import { Carta } from '../piezas/Carta'
+-import { Cuadro, anchoDe, num } from '../piezas/bloques'
+-import { CabezaDePersona } from './Persona'
+-import { usarMejores } from '../datos/coleccion'
+-import { usarTratos } from '../datos/tratos'
+-import { estaViva } from '../../../js/cambio-propuesta-puro.js'
+-import { haceCuanto } from '../../../js/foro-comun.js'
++import { anchoDe } from '../piezas/bloques'
+ import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
+ 
+ // Editar tu perfil viéndolo: tocas lo que quieres cambiar y se cambia ahí mismo.
+@@ -64,21 +51,6 @@ export function MisCartas({ navigation }) {
+   const porElegir = useMemo(() => filas.map((x) => ({ k: String(x.l.id), carta: x.carta, linea: x.l })), [filas])
+   return <Seccion value="Colección"><Vecinas L={filas.map((x) => x.carta)}><Elegir E={E} items={porElegir} lista={lista} lados><FlashList ref={lista} data={filas} numColumns={3} keyExtractor={(x) => String(x.l.id)} contentContainerStyle={{ paddingBottom: activa ? 150 : 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={<View style={{ gap: 12, paddingBottom: 16 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en tus cartas" /><View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M }}>{[['valor', 'Más caras'], ['nuevo', 'Últimas'], ['nombre', 'A-Z']].map(([k, x]) => <Ficha key={k} texto={x} puesta={orden === k} onPress={() => setOrden(k)} />)}</View></View>} ListEmptyComponent={q.isPending || (L.length && c.isPending) ? <Siluetas n={3} alto={170} /> : q.isError || c.isError ? <Fallo reintentar={() => { q.refetch(); c.refetch() }} /> : <Vacio icono="cards" titulo={b ? 'Ninguna se llama así' : 'Aún no tienes cartas'} />} renderItem={({ item: x, index: i }) => <View style={{ paddingLeft: M - ((i % 3) * (2 * M - 10)) / 3, paddingBottom: 16 }}><CartaConPrecio carta={x.carta} clave={String(x.l.id)} ancho={w} precio={x.v} n={x.l.cantidad} /></View>} /></Elegir></Vecinas><BarraDeElegir E={E} /></Seccion>
+ }
+-const ICONO_AVISO = [[/mensaje|message/, 'mail'], [/foro|forum|thread|post|reply/, 'messageSquare'], [/trato|trade|offer|cruce|cambio/, 'arrowLeftRight'], [/torneo|tournament|round|match/, 'trophy'], [/guide|guia/, 'bookOpen'], [/follow|seguid/, 'user'], [/price|precio/, 'trendingUp'], [/achiev|logro/, 'medal'], [/evento/, 'calendar'], [/tienda/, 'store'], [/comment/, 'messageSquare'], [/invitado/, 'gift']]
+-const DE_SECCION = { Comunidad: 'messageSquare', Jugar: 'trophy', 'Colección': 'arrowLeftRight', Mensajes: 'mail' }
+-const iconoDe = (x) => ICONO_AVISO.find(([r]) => r.test(x.type))?.[1] || DE_SECCION[seccionDeAviso(x.type)] || 'bell'
+-export function Avisos({ navigation, route }) {
+-  const pide = route.params?.aviso || route.params?.titulo ? route.params : null; const [leo, setLeo] = useState(null)
+-  useEffect(() => { if (pide) { setLeo(pide); navigation.setParams({ aviso: undefined, titulo: undefined, texto: undefined, fuera: undefined }) } }, [pide])
+-  const yo = usarYo(); const t = usarTema(); const qc = useQueryClient(); const a = usarAcento('Comunidad'); const k = ['avisos', yo]
+-  const q = useQuery({ queryKey: k, enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('user_notifications').select('id, type, title, body, link, read_at, created_at').eq('recipient_id', yo).order('created_at', { ascending: false }).limit(80)) })
+-  const hay = (q.data || []).some((x) => !x.read_at)
+-  const todos = async () => { vibrar('bien'); const ahora = new Date().toISOString(); qc.setQueryData(k, (L) => L.map((x) => ({ ...x, read_at: x.read_at || ahora }))); await supabase.from('user_notifications').update({ read_at: ahora }).eq('recipient_id', yo).is('read_at', null); qc.invalidateQueries({ queryKey: ['no-leidos'] }) }
+-  useLayoutEffect(() => navigation.setOptions({ title: 'Avisos', headerRight: () => hay ? <BotonDeCabecera icono="checkSquare" nombre="Marcar todos como leídos" onPress={todos} /> : null }), [hay])
+-  if (!yo) return <SinCuenta icono="bell" titulo="Tus avisos" texto="Entra y te diremos cuándo te contestan o sube una carta tuya." />
+-  const abrir = (x) => { if (!x.read_at) { qc.setQueryData(k, (L) => L.map((y) => y.id === x.id ? { ...y, read_at: new Date().toISOString() } : y)); supabase.from('user_notifications').update({ read_at: new Date().toISOString() }).eq('id', x.id).then(() => qc.invalidateQueries({ queryKey: ['no-leidos'] }), () => {}) } abrirAviso(navigation, x) }
+-  return <Seccion value="Comunidad"><AvisoEntero x={leo} cerrar={() => setLeo(null)} /><FlashList data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={AvisosApagados} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="bell" titulo="Todo visto" />} renderItem={({ item: x }) => <Toque hunde={0.985} onPress={() => abrir(x)} estilo={{ flexDirection: 'row', gap: 14, paddingHorizontal: M, paddingVertical: 14, backgroundColor: x.read_at ? 'transparent' : `${a.color}1c` }}><Icono nombre={iconoDe(x)} tamano={24} color={x.read_at ? 'medio' : a.color} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte" numberOfLines={2}>{x.title}</Texto>{!!x.body && <Texto tipo="chico" color="medio" numberOfLines={2}>{x.body}</Texto>}</View><Texto tipo="nota" color="medio">{haceCuanto(x.created_at).replace(/^hace /, '')}</Texto></Toque>} /></Seccion>
+-}
+ export function Entrar({ navigation, route }) {
+   const t = usarTema(); const s = useSafeAreaInsets()
+   const [conCorreo, setConCorreo] = useState(false); const siempre = Boolean(route.params?.siempre); const [email, setEmail] = useState(''); const [clave, setClave] = useState(''); const [va, setVa] = useState(null)
+diff --git a/app-movil/src/pantallas/Glosario.js b/app-movil/src/pantallas/Glosario.js
+new file mode 100644
+index 00000000..184349ac
+--- /dev/null
++++ b/app-movil/src/pantallas/Glosario.js
+@@ -0,0 +1,46 @@
++// El Glosario (1738): cada palabra con su carta de ejemplo. Arriba la de hoy y las que se distinguen por el dibujo.
++import { useMemo, useState } from 'react'
++import { View, useWindowDimensions } from 'react-native'
++import { Image } from 'expo-image'
++import { LinearGradient } from 'expo-linear-gradient'
++import { FlashList } from '../piezas/Lista'
++import { usarParte } from '../navegacion'
++import { M, usarTema } from '../base/tema'
++import { Texto } from '../piezas/Texto'
++import { Toque } from '../piezas/Toque'
++import { Icono } from '../piezas/Icono'
++import { Pokemon } from '../piezas/Pokemon'
++import { Deslizable } from '../piezas/Deslizable'
++import { Hoja } from '../piezas/Hoja'
++import { Ficha, Fila, Tramo, Vacio } from '../piezas/base'
++import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
++import { PROPORCION } from '../piezas/Carta'
++import { GLOSARIO } from '../../../js/glosario-datos.js'
++import { TEMAS, palabraDelDia, temaDe } from '../../../js/glosario-temas.js'
++import { DE_UN_VISTAZO, cartaDeTermino } from '../../../js/glosario-cartas.js'
++import { pokemonDe } from '../../../js/arte-pokemon.js'
++
++const plano = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
++const POR_ID = new Map(GLOSARIO.map((g) => [g.id, g]))
++const VISTAZO = DE_UN_VISTAZO.map((id) => POR_ID.get(id)).filter(Boolean)
++function Foto({ id, ancho, calidad = 'low', estilo }) {
++  const t = usarTema(), [mal, setMal] = useState(false), u = cartaDeTermino(id, calidad)
++  if (!u || mal) return null
++  return <Image source={u} placeholder={calidad === 'high' ? cartaDeTermino(id) : null} placeholderContentFit="cover" onError={() => setMal(true)} style={[{ width: ancho, height: ancho / PROPORCION, borderRadius: Math.max(4, ancho * 0.045), backgroundColor: t.cajaAlta }, estilo]} contentFit="cover" cachePolicy="memory-disk" transition={120} />
++}
++// El hueco de la izquierda mide lo mismo con carta que sin ella: si no, los nombres bailan.
++const Delante = ({ g }) => { const t = usarTema(); return <View style={{ width: 40, height: 56, alignItems: 'center', justifyContent: 'center' }}>{!cartaDeTermino(g.id) && <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={temaDe(g.id).icono} tamano={19} color="medio" /></View>}<Foto id={g.id} ancho={40} /></View> }
++
++export function Glosario() {
++  const p = usarParte('glosario'), t = usarTema(), { width } = useWindowDimensions()
++  const [b, setB] = useState(''), [x, setX] = useState(null), [tema, setTema] = useState('')
++  const n = plano(b.trim()), hoy = useMemo(() => palabraDelDia(), []), w = (width - 2 * M - 20) / 3
++  const L = useMemo(() => GLOSARIO.filter((g) => (n ? plano([g.termino, g.en, ...(g.alias || [])].join(' ')).includes(n) : !tema || temaDe(g.id).id === tema)).sort((a, c) => a.termino.localeCompare(c.termino, 'es')), [n, tema])
++  const cabecera = n ? null : <View>
++    {hoy && !tema && <Toque hunde={0.98} onPress={() => setX(hoy)} estilo={{ marginHorizontal: M, marginTop: 4, borderRadius: 24, overflow: 'hidden', padding: 16, flexDirection: 'row', gap: 16, alignItems: 'center', backgroundColor: t.caja }}><LinearGradient colors={['#1f8f6066', '#1f8f6000']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />{cartaDeTermino(hoy.id) ? <Foto id={hoy.id} ancho={104} calidad="high" /> : <Pokemon dex={pokemonDe(hoy.id)} tamano={96} />}<View style={{ flex: 1, gap: 5 }}><Texto tipo="chico" color="bien">La palabra de hoy</Texto><Texto tipo="titulo">{hoy.termino}</Texto><Texto tipo="chico" color="medio" numberOfLines={4}>{hoy.def}</Texto></View></Toque>}
++    <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M, paddingTop: 16, paddingBottom: 4 }}><Ficha texto="Todas" puesta={!tema} onPress={() => setTema('')} />{TEMAS.map((y) => <Ficha key={y.id} texto={y.nombre} icono={y.icono} n={GLOSARIO.filter((g) => temaDe(g.id).id === y.id).length} puesta={tema === y.id} onPress={() => setTema(tema === y.id ? '' : y.id)} />)}</Deslizable>
++    {!tema && <><Tramo titulo="Reconócelas de un vistazo" estilo={{ marginTop: 20 }} /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, rowGap: 18, paddingHorizontal: M }}>{VISTAZO.map((g) => <Toque key={g.id} hunde={0.96} onPress={() => setX(g)} estilo={{ width: w, gap: 3 }}><Foto id={g.id} ancho={w} /><Texto tipo="chico" numberOfLines={2} estilo={{ fontFamily: 'Inter_600SemiBold', marginTop: 5 }}>{g.termino}</Texto></Toque>)}</View></>}
++  </View>
++  return <View style={{ flex: 1 }}><View style={{ paddingVertical: 8 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Reverse, slab, staple…" /></View><FlashList {...p} data={L} ListHeaderComponent={cabecera} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" keyExtractor={(g) => g.id} contentContainerStyle={{ paddingBottom: p.abajo }} ListEmptyComponent={<Vacio icono="book" titulo="No lo tenemos" />} renderItem={({ item: g, index: i }) => <>{(!i || plano(L[i - 1].termino)[0] !== plano(g.termino)[0]) && <Texto tipo="titulo" color="medio" estilo={{ paddingHorizontal: M, paddingTop: 18 }}>{plano(g.termino)[0].toUpperCase()}</Texto>}<Fila izquierda={<Delante g={g} />} titulo={g.termino} debajo={g.def} onPress={() => setX(g)} /></>} />
++    <Hoja abierta={Boolean(x)} alCerrar={() => setX(null)} titulo={x?.termino || ' '}><View style={{ paddingHorizontal: M, gap: 14, paddingBottom: 12 }}>{!!x?.en && x.en !== x.termino && <Texto color="medio">En inglés: {x.en}</Texto>}{x && cartaDeTermino(x.id) && <Foto key={x.id} id={x.id} ancho={Math.min(210, width * 0.52)} calidad="high" estilo={{ alignSelf: 'center' }} />}<Texto estilo={{ fontSize: 17, lineHeight: 26 }}>{x?.def}</Texto>{!!x?.ejemplo && <View style={{ padding: 14, borderRadius: 16, backgroundColor: t.caja }}><Texto color="medio">{x.ejemplo}</Texto></View>}</View></Hoja></View>
++}
+diff --git a/app-movil/src/pantallas/Historia.js b/app-movil/src/pantallas/Historia.js
+index 717d33f7..bd1e99a0 100644
+--- a/app-movil/src/pantallas/Historia.js
++++ b/app-movil/src/pantallas/Historia.js
+@@ -19,7 +19,7 @@ import { Boton } from '../piezas/base'
+ import { HAY_HISTORIAS, aInstagram } from '../../modules/casa'
+ import { nombreDeCarta } from '../../../js/catalogo-series.js'
+ import { colorDeCarta } from './Carta'
+-import { Medalla } from './Tuyo'
++import { Medalla } from './Logros'
+ import { Semanas } from '../piezas/RetosDeTodos'
+ import { num } from '../piezas/bloques'
+ 
+diff --git a/app-movil/src/pantallas/Inicio.js b/app-movil/src/pantallas/Inicio.js
+index 74d2dc0e..ba221702 100644
+--- a/app-movil/src/pantallas/Inicio.js
++++ b/app-movil/src/pantallas/Inicio.js
+@@ -22,7 +22,9 @@ import { Texto } from '../piezas/Texto'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Grafica } from '../piezas/Grafica'
+-import { Boton, Fallo, Ficha, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe , deLaWeb } from '../piezas/base'
++import { Avatar, Boton, Fallo, Ficha, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe , deLaWeb } from '../piezas/base'
++import { Pokemon } from '../piezas/Pokemon'
++import { pokemonDe } from '../../../js/arte-pokemon.js'
+ import { cambioDesde, usarValor } from '../datos/coleccion'
+ import { TAPADO, usarOculto } from '../datos/oculto'
+ import { Ojo } from '../piezas/Ojo'
+@@ -68,7 +70,11 @@ function Hoy() {
+   const c = cambioDesde(v.puntos, 30, true)
+   const sigue = hoy.data?.sigue?.progreso?.[0]
+   const torneo = (hoy.data?.torneos || []).filter((x) => new Date(x.start_at) > Date.now() - 864e5 && !['finished', 'cancelled'].includes(x.status)).sort((a, b) => new Date(a.start_at) - new Date(b.start_at))[0]
+-  const todo = () => Promise.all([v.refetch(), hoy.refetch(), noticias.refetch(), foro.refetch(), sets.refetch()])
++  // Si no juegas ninguno, el próximo en el que te puedes apuntar. Con cuenta lo trae `portada_hoy`; sin ella se pregunta.
++  const abierto = useQuery({ queryKey: ['torneo-abierto'], enabled: !yo, staleTime: 5 * 60_000, queryFn: async () => lanzar(await supabase.from('tournaments').select('id, slug, name, start_at').eq('status', 'registration_open').gte('start_at', new Date().toISOString()).order('start_at').limit(1))[0] || null })
++  const juego = torneo || (yo ? hoy.data?.abierto : abierto.data) || null
++  const hablan = [...new Map((foro.data || []).filter((x) => x.quien).map((x) => [x.quien.id || x.quien.username, x.quien])).values()]
++  const todo = () => Promise.all([v.refetch(), hoy.refetch(), noticias.refetch(), foro.refetch(), sets.refetch(), ...(yo ? [] : [abierto.refetch()])])
+   return (
+     <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={todo} />}>
+       {lista && !sesion && <Bienvenida />}
+@@ -83,9 +89,9 @@ function Hoy() {
+       <Tramo titulo="Para hoy" estilo={{ marginTop: 20 }} />
+       <RetosDeHoy />
+       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>
+-        <Loseta color="#8b5cf6" icono="trophy" titulo={torneo ? torneo.name : 'Torneos'} texto={torneo ? cortaFecha(torneo.start_at) : 'Los próximos'} onPress={() => (torneo ? nav.navigate('Torneo', { slug: torneo.slug }) : nav.navigate('Jugar', { parte: { id: 'torneos', en: Date.now() } }))} />
+-        {sets.data?.[0] && <Loseta color="#e4a11b" logo={sets.data[0].logo_scrydex || sets.data[0].logo_tcggo} titulo={sets.data[0].name} texto={`Sale el ${cortaFecha(sets.data[0].release_date)}`} onPress={() => nav.navigate('Inicio', { parte: { id: 'proximos', en: Date.now() } })} />}
+-        <Loseta color="#ec4899" icono="messageSquare" titulo={hoy.data?.hilos?.cuenta ? `${hoy.data.hilos.cuenta} sin leer` : 'El foro'} texto={hoy.data?.hilos?.cuenta ? 'en lo que sigues' : 'Al día'} onPress={() => (hoy.data?.hilos?.uno ? nav.navigate('Tema', { id: hoy.data.hilos.uno, titulo: hoy.data.hilos.titulo }) : nav.navigate('Comunidad'))} />
++        <Loseta color="#8b5cf6" tinta={['#6d3fd0', '#b79bff']} dibujo={<><Icono nombre="trophy" tamano={24} color={t.oscuro ? '#b79bff' : '#6d3fd0'} /><Pokemon dex={pokemonDe(juego?.slug || 'torneos')} tamano={62} estilo={{ position: 'absolute', right: -8, top: -4 }} /></>} titulo={juego ? juego.name : 'Torneos'} texto={juego ? cuandoEs(juego.start_at) : 'Los próximos'} onPress={() => (juego ? nav.navigate('Torneo', { slug: juego.slug }) : nav.navigate('Jugar', { parte: { id: 'torneos', en: Date.now() } }))} />
++        {sets.data?.[0] && <Loseta color="#e4a11b" tinta={['#8a5c00', '#f0c65a']} dibujo={<Image source={sets.data[0].logo_scrydex || sets.data[0].logo_tcggo} style={{ height: 48, width: '100%' }} contentFit="contain" />} titulo={sets.data[0].name} texto={quedan(sets.data[0].release_date)} onPress={() => nav.navigate('Inicio', { parte: { id: 'proximos', en: Date.now() } })} />}
++        <Loseta color="#ec4899" tinta={['#b01e63', '#f79ac2']} dibujo={hablan.length ? <View style={{ flexDirection: 'row' }}>{hablan.slice(0, 3).map((x, i) => <View key={x.id || i} style={{ marginLeft: i ? -9 : 0, zIndex: 3 - i }}><Avatar perfil={x} tamano={32} aro={t.fondo} /></View>)}</View> : <Icono nombre="messageSquare" tamano={24} color={t.oscuro ? '#f79ac2' : '#b01e63'} />} titulo="El foro" texto={hoy.data?.hilos?.cuenta ? `${hoy.data.hilos.cuenta} sin leer` : yo ? 'Al día' : 'Qué se dice'} onPress={() => (hoy.data?.hilos?.uno ? nav.navigate('Tema', { id: hoy.data.hilos.uno, titulo: hoy.data.hilos.titulo }) : nav.navigate('Comunidad', { parte: { id: 'foro', en: Date.now() } }))} />
+       </View>
+       {sigue?.guia && <Toque hunde={0.985} onPress={() => nav.navigate('Guia', { slug: sigue.guia.slug, titulo: sigue.guia.title })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginTop: 10, padding: 16, borderRadius: 20, backgroundColor: t.caja }}><Icono nombre="bookOpen" tamano={26} color={t.bien} /><View style={{ flex: 1 }}><Texto tipo="chico" color="medio">Sigue leyendo</Texto><Texto tipo="fuerte" numberOfLines={1}>{sigue.guia.title}</Texto></View><Icono nombre="chevronRight" tamano={20} color="tenue" /></Toque>}
+       <Tramo titulo="Noticias" onPress={() => nav.navigate('Inicio', { parte: { id: 'noticias', en: Date.now() } })} />
+@@ -107,15 +113,23 @@ function Bienvenida() {
+     </LinearGradient>
+   )
+ }
+-function Loseta({ color, icono, logo, titulo, texto, onPress }) {
++// Los tres cuadros de «Para hoy» (1738): cada uno dice lo suyo de verdad (cuándo, cuánto falta, quién habla).
++function Loseta({ color, tinta, dibujo, titulo, texto, onPress }) {
+   const t = usarTema()
+   return (
+-    <Toque onPress={onPress} estilo={{ flex: 1, minHeight: 124, padding: 12, borderRadius: 20, justifyContent: 'space-between', backgroundColor: `${color}${t.oscuro ? '2e' : '22'}` }}>
+-      {logo ? <Image source={logo} style={{ height: 48, width: '100%' }} contentFit="contain" /> : <Icono nombre={icono} tamano={28} color={color} />}
+-      <View style={{ gap: 1 }}><Texto tipo="chico" numberOfLines={2} estilo={{ fontFamily: 'Inter_600SemiBold', lineHeight: 17 }}>{titulo}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{texto}</Texto></View>
++    <Toque onPress={onPress} accessibilityLabel={`${titulo}. ${texto}`} estilo={{ flex: 1, minHeight: 124, padding: 12, borderRadius: 20, overflow: 'hidden', justifyContent: 'space-between', gap: 8, backgroundColor: `${color}${t.oscuro ? '2e' : '22'}` }}>
++      <View style={{ height: 48, justifyContent: 'center' }}>{dibujo}</View>
++      <View style={{ gap: 1 }}><Texto tipo="chico" numberOfLines={2} estilo={{ fontFamily: 'Inter_600SemiBold', lineHeight: 17 }}>{titulo}</Texto><Texto tipo="nota" numberOfLines={1} color={tinta[t.oscuro ? 1 : 0]}>{texto}</Texto></View>
+     </Toque>
+   )
+ }
++// «Hoy, 22:00», «Mañana, 18:30», «sáb, 17:00» o «12 ene».
++export function cuandoEs(iso, ahora = new Date()) {
++  const d = new Date(iso), dias = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(ahora).setHours(0, 0, 0, 0)) / 864e5), hora = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
++  if (dias < 0) return 'En juego'
++  return dias === 0 ? (d <= ahora ? 'En juego' : `Hoy, ${hora}`) : dias === 1 ? `Mañana, ${hora}` : dias < 7 ? `${d.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '')}, ${hora}` : cortaFecha(iso)
++}
++const quedan = (iso) => { const n = faltan(iso); return n === 0 ? 'Sale hoy' : n === 1 ? 'Sale mañana' : `Faltan ${n} días` }
+ function TarjetaDeNoticia({ n, ancho }) {
+   const nav = useNavigation()
+   const t = usarTema()
+diff --git a/app-movil/src/pantallas/Logros.js b/app-movil/src/pantallas/Logros.js
+new file mode 100644
+index 00000000..aff4facf
+--- /dev/null
++++ b/app-movil/src/pantallas/Logros.js
+@@ -0,0 +1,76 @@
++// Los logros (1738): medallas por familias, con lo que llevas de cada una, y arriba la que tienes más cerca.
++// La lista de 58 filas iguales no decía nada de un vistazo. Al tocar una, qué hay que hacer.
++import { memo, useLayoutEffect, useMemo, useState } from 'react'
++import { View, useWindowDimensions } from 'react-native'
++import Svg, { Defs, LinearGradient, Polygon, Stop } from 'react-native-svg'
++import { useQuery } from '@tanstack/react-query'
++import { FlashList } from '../piezas/Lista'
++import { M, Seccion, usarTema } from '../base/tema'
++import { usarSesion } from '../base/sesion'
++import { supabase } from '../base/supabase'
++import { lanzar } from '../base/datos'
++import { Texto } from '../piezas/Texto'
++import { Icono } from '../piezas/Icono'
++import { Toque } from '../piezas/Toque'
++import { Hoja } from '../piezas/Hoja'
++import { Boton, Fallo, Siluetas, Vacio } from '../piezas/base'
++import { numerosDeTuColeccion } from '../datos/logros-de-coleccion'
++import { familiaDeLogro, objetivoDeLogro, textoDeReparto } from '../../../js/logro-objetivo.js'
++import { avancesDeLogros } from '../../../js/gamification.js'
++
++const METAL = { bronze: ['#d79a66', '#7a4a2a'], silver: ['#cdd8e2', '#6f808e'], gold: ['#f6cf62', '#b07c14'], platinum: ['#9be8ec', '#3d8fb0'], diamond: ['#b79bff', '#5637a8'], legendary: ['#f29bd0', '#7d3fc0'] }
++const FAMILIA = [['coleccion', 'Colección', 'cards', '#e4ad3b'], ['cambios', 'Cambios', 'arrowLeftRight', '#e4ad3b'], ['retos', 'Retos', 'flame', '#f07f4b'], ['cursos', 'Cursos', 'graduationCap', '#34b27b'], ['torneos', 'Torneos', 'trophy', '#a57bf5'], ['foro', 'Foro', 'messageSquare', '#f0699a'], ['guias', 'Guías', 'bookOpen', '#34b27b'], ['comunidad', 'Comunidad', 'users', '#f0699a']]
++const suFamilia = (x) => (/^trades_/.test(x.condition?.type || '') ? 'cambios' : familiaDeLogro(x))
++// Los viejos guardan un emoji: su icono de la casa.
++const DE_EMOJI = { '🎯': 'target', '🌱': 'sprout', '🏅': 'medal', '💰': 'coins', '📖': 'bookOpen', '🕵️': 'search', '🔥': 'flame', '⚡': 'zap', '🌟': 'star', '💎': 'gem', '🔍': 'search', '🛡️': 'shield', '👑': 'crown', '🧠': 'lightbulb', '📦': 'package' }
++export const iconoDeLogro = (x) => (/^[a-zA-Z]+$/.test(x?.emoji || '') ? x.emoji : DE_EMOJI[x?.emoji] || 'medal')
++
++const HEX = '50,1 97,25 97,75 50,99 3,75 3,25'
++export const Medalla = memo(function Medalla({ x, tiene = true, tamano = 76 }) {
++  const t = usarTema(), r = METAL[x.rarity] ? x.rarity : 'bronze', [a, b] = METAL[r]
++  return <View style={{ width: tamano, height: tamano, alignItems: 'center', justifyContent: 'center' }}>
++    <Svg width={tamano} height={tamano} viewBox="0 0 100 100" style={{ position: 'absolute' }}>
++      <Defs><LinearGradient id={`m-${r}`} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={a} /><Stop offset="1" stopColor={b} /></LinearGradient></Defs>
++      <Polygon points={HEX} fill={tiene ? `url(#m-${r})` : t.oscuro ? t.cajaAlta : '#d3dde6'} /><Polygon points="50,11 88,30 88,70 50,89 12,70 12,30" fill={tiene ? 'rgba(12,18,24,0.2)' : t.fondo} />
++    </Svg>
++    <View style={{ zIndex: 1 }}><Icono nombre={iconoDeLogro(x)} tamano={tamano * 0.38} color={tiene ? '#fff' : 'medio'} /></View>
++  </View>
++})
++const cifra = (n) => Number(n).toLocaleString('es-ES')
++const deCuanto = (x, l, sep = ' de ') => `${cifra(l.lleva)}${sep}${cifra(l.meta)}${/_eur$/.test(x.condition?.type || '') ? ' €' : ''}`
++const Barra = ({ parte, color, alto = 6 }) => { const t = usarTema(); return <View style={{ height: alto, borderRadius: alto, overflow: 'hidden', backgroundColor: t.cajaAlta }}><View style={{ height: alto, borderRadius: alto, width: `${Math.max(3, Math.round(parte * 100))}%`, backgroundColor: color }} /></View> }
++
++export function Logros({ route, navigation }) {
++  const { perfil: yo } = usarSesion(), p = route.params?.perfil || yo, mio = Boolean(yo && p?.id === yo.id), t = usarTema(), { width } = useWindowDimensions(), [veo, setVeo] = useState(null)
++  useLayoutEffect(() => navigation.setOptions({ title: 'Logros' }), [])
++  const q = useQuery({ queryKey: ['logros'], staleTime: 36e5, queryFn: async () => lanzar(await supabase.from('achievement_definitions').select('*').neq('is_active', false)) })
++  const reparto = useQuery({ queryKey: ['logros-reparto-n'], staleTime: 36e5, queryFn: async () => lanzar(await supabase.rpc('logros_reparto')) || [] }).data
++  // Lo que llevas: las mismas cuentas con las que se dan. Solo los tuyos.
++  const lleva = useQuery({ queryKey: ['logros-avance', yo?.id], enabled: mio, staleTime: 60_000, queryFn: async () => avancesDeLogros(yo.id, { coleccion: await numerosDeTuColeccion(yo.id).catch(() => null) }) }).data || {}
++  const T = q.data || [], tiene = useMemo(() => new Set(p?.achievements || []), [p])
++  const gente = useMemo(() => Object.fromEntries((reparto || []).map((x) => [x.id, { p: Number(x.personas) / (Number(x.total) || 1), texto: textoDeReparto(Number(x.personas), Number(x.total)).replace(/\bla\b/, 'lo').replace(/^La\b/, 'Lo') }])), [reparto])
++  const parte = (x) => (lleva[x.id] ? lleva[x.id].lleva / lleva[x.id].meta : 0)
++  const n = T.filter((x) => tiene.has(x.id)).length
++  const cerca = useMemo(() => T.filter((x) => !tiene.has(x.id) && parte(x) > 0 && parte(x) < 1).sort((a, b) => parte(b) - parte(a))[0], [T, tiene, lleva])
++  const filas = useMemo(() => FAMILIA.flatMap(([id, nombre, icono, color]) => {
++    const L = T.filter((x) => suFamilia(x) === id).sort((a, b) => tiene.has(b.id) - tiene.has(a.id) || parte(b) - parte(a) || (gente[b.id]?.p || 0) - (gente[a.id]?.p || 0))
++    if (!L.length) return []
++    return [{ k: id, cab: { nombre, icono, color, n: L.filter((x) => tiene.has(x.id)).length, de: L.length } }, ...Array.from({ length: Math.ceil(L.length / 3) }, (_, i) => ({ k: `${id}${i}`, L: L.slice(i * 3, i * 3 + 3) }))]
++  }), [T, tiene, lleva, gente])
++  const w = (width - 2 * M) / 3
++  const pie = (x) => (tiene.has(x.id) ? gente[x.id]?.texto : lleva[x.id] ? deCuanto(x, lleva[x.id]) : gente[x.id]?.texto) || ''
++  return <Seccion value="Inicio"><FlashList data={filas} keyExtractor={(x) => x.k} getItemType={(x) => (x.cab ? 'cab' : 'fila')} contentContainerStyle={{ paddingBottom: 40 }}
++    ListHeaderComponent={T.length ? <View style={{ paddingHorizontal: M, paddingTop: 4, gap: 16 }}>
++      <View style={{ gap: 9 }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}><Texto tipo="cifra">{n}</Texto><Texto tipo="titulo" color="medio">de {T.length}</Texto></View><Barra parte={n / T.length} color="#e4ad3b" alto={9} /></View>
++      {cerca && <Toque hunde={0.98} onPress={() => setVeo(cerca)} estilo={{ borderRadius: 24, padding: 16, gap: 8, backgroundColor: `#e4ad3b${t.oscuro ? '26' : '30'}` }}><Texto tipo="nota" color="ambar" estilo={{ fontFamily: 'Inter_600SemiBold' }}>El que tienes más cerca</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Medalla x={cerca} tamano={64} /><View style={{ flex: 1, gap: 7 }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}><Texto tipo="titulo" numberOfLines={1} estilo={{ flex: 1 }}>{cerca.title}</Texto><Texto tipo="fuerte">{deCuanto(cerca, lleva[cerca.id], '/')}</Texto></View><Barra parte={parte(cerca)} color="#e4ad3b" /><Texto tipo="chico" color="medio" numberOfLines={2}>{objetivoDeLogro(cerca) || cerca.description}</Texto></View></View></Toque>}
++    </View> : null}
++    ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={5} alto={130} /> : <Vacio icono="medal" titulo="Ninguno aquí" />}
++    renderItem={({ item: f }) => f.cab
++      ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: M, marginTop: 26, marginBottom: 12 }}><Icono nombre={f.cab.icono} tamano={21} color={f.cab.color} /><Texto tipo="titulo" estilo={{ flex: 1 }}>{f.cab.nombre}</Texto><Texto tipo="chico" color="medio">{f.cab.n} de {f.cab.de}</Texto></View>
++      : <View style={{ flexDirection: 'row', paddingHorizontal: M, paddingBottom: 16 }}>{f.L.map((x) => { const si = tiene.has(x.id); return <Toque key={x.id} hunde={0.95} vibra="toque" onPress={() => setVeo(x)} accessibilityLabel={`${x.title}. ${si ? 'Conseguido' : 'Por conseguir'}. ${pie(x)}`} estilo={{ width: w, paddingHorizontal: 4, alignItems: 'center', gap: 3 }}><Medalla x={x} tiene={si} /><Texto tipo="chico" centro numberOfLines={3} color={si ? 'texto' : 'medio'} estilo={{ fontFamily: 'Inter_600SemiBold', marginTop: 4 }}>{x.title.replace(/^Tema completo: /, '')}</Texto><Texto tipo="nota" centro numberOfLines={2} color={si ? 'ambar' : 'medio'}>{pie(x)}</Texto></Toque> })}</View>} />
++    <Hoja abierta={Boolean(veo)} alCerrar={() => setVeo(null)} pie={veo && tiene.has(veo.id) && mio ? <Boton texto="Compartir" icono="share" onPress={() => { const x = veo; setVeo(null); navigation.navigate('Historia', { que: 'logro', logro: { title: x.title, description: x.description, rarity: x.rarity, emoji: iconoDeLogro(x) } }) }} /> : null}>
++      {veo && <View style={{ alignItems: 'center', gap: 8, paddingHorizontal: M, paddingBottom: 14 }}><Medalla x={veo} tiene={tiene.has(veo.id)} tamano={124} /><Texto tipo="grande" centro>{veo.title}</Texto><Texto color="medio" centro>{(tiene.has(veo.id) ? veo.description : objetivoDeLogro(veo)) || veo.description || 'Este se da a mano.'}</Texto>
++        {!tiene.has(veo.id) && lleva[veo.id] && <View style={{ alignSelf: 'stretch', gap: 8, marginTop: 8 }}><Barra parte={parte(veo)} color="#e4ad3b" alto={10} /><Texto tipo="fuerte" centro>{deCuanto(veo, lleva[veo.id])}</Texto></View>}
++        {!!gente[veo.id] && <Texto tipo="chico" color="ambar">{gente[veo.id].texto}</Texto>}</View>}
++    </Hoja></Seccion>
++}
+diff --git a/app-movil/src/pantallas/Tuyo.js b/app-movil/src/pantallas/Tuyo.js
+index 6b19639b..d2dedc9e 100644
+--- a/app-movil/src/pantallas/Tuyo.js
++++ b/app-movil/src/pantallas/Tuyo.js
+@@ -1,5 +1,5 @@
+ // Lo que cuelga de «Tú»: los logros, lo guardado, tu código QR e invitar a un amigo.
+-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { useLayoutEffect, useMemo, useRef } from 'react'
+ import { ScrollView, Share, View, useWindowDimensions } from 'react-native'
+ import { FlashList } from '../piezas/Lista'
+ import { LinearGradient } from 'expo-linear-gradient'
+@@ -12,34 +12,15 @@ import { lanzar } from '../base/datos'
+ import { avisar } from '../base/avisar'
+ import { Texto } from '../piezas/Texto'
+ import { Icono } from '../piezas/Icono'
+-import { Toque } from '../piezas/Toque'
+-import { Avatar, Boton, Fallo, Ficha, Siluetas, Vacio, nombreDe } from '../piezas/base'
++import { Avatar, Boton, Fallo, Siluetas, Vacio, nombreDe } from '../piezas/base'
+ import { compartirVista } from '../piezas/compartir'
+ import { FilaDeGuia } from './Aprender'
+ import { SinCuenta } from './Coleccion'
+ import { leerPrivado, misInvitados } from '../../../js/perfil-privado.js'
+-import { textoDeReparto } from '../../../js/logro-objetivo.js'
+ import { matrizQR } from '../../../js/qr.js'
+ import { enlaceDeInvitacion, progresoEmbajador, textoDeFalta } from '../../../js/invitar-puro.js'
+ 
+ const titulo = (navigation, title) => useLayoutEffect(() => navigation.setOptions({ title }), [])
+-export const METAL = { gold: ['#eab308', '#7a5a06'], silver: ['#c3ced6', '#5b6b78'], bronze: ['#d79a66', '#6b4122'], platinum: ['#8fd3f4', '#2c6d92'], diamond: ['#b79bff', '#5637a8'] }
+-export function Medalla({ x, tiene = true, tamano = 58 }) {
+-  const t = usarTema(); const c = tiene ? METAL[x.rarity] || METAL.bronze : [t.cajaAlta, t.cajaAlta]
+-  return <LinearGradient colors={c} style={{ width: tamano, height: tamano, borderRadius: tamano * 0.34, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={/^[a-zA-Z]+$/.test(x.emoji || '') ? x.emoji : 'medal'} tamano={tamano * 0.48} color={tiene ? '#fff' : 'tenue'} /></LinearGradient>
+-}
+-export function Logros({ route, navigation }) {
+-  const { perfil: yo } = usarSesion(); const p = route.params?.perfil || yo; const t = usarTema(); const [ver, setVer] = useState('')
+-  titulo(navigation, 'Logros')
+-  const q = useQuery({ queryKey: ['logros'], staleTime: 36e5, queryFn: async () => lanzar(await supabase.from('achievement_definitions').select('*').neq('is_active', false)) })
+-  const tiene = useMemo(() => new Set(p?.achievements || []), [p]); const T = q.data || [], n = T.filter((x) => tiene.has(x.id)).length
+-  const parte = useQuery({ queryKey: ['logros-reparto'], staleTime: 36e5, queryFn: async () => Object.fromEntries((lanzar(await supabase.rpc('logros_reparto')) || []).map((x) => [x.id, textoDeReparto(Number(x.personas), Number(x.total)).replace(/\bla\b/, 'lo').replace(/^La\b/, 'Lo')])) }).data || {}
+-  const L = useMemo(() => T.filter((x) => !ver || (ver === 'si') === tiene.has(x.id)).sort((a, b) => tiene.has(b.id) - tiene.has(a.id)), [q.data, ver, tiene])
+-  return <Seccion value="Inicio"><FlashList data={L} keyExtractor={(x) => String(x.id)} contentContainerStyle={{ paddingBottom: 40 }}
+-    ListHeaderComponent={T.length ? <View style={{ paddingHorizontal: M, gap: 14, paddingBottom: 14 }}><View style={{ padding: 18, borderRadius: 26, gap: 12, backgroundColor: t.caja }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}><Texto tipo="cifra">{n}</Texto><Texto tipo="titulo" color="medio">de {T.length}</Texto></View><View style={{ height: 11, borderRadius: 6, backgroundColor: t.cajaAlta }}><View style={{ height: 11, borderRadius: 6, width: `${(n / T.length) * 100}%`, backgroundColor: '#eab308' }} /></View></View><View style={{ flexDirection: 'row', gap: 8 }}>{[['', 'Todos', 'layoutGrid'], ['si', 'Conseguidos', 'check'], ['no', 'Por conseguir', 'lock']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={ver === k} onPress={() => setVer(k)} />)}</View></View> : null}
+-    ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={7} alto={76} /> : <Vacio icono="medal" titulo="Ninguno aquí" />}
+-    renderItem={({ item: x }) => { const si = tiene.has(x.id); return <Toque disabled={!si || p.id !== yo?.id} hunde={0.985} onPress={() => navigation.navigate('Historia', { que: 'logro', logro: { title: x.title, description: x.description, rarity: x.rarity, emoji: x.emoji } })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginBottom: 10, padding: 12, borderRadius: 22, backgroundColor: t.caja }}><Medalla x={x} tiene={si} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte" color={si ? 'texto' : 'medio'}>{x.title}</Texto><Texto tipo="chico" color="medio">{x.description}</Texto>{!!parte[x.id] && <Texto tipo="nota" color="ambar">{parte[x.id]}</Texto>}</View>{si && <Icono nombre="check" tamano={22} color="bien" />}</Toque> }} /></Seccion>
+-}
+ export function Guardados({ navigation }) {
+   const yo = usarYo(); titulo(navigation, 'Guardados')
+   const q = useQuery({ queryKey: ['guardadas-lista', yo], enabled: Boolean(yo), queryFn: async () => { const ids = [...((await leerPrivado(supabase, yo)).saved_guides || [])].reverse(); if (!ids.length) return []; const G = lanzar(await supabase.from('guides').select('id, slug, title, kind, cover_image, category_id, view_count, reading_time, published_at').in('id', ids)); return ids.map((i) => G.find((g) => g.id === i)).filter(Boolean) } })
+diff --git a/app-movil/src/piezas/AntesDeBuscar.js b/app-movil/src/piezas/AntesDeBuscar.js
+new file mode 100644
+index 00000000..38eb7ef3
+--- /dev/null
++++ b/app-movil/src/piezas/AntesDeBuscar.js
+@@ -0,0 +1,41 @@
++// Buscar antes de escribir (1738): lo que ya has buscado, las cartas que más gente quiere y las energías.
++import { useMemo } from 'react'
++import { View, useWindowDimensions } from 'react-native'
++import { LinearGradient } from 'expo-linear-gradient'
++import { useNavigation } from '@react-navigation/native'
++import { useQuery } from '@tanstack/react-query'
++import { LETRA, M, usarTema } from '../base/tema'
++import { Texto } from './Texto'
++import { Toque } from './Toque'
++import { Icono } from './Icono'
++import { Pokemon } from './Pokemon'
++import { Carta } from './Carta'
++import { Deslizable } from './Deslizable'
++import { Silueta, Tramo } from './base'
++import { Vecinas, usarAbrir } from './abrir'
++import { ContextoDeElegir } from './eleccion'
++import { TODAS } from '../../../js/buscar-cartas.js'
++import { ENERGIAS_PARA_TOCAR, masBuscadas } from '../../../js/mas-buscadas.js'
++import { nombreDeCarta } from '../../../js/catalogo-series.js'
++
++const PRUEBAS = ['charizard full art', 'slowpoke tomokazu', 'OBF 125', 'pikachu japonés']
++const oscurece = (c) => `#${[1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.62).toString(16).padStart(2, '0')).join('')}`
++const Chapa = ({ icono, texto, onPress, quitar }) => { const t = usarTema(); return <View style={{ flexDirection: 'row', borderRadius: 21, backgroundColor: t.caja }}><Toque vibra="toque" onPress={onPress} estilo={{ height: 42, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 14, paddingRight: quitar ? 4 : 16 }}><Icono nombre={icono} tamano={16} color="medio" /><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: LETRA.fuerte, maxWidth: 210 }}>{texto}</Texto></Toque>{quitar && <Toque accessibilityLabel={`Quitar ${texto}`} vibra="toque" hunde={0.88} onPress={quitar} estilo={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="x" tamano={16} color="medio" /></Toque>}</View> }
++function Buscada({ c, ancho }) {
++  const abrir = usarAbrir(useNavigation(), c)
++  return <Toque ref={abrir.ref} onPress={abrir.tocar} onLongPress={abrir.mantener} delayLongPress={300} accessibilityLabel={`${nombreDeCarta(c)}. La quieren ${c.personas} personas`} estilo={{ width: ancho, gap: 2 }}><Carta carta={c} ancho={ancho} /><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: LETRA.fuerte, marginTop: 5 }}>{nombreDeCarta(c)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre="heart" tamano={13} color="#e8558d" /><Texto tipo="nota" color="medio" numberOfLines={1}>{c.personas} personas</Texto></View></Toque>
++}
++export function AntesDeBuscar({ antes, apuntar, poner }) {
++  const { width } = useWindowDimensions(), w = (width - 2 * M - 20) / 3
++  const q = useQuery({ queryKey: ['mas-buscadas'], staleTime: 36e5, queryFn: () => masBuscadas(TODAS, 12) }), L = useMemo(() => q.data || [], [q.data])
++  // Aquí mantener pulsada abre su menú: no hay una lista de la que elegir varias.
++  return <ContextoDeElegir.Provider value={null}>
++    {antes.length > 0 && <><Tramo titulo="Lo último" estilo={{ marginTop: 14 }} /><Deslizable keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{antes.map((x) => <Chapa key={x} icono="clock" texto={x} onPress={() => poner(x)} quitar={() => apuntar(antes.filter((y) => y !== x))} />)}</Deslizable></>}
++    {(q.isPending || L.length > 0) && <><View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: M, marginTop: antes.length ? 26 : 14, marginBottom: 12 }}><Texto tipo="titulo">Lo que más se busca</Texto><Texto tipo="chico" color="medio">en Quiero</Texto></View>
++      <Deslizable keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.length ? <Vecinas L={L}>{L.map((c) => <Buscada key={c.id} c={c} ancho={w} />)}</Vecinas> : [0, 1, 2, 3].map((i) => <Silueta key={i} ancho={w} alto={w * 1.397 + 44} radio={8} />)}</Deslizable></>}
++    <Tramo titulo="Por energía" />
++    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M }}>{ENERGIAS_PARA_TOCAR.map((e) => <Toque key={e.nombre} vibra="toque" accessibilityLabel={`Cartas de ${e.nombre}`} onPress={() => poner(e.buscar)} estilo={{ width: w, height: 84, borderRadius: 18, overflow: 'hidden', padding: 12 }}><LinearGradient colors={[e.color, oscurece(e.color)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} /><Pokemon dex={e.dex} tamano={58} estilo={{ position: 'absolute', right: -5, bottom: -5 }} /><Texto tipo="fuerte" color="#fff">{e.nombre}</Texto></Toque>)}</View>
++    <Tramo titulo="Prueba a escribir" />
++    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M }}>{PRUEBAS.map((x) => <Chapa key={x} icono="search" texto={x} onPress={() => poner(x)} />)}</View>
++  </ContextoDeElegir.Provider>
++}
+diff --git a/css/buscador.css b/css/buscador.css
+index 251bac84..9074b77a 100644
+--- a/css/buscador.css
++++ b/css/buscador.css
+@@ -726,6 +726,7 @@ input.bs-input[type='search']:focus {
+ 
+ .bs-antes {
+   display: grid;
++  grid-template-columns: minmax(0, 1fr);
+   gap: var(--e-sm);
+ }
+ 
+@@ -771,6 +772,20 @@ input.bs-input[type='search']:focus {
+   color: var(--text);
+ }
+ 
++/* 1738: lo que más se busca (una tira que se desliza) y las seis energías. */
++.bs-tira { display: flex; gap: var(--e-md); overflow-x: auto; padding: var(--e-xs) var(--e-md) var(--e-sm); scrollbar-width: none; scroll-snap-type: x proximity; }
++.bs-tira::-webkit-scrollbar { display: none; }
++.bs-tira > .bs-baldosa { flex: 0 0 104px; scroll-snap-align: start; scroll-margin-inline: var(--e-md); }
++.bs-quieren { display: flex; align-items: center; gap: 4px; }
++.bs-quieren svg { flex: none; color: #d6336c; }
++:root[data-theme='dark'] .bs-quieren svg { color: #f0699a; }
++.bs-hueco .bs-baldosa-foto { border-radius: var(--radius-sm); background: var(--ice); }
++.bs-energias { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-sm); padding: 0 var(--e-md); }
++.bs-energia { position: relative; overflow: hidden; height: 76px; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-lg); background: linear-gradient(140deg, var(--k), color-mix(in srgb, var(--k) 62%, #0b1219)); color: #fff; font-family: var(--font-display); font-weight: 600; text-decoration: none; }
++.bs-energia:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
++.bs-energia-arte { position: absolute; right: -8px; bottom: -10px; width: 62px; height: 62px; }
++@media (min-width: 700px) { .bs-energias { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
++
+ /* 1504: lo último que has visto (hilos, torneos, guías) en filas. */
+ .bs-vistos { display: grid; gap: var(--e-sm); padding: 0 var(--e-md); }
+ .bs-visto { display: flex; align-items: center; gap: var(--e-md); min-height: 44px; padding: var(--e-sm) var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); color: var(--text); text-decoration: none; }
+diff --git a/css/glosario.css b/css/glosario.css
+index 28b8333a..3f5faea5 100644
+--- a/css/glosario.css
++++ b/css/glosario.css
+@@ -311,6 +311,10 @@ details.glosario-termino > summary::-webkit-details-marker { display: none; }
+ details.glosario-termino > summary::after { content: '▾'; flex: none; color: var(--text-dim); }
+ details.glosario-termino[open] > summary::after { content: '▴'; }
+ .glosario-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--acento) 15%, var(--white)); color: var(--acento); }
++.glosario-ico.con-carta { width: 36px; height: 50px; background: none; }
++.glosario-ico img { width: 36px; height: 50px; border-radius: 3px; object-fit: cover; }
++.glosario-carta { width: 150px; height: auto; border-radius: var(--radius-sm); }
++.glosario-hoy-foto { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+ .glosario-sum { flex: 1; min-width: 0; display: grid; gap: 1px; }
+ .glosario-sum b { font-size: var(--t-md); font-family: var(--font-display); }
+ .glosario-linea { color: var(--text-mid); font-size: var(--t-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+diff --git a/js/buscar-cartas.js b/js/buscar-cartas.js
+index 46551b4d..94efe5fa 100644
+--- a/js/buscar-cartas.js
++++ b/js/buscar-cartas.js
+@@ -2,7 +2,7 @@ import { supabase } from './supabase.js'
+ import { normalizeSearch } from './texto.js'
+ import { esDelTCG, deSetVisible, nombreDeSet } from './catalogo-series.js'
+ import { rarezaEnBusqueda, rarezaEs } from './rarezas-nombres.js'
+-import { afinarPorPistas, filtrarPorPistas, filtroDeRareza, ilustradorDicho, leerPistas, vaAntes } from './busqueda-pistas.js'
++import { afinarPorPistas, filtrarPorPistas, filtroDeRareza, ilustradorDicho, leerPistas, vaAntes, soloDeTipo } from './busqueda-pistas.js'
+ import { cartasConVersion, versionEnBusqueda } from './version-dicha.js'
+ import { entenderBusqueda, partirBusqueda, filtroDeNumero, conPrefijoPegado, prefijoSuelto, expansionEnBusqueda, tocaProbarExpansion } from './mi-coleccion/busqueda.js'
+ 
+@@ -105,18 +105,20 @@ async function buscarConPistas(crudo, limite, { sets = [], idioma = false, ...op
+   const market = idioma && P.pistas.some((p) => p.tipo === 'idioma') ? 'JP' : opciones.market || 'WEST'
+   if (!idioma) P.pistas = P.pistas.filter((p) => p.tipo !== 'idioma')
+   // Sin una pista de verdad ni dos palabras no hay nada que buscar que no se haya buscado ya.
+-  if (P.resto.length < 2 && !P.pistas.some((p) => p.tipo === 'familia')) return null
++  const soloTipo = soloDeTipo(crudo)
++  if (P.resto.length < 2 && !soloTipo && !P.pistas.some((p) => p.tipo === 'familia')) return null
+   let columnas = opciones.columnas || '*'
+   const pedidas = columnas.split(',').map((x) => x.trim())
+   if (!pedidas.includes('*')) for (const c of ['rarity', 'rarity_en', 'illustrator']) if (!pedidas.includes(c)) columnas = `${c},${columnas}`
+   if (!/tcg_sets/.test(columnas)) columnas += ',tcg_sets(name,serie_id,release_date,oculto)'
+   // Con un año, solo las cartas cuya expansión es de ese año (sin `!inner`, vendrían todas con la expansión vacía).
+-  if (P.pistas.some((p) => p.tipo === 'anio')) columnas = columnas.replace('tcg_sets(', 'tcg_sets!inner(')
++  if (soloTipo || P.pistas.some((p) => p.tipo === 'anio')) columnas = columnas.replace('tcg_sets(', 'tcg_sets!inner(')
+   const pedir = async (setIds) => {
+     const montar = () => {
+       let q = supabase.from('tcg_cards').select(columnas).eq('market', market)
+       if (setIds) q = q.in('set_id', setIds)
+       q = filtrarPorPistas(q, P, market)
++      if (soloTipo) q = q.not('tcg_sets.release_date', 'is', null).order('tcg_sets(release_date)', { ascending: false })
+       return opciones.filtrar ? opciones.filtrar(q) : q
+     }
+     return afinarPorPistas((await pedirHasta(montar, Math.max(limite, 400))).filter(delTCG), P)
+@@ -143,7 +145,7 @@ async function buscarConPistas(crudo, limite, { sets = [], idioma = false, ...op
+ export async function buscarComoEnCartas(crudo, limite, { sets = [], idioma = false, ...opciones } = {}) {
+   const conPistas = () => buscarConPistas(crudo, limite, { ...opciones, sets, idioma }).catch(() => null)
+   const { pistas } = leerPistas(crudo)
+-  if (vaAntes(pistas) || (idioma && pistas.some((p) => p.tipo === 'idioma'))) {
++  if (soloDeTipo(crudo) || vaAntes(pistas) || (idioma && pistas.some((p) => p.tipo === 'idioma'))) {
+     const r = await conPistas()
+     if (r) return r
+   }
+diff --git a/js/busqueda-pistas.js b/js/busqueda-pistas.js
+index d9863636..cc51c15f 100644
+--- a/js/busqueda-pistas.js
++++ b/js/busqueda-pistas.js
+@@ -30,6 +30,9 @@ export const FAMILIAS = [
+ ]
+ const ENERGIAS = [['Fire', 'Fuego', /\b(fuego|fire)\b/], ['Water', 'Agua', /\b(agua|water)\b/], ['Grass', 'Planta', /\b(planta|grass)\b/], ['Lightning', 'Rayo', /\b(rayo|electric[oa]|lightning)\b/], ['Psychic', 'Psíquico', /\b(psiquic[oa]|psychic)\b/], ['Fighting', 'Lucha', /\b(lucha|fighting)\b/], ['Darkness', 'Oscura', /\b(oscur[oa]|siniestr[oa]|dark(ness)?)\b/], ['Metal', 'Metal', /\b(acero|steel)\b/], ['Dragon', 'Dragón', /\bdragon\b/], ['Fairy', 'Hada', /\b(hada|fairy)\b/], ['Colorless', 'Incolora', /\b(incolor[oa]|colorless)\b/]]
+ const IDIOMA = /\b(japones(as?|es)?|japan(ese)?|jp)\b/
++// «tipo fuego» y nada más: todas las de esa energía, las nuevas primero (1738). Sin «tipo», «planta» o «rayo» son nombres.
++const DE_TIPO = /\btipos? (?=\S)/
++export const soloDeTipo = (crudo) => { const { resto, pistas } = leerPistas(crudo); return !resto && pistas.length > 0 && DE_TIPO.test(normalizeSearch(crudo)) && pistas.some((p) => p.tipo === 'energia') && pistas.every((p) => ['energia', 'idioma'].includes(p.tipo)) }
+ const SOBRAN = /\b(cartas?|pokemon|de|del|la|el|los|las|con|en|por|ilustrad[ao]s?|(psa|bgs|cgc|beckett)( ?\d+(\.5)?)?)\b/g
+ const juntar = (t) => t.replace(/\s+/g, ' ').trim()
+ 
+@@ -48,7 +51,8 @@ export function leerPistas(crudo) {
+   FAMILIAS.some((f) => saca(f.como, { tipo: 'familia', valor: f.id, rotulo: f.rotulo }))
+   const anio = t.match(/\b(199[6-9]|20[0-3]\d)\b/)
+   if (anio) saca(/\b(199[6-9]|20[0-3]\d)\b/, { tipo: 'anio', valor: Number(anio[0]), rotulo: anio[0] })
+-  ENERGIAS.some(([valor, rotulo, r]) => saca(r, { tipo: 'energia', valor, rotulo }))
++  const conTipo = DE_TIPO.test(t)
++  if (ENERGIAS.some(([valor, rotulo, r]) => saca(r, { tipo: 'energia', valor, rotulo })) && conTipo) { const p = pistas.at(-1); t = ` ${t} `.replace(/ tipos? /, ' '); p.dicho = `tipo ${p.dicho}` }
+   return { resto: juntar(t.replace(SOBRAN, ' ')), pistas }
+ }
+ // Quitar una pista de lo escrito: con ella se van las palabras que la unían («slowpoke ilustrado por» tomokazu).
+diff --git a/js/gamification.js b/js/gamification.js
+index cee5a0bd..37745851 100644
+--- a/js/gamification.js
++++ b/js/gamification.js
+@@ -391,7 +391,8 @@ function achievementValue(condition, stats) {
+   }
+ }
+ 
+-export async function checkAchievements(userId, extra = null) {
++// Lo que llevas hecho de cada logro que se cuenta. Lo mira `checkAchievements` y lo enseña la app (1738).
++async function numerosDe(userId, extra = null) {
+   const [
+     { count: completedCount },
+     { count: approvedGuidesCount },
+@@ -458,7 +459,7 @@ export async function checkAchievements(userId, extra = null) {
+     }
+   }
+ 
+-  if (!profile) return []
++  if (!profile) return null
+ 
+   const unlocked = profile.achievements || []
+   const stats = {
+@@ -479,6 +480,21 @@ export async function checkAchievements(userId, extra = null) {
+       ((completedCount || 0) > 0 ? 1 : 0) +
+       ((mensajesForoCount || 0) > 0 ? 1 : 0),
+   }
++  return { achievements, unlocked, stats }
++}
++
++// Los de un tema o un quiz no salen: la cuenta que los da no es la que dice su frase, y sería enseñar un número falso.
++const SE_CUENTAN = /^(total_xp|completed_guides_count|quiz_correct_count|approved_guides_count|forum_|referrals_count|collection_|trades_done_count|retos_|carta_aciertos|caro_perfectos)/
++export async function avancesDeLogros(userId, extra = null) {
++  const n = await numerosDe(userId, extra)
++  if (!n) return {}
++  return Object.fromEntries(n.achievements.filter((a) => !n.unlocked.includes(a.id) && Number(a.condition?.count) > 1 && SE_CUENTAN.test(a.condition.type)).map((a) => [a.id, { lleva: Math.min(Math.floor(Number(achievementValue(a.condition, n.stats)) || 0), Number(a.condition.count)), meta: Number(a.condition.count) }]))
++}
++
++export async function checkAchievements(userId, extra = null) {
++  const numeros = await numerosDe(userId, extra)
++  if (!numeros) return []
++  const { achievements, unlocked, stats } = numeros
+   const newlyUnlocked = []
+ 
+   for (const a of achievements) {
+diff --git a/js/glosario-cartas.js b/js/glosario-cartas.js
+new file mode 100644
+index 00000000..01772b6b
+--- /dev/null
++++ b/js/glosario-cartas.js
+@@ -0,0 +1,10 @@
++// Los términos del Glosario que se entienden viendo una carta (1738). Es la ruta de la foto en
++// TCGdex, con su idioma; el que no está aquí, lleva el icono de su tema. Todas existen: se miraron una a una.
++const CARTAS = {
++  activo: 'es/sv/sv06/130', banca: 'es/sv/sv01/181', retirar: 'es/sv/sv01/194', basico: 'es/sv/sv03.5/004', evolucion: 'es/sv/sv01/191', gust: 'es/me/me01/114', setup: 'es/sv/sv05/144',
++  entrenador: 'es/sv/sv01/166', partidario: 'es/sv/sv02/185', objeto: 'es/sv/sv01/196', estadio: 'es/sv/sv02/171', herramienta: 'es/sv/sv01/169', ex: 'es/sv/sv03/125', motor: 'es/sv/sv03/164',
++  sir: 'es/sv/sv08/238', ir: 'es/sv/sv03.5/168', fullart: 'es/sv/sv08/219', holo: 'en/base/base1/4', secreta: 'es/sv/sv03.5/199', chase: 'es/sv/sv08.5/161',
++}
++export const cartaDeTermino = (id, calidad = 'low') => (CARTAS[id] ? `https://assets.tcgdex.net/${CARTAS[id]}/${calidad}.webp` : null)
++// Las que se distinguen por el dibujo: juntas y en grande.
++export const DE_UN_VISTAZO = ['sir', 'ir', 'fullart', 'holo', 'secreta', 'ex']
+diff --git a/js/glosario-temas.js b/js/glosario-temas.js
+new file mode 100644
+index 00000000..bacc8858
+--- /dev/null
++++ b/js/glosario-temas.js
+@@ -0,0 +1,22 @@
++// Los temas del Glosario y la palabra del día, sin pantalla: los usan la web y las apps (1738).
++import { GLOSARIO } from './glosario-datos.js'
++
++// LOS TEMAS (tanda 1568, PINGU eligió los recomendados: «Jugar · Cartas ·
++// Torneos · Coleccionar»). 64 términos seguidos medían 10.700 px en el móvil;
++// por temas y cada uno PLEGADO (su nombre y la primera línea; al tocarlo, lo
++// demás) caben en unas tres pantallas. Un término nuevo va en su tema aquí;
++// el que no está, cae en «Jugar».
++export const TEMAS = [
++  { id: 'jugar', nombre: 'Jugar', icono: 'zap', ids: ['activo', 'banca', 'premio', 'ko', 'retirar', 'mulligan', 'basico', 'evolucion', 'brick', 'checkmate', 'donk', 'whiff', 'misplay', 'gust', 'outs', 'wincon', 'stall', 'chip', 'ohko', 'tempo', 'setup', 'sack', 'deckout', 'lock', 'snipe', 'salir'] },
++  { id: 'cartas', nombre: 'Cartas', icono: 'layers', ids: ['entrenador', 'partidario', 'objeto', 'estadio', 'herramienta', 'ex', 'tech', 'consistencia', 'motor'] },
++  { id: 'torneos', nombre: 'Torneos', icono: 'trophy', ids: ['formato', 'marca', 'rotacion', 'meta', 'decklist', 'suizo', 'topcut', 'tcglive', 'matchup', 'mirror', 'bo3'] },
++  { id: 'coleccionar', nombre: 'Coleccionar', icono: 'gem', ids: ['sir', 'ir', 'reverse', 'holo', 'fullart', 'nm', 'gradeo', 'setmaestro', 'secreta', 'binder', 'chase', 'pullrate', 'godpack', 'hit', 'bulk', 'fundas', 'sellado'] },
++]
++export const temaDe = (id) => TEMAS.find((t) => t.ids.includes(id)) || TEMAS[0]
++
++export function palabraDelDia(fecha = new Date(), lista = GLOSARIO) {
++  const orden = [...lista].sort((a, b) => a.id.localeCompare(b.id))
++  if (!orden.length) return null
++  const dia = Math.floor(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()) / 864e5)
++  return orden[dia % orden.length]
++}
+diff --git a/js/glosario.js b/js/glosario.js
+index e0e00805..8e007c4f 100644
+--- a/js/glosario.js
++++ b/js/glosario.js
+@@ -4,6 +4,8 @@ import { GLOSARIO, formasDelGlosario, primerasApariciones } from './glosario-dat
+ import { normalizeSearch } from './texto.js'
+ import { glosarioApagado } from './glosario-ajuste.js'
+ import { icons } from './icons.js'
++import { TEMAS, temaDe, palabraDelDia } from './glosario-temas.js'
++import { cartaDeTermino } from './glosario-cartas.js'
+ 
+ const POR_ID = new Map(GLOSARIO.map((g) => [g.id, g]))
+ const NO_ENTRAR = 'a, button, code, pre, h1, h2, h3, h4, .glosa, .glosa-pop, textarea, input, select'
+@@ -114,18 +116,7 @@ function abrir(b, { alPasar = false } = {}) {
+ // La letra por la que se ordena un término (sin acento: «Ñ» y «N» van juntas).
+ export const letraDe = (termino) => normalizeSearch(termino).charAt(0).toUpperCase()
+ 
+-// LOS TEMAS (tanda 1568, PINGU eligió los recomendados: «Jugar · Cartas ·
+-// Torneos · Coleccionar»). 64 términos seguidos medían 10.700 px en el móvil;
+-// por temas y cada uno PLEGADO (su nombre y la primera línea; al tocarlo, lo
+-// demás) caben en unas tres pantallas. Un término nuevo va en su tema aquí;
+-// el que no está, cae en «Jugar».
+-export const TEMAS = [
+-  { id: 'jugar', nombre: 'Jugar', icono: 'zap', ids: ['activo', 'banca', 'premio', 'ko', 'retirar', 'mulligan', 'basico', 'evolucion', 'brick', 'checkmate', 'donk', 'whiff', 'misplay', 'gust', 'outs', 'wincon', 'stall', 'chip', 'ohko', 'tempo', 'setup', 'sack', 'deckout', 'lock', 'snipe', 'salir'] },
+-  { id: 'cartas', nombre: 'Cartas', icono: 'layers', ids: ['entrenador', 'partidario', 'objeto', 'estadio', 'herramienta', 'ex', 'tech', 'consistencia', 'motor'] },
+-  { id: 'torneos', nombre: 'Torneos', icono: 'trophy', ids: ['formato', 'marca', 'rotacion', 'meta', 'decklist', 'suizo', 'topcut', 'tcglive', 'matchup', 'mirror', 'bo3'] },
+-  { id: 'coleccionar', nombre: 'Coleccionar', icono: 'gem', ids: ['sir', 'ir', 'reverse', 'holo', 'fullart', 'nm', 'gradeo', 'setmaestro', 'secreta', 'binder', 'chase', 'pullrate', 'godpack', 'hit', 'bulk', 'fundas', 'sellado'] },
+-]
+-export const temaDe = (id) => TEMAS.find((t) => t.ids.includes(id)) || TEMAS[0]
++export { TEMAS, temaDe, palabraDelDia }
+ 
+ export function pintarGlosario(caja) {
+   const lista = [...GLOSARIO].sort((a, b) => a.termino.localeCompare(b.termino, 'es'))
+@@ -137,10 +128,11 @@ export function pintarGlosario(caja) {
+     return `
+     <details class="glosario-termino" id="${escapeHtml(g.id)}" data-letra="${letraDe(g.termino)}" data-tema="${tema.id}">
+       <summary>
+-        <span class="glosario-ico" aria-hidden="true">${icons[tema.icono]?.(16) || ''}</span>
++        ${cartaDeTermino(g.id) ? `<span class="glosario-ico con-carta" aria-hidden="true"><img src="${cartaDeTermino(g.id)}" width="36" height="50" loading="lazy" decoding="async" alt="" data-icono="${tema.icono}"></span>` : `<span class="glosario-ico" aria-hidden="true">${icons[tema.icono]?.(16) || ''}</span>`}
+         <span class="glosario-sum"><b>${escapeHtml(g.termino)}${g.en && normalizeSearch(g.en) !== normalizeSearch(g.termino) ? ` <span class="glosario-en" lang="en">${escapeHtml(g.en)}</span>` : ''}</b><span class="glosario-linea">${escapeHtml(g.def)}</span></span>
+       </summary>
+       <div class="glosario-cuerpo">
++        ${cartaDeTermino(g.id) ? `<img class="glosario-carta" src="${cartaDeTermino(g.id)}" width="245" height="337" loading="lazy" decoding="async" alt="Carta de ejemplo">` : ''}
+         <p class="glosario-def">${escapeHtml(g.def)}</p>
+         ${g.ejemplo ? `<p class="glosa-ejemplo">${escapeHtml(g.ejemplo)}</p>` : ''}
+         ${otros.length ? `<p class="glosario-otros">También: ${otros.map((a) => escapeHtml(a)).join(', ')}</p>` : ''}
+@@ -190,23 +182,18 @@ export function pintarMandos(caja, lista, { temas, buscar }) {
+   abrirDeLaDireccion(lista)
+ }
+ 
+-export function palabraDelDia(fecha = new Date(), lista = GLOSARIO) {
+-  const orden = [...lista].sort((a, b) => a.id.localeCompare(b.id))
+-  if (!orden.length) return null
+-  const dia = Math.floor(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()) / 864e5)
+-  return orden[dia % orden.length]
+-}
+ async function pintarHoy(caja) {
+   const g = palabraDelDia()
+   if (!caja || !g) return
+-  const { artePokemonHtml, pokemonDe } = await import('./arte-pokemon.js')
++  const foto = cartaDeTermino(g.id, 'high')
++  const { artePokemonHtml, pokemonDe } = foto ? {} : await import('./arte-pokemon.js')
+   caja.innerHTML = `<a class="glosario-hoy-caja" href="#${escapeHtml(g.id)}">
+     <span class="glosario-hoy-texto">
+       <span class="glosario-hoy-ceja">La palabra de hoy</span>
+       <strong>${escapeHtml(g.termino)}${g.en && normalizeSearch(g.en) !== normalizeSearch(g.termino) ? ` <span class="glosario-en" lang="en">${escapeHtml(g.en)}</span>` : ''}</strong>
+       <span class="glosario-hoy-def">${escapeHtml(g.def)}${g.ejemplo ? ` <i>«${escapeHtml(g.ejemplo)}»</i>` : ''}</span>
+     </span>
+-    <span class="glosario-hoy-carta" aria-hidden="true">${artePokemonHtml(pokemonDe(g.id), 'glosario-hoy-arte')}</span>
++    <span class="glosario-hoy-carta" aria-hidden="true">${foto ? `<img class="glosario-hoy-foto" src="${foto}" width="600" height="825" decoding="async" alt="">` : artePokemonHtml(pokemonDe(g.id), 'glosario-hoy-arte')}</span>
+   </a>`
+ }
+ 
+@@ -216,6 +203,12 @@ if (typeof document !== 'undefined' && document.getElementById('glosarioLista'))
+   const poner = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = String(n) }
+   poner('glosarioNTerminos', GLOSARIO.length)
+   poner('glosarioNLetras', TEMAS.length)
++  // Si una foto no llega, vuelve el icono de su tema.
++  lista.addEventListener('error', (e) => {
++    const i = e.target
++    if (i.matches?.('.glosario-carta')) i.remove()
++    else if (i.dataset?.icono) { i.parentElement.classList.remove('con-carta'); i.parentElement.innerHTML = icons[i.dataset.icono]?.(16) || '' }
++  }, true)
+   void pintarHoy(document.getElementById('glosarioHoy')).catch(() => {})
+   if (document.getElementById('glosarioTemas')) pintarMandos(document.getElementById('glosarioMandos'), lista, { temas: document.getElementById('glosarioTemas'), buscar: document.getElementById('glosarioBuscar') })
+ }
+diff --git a/js/logro-objetivo.js b/js/logro-objetivo.js
+index 022d05c9..ace71b90 100644
+--- a/js/logro-objetivo.js
++++ b/js/logro-objetivo.js
+@@ -121,6 +121,8 @@ export const TIPOS = [
+ 
+ export function familiaDeLogro(logro) {
+   if (String(logro?.id || '').startsWith('torneo_')) return 'torneos'
++  // Los de un tema concreto o de un quiz tienen tipos que no están en la lista, y también son de cursos (1738).
++  if (/^(completed_category|correct_quiz)/.test(logro?.condition?.type || '')) return 'cursos'
+   return TIPOS.find((t) => t.tipo === logro?.condition?.type)?.familia || 'comunidad'
+ }
+ 
+diff --git a/js/mas-buscadas.js b/js/mas-buscadas.js
+new file mode 100644
+index 00000000..1cb1fb5b
+--- /dev/null
++++ b/js/mas-buscadas.js
+@@ -0,0 +1,22 @@
++// Lo que más se busca (1738): las cartas que más gente tiene en Quiero, contadas en la base. Sin su
++// migración, o sin red, devuelve una lista vacía y ese trozo del buscador no sale.
++import { supabase } from './supabase.js'
++
++export async function masBuscadas(columnas, limite = 12) {
++  const { data, error } = await supabase.rpc('cartas_mas_buscadas', { p_limite: limite })
++  if (error || !data?.length) return []
++  const { data: cartas } = await supabase.from('tcg_cards').select(columnas).in('id', data.map((x) => x.card_id))
++  return juntarBuscadas(data, cartas || [])
++}
++// Puro: en su orden y una vez cada una. Un id puede estar en los dos catálogos, y Quiero no dice cuál.
++export function juntarBuscadas(filas, cartas) {
++  return filas.map((x) => {
++    const c = cartas.filter((y) => y.id === x.card_id).sort((a, b) => (b.market === 'WEST') - (a.market === 'WEST'))[0]
++    return c ? { ...c, personas: Number(x.personas) } : null
++  }).filter(Boolean)
++}
++// Los cuadros de energía: escriben «tipo fuego», que el buscador entiende como «todas las de fuego».
++export const ENERGIAS_PARA_TOCAR = [
++  { nombre: 'Fuego', buscar: 'tipo fuego', color: '#e8552d', dex: 4 }, { nombre: 'Agua', buscar: 'tipo agua', color: '#2f7fd0', dex: 7 }, { nombre: 'Planta', buscar: 'tipo planta', color: '#35913f', dex: 1 },
++  { nombre: 'Rayo', buscar: 'tipo rayo', color: '#b98d05', dex: 25 }, { nombre: 'Psíquico', buscar: 'tipo psíquico', color: '#8a4fd0', dex: 150 }, { nombre: 'Lucha', buscar: 'tipo lucha', color: '#b0602c', dex: 68 },
++]
+diff --git a/js/search.js b/js/search.js
+index 413aceab..fccb4a49 100644
+--- a/js/search.js
++++ b/js/search.js
+@@ -6,6 +6,9 @@ import { leerVistos, olvidarVistos } from './vistos.js'
+ import { destinoDe, interiorDe, engancharFotos, baldosaDe } from './buscador-filas.js'
+ import { cuentaDeGrupo, esPersona, sugerenciasDeNombres, trozosDeSugerencia, EJEMPLOS_DE_BUSQUEDA } from './buscador-puro.js'
+ import { supabase } from './supabase.js'
++import { COLUMNAS_CARTA } from './buscador.js'
++import { ENERGIAS_PARA_TOCAR, masBuscadas } from './mas-buscadas.js'
++import { artePokemonHtml } from './arte-pokemon.js'
+ 
+ const $ = (id) => document.getElementById(id)
+ const input = $('searchInput')
+@@ -37,6 +40,10 @@ function apuntarEnLaDireccion(q) {
+   if (nueva !== location.pathname + location.search) history.replaceState(null, '', nueva)
+ }
+ 
++// Lo que más gente tiene en Quiero (1738). Se guarda su sitio mientras llega: debajo hay más cosas y saltaban.
++let buscadas = null
++const SILUETAS = `<div class="bs-tira" aria-hidden="true">${'<span class="bs-baldosa bs-hueco"><span class="bs-baldosa-foto"></span><span class="bs-baldosa-nombre">&nbsp;</span><small>&nbsp;</small></span>'.repeat(8)}</div>`
++const buscadasHtml = (L) => `<p class="bs-seccion">Lo que más se busca</p><div class="bs-tira">${L.map((c) => baldosaDe(c).replace(/<small>[\s\S]*?<\/small>/, `<small class="bs-quieren">${icons.heart(12)}${c.personas} personas</small>`)).join('')}</div>`
+ let antesVersion = 0
+ function pintarRecientes() {
+   const v = ++antesVersion
+@@ -47,6 +54,9 @@ function pintarRecientes() {
+     ${lista.length ? `<section class="bs-antes-bloque"><p class="bs-seccion">Lo que buscaste<button type="button" class="bs-borrar" id="bsOlvidar">Borrar</button></p>
+       <div class="bs-antes-chips">${lista.map((t) => `<span class="bs-reciente-chip"><button type="button" class="bs-reciente" data-reciente="${escapeHtml(t)}">${icons.clock(14)}<span>${escapeHtml(t)}</span></button><button type="button" class="bs-reciente-x" data-quitar="${escapeHtml(t)}" aria-label="Quitar «${escapeHtml(t)}»">${icons.x(14)}</button></span>`).join('')}</div></section>` : ''}
+     ${vistosHtml(vistos)}
++    <section class="bs-antes-bloque" id="bsBuscadas"${buscadas && !buscadas.length ? ' hidden' : ''}>${buscadas ? buscadasHtml(buscadas) : `<p class="bs-seccion">Lo que más se busca</p>${SILUETAS}`}</section>
++    <section class="bs-antes-bloque"><p class="bs-seccion">Por energía</p>
++      <div class="bs-energias">${ENERGIAS_PARA_TOCAR.map((e) => `<a class="bs-energia" style="--k:${e.color}" href="${enCartas(e.buscar)}">${e.nombre}${artePokemonHtml(e.dex, 'bs-energia-arte')}</a>`).join('')}</div></section>
+     <section class="bs-antes-bloque" id="bsAcaba" hidden></section>
+     <section class="bs-antes-bloque"><p class="bs-seccion">Prueba con</p>
+       <div class="bs-antes-chips">${EJEMPLOS_DE_BUSQUEDA.map((t) => `<button type="button" class="chip-filtro bs-ejemplo" data-ejemplo="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')}</div></section>
+@@ -61,6 +71,13 @@ function pintarRecientes() {
+     caja.hidden = false
+     import('./marcas-carta.js').then((m) => m.marcarCartas(caja)).catch(() => {})
+   }).catch(() => {})
++  if (!buscadas) masBuscadas(COLUMNAS_CARTA, 8).catch(() => []).then((L) => {
++    buscadas = L
++    const caja = $('bsBuscadas')
++    if (v !== antesVersion || !caja) return
++    caja.innerHTML = buscadasHtml(L)
++    caja.hidden = !L.length
++  })
+   loQueAcabaDeSalir().then((set) => {
+     const caja = $('bsAcaba')
+     if (v !== antesVersion || !caja || !set) return
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 5a16a872..0e2c0aa5 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -20,6 +20,8 @@
+   que pide a la red va en `js/buscar-antes.js` (la 909 vigila que `buscador.js`
+   no pregunte a `tcg_cards`), y un ejemplo de «Prueba con» va en
+   `EJEMPLOS_DE_BUSQUEDA`, que la 1147 pulsa entero: si no da nada, no va.
++  **«tipo fuego» y nada más son todas las de fuego** (1738, `soloDeTipo`): sin «tipo», «planta» o «rayo» son nombres. Es lo que escriben los cuadros
++  de energía.
+   **Lo que se escribe además del nombre** (1733: «full art», un ilustrador, el año, «japonés») se lee en `js/busqueda-pistas.js`: una palabra
+   nueva va en `FAMILIAS`, con `antes` solo si ninguna carta se llama así, y se prueba en `test-tanda-1733.mjs`. Las rarezas se filtran con
+   `filtroDeRareza` (en japonés `rarity` va vacía). Y buscar entre cartas que ya se tienen a mano es `casaConLoEscrito`, no un `includes` del nombre.
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 5e1dbc26..ac67b171 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -559,6 +559,8 @@
+   los tipos de `NOMBRE_DELANTE`) y la carta de `?carta=` / `/carta?id=`. Un
+   aviso nuevo que quiera cara o carta lleva ese enlace. Las píldoras de acción
+   (`ACCIONES`) son texto dentro del enlace de la fila, no botones aparte.
++- **Un término que se entiende viendo una carta la lleva en `js/glosario-cartas.js`** (1738): la ruta de TCGdex con su idioma, mirada antes. Vale
++  para la web y las apps. El que no, su icono.
+ - **El Glosario va por temas y cada término plegado** (tanda 1568): `TEMAS`
+   en `js/glosario.js` (Jugar · Cartas · Torneos · Coleccionar). Un término
+   nuevo en `glosario-datos.js` se apunta también en su tema; la 1568 lo
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 8fdb05b0..602be09e 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -1000,3 +1000,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+ - **Una casilla de una versión lleva `__variante` y `__imagen`** (1730), y `recyclingKey` con las dos: si no, al reciclar la fila se ve la foto de otra.
+ - **Parar el escáner no es apagar la cámara** (1730, `callada`): sigue mirando para saber si la carta de delante es otra, y no da ninguna.
+ - **El final de una sección deja sitio a la burbuja y a nada más** (1735c, PINGU: «hay como mucho espacio abajo»). `usarParte().abajo` es 96 —la barra de abajo ya no está encima de la lista, así que su alto no se suma— y la burbuja, que se aparta al bajar, vuelve al llegar abajo del todo. Quien tenga además un botón redondo suma lo suyo.
++- **Un aviso enseña a quien es o la carta, y solo si se sabe seguro** (1738, `datos/caras-de-avisos.js`): sale de su `link`. Un tipo nuevo de aviso
++  necesita su enlace de verdad, su icono en `ICONO_AVISO` y su montón en `MONTONES` (`pantallas/Avisos.js`); con botón, solo si espera algo de ti.
++- **Lo que llevas de un logro sale de `avancesDeLogros`** (1738), con las mismas cuentas que lo dan. Una condición nueva entra en `SE_CUENTAN` solo si
++  su número es el que dice su frase.
+diff --git a/novedades.json b/novedades.json
+index 141f2391..5f5f1bc4 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,8 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Buscar ya te enseña algo antes de escribir", "texto": "Las cartas que más gente quiere y las seis energías: toca «Fuego» y salen todas las de fuego, las nuevas primero.", "enlace": "/buscar" },
++    { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "El glosario, con cartas de ejemplo", "texto": "Full art, holo, secreta, Partidario… Cada palabra que se entiende viendo una carta la lleva al lado, y en grande al abrirla.", "enlace": "/glosario" },
+     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "El foro, con lo último que se ha dicho", "texto": "En Inicio y en el foro ves la última frase de cada tema, quién la dice y su foto. En el móvil, «Lo último» va arriba del todo.", "enlace": "/foro" },
+     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Un tema cerrado te dice por qué", "texto": "Al entrar en un tema cerrado del foro ves el motivo. Y si ibas a anunciar una venta, te lleva a Cambios.", "enlace": "/foro" },
+     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Busca por el nombre y algo más", "texto": "Prueba «charizard full art», «slowpoke tomokazu», «umbreon arte alternativo» o «pikachu japonés»: salen justo esas.", "enlace": "/cartas?ver=buscar&q=charizard%20full%20art" },
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index d2251944..c16ae8c7 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 363 migraciones en el orden en que
++-- (rama pruebas), aplicando las 364 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -2549,6 +2549,22 @@ begin
+ end;
+ $$;
+ 
++--
++-- Name: cartas_mas_buscadas(integer); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.cartas_mas_buscadas(p_limite integer DEFAULT 12) RETURNS TABLE(card_id text, personas bigint)
++    LANGUAGE sql STABLE SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++  select w.card_id, count(distinct w.user_id)
++    from public.user_wants w
++   group by w.card_id
++  having count(distinct w.user_id) >= 2
++   order by 2 desc, max(w.created_at) desc, 1
++   limit least(greatest(coalesce(p_limite, 12), 1), 40);
++$$;
++
+ --
+ -- Name: catalogo_aplicar_correcciones(); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -27018,6 +27034,14 @@ REVOKE ALL ON FUNCTION public.carpetas_resumen() FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.carpetas_resumen() TO authenticated;
+ GRANT ALL ON FUNCTION public.carpetas_resumen() TO service_role;
+ 
++--
++-- Name: FUNCTION cartas_mas_buscadas(p_limite integer); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.cartas_mas_buscadas(p_limite integer) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.cartas_mas_buscadas(p_limite integer) TO anon;
++GRANT ALL ON FUNCTION public.cartas_mas_buscadas(p_limite integer) TO authenticated;
++
+ --
+ -- Name: FUNCTION catalogo_borrar_carta(p_id text, p_market text, p_destino text); Type: ACL; Schema: public; Owner: -
+ --
+diff --git a/supabase-migration-1738-mas-buscadas.sql b/supabase-migration-1738-mas-buscadas.sql
+new file mode 100644
+index 00000000..ac4c009d
+--- /dev/null
++++ b/supabase-migration-1738-mas-buscadas.sql
+@@ -0,0 +1,28 @@
++-- Tanda 1738: las cartas que más gente tiene en «Quiero»
++--
++-- QUÉ AÑADE. Una función que cuenta cuántas personas quieren cada carta y
++-- devuelve las primeras. La usa el buscador (web y apps) para enseñar algo
++-- antes de escribir. No dice quién las quiere, solo cuántos.
++--
++-- QUÉ TOCA DE LO QUE HAY. Nada: ni tablas ni datos.
++--
++-- Se puede ejecutar dos veces. Al final sale una fila con `ok`.
++-- La web y las apps funcionan antes y después: sin esto, ese trozo no sale.
++
++create or replace function public.cartas_mas_buscadas(p_limite integer default 12)
++returns table (card_id text, personas bigint)
++    language sql stable security definer
++    set search_path to 'public'
++as $$
++  select w.card_id, count(distinct w.user_id)
++    from public.user_wants w
++   group by w.card_id
++  having count(distinct w.user_id) >= 2
++   order by 2 desc, max(w.created_at) desc, 1
++   limit least(greatest(coalesce(p_limite, 12), 1), 40);
++$$;
++
++revoke all on function public.cartas_mas_buscadas(integer) from public;
++grant execute on function public.cartas_mas_buscadas(integer) to anon, authenticated;
++
++select 'ok' as "1738", count(*) as cartas from public.cartas_mas_buscadas(12);
+-- 
+2.43.0
+
