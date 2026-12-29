@@ -1111,14 +1111,16 @@ function vistaPreviaHtml(borrador) {
   return `<span class="mc-albe-tapa">${tapaCerradaHtml(borrador, { ventana: esDeSet(borrador) ? ventanaDeSetHtml(borrador) : null })}</span><span class="mc-albe-dentro">${html}</span>`
 }
 async function editarAlbum(a, cual = 'datos') {
-  // Las fichas de sus cartas, para la tira de portadas: las que no estén.
-  await traerCartas(conCartas(a).filter((it) => !cartaDe(it.id)).slice(0, 40), (esDeSet(a) && a.set_market) || 'WEST')
+  // Las fichas para la tira de portadas: la puesta y las primeras. El resto, si pide verlas todas.
+  const mercado = (esDeSet(a) && a.set_market) || 'WEST'
+  await traerCartas([...(a.portada ? [{ id: a.portada }] : []), ...conCartas(a).slice(0, 40)], mercado)
   const { abrirEditorDeAlbum } = await import('./album-editar.js')
   abrirEditorDeAlbum({
     album: a,
     cartaDe,
     esBinder: !esDeSet(a),
     vistaPrevia: vistaPreviaHtml,
+    traerTodas: () => traerCartas(conCartas(a), mercado),
     cual,
     alGuardar: async (cambios) => {
       try {

@@ -1,10 +1,13 @@
 import { escapeHtml } from '../html.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from '../escaneo-carta.js'
 import { nombreDeCarta } from '../catalogo-series.js'
+import { casaConLoEscrito } from '../busqueda-pistas.js'
+import { normalizeSearch } from '../texto.js'
 import { TAPAS, TAPA_POR_DEFECTO, REJILLAS, rejillaDe, estiloDe } from './archivador.js'
 
 const $ = (id) => document.getElementById(id)
-const PORTADAS_MAX = 40
+// La portada se elige entre TODAS (1744): una tira corta y, si hay más, la cuadrícula entera con su buscador.
+const PORTADAS_TIRA = 12
 const PAGINAS_MAX = 120
 
 export function estiloCompleto(estilo) {
@@ -50,8 +53,22 @@ function portadaHtml(c, puesta) {
   return `<button type="button" class="mc-albe-portada" data-portada="${escapeHtml(c.id)}" aria-pressed="${puesta === c.id}" title="${escapeHtml(nombre)}" aria-label="${escapeHtml(nombre)}">${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : `<span>${escapeHtml(nombre)}</span>`}</button>`
 }
 
+let portada = { puesta: null, ids: [], cartaDe: () => null, todas: false }
+function pintarPortadas() {
+  const { puesta, ids, cartaDe, todas } = portada
+  const caja = $('mcAlbEditPortadas')
+  caja.classList.toggle('todas', todas)
+  $('mcAlbEditPortadaBuscar').classList.toggle('hidden', !todas)
+  const q = todas ? normalizeSearch($('mcAlbEditPortadaBuscar').value) : ''
+  // La puesta va delante en la tira: si es la número doscientos, también se ve.
+  const visibles = todas ? ids : [...new Set([...(ids.includes(puesta) ? [puesta] : []), ...ids])].slice(0, PORTADAS_TIRA)
+  const cartas = visibles.map(cartaDe).filter((c) => c && (!q || casaConLoEscrito(c, q)))
+  const ninguna = q ? '' : `<button type="button" class="mc-albe-portada mc-albe-ninguna" data-portada="" aria-pressed="${!puesta}">Ninguna</button>`
+  caja.innerHTML = ninguna + cartas.map((c) => portadaHtml(c, puesta)).join('') || '<p class="mc-albe-portada-nada">Ninguna carta así en este álbum.</p>'
+}
+
 let enganchado = false
-let abierta = null // { album, alGuardar, alBorrar, vistaPrevia }
+let abierta = null // { album, alGuardar, alBorrar, vistaPrevia, traerTodas }
 
 const GRUPOS = { mcAlbEditAcabado: 'acabadoOp', mcAlbEditHojas: 'hojasOp', mcAlbEditCierre: 'cierreOp', mcAlbEditVentana: 'ventanaOp', mcAlbEditRejilla: 'rejilla' }
 function apretar(id, valor) {
@@ -82,11 +99,15 @@ function pintar(album, cartaDe, esBinder) {
   $('mcAlbEditRejilla').innerHTML = REJILLAS.map((r) => `<button type="button" data-rejilla="${r.id}" aria-pressed="${r.id === (album.rejilla || '3x3')}">${r.columnas}×${r.filas}</button>`).join('')
   // La portada (764): una carta del álbum, o ninguna (la primera).
   const conPortada = 'portada' in album
-  const cartas = (Array.isArray(album.cartas) ? album.cartas : []).map((c) => c?.id && cartaDe(c.id)).filter(Boolean)
-  const unicas = [...new Map(cartas.map((c) => [c.id, c])).values()].slice(0, PORTADAS_MAX)
-  $('mcAlbEditPortadas').classList.toggle('hidden', !conPortada || !unicas.length)
-  $('mcAlbEditPortadas').innerHTML = `<button type="button" class="mc-albe-portada mc-albe-ninguna" data-portada="" aria-pressed="${!album.portada}">Ninguna</button>${unicas.map((c) => portadaHtml(c, album.portada || null)).join('')}`
-  $('mcAlbEditVentanaBloque').classList.toggle('hidden', !conEstilo && (!conPortada || !unicas.length))
+  const ids = [...new Set((Array.isArray(album.cartas) ? album.cartas : []).map((c) => c?.id).filter(Boolean))]
+  portada = { puesta: album.portada || null, ids, cartaDe, todas: false }
+  const hay = conPortada && ids.some((id) => cartaDe(id))
+  $('mcAlbEditPortadas').classList.toggle('hidden', !hay)
+  $('mcAlbEditPortadaTodas').classList.toggle('hidden', !hay || ids.length <= PORTADAS_TIRA)
+  $('mcAlbEditPortadaTodas').textContent = `Elegir entre las ${ids.length}`
+  $('mcAlbEditPortadaBuscar').value = ''
+  pintarPortadas()
+  $('mcAlbEditVentanaBloque').classList.toggle('hidden', !conEstilo && !hay)
   $('mcAlbEditTitulo').textContent = esBinder ? 'Editar binder' : 'Editar álbum'
 }
 
@@ -95,7 +116,7 @@ function leer() {
     nombre: $('mcAlbEditNombre').value,
     descripcion: $('mcAlbEditDescripcion').value,
     tapa: $('mcAlbEditTapas').querySelector('[aria-pressed="true"]')?.dataset.tapa || null,
-    portada: $('mcAlbEditPortadas').querySelector('[aria-pressed="true"]')?.dataset.portada || null,
+    portada: portada.puesta,
     is_public: $('mcAlbEditPublico').checked,
     estilo: { acabado: apretado('mcAlbEditAcabado'), hojas: apretado('mcAlbEditHojas'), cierre: apretado('mcAlbEditCierre'), ventana: apretado('mcAlbEditVentana') },
     rejilla: apretado('mcAlbEditRejilla'),
@@ -124,7 +145,33 @@ function enganchar() {
     const b = e.target.closest('[data-albe-pestania]')
     if (b) pestania(b.dataset.albePestania)
   })
-  for (const id of ['mcAlbEditTapas', 'mcAlbEditPortadas', ...Object.keys(GRUPOS)]) {
+  $('mcAlbEditPortadas').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-portada]')
+    if (!b) return
+    portada.puesta = b.dataset.portada || null
+    portada.todas = false
+    $('mcAlbEditPortadaBuscar').value = ''
+    $('mcAlbEditPortadaTodas').classList.toggle('hidden', portada.ids.length <= PORTADAS_TIRA)
+    pintarPortadas()
+    $('mcAlbEditPortadas').querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
+    repintarVista()
+  })
+  $('mcAlbEditPortadaTodas').addEventListener('click', async () => {
+    const b = $('mcAlbEditPortadaTodas')
+    b.disabled = true
+    const de = abierta
+    await abierta?.traerTodas?.()
+    b.disabled = false
+    if (!de || abierta !== de) return
+    portada.todas = true
+    b.classList.add('hidden')
+    pintarPortadas()
+    $('mcAlbEditPortadaBuscar').focus({ preventScroll: true })
+  })
+  $('mcAlbEditPortadaBuscar').addEventListener('input', pintarPortadas)
+  // Intro en el buscador no guarda el álbum: aún estás eligiendo.
+  $('mcAlbEditPortadaBuscar').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault() })
+  for (const id of ['mcAlbEditTapas', ...Object.keys(GRUPOS)]) {
     $(id).addEventListener('click', (e) => {
       const b = e.target.closest('[aria-pressed]')
       if (!b) return
@@ -162,10 +209,10 @@ function enganchar() {
   dlg.addEventListener('close', () => { abierta = null })
 }
 
-export function abrirEditorDeAlbum({ album, cartaDe = () => null, esBinder = false, alGuardar, alBorrar, vistaPrevia = null, cual = 'datos' }) {
+export function abrirEditorDeAlbum({ album, cartaDe = () => null, esBinder = false, alGuardar, alBorrar, vistaPrevia = null, traerTodas = null, cual = 'datos' }) {
   if (!$('mcAlbEdit') || !album) return false
   enganchar()
-  abierta = { album, alGuardar, alBorrar, vistaPrevia }
+  abierta = { album, alGuardar, alBorrar, vistaPrevia, traerTodas }
   pintar(album, cartaDe, esBinder)
   pestania(cual === 'aspecto' ? 'aspecto' : 'datos')
   repintarVista()

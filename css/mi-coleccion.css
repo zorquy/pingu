@@ -7095,6 +7095,33 @@ button.mc-cifra-ficha:hover { background: var(--ice-dark); }
   cursor: pointer;
 }
 
+/* Todas las del álbum a la vista (1744): la misma caja, en cuadrícula y con su propia barra. */
+.mc-albe-portadas.todas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  max-height: min(46vh, 420px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.mc-albe-portadas.todas .mc-albe-portada {
+  width: 100%;
+}
+
+.mc-albe-portada-buscar {
+  width: 100%;
+  margin-top: var(--e-sm);
+}
+
+.mc-albe-portada-nada {
+  grid-column: 1 / -1;
+  color: var(--text-mid);
+}
+
+.mc-albe-portada-todas {
+  margin-bottom: var(--e-md);
+}
+
 .mc-albe-portada img {
   display: block;
   width: 100%;

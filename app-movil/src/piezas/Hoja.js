@@ -13,7 +13,8 @@ import { Capa } from './Capa'
 import { Texto } from './Texto'
 
 const MUELLE = { damping: 24, stiffness: 260, mass: 0.9 }
-export function Hoja({ abierta, alCerrar, titulo, children, pie }) {
+// `lista`: lo de dentro es una FlashList (cientos de cartas) y se desplaza sola. Dentro del ScrollView las crearía todas de golpe.
+export function Hoja({ abierta, alCerrar, titulo, children, pie, lista }) {
   const t = usarTema()
   const { height } = useWindowDimensions()
   const s = useSafeAreaInsets()
@@ -45,7 +46,7 @@ export function Hoja({ abierta, alCerrar, titulo, children, pie }) {
               {!!titulo && <Texto tipo="titulo">{titulo}</Texto>}
             </View>
           </GestureDetector>
-          <ScrollView bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 8 }}>{children}</ScrollView>
+          {lista ? <View style={{ height: alto, flexShrink: 1 }}>{children}</View> : <ScrollView bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 8 }}>{children}</ScrollView>}
           {pie && <View style={{ paddingHorizontal: M, paddingTop: 10 }}>{pie}</View>}
           {/* Si el muelle la pasa un poco de largo, que no se vea el hueco de debajo. */}
           <View style={{ position: 'absolute', left: 0, right: 0, top: '100%', height: 300, backgroundColor: t.fondo }} />

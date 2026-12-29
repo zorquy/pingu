@@ -605,6 +605,9 @@
   `tapaCerradaHtml`, nunca una maqueta aparte) y Datos (el ⋯: nombre,
   descripción, público y borrar). El aspecto vive en `user_albums.estilo`
   (jsonb, migración 1050) y se ofrece solo si la fila trae la columna.
+- **Lo que se elige de un álbum se elige entre TODAS sus cartas** (tanda 1744): la portada tenía un tope de 40 callado, en la web y en la app. Una
+  tira corta vale si al lado hay un botón que abre la lista entera con buscador. En la app, una lista larga dentro de una hoja es `<Hoja lista>`
+  con `FlashList`, nunca un `map` en su ScrollView.
 - **La hoja de doce es de 4 × 3 y se llama `3x4`** (tanda 1671, RySTCGs y PINGU:
   «no hay ningún álbum con ese layout»): cuatro a lo ancho y tres a lo alto. El id
   es el guardado en `user_albums.rejilla` y en su CHECK, así que no se renombra: las

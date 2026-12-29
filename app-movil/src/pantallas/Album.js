@@ -141,17 +141,27 @@ export function AjustesDeAlbum({ abierta, cerrar, x, alBorrar }) {
   useEffect(() => { if (abierta) { setNombre(x.nombre); setVer('tapa') } }, [abierta])
   const fin = () => { const n = nombre.trim().slice(0, 80); if (n && n !== x.nombre) guardar({ nombre: n }); cerrar() }
   const e = { ...estiloDe(x.estilo), ventana: x.estilo?.ventana === 'no' ? 'no' : 'si' }, pon = (k, v) => guardar({ estilo: { ...(x.estilo || {}), ...e, [k]: v } })
-  const suyas = [...new Map((x.cartas || []).filter((b) => b?.id).map((b) => [b.id, cartaDe(b)])).entries()].filter(([, c]) => c).slice(0, 40)
+  const [eligiendo, setEligiendo] = useState(false)
+  const suyas = [...new Map((x.cartas || []).filter((b) => b?.id).map((b) => [b.id, cartaDe(b)])).entries()].filter(([, c]) => c)
   const Fila3 = ({ titulo, k, O }) => <View style={{ gap: 9 }}><Texto tipo="fuerte">{titulo}</Texto><View style={{ flexDirection: 'row', gap: 8 }}>{O.map(([v, n]) => { const si = e[k] === v; return <Toque key={v} vibra="toque" accessibilityState={{ selected: si }} onPress={() => pon(k, v)} estilo={{ flex: 1, height: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: si ? `${a.color}2e` : t.caja, borderWidth: 2, borderColor: si ? a.color : 'transparent' }}><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{n}</Texto></Toque> })}</View></View>
-  return <Hoja abierta={abierta} alCerrar={fin} pie={<Boton texto="Listo" onPress={fin} />}><View style={{ paddingHorizontal: M, gap: 18 }}>
-    <View style={{ alignItems: 'center' }}><Tapa x={{ ...x, nombre }} ancho={Math.min(158, width * 0.4)} portada={x.portada && cartaDe({ id: x.portada })} tres={suyas.map(([, c]) => c)} /></View>
+  return <><Hoja abierta={abierta} alCerrar={fin} pie={<Boton texto="Listo" onPress={fin} />}><View style={{ paddingHorizontal: M, gap: 18 }}>
+    <View style={{ alignItems: 'center' }}><Tapa x={{ ...x, nombre }} ancho={Math.min(158, width * 0.4)} portada={x.portada && cartaDe({ id: x.portada })} tres={suyas.slice(0, 1).map(([, c]) => c)} /></View>
     <Trio opciones={[['tapa', 'La tapa'], ['dentro', 'Por dentro'], ['mas', 'Más']]} elegida={ver} alElegir={setVer} />
     {ver === 'tapa' && <><Tapas puesta={x.tapa || 'azul'} elegir={(tapa) => guardar({ tapa })} /><Fila3 titulo="Material" k="acabado" O={[['lona', 'Lona'], ['piel', 'Piel'], ['mate', 'Mate'], ['holo', 'Holo']]} /><Fila3 titulo="Portada" k="ventana" O={[['si', 'Con una carta'], ['no', 'Solo el nombre']]} />
-      {e.ventana === 'si' && suyas.length > 0 && <View style={{ marginHorizontal: -M }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{suyas.map(([cid, c]) => <Toque key={cid} vibra="toque" onPress={() => guardar({ portada: cid })} estilo={{ borderRadius: 8, borderWidth: 3, borderColor: x.portada === cid ? a.color : 'transparent' }}><Carta carta={c} ancho={54} /></Toque>)}</Deslizable></View>}
+      {e.ventana === 'si' && suyas.length > 0 && <Boton suave texto="Elegir la carta" icono="image" onPress={() => setEligiendo(true)} />}
       <Fila3 titulo="Cierre" k="cierre" O={[['cremallera', 'Cremallera'], ['goma', 'Goma'], ['ninguno', 'Ninguno']]} /></>}
     {ver === 'dentro' && <>{!esDeSet(x) && <Formas puesta={x.rejilla} elegir={(rejilla) => guardar({ rejilla })} />}<Fila3 titulo="Color de las hojas" k="hojas" O={[['grises', 'Grises'], ['negras', 'Negras'], ['blancas', 'Blancas']]} /></>}
     {ver === 'mas' && <><TextInput value={nombre} onChangeText={setNombre} maxLength={80} accessibilityLabel="Nombre" style={{ height: 54, borderRadius: 18, paddingHorizontal: 16, fontSize: 18, fontFamily: LETRA.tituloMedio, color: t.texto, backgroundColor: t.caja }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icono nombre="globe" tamano={23} color="medio" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Que lo vea cualquiera</Texto><Switch value={Boolean(x.is_public)} onValueChange={(v) => guardar({ is_public: v })} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" /></View><Boton suave texto="Borrar el álbum" icono="trash" onPress={() => borrar(x, () => { cerrar(); alBorrar?.() })} /></>}
-  </View></Hoja>
+  </View></Hoja><ElegirPortada abierta={abierta && eligiendo} cerrar={() => setEligiendo(false)} L={suyas} puesta={x.portada || suyas[0]?.[0]} elegir={(portada) => { guardar({ portada }); setEligiendo(false) }} /></>
+}
+// La carta de portada, entre TODAS las del álbum (1744): la tira de antes se quedaba en las cuarenta primeras.
+function ElegirPortada({ abierta, cerrar, L, puesta, elegir }) {
+  const a = usarAcento('Colección'); const { width } = useWindowDimensions(); const w = anchoDe(width, 4, 8); const [b, setB] = useState('')
+  useEffect(() => { if (abierta) setB('') }, [abierta])
+  const q = normalizeSearch(b), V = q ? L.filter(([, c]) => casaConLoEscrito(c, q)) : L
+  return <Hoja lista abierta={abierta} alCerrar={cerrar} titulo="Carta de portada"><View style={{ paddingBottom: 14 }}><CampoDeBuscar valor={b} alCambiar={setB} pista={`Busca entre ${L.length} ${L.length === 1 ? 'carta' : 'cartas'}`} /></View>
+    <FlashList data={V} extraData={puesta} numColumns={4} keyExtractor={([cid]) => cid} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingLeft: M, paddingRight: M - 8, paddingBottom: 20 }} ListEmptyComponent={<Vacio icono="search" titulo="Ninguna así" />}
+      renderItem={({ item: [cid, c] }) => { const si = cid === puesta; return <Toque vibra="toque" accessibilityLabel={nombreDeCarta(c)} accessibilityState={{ selected: si }} onPress={() => elegir(cid)} estilo={{ width: w, marginBottom: 10 }}><Carta carta={c} ancho={w} />{si && <View style={{ position: 'absolute', right: 5, top: 5, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Icono nombre="check" tamano={16} color="#fff" /></View>}</Toque> }} /></Hoja>
 }
 // Todas las cartas del álbum de un vistazo, con buscador: solo se crean las que se ven.
 function Cuadricula({ B, de, tengo, porPagina, abrirPagina }) {

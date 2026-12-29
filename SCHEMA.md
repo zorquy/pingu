@@ -108572,6 +108572,16 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1744 — La portada de un álbum, entre todas sus cartas
+
+La hoja de editar un álbum enseñaba las 40 primeras cartas para la portada (`PORTADAS_MAX` en la web, `slice(0, 40)` en la app): en un álbum
+grande, las demás no se podían elegir y nada lo decía. En la web la tira es de `PORTADAS_TIRA` (12), con la puesta delante, y «Elegir entre las N»
+trae las fichas que falten (`traerTodas`) y pinta la cuadrícula entera con su buscador (`casaConLoEscrito`, el mismo de los demás). La carta elegida
+vive en `portada.puesta`, no en el botón apretado: con un filtro puesto, su botón puede no estar pintado. En la app es otra hoja con `FlashList`; para
+eso `Hoja` admite `lista`, que cambia su ScrollView por una caja de alto fijo que encoge con el teclado.
+
+**Pruebas**: `test-tanda-1744-pantalla.mjs` (205 cartas, PC y móvil).
+
 ## Tanda 1743 — Los seis retos responden y caben en una pantalla
 
 A PINGU le dijeron que en «¿Qué carta es?» acertar la era «no te dice nada», y que en algunos retos había que bajar. Propuesta en imágenes aprobada entera.

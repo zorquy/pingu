@@ -4,6 +4,15 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (979) — PINGU-Claude (1744 — La portada de un álbum, entre todas sus cartas)
+
+- **El fallo de PINGU**: al poner una carta de portada solo dejaba elegir las primeras. Era un tope de 40, en la app y en la web.
+- **Apps (Android e iPhone)**: «Elegir la carta» abre la lista entera del álbum, con buscador. `pantallas/Album.js` (`ElegirPortada`), `piezas/Hoja.js`
+  (`lista`: una hoja con una lista larga dentro).
+- **Web (PC y móvil)**: la tira enseña la puesta y unas pocas, y «Elegir entre las N» abre todas con su buscador. `js/mi-coleccion/album-editar.js`,
+  `js/mi-coleccion/albumes.js`, `mi-coleccion.html`, `css/mi-coleccion.css`.
+- **Pendiente**: sin subir, con la 1739 a la 1743. La web, con el próximo «sube»; las apps, en la 127. Sin SQL.
+
 ## 2026-12-29 (978) — PINGU-Claude (1743 — Los seis retos responden y caben en una pantalla)
 
 - **Lo que pidió PINGU** (se lo dijeron en «¿Qué carta es?»): si acertabas la era no pasaba nada, y había que bajar para jugar. Propuesta con imágenes aprobada.
