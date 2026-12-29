@@ -1,7 +1,7 @@
 From 48deb8b7d7d2a78bedc0ae8121bc022d35fc5d67 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 09:56:25 +0000
-Subject: [PATCH 1/3] =?UTF-8?q?Apps:=20mantener=20un=20=C3=A1lbum=20saca?=
+Subject: [PATCH 1/4] =?UTF-8?q?Apps:=20mantener=20un=20=C3=A1lbum=20saca?=
  =?UTF-8?q?=20Editar=20y=20Borrar=20(1739)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -352,7 +352,7 @@ index 0e2c0aa5..3e39c6fd 100644
 From bd1fe2c99fd94308e685626c6667aacb79174685 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 10:04:31 +0000
-Subject: [PATCH 2/3] =?UTF-8?q?1740:=20lo=20buscado,=20tambi=C3=A9n=20en?=
+Subject: [PATCH 2/4] =?UTF-8?q?1740:=20lo=20buscado,=20tambi=C3=A9n=20en?=
  =?UTF-8?q?=20el=20otro=20cat=C3=A1logo?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -770,7 +770,7 @@ index 5f5f1bc4..80c81463 100644
 From a55a10ab6538cb90c1977f4ebda204597c756f00 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 11:48:26 +0000
-Subject: [PATCH 3/3] =?UTF-8?q?1741:=20avisar=20de=20que=20hay=20app=20(ti?=
+Subject: [PATCH 3/4] =?UTF-8?q?1741:=20avisar=20de=20que=20hay=20app=20(ti?=
  =?UTF-8?q?ra,=20QR,=20pie=20y=20/app),=20apagado=20hasta=20que=20est?=
  =?UTF-8?q?=C3=A9=20en=20las=20dos=20tiendas;=20enlaces=20del=20iPhone?=
 MIME-Version: 1.0
@@ -3682,6 +3682,1164 @@ index 53b6f1f6..12a071f8 100644
    <link rel="modulepreload" href="/js/torneos/evoluciones.js" />
    <link rel="modulepreload" href="/js/normalizar.js" />
    <!-- /precargas -->
+-- 
+2.43.0
+
+
+From db56354e6813f659d495eb46e722eebbd1e83459 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 13:32:53 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?1742:=20=C2=ABPara=20ti=C2=BB=20en=20Inicio?=
+ =?UTF-8?q?=20(web=20y=20apps),=20sin=20gu=C3=ADas=20ya=20le=C3=ADdas?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                         |  12 ++
+ SCHEMA.md                           |  27 +++
+ app-movil/src/pantallas/Guia.js     |   5 +-
+ app-movil/src/pantallas/Inicio.js   |  25 ++-
+ app-movil/src/piezas/Levantada.js   |   5 +-
+ app-movil/src/piezas/ParaTi.js      |  79 ++++++++
+ css/hoy.css                         |  27 +++
+ css/portada.css                     |   4 +-
+ index.html                          |   6 +-
+ js/hoy.js                           |  19 +-
+ js/para-ti-puro.js                  |  21 ++
+ js/para-ti.js                       |  41 ++++
+ normas/comunidad.md                 |   3 +
+ novedades.json                      |   1 +
+ supabase-esquema-actual.sql         | 284 ++++++++++++++++++++++++++-
+ supabase-migration-1742-para-ti.sql | 294 ++++++++++++++++++++++++++++
+ 16 files changed, 833 insertions(+), 20 deletions(-)
+ create mode 100644 app-movil/src/piezas/ParaTi.js
+ create mode 100644 js/para-ti-puro.js
+ create mode 100644 js/para-ti.js
+ create mode 100644 supabase-migration-1742-para-ti.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 10b0abd6..81bebefd 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-29 (977) — PINGU-Claude (1742 — «Para ti» en Inicio)
++
++- **El fallo de PINGU**: «Sigue leyendo» le salía con guías ya leídas. La app no miraba `read_at`, y `portada_hoy` mandaba también las leídas.
++- **«Para ti» (web en PC y móvil, Android e iPhone)**: hasta tres tarjetas con algo tuyo en vez de «Sigue donde lo dejaste»: quien te espera, lo que
++  dejaste a medias, tus cartas y algo que leer. Las elige la base (`para_ti_de`, dentro de `portada_hoy`). «Ahora no» la quita un mes en ese aparato:
++  en la app manteniéndola pulsada, en la web con su ✕.
++- **También**: sin una sola carta, en la app «Tu colección empieza con una carta» y sin «Tu 2026» (la web, desde la segunda visita); a quien no juega
++  torneos, el cuadro de torneo es el de sus cruces; en la app, las noticias sin abrir van delante (en la web siguen por fecha, como pidió PINGU).
++- **Ficheros**: `supabase-migration-1742-para-ti.sql`, `js/para-ti-puro.js`, `js/para-ti.js` (nuevos), `js/hoy.js`, `css/hoy.css`, `css/portada.css`,
++  `index.html`; `app-movil/src/piezas/ParaTi.js` (nuevo), `piezas/Levantada.js`, `pantallas/Inicio.js`, `pantallas/Guia.js`.
++- **Pendiente**: sin subir, con la 1739, la 1740 y la 1741. **SQL 1742 por ejecutar antes de subir** (sin ella todo sigue como antes, sin las leídas).
++
+ ## 2026-12-29 (976) — PINGU-Claude (1741 — Avisar de que hay app, APAGADO hasta que esté en las dos tiendas)
+ 
+ - **Está apagado y la web se ve igual.** Se enciende poniendo los DOS enlaces en `app-version.json` y corriendo `node generar-tiendas.mjs`; con uno
+diff --git a/SCHEMA.md b/SCHEMA.md
+index c9f5dc85..7cfb98c5 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,33 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1742 — «Para ti» en Inicio
++
++PINGU, con una captura: le salía «Sigue leyendo» con una guía que ya había leído, y pidió un Inicio distinto para cada persona. Propuesta en imágenes
++aprobada entera.
++
++**Qué se ve.** Hasta tres tarjetas. `para_ti_de(p_user, p_ahora)` devuelve seis como mucho, por este orden, y la pantalla enseña las tres primeras que no
++hayas escondido:
++
++1. `mesa` (la ronda en marcha, delante de todo) y `trato`: propuesta sin contestar, o un trato por correo en el que falta tu dirección, tu pago o tu
++   envío. Son las reglas de `estadoDe` (js/cambio-propuesta-puro.js) sin los pasos que solo son esperar. Si cambia allí, cambia aquí.
++2. `sigue` (guía empezada y sin leer entera, de los últimos 90 días) y `mazo` (de 1 a 59 cartas, tocado en 90 días).
++3. `redondo` (te da una que buscas y busca una que das), `casi` (te faltan de 1 a 5 y tienes el 90 %), `baja` (una que quieres, frente a hace un mes) y
++   `sube` (una tuya, frente a hace una semana). Los precios, con `precio_movido`, la de los avisos: un pico de un día no cuenta.
++4. `lee`: una guía sin abrir, del tema que te va (si juegas, mazos; si coleccionas, lo demás; si empiezas, primeros pasos), otra cada día.
++5. `escribe`: todas leídas y ninguna a medias.
++
++**Por qué en la base y dentro de `portada_hoy`.** La web y las apps enseñan lo mismo sin una consulta más, y cada tarjeta lleva ya las columnas de sus
++cartas (`para_ti_carta`). Cuando hay cinco tarjetas deja de mirar precios, que es lo caro: con 6.000 cartas y 700 buscadas, 55 ms. Si algo falla dentro,
++`[]`: Inicio no se cae por esto. `para_ti_de` y `para_ti_cruces` no se pueden llamar desde fuera, porque reciben de quién.
++
++**«Ahora no».** Se guarda en el aparato por `clave` y dura 30 días (js/para-ti-puro.js, la misma cuenta en la web y en la app). La clave lleva el paso
++del trato (`trato:<id>:manda`): esconder «te propone» no esconde el «mándale lo suyo» de después.
++
++**El hueco en la web.** `#sigueSeccion` nace con su esqueleto (174 px, lo que mide) y sin sesión no se ve. Sin tarjetas se recoge.
++
++Pruebas: `test-tanda-1742.mjs` (la función, contra PostgreSQL) y `test-tanda-1742-pantalla.mjs`.
++
+ ## Tanda 1741 — Avisar de que hay app, apagado hasta que esté en las dos tiendas
+ 
+ PINGU: «cuando tengamos las aplicaciones en Play Store o App Store, que avise de que hay aplicación… esto estaría para cuando las dos estén publicadas,
+diff --git a/app-movil/src/pantallas/Guia.js b/app-movil/src/pantallas/Guia.js
+index 485dbab6..99f64ba1 100644
+--- a/app-movil/src/pantallas/Guia.js
++++ b/app-movil/src/pantallas/Guia.js
+@@ -1,6 +1,7 @@
+ // Una guía o una noticia, para leer: el título encima de la foto, una raya que dice cuánto queda,
+ // el índice en una hoja y, al final, lo que se puede hacer con ella.
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
+ import { Share, View, useWindowDimensions } from 'react-native'
+ import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+ import { Image } from 'expo-image'
+@@ -44,6 +45,8 @@ export default function Guia({ route, navigation }) {
+   const bloques = useMemo(() => bloquesDe(leerHtml((cuerpo?.reference_blocks || []).map((b) => b.html || '').join(''))), [cuerpo])
+   const indice = useMemo(() => bloques.map((n, i) => ({ n, i })).filter((x) => x.n.t === 'h2'), [bloques])
+   const [hoja, setHoja] = useState(false)
++  // Inicio enseña primero las noticias que no has abierto (1742).
++  useEffect(() => { if (g?.kind !== 'news' || !g.id) return; const V = (leerPreferencia('noticias-vistas') || '').split(' ').filter((x) => x && x !== g.id); guardarPreferencia('noticias-vistas', [g.id, ...V].slice(0, 40).join(' ')) }, [g?.id, g?.kind])
+   const lista = useRef(null)
+   const sitios = useRef(new Map())
+   const base = useRef(0)
+@@ -55,7 +58,7 @@ export default function Guia({ route, navigation }) {
+   const fondo = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (y.value - alto + 120) / 60)) }))
+   useEffect(() => { if (cuerpo?.id) supabase.rpc('sumar_lectura_de_guia', { p_guia: cuerpo.id }).then(() => {}, () => {}) }, [cuerpo?.id])
+   useLayoutEffect(() => navigation.setOptions({ headerShown: false }), [])
+-  const marcar = async () => { vibrar('bien'); try { await markGuideRead(yo, g.id); avisar('Leída. +10 XP', 'bien'); qc.invalidateQueries({ queryKey: ['progreso'] }) } catch { avisar('No se ha podido guardar', 'error') } }
++  const marcar = async () => { vibrar('bien'); try { await markGuideRead(yo, g.id); avisar('Leída. +10 XP', 'bien'); qc.invalidateQueries({ queryKey: ['progreso'] }); qc.invalidateQueries({ queryKey: ['hoy'] }) } catch { avisar('No se ha podido guardar', 'error') } }
+   if (q.isError && !g) return <View style={{ flex: 1, paddingTop: s.top }}><Fallo reintentar={q.refetch} /></View>
+   if (q.data === null) return <View style={{ flex: 1, paddingTop: s.top + 60 }}><Texto tipo="titulo" centro>Esta guía ya no está</Texto><Boton texto="Volver" onPress={navigation.goBack} estilo={{ margin: 30 }} /></View>
+   return (
+diff --git a/app-movil/src/pantallas/Inicio.js b/app-movil/src/pantallas/Inicio.js
+index ba221702..d422a509 100644
+--- a/app-movil/src/pantallas/Inicio.js
++++ b/app-movil/src/pantallas/Inicio.js
+@@ -4,12 +4,12 @@ import { Tirar } from '../piezas/Tirar'
+ import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
+ import { anchoDe } from '../piezas/bloques'
+ import { CATALOGOS, CuadroDeSet } from './Cartas'
+-import { useEffect, useMemo, useState } from 'react'
++import { useCallback, useEffect, useMemo, useState } from 'react'
+ import { ScrollView, View, useWindowDimensions } from 'react-native'
+ import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { LinearGradient } from 'expo-linear-gradient'
+-import { useNavigation } from '@react-navigation/native'
++import { useFocusEffect, useNavigation } from '@react-navigation/native'
+ import { useQuery, useQueryClient } from '@tanstack/react-query'
+ import { avisar } from '../base/avisar'
+ import { BotonDeCabecera, SeccionDePartes, usarParte } from '../navegacion'
+@@ -36,6 +36,8 @@ import { TemaEnBocadillo, usarForoVivo } from '../piezas/TemaVivo'
+ import { usarRetosDeHoy } from './Retos'
+ import { RETOS } from '../../../js/retos-xp.js'
+ import { usarTuAnio } from './TuAnio'
++import { Abanico, Empieza, ParaTi } from '../piezas/ParaTi'
++import { leerPreferencia } from '../base/preferencias'
+ import { ANIO, fase, seVe } from '../../../js/tu-anio-fecha.js'
+ import Svg, { Circle } from 'react-native-svg'
+ 
+@@ -68,8 +70,14 @@ function Hoy() {
+   const foro = usarForoVivo()
+   const sets = usarProximos()
+   const c = cambioDesde(v.puntos, 30, true)
+-  const sigue = hoy.data?.sigue?.progreso?.[0]
++  const sigue = hoy.data?.sigue?.progreso?.find((x) => !x.read_at)
++  // Al volver a Inicio, lo de hoy otra vez: si acabas de leer la guía o de contestar el cambio, su tarjeta ya no pinta nada.
++  useFocusEffect(useCallback(() => { if (yo && hoy.dataUpdatedAt && Date.now() - hoy.dataUpdatedAt > 15_000) hoy.refetch() }, [yo, hoy.dataUpdatedAt]))
++  // Las que no has abierto, delante; las demás, como estaban. Al volver a Inicio se mira otra vez.
++  const [vistas, setVistas] = useState([]); useFocusEffect(useCallback(() => { setVistas((leerPreferencia('noticias-vistas') || '').split(' ')) }, []))
++  const recientes = (noticias.data || []).slice(0, 6), ordenadas = [...recientes.filter((n) => !vistas.includes(n.id)), ...recientes.filter((n) => vistas.includes(n.id))]
+   const torneo = (hoy.data?.torneos || []).filter((x) => new Date(x.start_at) > Date.now() - 864e5 && !['finished', 'cancelled'].includes(x.status)).sort((a, b) => new Date(a.start_at) - new Date(b.start_at))[0]
++  const cruces = !torneo && hoy.data?.cruces && !hoy.data.cruces.juega && hoy.data.cruces.personas > 0 ? hoy.data.cruces : null
+   // Si no juegas ninguno, el próximo en el que te puedes apuntar. Con cuenta lo trae `portada_hoy`; sin ella se pregunta.
+   const abierto = useQuery({ queryKey: ['torneo-abierto'], enabled: !yo, staleTime: 5 * 60_000, queryFn: async () => lanzar(await supabase.from('tournaments').select('id, slug, name, start_at').eq('status', 'registration_open').gte('start_at', new Date().toISOString()).order('start_at').limit(1))[0] || null })
+   const juego = torneo || (yo ? hoy.data?.abierto : abierto.data) || null
+@@ -85,18 +93,21 @@ function Hoy() {
+         {/* Fuera del botón de la tarjeta: dentro, VoiceOver no llega a él. */}
+         {!v.fallo && <View style={{ position: 'absolute', right: M, top: 24 }}><Ojo /></View>}
+       </View>}
+-      <MiAnio />
++      {sesion && v.vacia && <Empieza pasos={hoy.data?.pasos} />}
++      {!(sesion && v.vacia) && <MiAnio />}
++      {yo && <ParaTi key={yo} lista={hoy.data?.para_ti} />}
+       <Tramo titulo="Para hoy" estilo={{ marginTop: 20 }} />
+       <RetosDeHoy />
+       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>
+-        <Loseta color="#8b5cf6" tinta={['#6d3fd0', '#b79bff']} dibujo={<><Icono nombre="trophy" tamano={24} color={t.oscuro ? '#b79bff' : '#6d3fd0'} /><Pokemon dex={pokemonDe(juego?.slug || 'torneos')} tamano={62} estilo={{ position: 'absolute', right: -8, top: -4 }} /></>} titulo={juego ? juego.name : 'Torneos'} texto={juego ? cuandoEs(juego.start_at) : 'Los próximos'} onPress={() => (juego ? nav.navigate('Torneo', { slug: juego.slug }) : nav.navigate('Jugar', { parte: { id: 'torneos', en: Date.now() } }))} />
++        {cruces ? <Loseta color="#8b5cf6" tinta={['#6d3fd0', '#b79bff']} dibujo={cruces.cartas?.filter(Boolean).length ? <Abanico L={cruces.cartas.filter(Boolean)} w={34} /> : <Icono nombre="arrowLeftRight" tamano={24} color={t.oscuro ? '#b79bff' : '#6d3fd0'} />} titulo="Tus cruces" texto={cruces.personas === 1 ? '1 persona' : `${cruces.personas} personas`} onPress={() => abrirEnlace(nav, '/mi-coleccion?ver=cambios')} /> : <Loseta color="#8b5cf6" tinta={['#6d3fd0', '#b79bff']} dibujo={<><Icono nombre="trophy" tamano={24} color={t.oscuro ? '#b79bff' : '#6d3fd0'} /><Pokemon dex={pokemonDe(juego?.slug || 'torneos')} tamano={62} estilo={{ position: 'absolute', right: -8, top: -4 }} /></>} titulo={juego ? juego.name : 'Torneos'} texto={juego ? cuandoEs(juego.start_at) : 'Los próximos'} onPress={() => (juego ? nav.navigate('Torneo', { slug: juego.slug }) : nav.navigate('Jugar', { parte: { id: 'torneos', en: Date.now() } }))} />}
+         {sets.data?.[0] && <Loseta color="#e4a11b" tinta={['#8a5c00', '#f0c65a']} dibujo={<Image source={sets.data[0].logo_scrydex || sets.data[0].logo_tcggo} style={{ height: 48, width: '100%' }} contentFit="contain" />} titulo={sets.data[0].name} texto={quedan(sets.data[0].release_date)} onPress={() => nav.navigate('Inicio', { parte: { id: 'proximos', en: Date.now() } })} />}
+         <Loseta color="#ec4899" tinta={['#b01e63', '#f79ac2']} dibujo={hablan.length ? <View style={{ flexDirection: 'row' }}>{hablan.slice(0, 3).map((x, i) => <View key={x.id || i} style={{ marginLeft: i ? -9 : 0, zIndex: 3 - i }}><Avatar perfil={x} tamano={32} aro={t.fondo} /></View>)}</View> : <Icono nombre="messageSquare" tamano={24} color={t.oscuro ? '#f79ac2' : '#b01e63'} />} titulo="El foro" texto={hoy.data?.hilos?.cuenta ? `${hoy.data.hilos.cuenta} sin leer` : yo ? 'Al día' : 'Qué se dice'} onPress={() => (hoy.data?.hilos?.uno ? nav.navigate('Tema', { id: hoy.data.hilos.uno, titulo: hoy.data.hilos.titulo }) : nav.navigate('Comunidad', { parte: { id: 'foro', en: Date.now() } }))} />
+       </View>
+-      {sigue?.guia && <Toque hunde={0.985} onPress={() => nav.navigate('Guia', { slug: sigue.guia.slug, titulo: sigue.guia.title })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginTop: 10, padding: 16, borderRadius: 20, backgroundColor: t.caja }}><Icono nombre="bookOpen" tamano={26} color={t.bien} /><View style={{ flex: 1 }}><Texto tipo="chico" color="medio">Sigue leyendo</Texto><Texto tipo="fuerte" numberOfLines={1}>{sigue.guia.title}</Texto></View><Icono nombre="chevronRight" tamano={20} color="tenue" /></Toque>}
++      {/* Sin la 1742 en la base, como antes; pero nunca una que ya has leído. */}
++      {!Array.isArray(hoy.data?.para_ti) && sigue?.guia && <Toque hunde={0.985} onPress={() => nav.navigate('Guia', { slug: sigue.guia.slug, titulo: sigue.guia.title })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginTop: 10, padding: 16, borderRadius: 20, backgroundColor: t.caja }}><Icono nombre="bookOpen" tamano={26} color={t.bien} /><View style={{ flex: 1 }}><Texto tipo="chico" color="medio">Sigue leyendo</Texto><Texto tipo="fuerte" numberOfLines={1}>{sigue.guia.title}</Texto></View><Icono nombre="chevronRight" tamano={20} color="tenue" /></Toque>}
+       <Tramo titulo="Noticias" onPress={() => nav.navigate('Inicio', { parte: { id: 'noticias', en: Date.now() } })} />
+       <Deslizable snapToInterval={width * 0.66 + 12} decelerationRate="fast" contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>
+-        {noticias.data ? noticias.data.slice(0, 6).map((n) => <TarjetaDeNoticia key={n.id} n={n} ancho={width * 0.66} />) : [0, 1].map((i) => <Silueta key={i} ancho={width * 0.66} alto={200} radio={18} />)}
++        {noticias.data ? ordenadas.map((n) => <TarjetaDeNoticia key={n.id} n={n} ancho={width * 0.66} />) : [0, 1].map((i) => <Silueta key={i} ancho={width * 0.66} alto={200} radio={18} />)}
+       </Deslizable>
+       <Tramo titulo="En el foro" onPress={() => nav.navigate('Comunidad', { parte: { id: 'foro', en: Date.now() } })} estilo={{ marginBottom: 10 }} />
+       {foro.data ? <View style={{ gap: 12, paddingHorizontal: M }}>{foro.data.map((x) => <TemaEnBocadillo key={x.id} x={x} />)}</View> : foro.isError ? null : <View style={{ gap: 12, paddingHorizontal: M }}>{[0, 1, 2].map((i) => <Silueta key={i} ancho={width - 2 * M} alto={158} radio={24} />)}</View>}
+diff --git a/app-movil/src/piezas/Levantada.js b/app-movil/src/piezas/Levantada.js
+index bfa083dd..746cb271 100644
+--- a/app-movil/src/piezas/Levantada.js
++++ b/app-movil/src/piezas/Levantada.js
+@@ -21,11 +21,12 @@ export function usarLevantada(cerrar) {
+ }
+ export const Opciones = ({ O }) => { const t = usarTema(); return O.map(([icono, texto, hacer, color], i) => <Toque key={texto} hunde={0.98} vibra="toque" onPress={hacer} estilo={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, borderTopWidth: i ? 1 : 0, borderColor: t.raya }}><Icono nombre={icono} tamano={22} color={color || 'texto'} /><Texto tipo="fuerte" color={color === 'mal' ? 'mal' : undefined} estilo={{ flex: 1 }}>{texto}</Texto></Toque>) }
+ // `proporcion` es ancho entre alto; `foto(ancho)` pinta lo levantado, y `mh` es lo que mide el menú.
+-export function Levantada({ L, desde, proporcion, radio = 0.045, mh, foto, nombre, alTocar, children }) {
++// `ancho`, para lo que ya es ancho de por sí (una tarjeta de «Para ti»): se levanta a su tamaño.
++export function Levantada({ L, desde, ancho, proporcion, radio = 0.045, mh, foto, nombre, alTocar, children }) {
+   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(), { p, fuera } = L
+   // Crece en su sitio, pero nunca se sale ni deja al menú sin hueco.
+   const o = desde || { x: width / 2 - 60, y: height / 3, w: 120 }
+-  const W = Math.min(width * 0.44, 190), H = W / proporcion, mw = 250
++  const W = ancho || Math.min(width * 0.44, 190), H = W / proporcion, mw = 250
+   const X = Math.max(M, Math.min(width - M - W, o.x + o.w / 2 - W / 2)), Y = Math.max(s.top + 12, Math.min(height - s.bottom - 16 - mh - 14 - H, o.y + o.w / proporcion / 2 - H / 2))
+   const mx = X + W / 2 > width / 2 ? Math.max(M, X + W - mw) : Math.min(width - M - mw, X)
+   const sitio = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(p.value, [0, 1], [o.x + o.w / 2 - W / 2, X]) }, { translateY: interpolate(p.value, [0, 1], [o.y + o.w / proporcion / 2 - H / 2, Y]) }, { scale: interpolate(p.value, [0, 1], [o.w / W, 1]) }] }))
+diff --git a/app-movil/src/piezas/ParaTi.js b/app-movil/src/piezas/ParaTi.js
+new file mode 100644
+index 00000000..f32800d4
+--- /dev/null
++++ b/app-movil/src/piezas/ParaTi.js
+@@ -0,0 +1,79 @@
++// «PARA TI» (1742): hasta tres tarjetas con algo tuyo, elegidas por la base (`para_ti_de`). Las reglas de cuáles y el «Ahora
++// no» de un mes son los de la web (js/para-ti-puro.js). Mantener pulsada una la levanta y deja quitarla.
++import { useRef, useState } from 'react'
++import { View, useWindowDimensions } from 'react-native'
++import { Image } from 'expo-image'
++import { LinearGradient } from 'expo-linear-gradient'
++import { useNavigation } from '@react-navigation/native'
++import { COLOR, TINTA, esconder, lasTuyas } from '../../../js/para-ti-puro.js'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
++import { M, usarAcento, usarTema } from '../base/tema'
++import { abrirEnlace } from '../enlaces'
++import { Carta } from './Carta'
++import { Deslizable } from './Deslizable'
++import { Icono } from './Icono'
++import { ALTO, Levantada, Opciones, usarLevantada } from './Levantada'
++import { Pokemon } from './Pokemon'
++import { Texto } from './Texto'
++import { Toque } from './Toque'
++import { Boton, Tramo, deLaWeb } from './base'
++
++const LLAVE = 'para-ti-no', H = 136
++const leer = () => { try { return JSON.parse(leerPreferencia(LLAVE) || '{}') || {} } catch { return {} } }
++// El mazo se abre aquí; el enlace que manda la base es el del constructor de la web.
++const ir = (nav, x) => (x.tipo === 'mazo' ? nav.navigate('Mazo', { id: x.clave.slice(5) }) : abrirEnlace(nav, x.link))
++
++export function Abanico({ L, w }) {
++  const n = L.length
++  return <View style={{ width: w + (n - 1) * w * 0.5, height: w * 1.55, justifyContent: 'center' }}>{L.map((c, i) => <Carta key={c.id} carta={c} ancho={w} estilo={{ position: 'absolute', left: i * w * 0.5, transform: [{ rotate: `${(i - (n - 1) / 2) * 9}deg` }, { translateY: Math.abs(i - (n - 1) / 2) * 5 }] }} />)}</View>
++}
++function Cuerpo({ x, ancho }) {
++  const t = usarTema(), c = COLOR[x.de], tinta = TINTA[x.de][t.oscuro ? 1 : 0]
++  return <View style={{ width: ancho, height: H, borderRadius: 24, overflow: 'hidden', backgroundColor: t.caja }}>
++    <LinearGradient colors={[`${c}${t.oscuro ? '40' : '30'}`, `${c}10`]} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
++    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 14, gap: 10 }}>
++      <View style={{ flex: 1, gap: 3 }}>
++        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icono nombre={x.icono} tamano={15} color={tinta} /><Texto tipo="nota" color={tinta} numberOfLines={1} estilo={{ flex: 1, fontFamily: 'Inter_600SemiBold' }}>{x.ceja}</Texto></View>
++        <Texto tipo="fuerte" numberOfLines={2} estilo={{ fontSize: 17, lineHeight: 21 }}>{x.titulo}</Texto>
++        <Texto tipo="chico" color="medio" numberOfLines={1}>{x.texto}</Texto>
++        {x.pct != null && <View style={{ height: 6, borderRadius: 3, backgroundColor: `${c}33`, marginTop: 6, overflow: 'hidden' }}><View style={{ width: `${x.pct}%`, height: 6, borderRadius: 3, backgroundColor: c }} /></View>}
++      </View>
++      {x.cartas.length ? <Abanico L={x.cartas} w={x.cartas.length > 2 ? 48 : x.cartas.length > 1 ? 58 : 72} /> : x.foto ? <Image source={deLaWeb(x.foto)} style={{ width: 116, height: 96, borderRadius: 16, backgroundColor: t.cajaAlta }} contentFit="cover" cachePolicy="memory-disk" /> : x.logo ? <Image source={x.logo} style={{ width: 104, height: 64 }} contentFit="contain" cachePolicy="memory-disk" /> : x.dex ? <Pokemon dex={x.dex} tamano={98} /> : null}
++    </View>
++  </View>
++}
++function Tarjeta({ x, ancho, alPulsar }) {
++  const nav = useNavigation(), ref = useRef(null)
++  const levantar = () => (ref.current?.measureInWindow ? ref.current.measureInWindow((a, b, w) => alPulsar({ x, desde: w ? { x: a, y: b, w } : null })) : alPulsar({ x, desde: null }))
++  return <View ref={ref} collapsable={false}><Toque hunde={0.985} onPress={() => ir(nav, x)} onLongPress={levantar} accessibilityLabel={`${x.ceja}. ${x.titulo}. ${x.texto}`} accessibilityHint="Mantén pulsado para quitarla" accessibilityActions={[{ name: 'longpress', label: 'Ahora no' }]} onAccessibilityAction={levantar}><Cuerpo x={x} ancho={ancho} /></Toque></View>
++}
++function Menu({ x, desde, ancho, quitar, cerrar }) {
++  const L = usarLevantada(cerrar), { fuera } = L, nav = useNavigation()
++  return <Levantada L={L} desde={desde} ancho={ancho} proporcion={ancho / H} radio={24 / ancho} mh={2 * ALTO + 12} nombre={`Abrir ${x.titulo}`} alTocar={() => fuera(() => ir(nav, x))} foto={(W) => <Cuerpo x={x} ancho={W} />}><Opciones O={[['arrowRight', 'Abrir', () => fuera(() => ir(nav, x))], ['clock', 'Ahora no', () => fuera(quitar)]]} /></Levantada>
++}
++export function ParaTi({ lista }) {
++  const { width } = useWindowDimensions(), [no, setNo] = useState(leer), [menu, setMenu] = useState(null)
++  const L = lasTuyas(lista, no)
++  if (!L.length) return null
++  const w = Math.round(L.length === 1 ? width - 2 * M : width * 0.84)
++  const quitar = (x) => { const g = esconder(leer(), x.clave); guardarPreferencia(LLAVE, JSON.stringify(g)); setNo(g) }
++  const T = L.map((x) => <Tarjeta key={x.clave} x={x} ancho={w} alPulsar={setMenu} />)
++  return <>
++    <Tramo titulo="Para ti" estilo={{ marginTop: 20 }} />
++    {L.length === 1 ? <View style={{ paddingHorizontal: M }}>{T}</View> : <Deslizable snapToInterval={w + 10} decelerationRate="fast" contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{T}</Deslizable>}
++    {menu && <Menu {...menu} ancho={w} quitar={() => quitar(menu.x)} cerrar={() => setMenu(null)} />}
++  </>
++}
++
++// Sin una sola carta: por dónde empezar, y los tres primeros pasos (los de la web, js/primeros-pasos.js).
++const FAN = [{ id: 'sv08-238', set_id: 'sv08', local_id: '238', market: 'WEST', image_path: 'sv/sv08/238' }, { id: 'sv03-223', set_id: 'sv03', local_id: '223', market: 'WEST', image_path: 'sv/sv03/223' }, { id: 'sv08.5-161', set_id: 'sv08.5', local_id: '161', market: 'WEST', image_path: 'sv/sv08.5/161' }]
++export function Empieza({ pasos }) {
++  const t = usarTema(), nav = useNavigation(), a = usarAcento()
++  const P = [['cards', 'Tu primera carta', false, () => nav.navigate('Escaner')], ['bookOpen', 'Lee una guía', pasos?.leer, () => nav.navigate('Aprender', { parte: { id: 'guias', en: Date.now() } })], ['messageSquare', 'Preséntate', pasos?.foro, () => nav.navigate('Comunidad', { parte: { id: 'foro', en: Date.now() } })]]
++  return <View style={{ marginHorizontal: M, marginTop: 4, borderRadius: 26, overflow: 'hidden', backgroundColor: t.caja }}>
++    <LinearGradient colors={['#e4a11b40', '#e4a11b08']} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
++    <View style={{ flexDirection: 'row', alignItems: 'center', padding: 18, gap: 10 }}><View style={{ flex: 1, gap: 4 }}><Texto tipo="titulo">Tu colección empieza con una carta</Texto><Texto tipo="chico" color="medio">Escanéala y verás lo que vale.</Texto></View><Abanico L={FAN} w={60} /></View>
++    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 18, paddingBottom: 16 }}><Boton texto="Escanear" icono="camera" onPress={() => nav.navigate('Escaner')} /><Boton texto="Buscar" color={t.cajaAlta} tinta={t.texto} icono="search" onPress={() => nav.navigate('Buscar')} /></View>
++    <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: t.raya }}>{P.map(([ic, x, ya, f]) => <Toque key={x} onPress={f} accessibilityLabel={ya ? `${x}, hecho` : x} estilo={{ flex: 1, alignItems: 'center', gap: 5, paddingVertical: 12 }}><View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: ya ? t.bien : t.cajaAlta }}><Icono nombre={ya ? 'check' : ic} tamano={18} color={ya ? '#04150d' : a.color} /></View><Texto tipo="nota" color="medio" centro>{x}</Texto></Toque>)}</View>
++  </View>
++}
+diff --git a/css/hoy.css b/css/hoy.css
+index 6b8a94bf..95a570b6 100644
+--- a/css/hoy.css
++++ b/css/hoy.css
+@@ -224,6 +224,33 @@
+   .hoy-sg { flex: 0 0 78%; scroll-snap-align: start; }
+ }
+ 
++/* «Para ti» (1742): hasta tres tarjetas, todas igual de altas para que la fila no baile. */
++.pt-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--e-md); }
++.pt { position: relative; min-width: 0; border-radius: var(--radius-lg); background: linear-gradient(225deg, color-mix(in srgb, var(--c) 26%, var(--white)), var(--white) 85%); --ti: var(--tc); }
++[data-theme='dark'] .pt { --ti: var(--to); }
++.pt-enlace { display: flex; align-items: center; gap: var(--e-sm); height: 136px; padding: var(--e-md); border-radius: inherit; overflow: hidden; color: var(--text); text-decoration: none; }
++.pt-enlace:hover b { text-decoration: underline; text-underline-offset: 3px; }
++.pt-texto { flex: 1; display: grid; gap: 3px; min-width: 0; }
++.pt-texto small { display: flex; align-items: center; gap: 6px; color: var(--ti); font-size: var(--t-xs); font-weight: 700; }
++.pt-texto small svg { flex: none; }
++.pt-texto b { display: -webkit-box; overflow: hidden; font-family: var(--font-display); font-size: var(--t-md); line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
++.pt-texto > span { overflow: hidden; color: var(--text-mid); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
++.pt-barra { height: 6px; margin-top: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--c) var(--p), color-mix(in srgb, var(--c) 22%, transparent) 0); }
++.pt-cartas { display: flex; flex: none; }
++.pt-cartas img { width: 58px; height: 81px; border-radius: 4px; object-fit: cover; box-shadow: 0 4px 10px rgb(0 0 0 / 30%); }
++.pt-cartas img + img { margin-left: -30px; transform: rotate(7deg); }
++.pt-foto { flex: none; width: 104px; height: 84px; border-radius: var(--radius-md); object-fit: cover; }
++.pt-logo { flex: none; width: 96px; height: 60px; object-fit: contain; }
++.pt-pokemon { flex: none; width: 88px; height: 88px; object-fit: contain; }
++.pt-no { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0 0 12px 12px; border: 0; background: none; color: var(--text-mid); cursor: pointer; }
++@media (hover: hover) { .pt-no { opacity: 0; } .pt:is(:hover, :focus-within) .pt-no { opacity: 1; } }
++
++@media (max-width: 900px) {
++  .pt-fila { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(var(--e-md) * -1); padding: 0 var(--e-md); scroll-padding: 0 var(--e-md); scrollbar-width: none; }
++  .pt { flex: 0 0 84%; scroll-snap-align: start; }
++  .pt:only-child { flex-basis: 100%; }
++}
++
+ /* A dos columnas el detalle puede ir en DOS líneas (1012, P2): una ficha
+    cortada con puntos suspensivos parece rota aunque no lo esté. Y el titular
+    también (1374: «Torneo en 5 d…»). */
+diff --git a/css/portada.css b/css/portada.css
+index 33e31c3f..fc9bea82 100644
+--- a/css/portada.css
++++ b/css/portada.css
+@@ -342,7 +342,9 @@
+ 
+ 
+ /* Comunidad solo con sesión; con ella, su hueco desde el primer pintado (1200). */
+-:root:not(.con-sesion) #homeActivity { display: none; }
++:root:not(.con-sesion) :is(#homeActivity, #sigueSeccion) { display: none; }
++/* Lo que mide «Para ti» (1742): el título y una fila de tarjetas. */
++.pt-esqueleto { height: 174px; }
+ 
+ /* El mosaico de 12 columnas fijas (1188; el porqué en SCHEMA). */
+ @media (min-width: 960px) {
+diff --git a/index.html b/index.html
+index df0cc86d..894df0e0 100644
+--- a/index.html
++++ b/index.html
+@@ -6,7 +6,7 @@
+   <script>if (location.pathname === '/index.html') history.replaceState(history.state, '', '/' + location.search + location.hash)</script>
+   <script>(function(){var t=localStorage.getItem('pokedoc-theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';})();</script><script>try{var pe=document.documentElement,pl=localStorage.getItem('pd-letra');if(pl==='grande'||pl==='muy-grande')pe.dataset.letra=pl;if(localStorage.getItem('pd-contraste')==='1')pe.dataset.contraste='1'}catch(x){}</script>
+   <script>/* Temporada (1134, 1285-1289, 1517, generar-temporada.mjs): la fiesta de hoy antes del primer pintado; las pruebas automáticas no la ven salvo con ?temporada=… */(function(){try{var n=new Date(),k=(n.getMonth()+1)*100+n.getDate(),q=/[?&]temporada=([a-z-]+)/.exec(location.search),a=navigator.webdriver,r=document.documentElement,t=q?q[1]:a?'':k==1031||k==1101?'halloween':k>=1222||k<=106?'navidad':'',f=q?q[1]:a?'':{1228:'inocentes',1231:'nochevieja',101:'nochevieja',105:'reyes',106:'reyes'}[k]||'',l=localStorage;if(/^(inocentes|nochevieja|reyes)$/.test(f)){t='navidad';if(l.getItem('pd-sin-'+f)!=='1'&&!(f=='inocentes'&&l.getItem('pd-tienda')))r.dataset.fiesta=f}var s=q||l.getItem('pd-sin-'+t)!=='1';if(k>=1201&&k<=1231&&!a||t=='adviento')r.setAttribute('data-adviento','');var y=n.getFullYear();if((y==2026&&k>=1215||y==2027&&k<=115)&&!a||t=='tu-anio')r.setAttribute('data-tu-anio','');if(t=='halloween'&&s){r.dataset.temporada=t;r.dataset.theme='dark';document.write('<link rel="stylesheet" href="/css/temporada.css">')}if(t=='navidad'&&s){r.dataset.temporada=t;document.write('<link rel="stylesheet" href="/css/navidad.css">')}if(r.dataset.fiesta=='inocentes')document.write('<link rel="stylesheet" href="/css/inocentes.css">');if(r.dataset.fiesta=='reyes')document.write('<link rel="stylesheet" href="/css/reyes.css">');}catch(e){}})();</script>
+-  <script>/* Como el del tema: si hay sesión guardada (la clave sb-…-auth-token de Supabase), la portada del miembro se pinta YA — hero fuera y hueco de la bienvenida reservado — en vez de dar el salto cuando el JS confirma la sesión (era el mayor layout shift de la portada). */try{if(Object.keys(localStorage).some(function(k){return k.indexOf('sb-')===0&&k.indexOf('-auth-token')>0}))document.documentElement.classList.add('con-sesion')}catch(e){}</script>
++  <script>/* Como el del tema: si hay sesión guardada (la clave sb-…-auth-token de Supabase), la portada del miembro se pinta YA — hero fuera y hueco de la bienvenida reservado — en vez de dar el salto cuando el JS confirma la sesión (era el mayor layout shift de la portada). */try{if(Object.keys(localStorage).some(function(k){return k.indexOf('sb-')===0&&k.indexOf('-auth-token')>0}))document.documentElement.classList.add('con-sesion');/* Sin una sola carta no hay «Tu 2026» que contar (1742): lo apunta js/hoy.js. */if(localStorage.getItem('pd-sin-cartas')==='1')document.documentElement.removeAttribute('data-tu-anio')}catch(e){}</script>
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+   <script>(function(){var u=navigator.userAgent,c=window.Capacitor,h=document.documentElement;if(/PokeDocApp\//.test(u)||(c&&c.isNativePlatform&&c.isNativePlatform())){h.classList.add('en-app');h.dataset.app=(c&&c.getPlatform?c.getPlatform()==='ios':/iPhone|iPad|iPod/.test(u))?'ios':'android';document.write('\x3clink rel="stylesheet" href="/css/app-nativa.css">\x3cscript src="/js/app-temprano.js">\x3c/script>')}else if(/Android/.test(u)){var m=document.querySelector('meta[name=viewport]');if(m)m.content='width=device-width, initial-scale=1.0'}})();if(window.matchMedia('(max-width: 900px)').matches)document.documentElement.classList.add('con-barra-movil');try{localStorage.getItem('pd-tienda')&&document.documentElement.classList.add('pd-tienda')}catch(e){}addEventListener('pagereveal',function(e){var v=e.viewTransition,t=v&&v.types,d=document.documentElement,p='';if(d.classList.contains('en-app'))try{p=sessionStorage.getItem('pd-app-paso')||'';sessionStorage.removeItem('pd-app-paso');d.dataset.paso=p}catch(x){}if(v&&p==='borde'){v.skipTransition();return}if(!t||p==='pestania')return;var a=window.navigation&&navigation.activation;if(p==='atras'||a&&a.navigationType==='traverse')t.add('atras');else if(document.documentElement.hasAttribute('data-detalle'))t.add('adelante')})</script>
+   <title>PokeDoc — Todo sobre Pokémon TCG</title>
+@@ -246,8 +246,8 @@
+     <div class="container panel-portada" id="panelPortada">
+       <div class="portada-principal">
+ 
+-        <!-- Lo que tienes a medias (844): lo rellena js/hoy.js, solo con cuenta. -->
+-        <section class="hidden" id="sigueSeccion"></section>
++        <!-- «Para ti» (1742), solo con cuenta: lo rellena js/hoy.js. Su sitio, desde el primer pintado. -->
++        <section class="hoy-sigue" id="sigueSeccion"><div class="skeleton pt-esqueleto"></div></section>
+ 
+         <!-- S780.203 · del 844 en adelante lo pinta js/portada-bloques.js -->
+         <section id="foroVivoSeccion">
+diff --git a/js/hoy.js b/js/hoy.js
+index 779ffb36..776b71be 100644
+--- a/js/hoy.js
++++ b/js/hoy.js
+@@ -186,7 +186,7 @@ export function podioDe(torneos, uid, ahora = Date.now()) {
+ }
+ let podioDeHoy = null
+ 
+-export function fichasHtml({ retos = null, torneo = null, lanzamiento = null, hilos = null, podio = null } = {}, ahora = Date.now()) {
++export function fichasHtml({ retos = null, torneo = null, lanzamiento = null, hilos = null, podio = null, cruces = null } = {}, ahora = Date.now()) {
+   const cuando = torneo ? cuandoEs(torneo.start_at, ahora) : ''
+   // Con la hora si es hoy o mañana (879): «Torneo hoy a las 19:00».
+   const jornadas = Array.isArray(torneo?.matchday_dates) ? torneo.matchday_dates.length : 0
+@@ -200,6 +200,9 @@ export function fichasHtml({ retos = null, torneo = null, lanzamiento = null, hi
+       // torneo a la vista, la ficha lo celebra unos días.
+       podio && !torneo?.mio
+         ? { href: `/torneo?slug=${encodeURIComponent(podio.slug)}&ver=clasificacion`, icono: 'trophy', sec: 'jugar', rotulo: 'Tu torneo', titular: podio.puesto === 1 ? '¡Campeón!' : `${podio.puesto}.º puesto`, sub: nombreCorto(podio.name), destaca: true }
++        // A quien no juega nunca, el torneo de otros no le dice nada: con quién se cruza, sí (1742).
++        : cruces && !cruces.juega && cruces.personas > 0
++        ? { href: '/mi-coleccion?ver=cambios', icono: 'arrowLeftRight', sec: 'cartas', rotulo: 'Tus cruces', titular: `${cruces.personas} ${cruces.personas === 1 ? 'persona' : 'personas'}`, sub: 'con cartas para cambiar' }
+         : torneo
+         ? { href: `/torneo?slug=${encodeURIComponent(torneo.slug)}`, icono: 'trophy', sec: 'jugar', rotulo: torneo.mio ? 'Tu próximo torneo' : 'Próximo torneo', titular: /^\d/.test(cuando) ? `Torneo el ${cuando}` : `Torneo ${cuando}${hora}`, sub: subDeTorneo(torneo, jornadas), pct: torneo.jornada && jornadas ? (torneo.jornada / jornadas) * 100 : null }
+         : { href: '/torneos.html', icono: 'trophy', sec: 'jugar', rotulo: 'Torneos', titular: 'Torneos', sub: 'Ninguno a la vista' }
+@@ -435,9 +438,11 @@ export async function montarHoy(session, { doc = document } = {}) {
+     intentar(() => estadoDeHoy(uid)),
+   ])
+   const torneo = mio ? { ...mio, mio: true } : abierto || null
++  // Para la próxima visita: a quien no tiene ninguna carta, «Tu 2026» no le cuenta nada (1742).
++  if (valor) try { valor.length ? localStorage.removeItem('pd-sin-cartas') : localStorage.setItem('pd-sin-cartas', '1') } catch { /* sin almacén, sale */ }
+   // El logo, el mismo que la miniatura de la portada sin cuenta (home.js).
+   const lanzamiento = sets?.[0] ? { nombre: sets[0].name || sets[0].name_en, fecha: sets[0].release_date, logo: sets[0].logo_scrydex || sets[0].logo_tcggo || '' } : null
+-  caja.querySelector('.hoy-rejilla').innerHTML = valorHtml(valor ?? null, { productos: productos?.unidades ? productos.total : 0 }) + fichasHtml({ retos: retos ?? null, torneo, lanzamiento, hilos: hilos ?? null, podio: podioDeHoy })
++  caja.querySelector('.hoy-rejilla').innerHTML = valorHtml(valor ?? null, { productos: productos?.unidades ? productos.total : 0 }) + fichasHtml({ retos: retos ?? null, torneo, lanzamiento, hilos: hilos ?? null, podio: podioDeHoy, cruces: mio ? null : datos?.cruces || null })
+   // En la app, los widgets y los avisos del móvil salen de esto (1636).
+   if (doc.documentElement.classList.contains('en-app')) void import('./app-widgets.js').then((m) => m.apuntarHoy({ uid, valor, extra: productos?.unidades ? Number(productos.total) || 0 : 0, retos: retos ? { hechos: retos.hechos.size } : null })).catch(() => {})
+   // Lo que dice la mascota (1301): un bocadillo al lado del abanico, con lo
+@@ -465,10 +470,16 @@ export async function montarHoy(session, { doc = document } = {}) {
+   }
+   // En su hueco de la columna ancha (844); sin el hueco, debajo, como antes.
+   const hueco = doc.getElementById('sigueSeccion')
+-  if (sigue?.length && hueco) {
++  // «Para ti» (1742) va en ese hueco; sin la migración, «Sigue donde lo dejaste», como antes.
++  const tuyas = hueco && Array.isArray(datos?.para_ti) ? datos.para_ti : null
++  if (tuyas) {
++    hueco.classList.add('hoy-sigue')
++    await import('./para-ti.js').then((m) => m.pintarParaTi(hueco, tuyas)).catch(() => hueco.classList.add('hidden'))
++  } else if (!sigue?.length) hueco?.classList.add('hidden')
++  else if (hueco) {
+     hueco.innerHTML = sigueHtml(sigue)
+     hueco.classList.add('hoy-sigue')
+     hueco.classList.remove('hidden')
+-  } else if (sigue?.length) caja.insertAdjacentHTML('beforeend', `<section class="hoy-sigue">${sigueHtml(sigue)}</section>`)
++  } else caja.insertAdjacentHTML('beforeend', `<section class="hoy-sigue">${sigueHtml(sigue)}</section>`)
+   return caja
+ }
+diff --git a/js/para-ti-puro.js b/js/para-ti-puro.js
+new file mode 100644
+index 00000000..31974b92
+--- /dev/null
++++ b/js/para-ti-puro.js
+@@ -0,0 +1,21 @@
++// «PARA TI» (tanda 1742): lo que comparten la web y las apps. Qué tarjetas hay lo elige la base
++// (`para_ti_de`, dentro de `portada_hoy`), hasta seis y por orden; aquí se quitan las que has dicho
++// que «Ahora no» y se quedan tres. Lo escondido vive en el aparato: es una preferencia, no un dato.
++import { pokemonDe } from './arte-pokemon.js'
++
++export const CUANTAS = 3
++const MES = 30 * 24 * 60 * 60 * 1000
++export const COLOR = { cambio: '#ec4899', cartas: '#e4a11b', aprender: '#34b67f', jugar: '#8b5cf6' }
++// La letra pequeña de cada color: [tema claro, tema oscuro].
++export const TINTA = { cambio: ['#b01e63', '#f79ac2'], cartas: ['#8a5c00', '#f0c65a'], aprender: ['#0b7a54', '#5fe0ab'], jugar: ['#6d3fd0', '#b79bff'] }
++
++export function lasTuyas(lista, escondidas = {}, ahora = Date.now()) {
++  return (Array.isArray(lista) ? lista : [])
++    .filter((x) => x?.clave && x.titulo && x.link && COLOR[x.de] && !(ahora - escondidas?.[x.clave] < MES))
++    .slice(0, CUANTAS)
++    .map((x) => ({ ...x, cartas: (x.cartas || []).filter(Boolean), dex: x.dex || (x.arte ? pokemonDe(x.arte) : null) }))
++}
++// Apunta una y tira las que ya han cumplido el mes, que si no crece sin fin.
++export function esconder(escondidas, clave, ahora = Date.now()) {
++  return { ...Object.fromEntries(Object.entries(escondidas || {}).filter(([, d]) => ahora - d < MES)), [clave]: ahora }
++}
+diff --git a/js/para-ti.js b/js/para-ti.js
+new file mode 100644
+index 00000000..3f439f9c
+--- /dev/null
++++ b/js/para-ti.js
+@@ -0,0 +1,41 @@
++// «PARA TI» EN LA PORTADA (tanda 1742): hasta tres tarjetas con algo tuyo, donde estaba «Sigue donde lo
++// dejaste». Las reglas, en la base y en js/para-ti-puro.js; aquí, el HTML y el «Ahora no».
++import { icons } from './icons.js'
++import { escapeHtml } from './html.js'
++import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
++import { artePokemonHtml } from './arte-pokemon.js'
++import { COLOR, TINTA, esconder, lasTuyas } from './para-ti-puro.js'
++
++const LLAVE = 'pd-para-ti-no'
++const leer = () => { try { return JSON.parse(localStorage.getItem(LLAVE) || '{}') || {} } catch { return {} } }
++
++function arteHtml(x) {
++  const cartas = x.cartas.map((c) => atributosDeEscaneo(cadenaDeEscaneo(c))).filter(Boolean)
++  if (cartas.length) return `<span class="pt-cartas" aria-hidden="true">${cartas.map((a) => `<img ${a} alt="" width="58" height="81" decoding="async">`).join('')}</span>`
++  if (x.foto) return `<img class="pt-foto" src="${escapeHtml(x.foto)}" alt="" width="104" height="84" decoding="async" onerror="this.remove()">`
++  if (x.logo) return `<img class="pt-logo" src="${escapeHtml(x.logo)}" alt="" width="104" height="60" decoding="async" onerror="this.remove()">`
++  return x.dex ? artePokemonHtml(x.dex, 'pt-pokemon') : ''
++}
++export function tarjetaHtml(x) {
++  return `<article class="pt" style="--c:${COLOR[x.de]};--tc:${TINTA[x.de][0]};--to:${TINTA[x.de][1]}">
++      <a class="pt-enlace" href="${escapeHtml(x.link)}"><span class="pt-texto"><small>${(icons[x.icono] || icons.cards)(15)} ${escapeHtml(x.ceja)}</small><b>${escapeHtml(x.titulo)}</b><span>${escapeHtml(x.texto)}</span>${x.pct == null ? '' : `<i class="pt-barra" style="--p:${Math.max(0, Math.min(100, Number(x.pct) || 0))}%" aria-hidden="true"></i>`}</span>${arteHtml(x)}</a>
++      <button type="button" class="pt-no" data-pt-no="${escapeHtml(x.clave)}" aria-label="Ahora no: ${escapeHtml(x.titulo)}" title="Ahora no">${icons.x(14)}</button>
++    </article>`
++}
++export const paraTiHtml = (L) => (L.length ? `<div class="hoy-sigue-cabeza"><h2>Para ti</h2></div><div class="pt-fila" data-n="${L.length}">${L.map(tarjetaHtml).join('')}</div>` : '')
++
++export function pintarParaTi(hueco, lista) {
++  const pintar = () => {
++    const html = paraTiHtml(lasTuyas(lista, leer()))
++    hueco.innerHTML = html
++    hueco.classList.toggle('hidden', !html)
++  }
++  pintar()
++  hueco.onclick = (e) => {
++    const no = e.target.closest('[data-pt-no]')
++    if (!no) return
++    try { localStorage.setItem(LLAVE, JSON.stringify(esconder(leer(), no.dataset.ptNo))) } catch { /* sin almacén vuelve en la próxima visita */ }
++    pintar()
++    hueco.querySelector('.pt-enlace')?.focus({ preventScroll: true })
++  }
++}
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index ac67b171..86af7d61 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -21,6 +21,9 @@
+ - **De un tema se enseña lo último que se ha dicho** (1736): frase, quién y foto, con `js/foro-vivo.js` (`temasConLoUltimo`, `queDice`) en la portada,
+   en «Lo último» y en toda lista de temas de la app (`piezas/TemaVivo.js`). En Inicio, ninguno cerrado. La portada la pide a la vez que
+   `portada_foro`: es la única excepción a la norma siguiente.
++- **«Para ti» lo elige la base** (1742, `para_ti_de`, dentro de `portada_hoy`): una tarjeta nueva entra AHÍ, en su sitio del orden (te esperan, a
++  medias, tus cartas, algo que leer), con su `clave`, su `link` y su caso en `test-tanda-1742.mjs`; la web y las apps solo pintan. Sus pasos de un
++  trato son los de `estadoDe`: si cambian allí, cambian en la función. Y lo leído se mira por `read_at`: `status` solo dice si acabaste el curso.
+ - **Lo de HOY de la portada, el bloque del foro y el índice del foro salen
+   de UNA función cada uno** (tanda 1017, migración
+   `supabase-migration-1017-portada-consultas.sql`): `portada_hoy()`
+diff --git a/novedades.json b/novedades.json
+index 80c81463..9578e955 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-29", "tipo": "nuevo", "titulo": "Un Inicio hecho para ti", "texto": "Un cambio por contestar, una guía a medias, las tres cartas que te faltan o una que quieres y ha bajado: lo tuyo, arriba. Y si algo no te interesa, «Ahora no» lo quita un mes.", "enlace": "/" },
+     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Lo que buscas, también en japonés", "texto": "Debajo de los resultados salen las mismas cartas del otro catálogo, con su foto: tócalas y se abren sin buscar otra vez.", "enlace": "/cartas?ver=buscar&q=charizard%20egawa" },
+     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Buscar ya te enseña algo antes de escribir", "texto": "Las cartas que más gente quiere y las seis energías: toca «Fuego» y salen todas las de fuego, las nuevas primero.", "enlace": "/buscar" },
+     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "El glosario, con cartas de ejemplo", "texto": "Full art, holo, secreta, Partidario… Cada palabra que se entiende viendo una carta la lleva al lado, y en grande al abrirla.", "enlace": "/glosario" },
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index c16ae8c7..4c61ec93 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 364 migraciones en el orden en que
++-- (rama pruebas), aplicando las 365 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -7386,6 +7386,265 @@ begin
+ end;
+ $$;
+ 
++--
++-- Name: para_ti_carta(text, text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.para_ti_carta(p_id text, p_market text DEFAULT NULL::text) RETURNS jsonb
++    LANGUAGE sql STABLE
++    SET search_path TO 'public', 'pg_catalog'
++    AS $$
++  select jsonb_build_object('id', k.id, 'market', k.market, 'set_id', k.set_id, 'local_id', k.local_id, 'name', k.name, 'name_es', k.name_es, 'name_en', k.name_en,
++           'image_path', k.image_path, 'image_scrydex', k.image_scrydex, 'image_tcggo', k.image_tcggo)
++    from public.tcg_cards k where k.id = p_id and (p_market is null or k.market = p_market)
++   order by k.market desc limit 1
++$$;
++
++--
++-- Name: para_ti_cruces(uuid); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.para_ti_cruces(p_user uuid) RETURNS jsonb
++    LANGUAGE sql STABLE SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $$
++  with cruces as (
++    select c.user_id as otro, w.card_id, w.prioridad from public.user_wants w
++      join public.user_collection c on c.card_id = w.card_id and c.cambio > 0 and c.user_id <> p_user
++       and (w.idioma is null or w.idioma = c.idioma) and (w.variante is null or w.variante = coalesce(c.variante, 'normal'))
++     where w.user_id = p_user
++    union all
++    select w.user_id, null, null from public.user_collection c
++      join public.user_wants w on w.card_id = c.card_id and w.user_id <> p_user
++       and (w.idioma is null or w.idioma = c.idioma) and (w.variante is null or w.variante = coalesce(c.variante, 'normal'))
++     where c.user_id = p_user and c.cambio > 0
++  ), buenos as (
++    select x.* from cruces x join public.user_profiles u on u.id = x.otro
++     where u.username is not null and not coalesce(u.is_banned, false) and u.borrado_at is null and not public.hay_bloqueo(p_user, x.otro)
++  )
++  select jsonb_build_object(
++    'juega', exists (select 1 from public.tournament_registrations t where t.user_id = p_user) or exists (select 1 from public.user_decks d where d.user_id = p_user),
++    'personas', (select count(distinct otro) from buenos),
++    'cartas', coalesce((select jsonb_agg(public.para_ti_carta(z.card_id)) from (select card_id from buenos where card_id is not null group by card_id order by max(prioridad) desc, card_id limit 3) z), '[]'::jsonb))
++$$;
++
++--
++-- Name: para_ti_de(uuid, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.para_ti_de(p_user uuid, p_ahora timestamp with time zone DEFAULT now()) RETURNS jsonb
++    LANGUAGE plpgsql STABLE SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $_$
++declare
++  v jsonb := '[]'::jsonb;
++  -- El mismo día que `portada_hoy` y los retos: el de la base, en UTC.
++  v_hoy date := (p_ahora at time zone 'UTC')::date;
++  v_cartas boolean;
++  v_juega boolean;
++  v_n int;
++  r record;
++begin
++  -- UNO. Alguien te espera: una propuesta sin contestar, un envío, un pago o una dirección que faltan.
++  -- Las mismas reglas que `estadoDe` (js/cambio-propuesta-puro.js), sin lo que solo es esperar.
++  for r in
++    with mio as (
++      select o.*, o.de = p_user as soy_de, case when o.de = p_user then o.para else o.de end as otro,
++             case when o.de = p_user then o.recibido_de_at else o.recibido_para_at end as ya_lo_tengo,
++             case when o.de = p_user then o.recibido_para_at else o.recibido_de_at end as ya_lo_tiene,
++             case when o.de = p_user then o.enviado_de_at else o.enviado_para_at end as lo_mande,
++             case when o.de = p_user then o.pagado_de_at else o.pagado_para_at end as lo_pague,
++             case when o.dinero > 0 then (o.dinero_paga = 'de') = (o.de = p_user) end as pago_yo,
++             coalesce(o.envio = 'correo' and o.envio_tipo is distinct from 'mano', false) as por_correo,
++             exists (select 1 from public.trade_offer_items i where i.oferta = o.id and i.quien = p_user) as doy,
++             exists (select 1 from public.trade_offer_items i where i.oferta = o.id and i.quien <> p_user) as recibo
++        from public.trade_offers o
++       where (o.de = p_user or o.para = p_user) and o.estado in ('enviada', 'aceptada') and o.problema_at is null and o.updated_at > p_ahora - interval '60 days'
++    ), que as (
++      select m.*, case
++          when m.estado = 'enviada' then case when m.para = p_user then 'propone' end
++          when not m.por_correo then null
++          when m.recibo and m.ya_lo_tengo is null and not exists (select 1 from public.trade_offer_direcciones d where d.oferta = m.id and d.quien = p_user) then 'direccion'
++          when m.pago_yo and m.lo_pague is null and m.ya_lo_tiene is null and exists (select 1 from public.trade_offer_cobros c where c.oferta = m.id and c.quien = m.otro) then 'paga'
++          when m.doy and m.lo_mande is null and m.ya_lo_tiene is null and exists (select 1 from public.trade_offer_direcciones d where d.oferta = m.id and d.quien = m.otro)
++               and (m.pago_yo is distinct from false or m.recibo or m.ya_lo_tengo is not null) then 'manda'
++        end as paso from mio m
++    )
++    select q.id, q.paso, q.dinero, u.username,
++           (select jsonb_agg(public.para_ti_carta(i.card_id, i.market)) from (select x.card_id, x.market from public.trade_offer_items x where x.oferta = q.id and (x.quien = p_user) = (q.paso = 'manda') order by x.precio desc nulls last, x.id limit 2) i) as cartas,
++           (select count(*) from public.trade_offer_items x where x.oferta = q.id and x.quien <> p_user) as suyas,
++           (select count(*) from public.trade_offer_items x where x.oferta = q.id and x.quien = p_user) as mias
++      from que q join public.user_profiles u on u.id = q.otro
++     where q.paso is not null and u.username is not null and not public.hay_bloqueo(p_user, q.otro)
++     order by q.updated_at limit 2
++  loop
++    v := v || jsonb_build_object('clave', 'trato:' || r.id || ':' || r.paso, 'tipo', 'trato', 'de', 'cambio', 'icono', case when r.paso = 'manda' then 'package' when r.paso = 'direccion' then 'mapPin' when r.paso = 'paga' then 'coins' else 'arrowLeftRight' end,
++      'ceja', 'Te toca a ti',
++      'titulo', case r.paso when 'propone' then '@' || r.username || case when r.mias = 0 then ' te propone una venta' when r.suyas = 0 then ' te quiere comprar' else ' te propone un cambio' end
++                            when 'manda' then 'Mándale lo suyo a @' || r.username when 'paga' then 'Págale a @' || r.username else 'Pon tu dirección para @' || r.username end,
++      'texto', case r.paso when 'propone' then case when r.suyas = 0 then 'Por ' || public.euros_texto(r.dinero) when r.mias = 0 then 'Por ' || public.euros_texto(r.dinero) else r.suyas || case when r.suyas = 1 then ' suya' else ' suyas' end || ' por ' || r.mias || case when r.mias = 1 then ' tuya' else ' tuyas' end end
++                           when 'manda' then 'Y dilo cuando esté en camino' when 'paga' then 'Mira cuánto y cómo' else 'Y te lo podrá enviar' end,
++      'cartas', coalesce(r.cartas, '[]'::jsonb), 'link', '/mi-coleccion?ver=cambios#oferta-' || r.id);
++  end loop;
++
++  -- Tu mesa, con la ronda en marcha.
++  for r in
++    select m.id, m.table_number, d.round_number, t.slug, t.name, coalesce(o.username, 'tu rival') as rival
++      from public.tournament_matches m
++      join public.rounds d on d.id = m.round_id and d.status = 'active'
++      join public.tournaments t on t.id = d.tournament_id
++      left join public.user_profiles o on o.id = case when m.player_a_id = p_user then m.player_b_id else m.player_a_id end
++     where (m.player_a_id = p_user or m.player_b_id = p_user) and not m.is_bye and m.status in ('pending', 'active', 'awaiting_confirmation') and d.started_at > p_ahora - interval '2 days'
++     order by d.started_at desc limit 1
++  loop
++    v := jsonb_build_array(jsonb_build_object('clave', 'mesa:' || r.id, 'tipo', 'mesa', 'de', 'jugar', 'icono', 'trophy', 'ceja', 'Ronda ' || r.round_number || ', mesa ' || r.table_number,
++      'titulo', 'Juegas contra ' || case when r.rival = 'tu rival' then r.rival else '@' || r.rival end, 'texto', r.name, 'arte', r.slug, 'link', '/torneo/' || r.slug || '/mesa')) || v;
++  end loop;
++
++  -- DOS. A medias de verdad: empezada y sin leer entera, de los últimos noventa días.
++  for r in
++    select g.id, g.slug, g.title, g.cover_image, g.estimated_mins, b.total, least(coalesce(p.current_block, 0), b.total) as voy
++      from public.user_progress p
++      join public.guides g on g.id = p.guide_id and g.kind = 'guide' and g.published_at <= p_ahora and g.review_status = 'approved'
++      cross join lateral (select case when jsonb_typeof(g.blocks) = 'array' then jsonb_array_length(g.blocks) else 0 end as total) b
++     where p.user_id = p_user and p.status <> 'completed' and p.read_at is null and p.started_at > p_ahora - interval '90 days'
++     order by p.started_at desc limit 1
++  loop
++    v := v || jsonb_build_object('clave', 'guia:' || r.id, 'tipo', 'sigue', 'de', 'aprender', 'icono', 'bookOpen', 'ceja', 'Sigue leyendo', 'titulo', r.title,
++      'texto', case when coalesce(r.estimated_mins, 0) = 0 then 'La dejaste a medias'
++                    else (select case when m = 1 then 'Te queda 1 minuto' else 'Te quedan ' || m || ' minutos' end from (select greatest(1, round(r.estimated_mins * (1 - r.voy::numeric / greatest(r.total, 1))))::int as m) x) end,
++      'pct', case when r.total > 0 and r.voy > 0 then round(100.0 * r.voy / r.total)::int end, 'foto', r.cover_image, 'link', '/guia/' || r.slug);
++  end loop;
++  for r in
++    select d.id, d.name, n.total, d.cards, d.cover_card
++      from public.user_decks d
++      cross join lateral (select coalesce(sum((x ->> 'n')::numeric), 0)::int as total from jsonb_array_elements(d.cards) x where (x ->> 'n') ~ '^[0-9]+$') n
++     where d.user_id = p_user and d.updated_at > p_ahora - interval '90 days' and n.total between 1 and 59
++     order by d.updated_at desc limit 1
++  loop
++    v := v || jsonb_build_object('clave', 'mazo:' || r.id, 'tipo', 'mazo', 'de', 'jugar', 'icono', 'layers', 'ceja', 'Mazo a medias', 'titulo', r.name, 'texto', r.total || ' de 60 cartas', 'pct', round(100.0 * r.total / 60)::int,
++      'cartas', coalesce((select jsonb_agg(z.c) from (select public.para_ti_carta(k.id, k.market) as c
++                  from (select x ->> 'id' as id, min(i) as i from jsonb_array_elements(r.cards) with ordinality as y(x, i) group by 1) e join public.tcg_cards k on k.id = e.id and k.market = 'WEST'
++                 where k.image_path is not null or k.image_scrydex is not null or k.image_tcggo is not null
++                 order by (e.id = r.cover_card) desc nulls last, (k.category = 'Pokemon') desc nulls last, e.i limit 3) z), '[]'::jsonb),
++      'link', '/constructor?mazo=' || r.id);
++  end loop;
++
++  v_cartas := exists (select 1 from public.user_collection c where c.user_id = p_user);
++
++  -- TRES. Tus cartas. Con tres o más ya puestas no hace falta mirar los precios.
++  -- Cambio redondo: te da una que buscas y busca una que das (la regla de `aviso_para_volver`).
++  for r in
++    select da.otro, u.username, da.card as suya, busca.card as mia from (
++      select c.user_id as otro, min(w.card_id) as card from public.user_wants w
++        join public.user_collection c on c.card_id = w.card_id and c.cambio > 0 and c.user_id <> p_user
++         and (w.idioma is null or w.idioma = c.idioma) and (w.variante is null or w.variante = coalesce(c.variante, 'normal'))
++       where w.user_id = p_user group by c.user_id) da
++      join (
++      select w.user_id as otro, min(c.card_id) as card from public.user_collection c
++        join public.user_wants w on w.card_id = c.card_id and w.user_id <> p_user
++         and (w.idioma is null or w.idioma = c.idioma) and (w.variante is null or w.variante = coalesce(c.variante, 'normal'))
++       where c.user_id = p_user and c.cambio > 0 group by w.user_id) busca on busca.otro = da.otro
++      join public.user_profiles u on u.id = da.otro
++     where u.username is not null and coalesce(u.tipo, 'persona') = 'persona' and not coalesce(u.is_banned, false) and u.borrado_at is null
++       and u.last_active_date > v_hoy - 30 and not public.hay_bloqueo(p_user, da.otro)
++       and not exists (select 1 from public.trade_offers t where ((t.de = p_user and t.para = da.otro) or (t.de = da.otro and t.para = p_user)) and t.created_at > p_ahora - interval '60 days')
++     order by u.last_active_date desc, da.otro limit 1
++  loop
++    v := v || jsonb_build_object('clave', 'redondo:' || r.otro, 'tipo', 'redondo', 'de', 'cambio', 'icono', 'arrowLeftRight', 'ceja', 'Cambio redondo', 'titulo', 'Con @' || r.username, 'texto', 'Tiene una que buscas y busca una tuya',
++      'cartas', jsonb_build_array(public.para_ti_carta(r.suya), public.para_ti_carta(r.mia)), 'link', '/mi-coleccion?ver=cambios#cruce-' || r.otro);
++  end loop;
++
++  if v_cartas and jsonb_array_length(v) < 5 then
++    -- Te faltan cinco o menos: el set completo sin las secretas, como lo cuenta la web.
++    for r in
++      select s.id, s.market, coalesce(nullif(s.name, ''), s.name_en) as nombre, coalesce(s.logo_scrydex, s.logo_tcggo) as logo, x.tengo, t.total from (
++        select k.set_id, k.market, count(distinct k.id) as tengo from public.user_collection c
++          join public.tcg_cards k on k.id = c.card_id and k.market = c.market
++          join public.tcg_sets s1 on s1.id = k.set_id and s1.market = k.market and not s1.oculto and s1.card_count_official >= 20
++         where c.user_id = p_user and (k.local_id !~ '^\d{1,6}$' or k.local_id::int <= s1.card_count_official)
++         group by k.set_id, k.market, s1.card_count_official having count(distinct k.id) >= s1.card_count_official * 0.85) x
++        join public.tcg_sets s on s.id = x.set_id and s.market = x.market
++        cross join lateral (select count(*) as total from public.tcg_cards k where k.set_id = s.id and k.market = s.market
++                              and (k.local_id !~ '^\d{1,6}$' or k.local_id::int <= s.card_count_official)) t
++       where t.total - x.tengo between 1 and 5 and x.tengo >= t.total * 0.9
++       order by t.total - x.tengo, s.release_date desc nulls last limit 1
++    loop
++      v := v || jsonb_build_object('clave', 'casi:' || r.id, 'tipo', 'casi', 'de', 'cartas', 'icono', 'cards', 'ceja', case when r.total - r.tengo = 1 then 'Te falta 1' else 'Te faltan ' || (r.total - r.tengo) end, 'titulo', 'Acaba ' || r.nombre,
++        'texto', (select case count(distinct c.user_id) when 0 then r.tengo || ' de ' || r.total when 1 then 'Una persona da alguna' else count(distinct c.user_id) || ' personas dan alguna' end
++           from public.tcg_cards k join public.user_collection c on c.card_id = k.id and c.market = k.market and c.cambio > 0 and c.user_id <> p_user
++          where k.set_id = r.id and k.market = r.market and (k.local_id !~ '^\d{1,6}$' or k.local_id::int <= (select s2.card_count_official from public.tcg_sets s2 where s2.id = r.id and s2.market = r.market))
++            and not exists (select 1 from public.user_collection m where m.user_id = p_user and m.card_id = k.id and m.market = k.market)),
++        'pct', floor(100.0 * r.tengo / r.total)::int, 'logo', r.logo, 'link', '/cartas?set=' || r.id || case when r.market = 'JP' then '&catalogo=JP' else '' end);
++    end loop;
++  end if;
++
++  if jsonb_array_length(v) < 5 then
++    -- Baja una que quieres, frente a hace un mes. Las ochenta que más quieres.
++    for r in
++      select w.card_id, m.antes, m.ahora, k.market, coalesce(k.name_es, k.name) as nombre
++        from (select z.* from (select distinct on (y.card_id) y.* from public.user_wants y where y.user_id = p_user order by y.card_id, y.prioridad desc) z order by z.prioridad desc, z.created_at desc limit 80) w
++        join lateral (select z.* from public.tcg_cards z where z.id = w.card_id order by z.market desc limit 1) k on true
++        cross join lateral public.precio_movido(w.card_id, coalesce(w.idioma, case when k.market = 'JP' then 'ja' else 'es' end), v_hoy, 30, false) m
++       order by w.prioridad desc, m.antes - m.ahora desc limit 1
++    loop
++      v := v || jsonb_build_object('clave', 'baja:' || r.card_id, 'tipo', 'baja', 'de', 'cartas', 'icono', 'arrowDown', 'ceja', 'Baja una que quieres', 'titulo', r.nombre || ', ' || public.euros_texto(r.antes - r.ahora) || ' menos',
++        'texto', 'Está en ' || public.euros_texto(r.ahora), 'cartas', jsonb_build_array(public.para_ti_carta(r.card_id, r.market)), 'link', '/carta?id=' || r.card_id || case when r.market = 'JP' then '&catalogo=JP' else '' end);
++    end loop;
++  end if;
++
++  if v_cartas and jsonb_array_length(v) < 5 then
++    -- Sube una tuya, frente a hace una semana. Ni gradeadas ni con el precio puesto a mano.
++    for r in
++      select c.card_id, m.antes, m.ahora, c.market, k.nombre
++        from (select y.card_id, y.idioma, y.market from public.user_collection y
++                join public.tcg_card_prices p on p.card_id = y.card_id and greatest(p.cm_low_es, p.cm_low_en, p.cm_low_de, p.cm_low_fr, p.cm_low_it, p.cm_low_ja) >= 8
++               where y.user_id = p_user and y.gradeo is null and y.valor_manual is null
++                 and coalesce(y.variante, 'normal') in ('normal', 'holo') and y.idioma in ('es', 'en', 'de', 'fr', 'it', 'ja')
++               group by 1, 2, 3 order by max(greatest(p.cm_low_es, p.cm_low_en, p.cm_low_de, p.cm_low_fr, p.cm_low_it, p.cm_low_ja)) desc limit 60) c
++        join lateral (select coalesce(z.name_es, z.name) as nombre from public.tcg_cards z where z.id = c.card_id and z.market = c.market limit 1) k on true
++        cross join lateral public.precio_movido(c.card_id, c.idioma, v_hoy, 7, true) m
++       order by m.ahora - m.antes desc limit 1
++    loop
++      v := v || jsonb_build_object('clave', 'sube:' || r.card_id, 'tipo', 'sube', 'de', 'cartas', 'icono', 'trendingUp', 'ceja', 'Sube una tuya', 'titulo', 'Tu ' || r.nombre || ', ' || public.euros_texto(r.ahora - r.antes) || ' más',
++        'texto', 'En una semana', 'cartas', jsonb_build_array(public.para_ti_carta(r.card_id, r.market)), 'link', '/carta?id=' || r.card_id || case when r.market = 'JP' then '&catalogo=JP' else '' end);
++    end loop;
++  end if;
++
++  -- CUATRO. Algo que leer: una guía que no has abierto, de lo que te va, y otra cada día.
++  v_juega := exists (select 1 from public.user_decks d where d.user_id = p_user) or exists (select 1 from public.tournament_registrations t where t.user_id = p_user);
++  v_n := 0;
++  for r in
++    select g.id, g.slug, g.title, g.cover_image, g.estimated_mins
++      from public.guides g left join public.categories c on c.id = g.category_id
++     where g.kind = 'guide' and g.published_at <= p_ahora and g.review_status = 'approved' and g.slug is not null
++       and not exists (select 1 from public.user_progress p where p.user_id = p_user and p.guide_id = g.id and (p.read_at is not null or p.status = 'completed' or p.started_at is not null))
++     order by case when not v_cartas and not v_juega then c.slug = 'conceptos' and g.level = 'beginner'
++                   when v_juega and not v_cartas then c.slug = 'play_pokemon'
++                   when v_cartas and not v_juega then c.slug in ('market_and_trading', 'fake_detection', 'card_identification', 'history')
++                   else true end desc nulls last, md5(g.id::text || v_hoy::text) limit 1
++  loop
++    v_n := 1;
++    v := v || jsonb_build_object('clave', 'lee:' || r.id, 'tipo', 'lee', 'de', 'aprender', 'icono', 'bookOpen', 'ceja', 'Guías de la comunidad', 'titulo', r.title,
++      'texto', case when coalesce(r.estimated_mins, 0) > 0 then r.estimated_mins || ' min de lectura' else 'Nueva para ti' end, 'foto', r.cover_image, 'link', '/guia/' || r.slug);
++  end loop;
++
++  -- CINCO. Las has leído todas (y ninguna a medias).
++  if v_n = 0 and not exists (select 1 from public.user_progress p join public.guides g on g.id = p.guide_id and g.kind = 'guide' and g.published_at <= p_ahora and g.review_status = 'approved'
++                              where p.user_id = p_user and p.read_at is null and p.status <> 'completed') then
++    v_n := (select count(*) from public.guides g where g.kind = 'guide' and g.published_at <= p_ahora and g.review_status = 'approved');
++    if v_n > 0 then
++      v := v || jsonb_build_object('clave', 'escribe', 'tipo', 'escribe', 'de', 'aprender', 'icono', 'edit', 'ceja', v_n || ' de ' || v_n || ' guías leídas', 'titulo', 'Te las has leído todas. ¿Escribes la siguiente?', 'texto', 'Elige tema y empieza', 'dex', 235, 'link', '/editor-guia');
++    end if;
++  end if;
++
++  return (select coalesce(jsonb_agg(x order by i), '[]'::jsonb) from jsonb_array_elements(v) with ordinality as y(x, i) where i <= 6);
++-- Inicio no se cae por esto: si algo falla aquí, no hay tarjetas y ya está.
++exception when others then
++  raise warning 'para_ti_de: %', sqlerrm;
++  return '[]'::jsonb;
++end $_$;
++
+ --
+ -- Name: perfil_guarda_columnas(); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -7790,6 +8049,9 @@ begin
+   if v_uid is null then return null; end if;
+   return jsonb_build_object(
+     'dia', v_hoy,
++    -- «Para ti» (1742) y tus cruces, para el cuadro de quien no juega torneos.
++    'para_ti', public.para_ti_de(v_uid),
++    'cruces', public.para_ti_cruces(v_uid),
+     -- El valor: las fotos de 60 días y la suma de ahora (hoy.js: la foto es
+     -- de anoche y no lleva lo que pusiste a mano ni lo que subió hoy).
+     'valor', jsonb_build_object(
+@@ -7835,7 +8097,7 @@ begin
+                                                  where b ->> 'type' = any (v_practica))))
+                              order by p.started_at desc)
+                             from (select * from public.user_progress
+-                                   where user_id = v_uid and status <> 'completed' and started_at is not null
++                                   where user_id = v_uid and status <> 'completed' and started_at is not null and read_at is null
+                                    order by started_at desc limit 4) p
+                             join public.guides g on g.id = p.guide_id), '[]'::jsonb),
+       'mazos', coalesce((select jsonb_agg(jsonb_build_object('id', d.id, 'name', d.name, 'updated_at', d.updated_at,
+@@ -27741,6 +28003,24 @@ REVOKE ALL ON FUNCTION public.on_private_message_email() FROM PUBLIC;
+ REVOKE ALL ON FUNCTION public.panel_de_cursos() FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.panel_de_cursos() TO authenticated;
+ 
++--
++-- Name: FUNCTION para_ti_carta(p_id text, p_market text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.para_ti_carta(p_id text, p_market text) FROM PUBLIC;
++
++--
++-- Name: FUNCTION para_ti_cruces(p_user uuid); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.para_ti_cruces(p_user uuid) FROM PUBLIC;
++
++--
++-- Name: FUNCTION para_ti_de(p_user uuid, p_ahora timestamp with time zone); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.para_ti_de(p_user uuid, p_ahora timestamp with time zone) FROM PUBLIC;
++
+ --
+ -- Name: FUNCTION pokedex_marcar(p_filas jsonb); Type: ACL; Schema: public; Owner: -
+ --
+diff --git a/supabase-migration-1742-para-ti.sql b/supabase-migration-1742-para-ti.sql
+new file mode 100644
+index 00000000..e62adaf9
+--- /dev/null
++++ b/supabase-migration-1742-para-ti.sql
+@@ -0,0 +1,294 @@
++-- Tanda 1742 — «Para ti» en Inicio (web y apps).
++--
++-- Inicio decía «Sigue leyendo» a quien ya lo había leído todo, y nada a quien acaba de llegar.
++-- `para_ti_de` elige hasta seis tarjetas con algo TUYO, por orden: alguien te espera, lo que dejaste
++-- a medias, tus cartas y, si no hay más, algo que leer. La pantalla enseña tres (las otras son por si
++-- escondes alguna con «Ahora no»). Va dentro de `portada_hoy`, que ya se pide una vez al entrar.
++--
++-- Se puede ejecutar dos veces. No borra ni cambia ningún dato.
++
++-- 1. Lo que hace falta de una carta para pintarla, en la forma en que la web y las apps la leen.
++create or replace function public.para_ti_carta(p_id text, p_market text default null)
++returns jsonb
++language sql
++stable
++set search_path = public, pg_catalog
++as $$
++  select jsonb_build_object('id', k.id, 'market', k.market, 'set_id', k.set_id, 'local_id', k.local_id, 'name', k.name, 'name_es', k.name_es, 'name_en', k.name_en,
++           'image_path', k.image_path, 'image_scrydex', k.image_scrydex, 'image_tcggo', k.image_tcggo)
++    from public.tcg_cards k where k.id = p_id and (p_market is null or k.market = p_market)
++   order by k.market desc limit 1
++$$;
++revoke all on function public.para_ti_carta(text, text) from public, anon, authenticated;
++
++-- 2. Las tarjetas de una persona. `clave` es la que se guarda al decir «Ahora no».
++create or replace function public.para_ti_de(p_user uuid, p_ahora timestamptz default now())
++returns jsonb
++language plpgsql
++stable
++security definer
++set search_path = public, pg_catalog
++as $$
++declare
++  v jsonb := '[]'::jsonb;
++  -- El mismo día que `portada_hoy` y los retos: el de la base, en UTC.
++  v_hoy date := (p_ahora at time zone 'UTC')::date;
++  v_cartas boolean;
++  v_juega boolean;
++  v_n int;
++  r record;
++begin
++  -- UNO. Alguien te espera: una propuesta sin contestar, un envío, un pago o una dirección que faltan.
++  -- Las mismas reglas que `estadoDe` (js/cambio-propuesta-puro.js), sin lo que solo es esperar.
++  for r in
++    with mio as (
++      select o.*, o.de = p_user as soy_de, case when o.de = p_user then o.para else o.de end as otro,
++             case when o.de = p_user then o.recibido_de_at else o.recibido_para_at end as ya_lo_tengo,
++             case when o.de = p_user then o.recibido_para_at else o.recibido_de_at end as ya_lo_tiene,
++             case when o.de = p_user then o.enviado_de_at else o.enviado_para_at end as lo_mande,
++             case when o.de = p_user then o.pagado_de_at else o.pagado_para_at end as lo_pague,
++             case when o.dinero > 0 then (o.dinero_paga = 'de') = (o.de = p_user) end as pago_yo,
++             coalesce(o.envio = 'correo' and o.envio_tipo is distinct from 'mano', false) as por_correo,
++             exists (select 1 from public.trade_offer_items i where i.oferta = o.id and i.quien = p_user) as doy,
++             exists (select 1 from public.trade_offer_items i where i.oferta = o.id and i.quien <> p_user) as recibo
++        from public.trade_offers o
++       where (o.de = p_user or o.para = p_user) and o.estado in ('enviada', 'aceptada') and o.problema_at is null and o.updated_at > p_ahora - interval '60 days'
++    ), que as (
++      select m.*, case
++          when m.estado = 'enviada' then case when m.para = p_user then 'propone' end
++          when not m.por_correo then null
++          when m.recibo and m.ya_lo_tengo is null and not exists (select 1 from public.trade_offer_direcciones d where d.oferta = m.id and d.quien = p_user) then 'direccion'
++          when m.pago_yo and m.lo_pague is null and m.ya_lo_tiene is null and exists (select 1 from public.trade_offer_cobros c where c.oferta = m.id and c.quien = m.otro) then 'paga'
++          when m.doy and m.lo_mande is null and m.ya_lo_tiene is null and exists (select 1 from public.trade_offer_direcciones d where d.oferta = m.id and d.quien = m.otro)
++               and (m.pago_yo is distinct from false or m.recibo or m.ya_lo_tengo is not null) then 'manda'
++        end as paso from mio m
++    )
++    select q.id, q.paso, q.dinero, u.username,
++           (select jsonb_agg(public.para_ti_carta(i.card_id, i.market)) from (select x.card_id, x.market from public.trade_offer_items x where x.oferta = q.id and (x.quien = p_user) = (q.paso = 'manda') order by x.precio desc nulls last, x.id limit 2) i) as cartas,
++           (select count(*) from public.trade_offer_items x where x.oferta = q.id and x.quien <> p_user) as suyas,
++           (select count(*) from public.trade_offer_items x where x.oferta = q.id and x.quien = p_user) as mias
++      from que q join public.user_profiles u on u.id = q.otro
++     where q.paso is not null and u.username is not null and not public.hay_bloqueo(p_user, q.otro)
++     order by q.updated_at limit 2
++  loop
++    v := v || jsonb_build_object('clave', 'trato:' || r.id || ':' || r.paso, 'tipo', 'trato', 'de', 'cambio', 'icono', case when r.paso = 'manda' then 'package' when r.paso = 'direccion' then 'mapPin' when r.paso = 'paga' then 'coins' else 'arrowLeftRight' end,
++      'ceja', 'Te toca a ti',
++      'titulo', case r.paso when 'propone' then '@' || r.username || case when r.mias = 0 then ' te propone una venta' when r.suyas = 0 then ' te quiere comprar' else ' te propone un cambio' end
++                            when 'manda' then 'Mándale lo suyo a @' || r.username when 'paga' then 'Págale a @' || r.username else 'Pon tu dirección para @' || r.username end,
++      'texto', case r.paso when 'propone' then case when r.suyas = 0 then 'Por ' || public.euros_texto(r.dinero) when r.mias = 0 then 'Por ' || public.euros_texto(r.dinero) else r.suyas || case when r.suyas = 1 then ' suya' else ' suyas' end || ' por ' || r.mias || case when r.mias = 1 then ' tuya' else ' tuyas' end end
++                           when 'manda' then 'Y dilo cuando esté en camino' when 'paga' then 'Mira cuánto y cómo' else 'Y te lo podrá enviar' end,
++      'cartas', coalesce(r.cartas, '[]'::jsonb), 'link', '/mi-coleccion?ver=cambios#oferta-' || r.id);
++  end loop;
++
++  -- Tu mesa, con la ronda en marcha.
++  for r in
++    select m.id, m.table_number, d.round_number, t.slug, t.name, coalesce(o.username, 'tu rival') as rival
++      from public.tournament_matches m
++      join public.rounds d on d.id = m.round_id and d.status = 'active'
++      join public.tournaments t on t.id = d.tournament_id
++      left join public.user_profiles o on o.id = case when m.player_a_id = p_user then m.player_b_id else m.player_a_id end
++     where (m.player_a_id = p_user or m.player_b_id = p_user) and not m.is_bye and m.status in ('pending', 'active', 'awaiting_confirmation') and d.started_at > p_ahora - interval '2 days'
++     order by d.started_at desc limit 1
++  loop
++    v := jsonb_build_array(jsonb_build_object('clave', 'mesa:' || r.id, 'tipo', 'mesa', 'de', 'jugar', 'icono', 'trophy', 'ceja', 'Ronda ' || r.round_number || ', mesa ' || r.table_number,
++      'titulo', 'Juegas contra ' || case when r.rival = 'tu rival' then r.rival else '@' || r.rival end, 'texto', r.name, 'arte', r.slug, 'link', '/torneo/' || r.slug || '/mesa')) || v;
++  end loop;
++
++  -- DOS. A medias de verdad: empezada y sin leer entera, de los últimos noventa días.
++  for r in
++    select g.id, g.slug, g.title, g.cover_image, g.estimated_mins, b.total, least(coalesce(p.current_block, 0), b.total) as voy
++      from public.user_progress p
++      join public.guides g on g.id = p.guide_id and g.kind = 'guide' and g.published_at <= p_ahora and g.review_status = 'approved'
++      cross join lateral (select case when jsonb_typeof(g.blocks) = 'array' then jsonb_array_length(g.blocks) else 0 end as total) b
++     where p.user_id = p_user and p.status <> 'completed' and p.read_at is null and p.started_at > p_ahora - interval '90 days'
++     order by p.started_at desc limit 1
++  loop
++    v := v || jsonb_build_object('clave', 'guia:' || r.id, 'tipo', 'sigue', 'de', 'aprender', 'icono', 'bookOpen', 'ceja', 'Sigue leyendo', 'titulo', r.title,
++      'texto', case when coalesce(r.estimated_mins, 0) = 0 then 'La dejaste a medias'
++                    else (select case when m = 1 then 'Te queda 1 minuto' else 'Te quedan ' || m || ' minutos' end from (select greatest(1, round(r.estimated_mins * (1 - r.voy::numeric / greatest(r.total, 1))))::int as m) x) end,
++      'pct', case when r.total > 0 and r.voy > 0 then round(100.0 * r.voy / r.total)::int end, 'foto', r.cover_image, 'link', '/guia/' || r.slug);
++  end loop;
++  for r in
++    select d.id, d.name, n.total, d.cards, d.cover_card
++      from public.user_decks d
++      cross join lateral (select coalesce(sum((x ->> 'n')::numeric), 0)::int as total from jsonb_array_elements(d.cards) x where (x ->> 'n') ~ '^[0-9]+$') n
++     where d.user_id = p_user and d.updated_at > p_ahora - interval '90 days' and n.total between 1 and 59
++     order by d.updated_at desc limit 1
++  loop
++    v := v || jsonb_build_object('clave', 'mazo:' || r.id, 'tipo', 'mazo', 'de', 'jugar', 'icono', 'layers', 'ceja', 'Mazo a medias', 'titulo', r.name, 'texto', r.total || ' de 60 cartas', 'pct', round(100.0 * r.total / 60)::int,
++      'cartas', coalesce((select jsonb_agg(z.c) from (select public.para_ti_carta(k.id, k.market) as c
++                  from (select x ->> 'id' as id, min(i) as i from jsonb_array_elements(r.cards) with ordinality as y(x, i) group by 1) e join public.tcg_cards k on k.id = e.id and k.market = 'WEST'
++                 where k.image_path is not null or k.image_scrydex is not null or k.image_tcggo is not null
++                 order by (e.id = r.cover_card) desc nulls last, (k.category = 'Pokemon') desc nulls last, e.i limit 3) z), '[]'::jsonb),
++      'link', '/constructor?mazo=' || r.id);
++  end loop;
++
++  v_cartas := exists (select 1 from public.user_collection c where c.user_id = p_user);
++
++  -- TRES. Tus cartas. Con tres o más ya puestas no hace falta mirar los precios.
++  -- Cambio redondo: te da una que buscas y busca una que das (la regla de `aviso_para_volver`).
++  for r in
++    select da.otro, u.username, da.card as suya, busca.card as mia from (
++      select c.user_id as otro, min(w.card_id) as card from public.user_wants w
++        join public.user_collection c on c.card_id = w.card_id and c.cambio > 0 and c.user_id <> p_user
++         and (w.idioma is null or w.idioma = c.idioma) and (w.variante is null or w.variante = coalesce(c.variante, 'normal'))
++       where w.user_id = p_user group by c.user_id) da
++      join (
++      select w.user_id as otro, min(c.card_id) as card from public.user_collection c
++        join public.user_wants w on w.card_id = c.card_id and w.user_id <> p_user
++         and (w.idioma is null or w.idioma = c.idioma) and (w.variante is null or w.variante = coalesce(c.variante, 'normal'))
++       where c.user_id = p_user and c.cambio > 0 group by w.user_id) busca on busca.otro = da.otro
++      join public.user_profiles u on u.id = da.otro
++     where u.username is not null and coalesce(u.tipo, 'persona') = 'persona' and not coalesce(u.is_banned, false) and u.borrado_at is null
++       and u.last_active_date > v_hoy - 30 and not public.hay_bloqueo(p_user, da.otro)
++       and not exists (select 1 from public.trade_offers t where ((t.de = p_user and t.para = da.otro) or (t.de = da.otro and t.para = p_user)) and t.created_at > p_ahora - interval '60 days')
++     order by u.last_active_date desc, da.otro limit 1
++  loop
++    v := v || jsonb_build_object('clave', 'redondo:' || r.otro, 'tipo', 'redondo', 'de', 'cambio', 'icono', 'arrowLeftRight', 'ceja', 'Cambio redondo', 'titulo', 'Con @' || r.username, 'texto', 'Tiene una que buscas y busca una tuya',
++      'cartas', jsonb_build_array(public.para_ti_carta(r.suya), public.para_ti_carta(r.mia)), 'link', '/mi-coleccion?ver=cambios#cruce-' || r.otro);
++  end loop;
++
++  if v_cartas and jsonb_array_length(v) < 5 then
++    -- Te faltan cinco o menos: el set completo sin las secretas, como lo cuenta la web.
++    for r in
++      select s.id, s.market, coalesce(nullif(s.name, ''), s.name_en) as nombre, coalesce(s.logo_scrydex, s.logo_tcggo) as logo, x.tengo, t.total from (
++        select k.set_id, k.market, count(distinct k.id) as tengo from public.user_collection c
++          join public.tcg_cards k on k.id = c.card_id and k.market = c.market
++          join public.tcg_sets s1 on s1.id = k.set_id and s1.market = k.market and not s1.oculto and s1.card_count_official >= 20
++         where c.user_id = p_user and (k.local_id !~ '^\d{1,6}$' or k.local_id::int <= s1.card_count_official)
++         group by k.set_id, k.market, s1.card_count_official having count(distinct k.id) >= s1.card_count_official * 0.85) x
++        join public.tcg_sets s on s.id = x.set_id and s.market = x.market
++        cross join lateral (select count(*) as total from public.tcg_cards k where k.set_id = s.id and k.market = s.market
++                              and (k.local_id !~ '^\d{1,6}$' or k.local_id::int <= s.card_count_official)) t
++       where t.total - x.tengo between 1 and 5 and x.tengo >= t.total * 0.9
++       order by t.total - x.tengo, s.release_date desc nulls last limit 1
++    loop
++      v := v || jsonb_build_object('clave', 'casi:' || r.id, 'tipo', 'casi', 'de', 'cartas', 'icono', 'cards', 'ceja', case when r.total - r.tengo = 1 then 'Te falta 1' else 'Te faltan ' || (r.total - r.tengo) end, 'titulo', 'Acaba ' || r.nombre,
++        'texto', (select case count(distinct c.user_id) when 0 then r.tengo || ' de ' || r.total when 1 then 'Una persona da alguna' else count(distinct c.user_id) || ' personas dan alguna' end
++           from public.tcg_cards k join public.user_collection c on c.card_id = k.id and c.market = k.market and c.cambio > 0 and c.user_id <> p_user
++          where k.set_id = r.id and k.market = r.market and (k.local_id !~ '^\d{1,6}$' or k.local_id::int <= (select s2.card_count_official from public.tcg_sets s2 where s2.id = r.id and s2.market = r.market))
++            and not exists (select 1 from public.user_collection m where m.user_id = p_user and m.card_id = k.id and m.market = k.market)),
++        'pct', floor(100.0 * r.tengo / r.total)::int, 'logo', r.logo, 'link', '/cartas?set=' || r.id || case when r.market = 'JP' then '&catalogo=JP' else '' end);
++    end loop;
++  end if;
++
++  if jsonb_array_length(v) < 5 then
++    -- Baja una que quieres, frente a hace un mes. Las ochenta que más quieres.
++    for r in
++      select w.card_id, m.antes, m.ahora, k.market, coalesce(k.name_es, k.name) as nombre
++        from (select z.* from (select distinct on (y.card_id) y.* from public.user_wants y where y.user_id = p_user order by y.card_id, y.prioridad desc) z order by z.prioridad desc, z.created_at desc limit 80) w
++        join lateral (select z.* from public.tcg_cards z where z.id = w.card_id order by z.market desc limit 1) k on true
++        cross join lateral public.precio_movido(w.card_id, coalesce(w.idioma, case when k.market = 'JP' then 'ja' else 'es' end), v_hoy, 30, false) m
++       order by w.prioridad desc, m.antes - m.ahora desc limit 1
++    loop
++      v := v || jsonb_build_object('clave', 'baja:' || r.card_id, 'tipo', 'baja', 'de', 'cartas', 'icono', 'arrowDown', 'ceja', 'Baja una que quieres', 'titulo', r.nombre || ', ' || public.euros_texto(r.antes - r.ahora) || ' menos',
++        'texto', 'Está en ' || public.euros_texto(r.ahora), 'cartas', jsonb_build_array(public.para_ti_carta(r.card_id, r.market)), 'link', '/carta?id=' || r.card_id || case when r.market = 'JP' then '&catalogo=JP' else '' end);
++    end loop;
++  end if;
++
++  if v_cartas and jsonb_array_length(v) < 5 then
++    -- Sube una tuya, frente a hace una semana. Ni gradeadas ni con el precio puesto a mano.
++    for r in
++      select c.card_id, m.antes, m.ahora, c.market, k.nombre
++        from (select y.card_id, y.idioma, y.market from public.user_collection y
++                join public.tcg_card_prices p on p.card_id = y.card_id and greatest(p.cm_low_es, p.cm_low_en, p.cm_low_de, p.cm_low_fr, p.cm_low_it, p.cm_low_ja) >= 8
++               where y.user_id = p_user and y.gradeo is null and y.valor_manual is null
++                 and coalesce(y.variante, 'normal') in ('normal', 'holo') and y.idioma in ('es', 'en', 'de', 'fr', 'it', 'ja')
++               group by 1, 2, 3 order by max(greatest(p.cm_low_es, p.cm_low_en, p.cm_low_de, p.cm_low_fr, p.cm_low_it, p.cm_low_ja)) desc limit 60) c
++        join lateral (select coalesce(z.name_es, z.name) as nombre from public.tcg_cards z where z.id = c.card_id and z.market = c.market limit 1) k on true
++        cross join lateral public.precio_movido(c.card_id, c.idioma, v_hoy, 7, true) m
++       order by m.ahora - m.antes desc limit 1
++    loop
++      v := v || jsonb_build_object('clave', 'sube:' || r.card_id, 'tipo', 'sube', 'de', 'cartas', 'icono', 'trendingUp', 'ceja', 'Sube una tuya', 'titulo', 'Tu ' || r.nombre || ', ' || public.euros_texto(r.ahora - r.antes) || ' más',
++        'texto', 'En una semana', 'cartas', jsonb_build_array(public.para_ti_carta(r.card_id, r.market)), 'link', '/carta?id=' || r.card_id || case when r.market = 'JP' then '&catalogo=JP' else '' end);
++    end loop;
++  end if;
++
++  -- CUATRO. Algo que leer: una guía que no has abierto, de lo que te va, y otra cada día.
++  v_juega := exists (select 1 from public.user_decks d where d.user_id = p_user) or exists (select 1 from public.tournament_registrations t where t.user_id = p_user);
++  v_n := 0;
++  for r in
++    select g.id, g.slug, g.title, g.cover_image, g.estimated_mins
++      from public.guides g left join public.categories c on c.id = g.category_id
++     where g.kind = 'guide' and g.published_at <= p_ahora and g.review_status = 'approved' and g.slug is not null
++       and not exists (select 1 from public.user_progress p where p.user_id = p_user and p.guide_id = g.id and (p.read_at is not null or p.status = 'completed' or p.started_at is not null))
++     order by case when not v_cartas and not v_juega then c.slug = 'conceptos' and g.level = 'beginner'
++                   when v_juega and not v_cartas then c.slug = 'play_pokemon'
++                   when v_cartas and not v_juega then c.slug in ('market_and_trading', 'fake_detection', 'card_identification', 'history')
++                   else true end desc nulls last, md5(g.id::text || v_hoy::text) limit 1
++  loop
++    v_n := 1;
++    v := v || jsonb_build_object('clave', 'lee:' || r.id, 'tipo', 'lee', 'de', 'aprender', 'icono', 'bookOpen', 'ceja', 'Guías de la comunidad', 'titulo', r.title,
++      'texto', case when coalesce(r.estimated_mins, 0) > 0 then r.estimated_mins || ' min de lectura' else 'Nueva para ti' end, 'foto', r.cover_image, 'link', '/guia/' || r.slug);
++  end loop;
++
++  -- CINCO. Las has leído todas (y ninguna a medias).
++  if v_n = 0 and not exists (select 1 from public.user_progress p join public.guides g on g.id = p.guide_id and g.kind = 'guide' and g.published_at <= p_ahora and g.review_status = 'approved'
++                              where p.user_id = p_user and p.read_at is null and p.status <> 'completed') then
++    v_n := (select count(*) from public.guides g where g.kind = 'guide' and g.published_at <= p_ahora and g.review_status = 'approved');
++    if v_n > 0 then
++      v := v || jsonb_build_object('clave', 'escribe', 'tipo', 'escribe', 'de', 'aprender', 'icono', 'edit', 'ceja', v_n || ' de ' || v_n || ' guías leídas', 'titulo', 'Te las has leído todas. ¿Escribes la siguiente?', 'texto', 'Elige tema y empieza', 'dex', 235, 'link', '/editor-guia');
++    end if;
++  end if;
++
++  return (select coalesce(jsonb_agg(x order by i), '[]'::jsonb) from jsonb_array_elements(v) with ordinality as y(x, i) where i <= 6);
++-- Inicio no se cae por esto: si algo falla aquí, no hay tarjetas y ya está.
++exception when others then
++  raise warning 'para_ti_de: %', sqlerrm;
++  return '[]'::jsonb;
++end $$;
++revoke all on function public.para_ti_de(uuid, timestamptz) from public, anon, authenticated;
++
++-- 3. Con cuántas personas te cruzas y si juegas: el cuadro de «Torneo» es el de tus cruces para quien no juega nunca.
++create or replace function public.para_ti_cruces(p_user uuid)
++returns jsonb
++language sql
++stable
++security definer
++set search_path = public, pg_catalog
++as $$
++  with cruces as (
++    select c.user_id as otro, w.card_id, w.prioridad from public.user_wants w
++      join public.user_collection c on c.card_id = w.card_id and c.cambio > 0 and c.user_id <> p_user
++       and (w.idioma is null or w.idioma = c.idioma) and (w.variante is null or w.variante = coalesce(c.variante, 'normal'))
++     where w.user_id = p_user
++    union all
++    select w.user_id, null, null from public.user_collection c
++      join public.user_wants w on w.card_id = c.card_id and w.user_id <> p_user
++       and (w.idioma is null or w.idioma = c.idioma) and (w.variante is null or w.variante = coalesce(c.variante, 'normal'))
++     where c.user_id = p_user and c.cambio > 0
++  ), buenos as (
++    select x.* from cruces x join public.user_profiles u on u.id = x.otro
++     where u.username is not null and not coalesce(u.is_banned, false) and u.borrado_at is null and not public.hay_bloqueo(p_user, x.otro)
++  )
++  select jsonb_build_object(
++    'juega', exists (select 1 from public.tournament_registrations t where t.user_id = p_user) or exists (select 1 from public.user_decks d where d.user_id = p_user),
++    'personas', (select count(distinct otro) from buenos),
++    'cartas', coalesce((select jsonb_agg(public.para_ti_carta(z.card_id)) from (select card_id from buenos where card_id is not null group by card_id order by max(prioridad) desc, card_id limit 3) z), '[]'::jsonb))
++$$;
++revoke all on function public.para_ti_cruces(uuid) from public, anon, authenticated;
++
++-- 4. Dentro de `portada_hoy`, y sin las guías que ya has leído: cuatro leídas y sin curso acabado
++-- tapaban la que tenías de verdad a medias.
++do $$
++declare
++  v_def text := pg_get_functiondef('public.portada_hoy()'::regprocedure);
++  v_guia constant text := 'where user_id = v_uid and status <> ''completed'' and started_at is not null';
++  v_sitio constant text := '''dia'', v_hoy,';
++begin
++  if position('para_ti_de' in v_def) = 0 then
++    if position(v_guia in v_def) = 0 or position(v_sitio in v_def) = 0 then
++      raise exception 'portada_hoy no es la que se esperaba: avisa a Claude';
++    end if;
++    v_def := replace(v_def, v_guia, v_guia || ' and read_at is null');
++    execute replace(v_def, v_sitio, v_sitio || '
++    -- «Para ti» (1742) y tus cruces, para el cuadro de quien no juega torneos.
++    ''para_ti'', public.para_ti_de(v_uid),
++    ''cruces'', public.para_ti_cruces(v_uid),');
++  end if;
++end $$;
++
++notify pgrst, 'reload schema';
++
++-- Comprobación: tiene que dar dos veces true.
++select to_regprocedure('public.para_ti_de(uuid, timestamptz)') is not null as funcion, position('para_ti_de' in pg_get_functiondef('public.portada_hoy()'::regprocedure)) > 0 as en_la_portada;
 -- 
 2.43.0
 

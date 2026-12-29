@@ -3361,6 +3361,8 @@ export const supabase = {
           hilos: { cuenta: nuevos.length, uno: nuevos[0]?.id || null, titulo: nuevos[0]?.title || null },
           retos: (typeof window !== 'undefined' && window.__FAKE_RETOS_NUMEROS__) || null,
           comunidad: (typeof window !== 'undefined' && window.__FAKE_RETOS_COMUNIDAD__) || null,
+          // 1742: las tarjetas de «Para ti»; sin ellas, como sin su migración.
+          ...(typeof window !== 'undefined' && window.__PARA_TI__ ? { para_ti: window.__PARA_TI__, cruces: window.__CRUCES__ ?? null } : {}),
           repaso: (T.course_review_queue || []).filter((q) => q.user_id === yo && ms(q.review_after) <= Date.now()).length,
           pasos: { logro: (perfil.achievements || []).includes('primeros_pasos'), leer: mios.some((p) => p.read_at), curso: mios.some((p) => p.status === 'completed'), foro: T.forum_posts.some((m) => m.author_id === yo) },
         }, error: null }
