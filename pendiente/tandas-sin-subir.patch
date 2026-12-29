@@ -1,8 +1,8 @@
 From 48deb8b7d7d2a78bedc0ae8121bc022d35fc5d67 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 09:56:25 +0000
-Subject: [PATCH] =?UTF-8?q?Apps:=20mantener=20un=20=C3=A1lbum=20saca=20Edi?=
- =?UTF-8?q?tar=20y=20Borrar=20(1739)?=
+Subject: [PATCH 1/2] =?UTF-8?q?Apps:=20mantener=20un=20=C3=A1lbum=20saca?=
+ =?UTF-8?q?=20Editar=20y=20Borrar=20(1739)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -345,6 +345,424 @@ index 0e2c0aa5..3e39c6fd 100644
  - **Un álbum se edita y se borra desde UN sitio: la hoja de
    `album-editar.js`** (tanda 1032), que abren el ⋯ de cada baldosa y
    «Editar álbum» dentro. Un campo nuevo de un álbum (nombre, tapa, portada,
+-- 
+2.43.0
+
+
+From bd1fe2c99fd94308e685626c6667aacb79174685 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 10:04:31 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?1740:=20lo=20buscado,=20tambi=C3=A9n=20en?=
+ =?UTF-8?q?=20el=20otro=20cat=C3=A1logo?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Web: la fila «También en japonés / occidental» detrás de los resultados, y en /buscar con sus fotos. Apps: el desplegable de siempre y la misma fila.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                       | 10 +++++++++
+ SCHEMA.md                         | 15 +++++++++++++
+ app-movil/src/pantallas/Buscar.js | 25 +++++++++++++++------
+ app-movil/src/piezas/Bandera.js   |  2 +-
+ app-movil/src/piezas/TambienEn.js | 25 +++++++++++++++++++++
+ cartas.html                       |  1 +
+ css/buscador.css                  |  7 ++++--
+ css/mi-coleccion.css              | 11 ++++++++++
+ js/buscador.js                    | 10 ++++++++-
+ js/mi-coleccion.js                | 25 +++++++++++++++++++++
+ js/mi-coleccion/tambien-en.js     | 36 +++++++++++++++++++++++++++++++
+ js/search.js                      |  4 ++--
+ mi-coleccion.html                 |  1 +
+ normas/coleccion.md               |  2 ++
+ novedades.json                    |  1 +
+ 15 files changed, 162 insertions(+), 13 deletions(-)
+ create mode 100644 app-movil/src/piezas/TambienEn.js
+ create mode 100644 js/mi-coleccion/tambien-en.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 8d4641c4..42aef2dc 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-29 (975) — PINGU-Claude (1740 — Lo buscado, también en el otro catálogo)
++
++- **Web (PC y móvil)**: detrás de los resultados de Cartas › Buscar (y Mi colección › Buscar) sale «También en japonés» / «También en occidental»
++  con su bandera, cuántas y las doce primeras; tocar una cambia de catálogo y la abre. En /buscar, la línea de «También en japonés» lleva debajo sus
++  cartas con foto y precio. El selector de arriba no cambia. `js/mi-coleccion/tambien-en.js` (nuevo), `js/mi-coleccion.js`, `js/buscador.js`,
++  `js/search.js`, `css/mi-coleccion.css`, `css/buscador.css`, `cartas.html`, `mi-coleccion.html`.
++- **Apps (Android e iPhone)**: los dos botones sueltos son el desplegable de siempre, con cuántas hay en cada uno, al lado de «N cartas»; y debajo de
++  las cartas, la misma fila. `piezas/TambienEn.js` (nuevo), `pantallas/Buscar.js`, `piezas/Bandera.js` (borde, para el tema claro).
++- **Pendiente**: sin subir, con la 1739. La web sale con el próximo «sube»; las apps, en la 127. Sin SQL.
++
+ ## 2026-12-29 (974) — PINGU-Claude (1739 — Mantener un álbum: editarlo o borrarlo sin entrar)
+ 
+ - **Solo apps (Android e iPhone)**: en Cartas › Álbumes, mantener pulsado un álbum —o tocar su ⋯— saca Editar, Hacerlo privado / Que lo vea
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 5940192b..ad8ae383 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1740 — Lo buscado, también en el otro catálogo
++
++PINGU: «es que queda como dos botones ahí sueltos». De tres opciones montadas eligió la B: el desplegable de siempre y, detrás de los resultados, las
++del otro catálogo.
++
++- **En la web, tocar una japonesa desde el occidental cambia ANTES de catálogo** (`enElOtroCatalogo` → `cambiarVista` → `abrirCarta`): la ficha añade
++  con `mercado`, el que está puesto, y sin eso se guardaba como occidental. Se cambia sin recordarlo (`recordar: false`), como «pikachu japonés».
++- La fila va en `#mcBuscarTambien`, fuera de `#mcBuscarResultados`: ahí dentro la contarían el escáner, las marcas y el corazón de Quiero.
++- **No sale** con filtros, eligiendo carta para un álbum, buscando una versión, con «japonés» escrito, ni cuando lo de allí es solo parecido.
++- **El tope es mil** (una petición): con 400 «Pikachu» decía 359 y luego eran 376, porque las de TCG Pocket se quitan después de pedirlas.
++- En /buscar la bandera se dibuja en `buscador.css`: `cardmarket.css`, que las trae todas, no se baja ahí.
++- **En la app** la fila va fuera de `ContextoDeElegir`: lo que se selecciona es de la lista de arriba. Y el desplegable sale aunque no haya ninguna
++  carta, que las expansiones y el sellado de debajo también dependen de él.
++- Prueba: `test-tanda-1740.mjs`.
++
+ ## Tanda 1739 — Mantener un álbum (apps)
+ 
+ PINGU: «debería estar guay que yo pudiese editar el álbum manteniéndolo. Que me salga editar, eliminar el álbum». Había que entrar, tocar la rueda,
+diff --git a/app-movil/src/pantallas/Buscar.js b/app-movil/src/pantallas/Buscar.js
+index 27c19ac5..34823b8a 100644
+--- a/app-movil/src/pantallas/Buscar.js
++++ b/app-movil/src/pantallas/Buscar.js
+@@ -12,6 +12,9 @@ import { supabase } from '../base/supabase'
+ import { Texto } from '../piezas/Texto'
+ import { Toque } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
++import { Desplegable } from '../piezas/Desplegable'
++import { TambienEn } from '../piezas/TambienEn'
++import { CATALOGOS } from './Cartas'
+ import { Avatar, Ficha, Fila, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+ import { CartaConPrecio } from './Coleccion'
+@@ -36,20 +39,23 @@ import { nombreDeTipo, precioDeProducto } from '../../../js/productos.js'
+ 
+ const llenasConVersiones = (L, V) => { const C = L.map((c) => ({ ...c })); pegarVersiones(C, V?.filas || []); return C }
+ const plano = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
++// De la más nueva a la más vieja; en la misma expansión, el número más alto antes.
++const porNuevas = (L) => [...L].sort((x, y) => String(y.tcg_sets?.release_date || '').localeCompare(String(x.tcg_sets?.release_date || '')) || (parseInt(y.local_id, 10) || 0) - (parseInt(x.local_id, 10) || 0))
+ export default function Buscar({ navigation }) {
+   const t = usarTema(); const s = useSafeAreaInsets(); const { width } = useWindowDimensions()
+   const [b, setB] = useState(''); const [market, setMarket] = useState('WEST'); const [antes, setAntes] = useState([])
+   useEffect(() => { Almacen.getItem('pd-buscado').then((x) => x && setAntes(JSON.parse(x)), () => {}) }, [])
+   const apuntar = (L) => { setAntes(L); Almacen.setItem('pd-buscado', JSON.stringify(L)).catch(() => {}) }
+   const guardar = (x) => { if (x.trim().length < 3) return; apuntar([x.trim(), ...antes.filter((y) => plano(y) !== plano(x.trim()))].slice(0, 8)) }
+-  // 400: con 60, «Pikachu» enseñaba 60 de sus 247 y no se podía llegar a las demás.
+-  const q = usarBusqueda(b, market, 400, { idioma: true }), dicha = b.trim().length > 1 ? q.version : null
++  // 1000, lo que cabe en una petición: con 60 «Pikachu» enseñaba 60 de 247, y con 400 las japonesas eran 360 de 376.
++  const q = usarBusqueda(b, market, 1000, { idioma: true }), dicha = b.trim().length > 1 ? q.version : null
+   const [f, setF] = useState({}); const [hoja, setHoja] = useState(false); const [separarSi, setSeparar] = useState(() => leerPreferencia('separar') === '1'), separar = separarSi || Boolean(dicha || f.impresion)
+   const a = usarAcento('Colección')
+-  const cartas = useMemo(() => (b.trim().length > 1 ? [...(q.data || [])].sort((x, y) => String(y.tcg_sets?.release_date || '').localeCompare(String(x.tcg_sets?.release_date || '')) || (parseInt(y.local_id, 10) || 0) - (parseInt(x.local_id, 10) || 0)) : []), [q.data, b])
++  const cartas = useMemo(() => (b.trim().length > 1 ? porNuevas(q.data || []) : []), [q.data, b])
+   const [cuantasVer, setCuantasVer] = useState(60); useEffect(() => setCuantasVer(60), [b, market]); const pistas = b.trim().length > 1 ? q.pistas || [] : [], enJapones = pistas.find((p) => p.tipo === 'idioma'), mirando = enJapones ? 'JP' : market
+   // Cuántas hay en el otro catálogo, cuando ya han llegado las de este.
+-  const otra = usarBusqueda(q.isFetching || enJapones ? '' : b, market === 'WEST' ? 'JP' : 'WEST', 400), hayOtra = !q.isFetching && !enJapones && b.trim().length > 1 && !otra.isFetching && !otra.parecidas ? (otra.data || []).length : 0
++  const elOtro = market === 'WEST' ? 'JP' : 'WEST', otra = usarBusqueda(q.isFetching || enJapones ? '' : b, elOtro, 1000), hayOtra = !q.isFetching && !enJapones && !dicha && b.trim().length > 1 && !otra.isFetching && !otra.parecidas ? (otra.data || []).length : 0
++  const otras = useMemo(() => (hayOtra ? porNuevas(otra.data).slice(0, 12) : []), [otra.data, hayOtra])
+   const irA = (m) => { if (enJapones) setB(quitarPista(b, enJapones.dicho)); setMarket(m) }
+   const precios = useQuery({ queryKey: ['precios', cartas.map((c) => c.id).join()], enabled: cartas.length > 0, queryFn: () => preciosGuardados(cartas.map((c) => c.id)) })
+   const { sets } = usarSets(market)
+@@ -76,14 +82,19 @@ export default function Buscar({ navigation }) {
+   return <Seccion value="Colección"><View style={{ flex: 1, backgroundColor: t.fondo, paddingTop: s.top + 8 }}>
+     {activa ? <TiraDeElegir E={eleccion} alto={52} /> : <View style={{ flexDirection: 'row', alignItems: 'center' }}><Toque accessibilityLabel="Volver" hunde={0.88} onPress={navigation.goBack} estilo={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginRight: -10 }}><Icono nombre="arrowLeft" tamano={24} /></Toque><View style={{ flex: 1 }}><CampoDeBuscar foco={!cartas.length} valor={b} alCambiar={setB} pista="Carta, número, set, persona…" alEnviar={() => guardar(b)} /></View><Toque accessibilityLabel="Escanear una carta" vibra="toque" hunde={0.88} onPress={() => navigation.navigate('Escaner')} estilo={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginLeft: -12, marginRight: 6 }}><Icono nombre="scan" tamano={24} /></Toque></View>}
+     <Elegir E={eleccion} items={porElegir} lista={lista} lados><ScrollView ref={rollo} onScroll={(e) => { donde.current = e.nativeEvent.contentOffset.y }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScrollBeginDrag={() => guardar(b)} contentContainerStyle={{ paddingBottom: s.bottom + (activa ? 130 : 30) }}>
+-      <View style={{ flexDirection: 'row', gap: 8, padding: M, paddingBottom: 6 }}><Ficha texto="Occidental" n={mirando === 'JP' && hayOtra ? hayOtra : null} puesta={mirando === 'WEST'} onPress={() => irA('WEST')} /><Ficha texto="Japonés" n={mirando === 'WEST' && hayOtra ? hayOtra : null} puesta={mirando === 'JP'} onPress={() => irA('JP')} />{cartas.length > 1 && !activa && <BotonDeElegir E={eleccion} estilo={{ marginLeft: 'auto' }} />}</View>
+       {vacio ? <AntesDeBuscar antes={antes} apuntar={apuntar} poner={(x) => { Keyboard.dismiss(); setB(x) }} /> : <>
+         {S.length > 0 && <><Tramo titulo="Expansiones" estilo={{ marginTop: 10, marginBottom: 0 }} />{S.map((x) => <Fila key={x.id} izquierda={<Image source={logosDe(x)[0]} style={{ width: 78, height: 40 }} contentFit="contain" />} titulo={nombreSet(x)} debajo={x.tcg_online_code} onPress={() => navigation.navigate('Expansion', { id: x.id, market: x.market, set: x })} />)}</>}
+-        {q.isPending ? <Siluetas n={3} alto={150} /> : cartas.length > 0 ? <><Tramo titulo={q.parecidas ? 'Las más parecidas' : `${ver.length} ${ver.length === 1 ? 'carta' : 'cartas'}`} estilo={{ marginTop: 18 }} />{pistas.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M, marginBottom: 12 }}>{pistas.map((p) => <Toque key={p.dicho} vibra="toque" accessibilityLabel={`Quitar ${p.rotulo}`} onPress={() => (p === enJapones ? irA('WEST') : setB(quitarPista(b, p.dicho)))} estilo={{ height: 38, borderRadius: 19, paddingLeft: 12, paddingRight: 10, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: `${a.color}2e`, borderWidth: 1, borderColor: `${a.color}88` }}><Icono nombre={ICONO_DE_PISTA[p.tipo] || 'gem'} tamano={16} /><Texto tipo="chico" estilo={letra}>{p.rotulo}</Texto><Icono nombre="x" tamano={14} color="medio" /></Toque>)}</View> : !dicha && !q.parecidas && cartas.length > 20 ? <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }} style={{ marginBottom: 12, flexGrow: 0 }}>{PARA_AFINAR.map(([x, y]) => <Ficha key={x} texto={x} onPress={() => setB(`${b.trim()} ${y}`)} />)}</Deslizable> : null}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, paddingHorizontal: M, marginBottom: 14 }}>
++        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: M, marginTop: 14, marginBottom: 12 }}>
++          <Texto tipo="titulo" numberOfLines={1} estilo={{ flex: 1 }}>{q.isPending ? '' : q.parecidas ? 'Parecidas' : cartas.length ? `${ver.length} ${ver.length === 1 ? 'carta' : 'cartas'}` : hayOtra ? 'Ninguna aquí' : ''}</Texto>
++          <Desplegable titulo="Catálogo" neutra opciones={CATALOGOS.map((x) => ({ ...x, n: x.id === mirando ? (q.isPending ? null : cartas.length) : hayOtra || null }))} elegida={mirando} alElegir={irA} />
++          {cartas.length > 1 && !activa && <BotonDeElegir E={eleccion} />}
++        </View>
++        {q.isPending ? <Siluetas n={3} alto={150} /> : cartas.length > 0 ? <>{pistas.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M, marginBottom: 12 }}>{pistas.map((p) => <Toque key={p.dicho} vibra="toque" accessibilityLabel={`Quitar ${p.rotulo}`} onPress={() => (p === enJapones ? irA('WEST') : setB(quitarPista(b, p.dicho)))} estilo={{ height: 38, borderRadius: 19, paddingLeft: 12, paddingRight: 10, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: `${a.color}2e`, borderWidth: 1, borderColor: `${a.color}88` }}><Icono nombre={ICONO_DE_PISTA[p.tipo] || 'gem'} tamano={16} /><Texto tipo="chico" estilo={letra}>{p.rotulo}</Texto><Icono nombre="x" tamano={14} color="medio" /></Toque>)}</View> : !dicha && !q.parecidas && cartas.length > 20 ? <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }} style={{ marginBottom: 12, flexGrow: 0 }}>{PARA_AFINAR.map(([x, y]) => <Ficha key={x} texto={x} onPress={() => setB(`${b.trim()} ${y}`)} />)}</Deslizable> : null}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, paddingHorizontal: M, marginBottom: 14 }}>
+           {!dicha && <View style={{ flexDirection: 'row', flexGrow: 2, padding: 4, borderRadius: 21, backgroundColor: t.caja }}>{[[false, 'Apilar', 'cards'], [true, 'Separar', 'separar']].map(([v, x, i]) => <Toque key={x} vibra="toque" accessibilityState={{ selected: separar === v }} onPress={() => { setSeparar(v); guardarPreferencia('separar', v ? '1' : '0'); if (!v && f.impresion) setF({ ...f, impresion: null }) }} estilo={[mando, { height: 34, paddingHorizontal: 9, borderRadius: 17, backgroundColor: separar === v ? a.color : 'transparent' }]}><Icono nombre={i} tamano={15} color={separar === v ? a.tinta : 'medio'} /><Texto tipo="chico" color={separar === v ? a.tinta : 'medio'} estilo={letra}>{x}</Texto></Toque>)}</View>}
+           <OrdenDeCartas f={f} poner={setF} sin="Ordenar" estilo={[mando, { backgroundColor: t.caja }]} letra={letra} />
+           <Toque accessibilityLabel="Filtros" vibra="toque" onPress={() => setHoja(true)} estilo={[mando, { backgroundColor: puestos ? a.color : t.caja }]}><Icono nombre="sliders" tamano={15} color={puestos ? a.tinta : 'texto'} /><Texto tipo="chico" color={puestos ? a.tinta : 'texto'} estilo={letra}>{puestos ? String(puestos) : 'Filtros'}</Texto></Toque>
+-        </View>{dicha && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: M, marginBottom: 14 }}><Version id={dicha} tamano={18} /><Texto tipo="chico" color="medio">Solo la versión {nombreDeVariante(dicha)}</Texto></View>}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, rowGap: 16, paddingHorizontal: M }}><Vecinas L={ver}>{ver.slice(0, cuantasVer).map((c) => <CartaConPrecio key={`${c.id}|${c.market}|${c.__variante || ''}`} carta={c} versiones={separar ? 0 : cuantas(c)} ancho={w} precio={precioDe(c)} debajo={c.__variante && cuantas(c) > 1 ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 18 }}><Version id={c.__variante} tamano={14} /><Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flex: 1 }}>{c.__nombre}</Texto></View> : `${c.tcg_sets?.tcg_online_code || c.set_id.toUpperCase()} · ${c.local_id}`} />)}</Vecinas></View>{ver.length > cuantasVer && <Toque onPress={() => setCuantasVer(cuantasVer + 60)} estilo={{ margin: M, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Texto tipo="fuerte">Ver más · quedan {ver.length - cuantasVer}</Texto></Toque>}{!ver.length && <Vacio icono="sliders" titulo="Ninguna con esos filtros" texto={`Hay ${cartas.length} ${cartas.length === 1 ? 'carta' : 'cartas'} sin ellos.`} boton="Quitar filtros" onPress={() => setF({ orden: f.orden })} />}</> : !S.length && !sellado.length && !O?.g.length && !O?.p.length && !O?.f.length && <Vacio icono="search" titulo="Nada con ese nombre" />}
++        </View>{dicha && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: M, marginBottom: 14 }}><Version id={dicha} tamano={18} /><Texto tipo="chico" color="medio">Solo la versión {nombreDeVariante(dicha)}</Texto></View>}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, rowGap: 16, paddingHorizontal: M }}><Vecinas L={ver}>{ver.slice(0, cuantasVer).map((c) => <CartaConPrecio key={`${c.id}|${c.market}|${c.__variante || ''}`} carta={c} versiones={separar ? 0 : cuantas(c)} ancho={w} precio={precioDe(c)} debajo={c.__variante && cuantas(c) > 1 ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 18 }}><Version id={c.__variante} tamano={14} /><Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flex: 1 }}>{c.__nombre}</Texto></View> : `${c.tcg_sets?.tcg_online_code || c.set_id.toUpperCase()} · ${c.local_id}`} />)}</Vecinas></View>{ver.length > cuantasVer && <Toque onPress={() => setCuantasVer(cuantasVer + 60)} estilo={{ margin: M, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Texto tipo="fuerte">Ver más · quedan {ver.length - cuantasVer}</Texto></Toque>}{!ver.length && <Vacio icono="sliders" titulo="Ninguna con esos filtros" texto={`Hay ${cartas.length} ${cartas.length === 1 ? 'carta' : 'cartas'} sin ellos.`} boton="Quitar filtros" onPress={() => setF({ orden: f.orden })} />}</> : !hayOtra && !S.length && !sellado.length && !O?.g.length && !O?.p.length && !O?.f.length && <Vacio icono="search" titulo="Nada con ese nombre" />}
++        {hayOtra > 0 && !activa && !puestos && <TambienEn market={elOtro} L={otras} n={hayOtra} ancho={Math.round(w * 0.8)} ir={() => { irA(elOtro); rollo.current?.scrollTo({ y: 0, animated: false }) }} />}
+         {sellado.length > 0 && <><Tramo titulo="Sellado" estilo={{ marginBottom: 0 }} />{sellado.map((x) => { const v = precioDeProducto(x); return <Fila key={x.id} izquierda={<FotoProducto src={x.image} estilo={{ width: 58, height: 58, borderRadius: 14, padding: 5 }} />} titulo={x.name} lineas={2} debajo={nombreDeTipo(x.tipo)} derecha={v ? <Texto tipo="fuerte">{E(v.valor)}</Texto> : null} onPress={() => navigation.navigate('Producto', { producto: x })} /> })}</>}
+         {O?.p.length > 0 && <><Tramo titulo="Gente" estilo={{ marginBottom: 0 }} />{O.p.map((x) => <Fila key={x.id} izquierda={<Avatar perfil={x} />} titulo={nombreDe(x)} debajo={`@${x.username}`} onPress={() => navigation.navigate('Persona', { username: x.username, id: x.id, perfil: x })} />)}</>}
+         {O?.g.length > 0 && <><Tramo titulo="Guías y noticias" estilo={{ marginBottom: 0 }} />{O.g.map((x) => <Fila key={x.id} izquierda={x.cover_image ? <Image source={x.cover_image} style={{ width: 64, height: 46, borderRadius: 12 }} contentFit="cover" /> : <Icono nombre="bookOpen" tamano={24} color="medio" />} titulo={x.title} lineas={2} onPress={() => navigation.navigate('Guia', { slug: x.slug, previa: x })} />)}</>}
+diff --git a/app-movil/src/piezas/Bandera.js b/app-movil/src/piezas/Bandera.js
+index 61686b9a..b89d1833 100644
+--- a/app-movil/src/piezas/Bandera.js
++++ b/app-movil/src/piezas/Bandera.js
+@@ -21,7 +21,7 @@ const puesto = (k) => (ORDEN.indexOf(k) + 1 || 99)
+ export const HAY_BANDERA = Object.keys(DIBUJO).filter((k) => k !== 'occ').sort((a, b) => puesto(a) - puesto(b))
+ export function Bandera({ idioma, ancho = 28 }) {
+   if (!DIBUJO[idioma]) return null
+-  return <View accessibilityLabel={idioma === 'occ' ? 'Occidental' : idiomaDe(idioma).nombre} style={{ width: ancho, height: (ancho * 2) / 3, borderRadius: ancho * 0.13, overflow: 'hidden' }}><Svg width={ancho} height={(ancho * 2) / 3} viewBox="0 0 30 20">{DIBUJO[idioma]}</Svg></View>
++  return <View accessibilityLabel={idioma === 'occ' ? 'Occidental' : idiomaDe(idioma).nombre} style={{ width: ancho, height: (ancho * 2) / 3, borderRadius: ancho * 0.13, overflow: 'hidden' }}><Svg width={ancho} height={(ancho * 2) / 3} viewBox="0 0 30 20">{DIBUJO[idioma]}</Svg>{/* El blanco de Japón o Corea se perdía sobre el fondo claro. */}<View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: ancho * 0.13, borderWidth: 1, borderColor: 'rgba(0,0,0,0.16)' }} /></View>
+ }
+ // Cada catálogo tiene sus idiomas: una carta occidental no existe en japonés, ni al revés.
+ const ASIATICOS = ['ja', 'ko', 'zh']
+diff --git a/app-movil/src/piezas/TambienEn.js b/app-movil/src/piezas/TambienEn.js
+new file mode 100644
+index 00000000..301e5992
+--- /dev/null
++++ b/app-movil/src/piezas/TambienEn.js
+@@ -0,0 +1,25 @@
++// Lo buscado, en el otro catálogo (1740): su bandera, cuántas y las primeras con su foto y su precio. Tocar una la abre;
++// tocar el título cambia de catálogo. Va detrás de los resultados: aquí buscas en uno, y esto dice que hay más.
++import { View } from 'react-native'
++import { useQuery } from '@tanstack/react-query'
++import { M } from '../base/tema'
++import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
++import { precioRealDe } from '../datos/precio'
++import { CartaConPrecio } from '../pantallas/Coleccion'
++import { ContextoDeElegir } from './eleccion'
++import { Bandera } from './Bandera'
++import { Deslizable } from './Deslizable'
++import { Icono } from './Icono'
++import { Texto } from './Texto'
++import { Toque } from './Toque'
++import { Vecinas } from './abrir'
++
++export function TambienEn({ market, L, n, ancho, ir }) {
++  const en = market === 'JP' ? 'japonés' : 'occidental', ids = L.map((c) => c.id)
++  const precios = useQuery({ queryKey: ['precios', ids.join()], enabled: ids.length > 0, queryFn: () => preciosGuardados(ids) })
++  // Fuera de «elegir varias»: lo elegido es de la lista de arriba, y estas no están en ella.
++  return <ContextoDeElegir.Provider value={null}><View style={{ marginTop: 24 }}>
++    <Toque accessibilityLabel={`Ver ${n === 1 ? 'la carta' : `las ${n} cartas`} en ${en}`} vibra="toque" onPress={ir} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: M, height: 48 }}><Bandera idioma={market === 'JP' ? 'ja' : 'occ'} ancho={28} /><Texto tipo="fuerte" estilo={{ flex: 1 }}>También en {en}</Texto><Texto tipo="chico" color="medio">{n}</Texto><Icono nombre="chevronRight" tamano={18} color="medio" /></Toque>
++    <Vecinas L={L}><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M, paddingTop: 4 }}>{L.map((c) => <CartaConPrecio key={`${c.id}|${c.market}`} carta={c} ancho={ancho} precio={precioRealDe(precios.data, c)} debajo={`${c.tcg_sets?.tcg_online_code || c.set_id.toUpperCase()} · ${c.local_id}`} />)}</Deslizable></Vecinas>
++  </View></ContextoDeElegir.Provider>
++}
+diff --git a/cartas.html b/cartas.html
+index fa4bb3b3..c4d63545 100644
+--- a/cartas.html
++++ b/cartas.html
+@@ -1579,6 +1579,7 @@
+         </div>
+ 
+         <div class="mc-resultados" id="mcBuscarResultados"></div>
++        <div id="mcBuscarTambien"></div>
+ 
+         <!-- Y los filtros. Estos van EN LA CONSULTA y no en memoria: el
+              catálogo tiene 21.000 cartas y la consulta trae 120, así que
+diff --git a/css/buscador.css b/css/buscador.css
+index 9074b77a..92f1da14 100644
+--- a/css/buscador.css
++++ b/css/buscador.css
+@@ -485,9 +485,12 @@ input.bs-input[type='search']:focus {
+   font-size: var(--t-lg);
+ }
+ 
+-/* El japonés va después de «Ver todas las cartas» y en pequeño: buscas en
+-   tu catálogo, lo otro es secundario (1146b). */
++/* El japonés va después de «Ver todas las cartas»: buscas en tu catálogo, lo otro es secundario (1146b). Con sus fotos
++   debajo (1740); la bandera va aquí porque la hoja que las trae todas (`cardmarket.css`) no se baja en /buscar. */
++.bs-japon .pv-bandera { flex: none; width: 24px; height: 17px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); background: radial-gradient(circle at 50% 50%, #bc002d 32%, #fff 34%); }
++.bs-japon .bs-texto { color: var(--text); font-size: var(--t-md); font-weight: 600; }
+ .bs-japon {
++  margin-top: var(--e-md);
+   justify-content: space-between;
+   color: var(--text-mid);
+   font-size: var(--t-sm);
+diff --git a/css/mi-coleccion.css b/css/mi-coleccion.css
+index 30205797..4dce759e 100644
+--- a/css/mi-coleccion.css
++++ b/css/mi-coleccion.css
+@@ -1609,6 +1609,17 @@
+   gap: var(--e-lg) var(--e-md);
+ }
+ 
++/* Lo buscado, en el otro catálogo (1740): una fila que se desliza, detrás de los resultados. */
++.mc-tambien { margin-top: var(--e-xl); }
++.mc-tambien-cabeza { display: flex; align-items: center; gap: var(--e-sm); width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
++.mc-tambien-cabeza b { flex: 1; font-weight: 600; }
++.mc-tambien-cabeza span, .mc-tambien-cabeza svg { color: var(--text-mid); font-size: var(--t-sm); }
++.mc-tambien-cabeza .pv-bandera { width: 24px; height: 17px; }
++.mc-tambien-cabeza:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: var(--radius-sm); }
++.mc-tambien-tira { display: flex; gap: var(--e-md); overflow-x: auto; padding: 4px 4px var(--e-sm); margin-inline: -4px; scrollbar-width: none; scroll-snap-type: x proximity; }
++.mc-tambien-tira::-webkit-scrollbar { display: none; }
++.mc-tambien-tira > .mc-resultado { flex: 0 0 104px; min-width: 0; scroll-snap-align: start; scroll-margin-inline: 4px; }
++
+ .mc-resultado {
+   display: flex;
+   flex-direction: column;
+diff --git a/js/buscador.js b/js/buscador.js
+index 9505b079..ae7d1f93 100644
+--- a/js/buscador.js
++++ b/js/buscador.js
+@@ -14,6 +14,7 @@ import { expansionesQueCasan, mejorResultado, esPersona, sinArroba } from './bus
+ export const COLUMNAS_CARTA = 'id, market, set_id, local_id, name, name_es, name_en, image_path, image_tcggo, tcg_sets(name, name_en, serie_id, release_date, oculto)'
+ // El de la pestaña Buscar de Cartas: con 120 de vuelta, «hay más, afina».
+ export const TOPE_CARTAS = 120
++const EN_JAPONES = 8
+ 
+ export function ordenarPorExpansion(lista, { numero = null, prefijo = null } = {}, sets = []) {
+   const fechaDeSet = new Map(sets.map((s) => [s.id, s.release_date]))
+@@ -63,7 +64,14 @@ const CONSULTAS = {
+     const japonesas = setsDelCatalogo('JP', { cliente: supabase })
+       .catch(() => [])
+       .then((setsJp) => buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'JP', sets: setsJp }))
+-      .then((r) => ({ total: r.lista.length, hayMas: r.lista.length >= TOPE_CARTAS }))
++      .then(async (r) => {
++        // Las primeras, con su precio (1740). Lo parecido y las versiones no son «lo mismo, en japonés».
++        const filas = r.parecidas || r.version ? [] : ordenarPorExpansion(r.lista, r.leida).slice(0, EN_JAPONES)
++        const { data } = filas.length ? await supabase.from('tcg_card_prices').select('*').in('card_id', filas.map((c) => c.id)) : {}
++        const porId = new Map((data || []).map((p) => [p.card_id, p]))
++        for (const c of filas) c.valor = valorDe(precioDeFila(porId.get(c.id)), 'ja')
++        return { total: r.lista.length, hayMas: r.lista.length >= TOPE_CARTAS, filas }
++      })
+       .catch(() => null)
+     const { lista, porIlustrador, parecidas, version, leida } = await buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'WEST', sets })
+     const todas = ordenarPorExpansion(lista, leida, sets)
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index f891625b..1ade974e 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -3408,6 +3408,7 @@ async function buscarEnTodo({ variantes = null } = {}) {
+   const caja = $('mcBuscarResultados')
+   const cuenta = $('mcBuscarCuantas')
+   const { soloNumero } = partirBusqueda(texto)
++  if ($('mcBuscarTambien')) $('mcBuscarTambien').innerHTML = ''
+   if (texto.length < 2 && !soloNumero) {
+     vacio?.classList.remove('hidden')
+     caja.innerHTML = ''
+@@ -3454,10 +3455,34 @@ async function buscarEnTodo({ variantes = null } = {}) {
+   if (buscarPorVersiones()) await versiones
+   if (mio !== turnoBuscarTodo) return
+   pintarResultadosBuscar()
++  void enElOtroCatalogo(campo.value, mio)
+   const conEllas = buscarPorVersiones()
+   void versiones.then(() => { if (!conEllas && album.split && mio === turnoBuscarTodo) pintarResultadosBuscar() })
+ }
+ 
++// Lo mismo en el otro catálogo (1740). Con filtros, eligiendo carta o con «japonés» escrito, no: ya has dicho cuáles quieres.
++async function enElOtroCatalogo(escrito, mio) {
++  const caja = $('mcBuscarTambien'), otra = VISTAS_VISIBLES.find((v) => v.mercado !== mercado)
++  if (!caja || !otra || eligiendo || versionBuscada || FILTROS_CATALOGO.some((g) => filtrosCatalogo[g.id].size) || leerPistas(escrito).pistas.some((p) => p.tipo === 'idioma')) return
++  const sigue = () => mio === turnoBuscarTodo && !eligiendo
++  const { pintarTambienEn } = await import('./mi-coleccion/tambien-en.js')
++  await pintarTambienEn(caja, {
++    market: otra.mercado,
++    sigue,
++    buscar: async (tope) => buscarComoEnCartas(escrito, tope, opcionesDeBuscar({ market: otra.mercado, sets: await setsPara(otra.mercado) })),
++    preparar: async (lista) => {
++      if (ordenCatalogo === 'precio') await cargarPreciosDe(lista.map((c) => c.id))
++      return ordenarLista(lista, ordenCatalogo, sentidoCatalogo, { tengo: (id) => tengoDe(id), nombre: (c) => nombreDe(c), precio: (c) => precioDeCartaDelAlbum(c) })
++    },
++    cartaHtml: (c) => resultadoHtml(c),
++    ir: async (carta) => {
++      window.scrollTo({ top: 0, behavior: 'instant' })
++      await cambiarVista(otra.id, { recordar: false })
++      if (carta) abrirCarta(carta.id, carta)
++    },
++  })
++}
++
+ let afinar = { serie: '', set: '', que: 'todas' }
+ // Lo que se ha entendido además del nombre (1733), con su aspa; y si salen muchas, con qué afinar.
+ let conPista = false
+diff --git a/js/mi-coleccion/tambien-en.js b/js/mi-coleccion/tambien-en.js
+new file mode 100644
+index 00000000..a2dbf557
+--- /dev/null
++++ b/js/mi-coleccion/tambien-en.js
+@@ -0,0 +1,36 @@
++// Lo buscado, en el otro catálogo (1740): detrás de los resultados, su bandera, cuántas hay y las primeras con su foto.
++// Tocar una carta cambia ANTES de catálogo: la ficha añade a la colección con el que está puesto, y una japonesa abierta
++// desde el occidental se guardaba como occidental.
++import { icons } from '../icons.js'
++
++// Mil caben en una petición; con 400 se quedaba corto, que las de TCG Pocket se quitan después.
++const TOPE = 1000
++const VEMOS = 12
++const NOMBRE = { JP: 'japonés', WEST: 'occidental' }
++const cuantasHay = (n, tope = TOPE) => (n >= tope ? `${tope}+` : String(n))
++
++export function tambienEnHtml(lista, market, cartaHtml) {
++  if (!lista.length) return ''
++  const en = NOMBRE[market] || NOMBRE.JP
++  return `<section class="mc-tambien" aria-label="También en ${en}">
++    <button type="button" class="mc-tambien-cabeza" data-tambien><i class="pv-bandera" data-idioma="${market === 'JP' ? 'ja' : 'occ'}" aria-hidden="true"></i><b>También en ${en}</b><span>${cuantasHay(lista.length)}</span>${icons.chevronRight(16)}</button>
++    <div class="mc-resultados mc-tambien-tira">${lista.slice(0, VEMOS).map(cartaHtml).join('')}</div>
++  </section>`
++}
++
++// `buscar(tope)` pregunta en el otro catálogo; `sigue()` dice si aún es lo que se está buscando.
++export async function pintarTambienEn(caja, { market, buscar, preparar, sigue, cartaHtml, ir }) {
++  const r = await buscar(TOPE).catch(() => null)
++  // Lo parecido y las versiones no: diría que hay algo que no es lo que se ha escrito.
++  if (!r?.lista?.length || r.parecidas || r.version || !sigue()) return
++  const lista = await preparar(r.lista)
++  if (!sigue()) return
++  caja.innerHTML = tambienEnHtml(lista, market, cartaHtml)
++  caja.onclick = (e) => {
++    if (e.target.closest('[data-tambien]')) return void ir(null)
++    const a = e.target.closest('.mc-resultado[data-carta]')
++    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
++    e.preventDefault()
++    void ir(lista.find((c) => c.id === a.dataset.carta) || null)
++  }
++}
+diff --git a/js/search.js b/js/search.js
+index fccb4a49..0b5e7127 100644
+--- a/js/search.js
++++ b/js/search.js
+@@ -166,11 +166,11 @@ const fila = (g, f, extra = '', q = '') => `<a class="bs-fila bs-${g}${extra}" h
+ // B2 (972): la carta que lo escrito señala, arriba y en grande.
+ const mejorHtml = (estado, q = '') => (estado?.mejor ? `<section class="bs-grupo"><h2 class="bs-seccion">Lo más probable</h2>${fila('cartas', estado.mejor, ' bs-mejor', q)}</section>` : '')
+ 
+-// B3 (972): cuántas hay en el catálogo japonés, a Cartas › Buscar allí.
++// B3 (972): cuántas hay en el catálogo japonés, a Cartas › Buscar allí. Y debajo, cuáles son (1740).
+ function lineaDeJapon(estado, q) {
+   const j = estado.japon
+   if (!j?.total) return ''
+-  return `<a class="bs-fila bs-japon" href="/cartas?catalogo=JP&amp;ver=buscar&amp;q=${encodeURIComponent(q)}"><span class="bs-texto">También en japonés</span><span class="bs-japon-n">${j.hayMas ? `${j.total}+` : j.total} ${j.total === 1 ? 'carta' : 'cartas'} ›</span></a>`
++  return `<a class="bs-fila bs-japon" href="/cartas?catalogo=JP&amp;ver=buscar&amp;q=${encodeURIComponent(q)}"><i class="pv-bandera" data-idioma="ja" aria-hidden="true"></i><span class="bs-texto">También en japonés</span><span class="bs-japon-n">${j.hayMas ? `${j.total}+` : j.total} ${j.total === 1 ? 'carta' : 'cartas'} ›</span></a>${j.filas?.length ? `<div class="bs-tira bs-japon-tira">${j.filas.map((c) => baldosaDe(c, q)).join('')}</div>` : ''}`
+ }
+ 
+ function masCartas(estado, q) {
+diff --git a/mi-coleccion.html b/mi-coleccion.html
+index d1e091fd..942c96db 100644
+--- a/mi-coleccion.html
++++ b/mi-coleccion.html
+@@ -1583,6 +1583,7 @@
+         </div>
+ 
+         <div class="mc-resultados" id="mcBuscarResultados"></div>
++        <div id="mcBuscarTambien"></div>
+ 
+         <!-- Y los filtros. Estos van EN LA CONSULTA y no en memoria: el
+              catálogo tiene 21.000 cartas y la consulta trae 120, así que
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 3e39c6fd..3f74aa5a 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -22,6 +22,8 @@
+   `EJEMPLOS_DE_BUSQUEDA`, que la 1147 pulsa entero: si no da nada, no va.
+   **«tipo fuego» y nada más son todas las de fuego** (1738, `soloDeTipo`): sin «tipo», «planta» o «rayo» son nombres. Es lo que escriben los cuadros
+   de energía.
++  **Lo buscado en el otro catálogo va detrás de los resultados** (1740, `mi-coleccion/tambien-en.js`; app, `piezas/TambienEn.js`), en su caja. En la
++  web, una carta del otro catálogo se abre cambiando ANTES de vista: la ficha añade con el `mercado` puesto y la guardaría en el que no es.
+   **Lo que se escribe además del nombre** (1733: «full art», un ilustrador, el año, «japonés») se lee en `js/busqueda-pistas.js`: una palabra
+   nueva va en `FAMILIAS`, con `antes` solo si ninguna carta se llama así, y se prueba en `test-tanda-1733.mjs`. Las rarezas se filtran con
+   `filtroDeRareza` (en japonés `rarity` va vacía). Y buscar entre cartas que ya se tienen a mano es `casaConLoEscrito`, no un `includes` del nombre.
+diff --git a/novedades.json b/novedades.json
+index 5f5f1bc4..80c81463 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Lo que buscas, también en japonés", "texto": "Debajo de los resultados salen las mismas cartas del otro catálogo, con su foto: tócalas y se abren sin buscar otra vez.", "enlace": "/cartas?ver=buscar&q=charizard%20egawa" },
+     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Buscar ya te enseña algo antes de escribir", "texto": "Las cartas que más gente quiere y las seis energías: toca «Fuego» y salen todas las de fuego, las nuevas primero.", "enlace": "/buscar" },
+     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "El glosario, con cartas de ejemplo", "texto": "Full art, holo, secreta, Partidario… Cada palabra que se entiende viendo una carta la lleva al lado, y en grande al abrirla.", "enlace": "/glosario" },
+     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "El foro, con lo último que se ha dicho", "texto": "En Inicio y en el foro ves la última frase de cada tema, quién la dice y su foto. En el móvil, «Lo último» va arriba del todo.", "enlace": "/foro" },
 -- 
 2.43.0
 

@@ -35,7 +35,7 @@ ok('«japonés» cambia de catálogo solo donde se puede enseñar', jap.lista.ev
 ok('mew 151 y pikachu, sin pistas; y pikachu, enteras', !mew.p && !pika.p && pika.lista.length > 200, `${pika.lista.length}`)
 
 const bus = lee('app-movil/src/pantallas/Buscar.js'), mc = lee('js/mi-coleccion.js')
-ok('la app pide 400 y lo dice si un filtro la deja vacía', /usarBusqueda\(b, market, 400/.test(bus) && /Ninguna con esos filtros/.test(bus))
+ok('la app pide 1000 y lo dice si un filtro la deja vacía', /usarBusqueda\(b, market, 1000/.test(bus) && /Ninguna con esos filtros/.test(bus))
 ok('el filtro de Rareza de la web mira las dos columnas', /g\.id === 'rarity' \? q\.or\(filtroDeRareza/.test(mc))
 ok('«japonés» en la web no se queda puesto', /cambiarVista\(VISTAS_VISIBLES\.find\(\(v\) => v\.mercado === 'JP'\)\?\.id, \{ recordar: false \}\)/.test(mc))
 for (const f of ['pantallas/Album.js', 'piezas/MandarAlgo.js', 'pantallas/Cuenta.js', 'pantallas/Trato.js', 'tienda/Mostrador.js']) ok(`lo tuyo se busca igual que el catálogo (${f})`, /casaConLoEscrito\(/.test(lee('app-movil/src/' + f).replace(/^import.*$/gm, '')))
