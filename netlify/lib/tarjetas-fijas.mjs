@@ -22,9 +22,10 @@ export const TARJETAS_FIJAS = {
   'para-tiendas': { seccion: 'comunidad', chapa: 'Para tiendas', titulo: 'Tu inventario, *ordenado y a mano*', entradilla: 'Tu stock carta a carta, el mostrador en el móvil y tu escaparate. Descarga el dossier.', linea: 'Pide acceso', enlace: 'pokedoc.es/para-tiendas', pieza: { tipo: 'mascota' } },
   colabora: { seccion: 'comunidad', chapa: 'Colabora', titulo: 'Ayúdanos a hacer *PokeDoc*', entradilla: 'Escribe guías, corrige cartas o cuéntanos qué falta.', linea: 'La web la hace la comunidad', enlace: 'pokedoc.es/colabora', pieza: { tipo: 'mascota' } },
   sobre: { seccion: 'inicio', chapa: 'PokeDoc', titulo: 'Qué es *PokeDoc*', entradilla: 'La comunidad en español de Pokémon TCG: colección, foro, torneos y guías.', linea: 'Gratis y hecha por jugadores', enlace: 'pokedoc.es/sobre', pieza: { tipo: 'mascota' } },
+  app: { seccion: 'inicio', chapa: 'La app', titulo: '*PokeDoc*, en tu móvil', entradilla: 'Escanea tus cartas, lleva tu colección encima y sigue tus torneos.', linea: 'Gratis en iPhone y Android', enlace: 'pokedoc.es/app', pieza: { tipo: 'mascota' } },
 }
 
 // Qué página usa cada una (el HTML que la lleva en su og:image).
 export const PAGINA_DE_FIJA = {
-  inicio: 'index.html', eventos: 'eventos.html', foro: 'foro.html', cartas: 'cartas.html', aprender: 'aprender.html', noticias: 'noticias.html', gente: 'usuarios.html', creadores: 'creadores.html', lanzamientos: 'lanzamientos.html', glosario: 'glosario.html', constructor: 'constructor.html', meta: 'meta.html', laboratorio: 'laboratorio.html', novedades: 'novedades.html', tiendas: 'tiendas.html', 'para-tiendas': 'para-tiendas.html', colabora: 'colabora.html', sobre: 'sobre.html',
+  inicio: 'index.html', eventos: 'eventos.html', foro: 'foro.html', cartas: 'cartas.html', aprender: 'aprender.html', noticias: 'noticias.html', gente: 'usuarios.html', creadores: 'creadores.html', lanzamientos: 'lanzamientos.html', glosario: 'glosario.html', constructor: 'constructor.html', meta: 'meta.html', laboratorio: 'laboratorio.html', novedades: 'novedades.html', tiendas: 'tiendas.html', 'para-tiendas': 'para-tiendas.html', colabora: 'colabora.html', sobre: 'sobre.html', app: 'app.html',
 }

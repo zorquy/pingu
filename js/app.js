@@ -546,6 +546,8 @@ export async function initNavbar() {
   // El check de creador junto a cada nombre enlazado (1559).
   import('./marca-creador.js').then((m) => m.vigilarCreadores()).catch(() => {})
   renderNavUser(session).catch(() => {})
+  // La app en las tiendas (1741): solo si generar-tiendas.mjs lo ha encendido.
+  if (document.getElementById('navApp')) import('./tira-app.js').then((m) => m.montarAvisosDeLaApp()).catch(() => {})
   if (deTienda && conBarra) {
     import('./tienda-marco.js').then((m) => m.montarMarcoDeTienda()).catch(() => {})
   } else if (document.getElementById('navbar') && window.matchMedia?.('(max-width: 900px)').matches) {

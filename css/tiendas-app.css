@@ -1,0 +1,160 @@
+/* La app en las tiendas (1741): la tira del móvil, el botón «App» y su QR, la
+   tarjeta de la esquina, los botones del pie y /app. Solo la pide la página cuando
+   generar-tiendas.mjs lo ha encendido. */
+.tira-app { display: none; }
+html.con-tira { --tira: 64px; }
+/* `relative`: el halo de color de una carta se pinta encima de lo que no lo es. */
+html.con-tira .tira-app {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--e-md);
+  height: 64px;
+  padding: 0 var(--e-xs) 0 var(--e-lg);
+  background: var(--navy-solid);
+  color: var(--blanco-fijo);
+}
+.tira-app img { flex: none; border-radius: var(--radius-md); }
+.tira-app-txt { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.tira-app-txt b { font-size: var(--t-md); }
+.tira-app-txt small { font-size: var(--t-xs); opacity: 0.85; }
+.tira-app-txt > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tira-app-ir {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 var(--e-lg);
+  border-radius: var(--radius-pill);
+  background: var(--blanco-fijo);
+  color: #0d1b2a;
+  font-size: var(--t-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+.tira-app-no {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+html:not([data-movil="ios"]) .de-ios,
+html:not([data-movil="android"]) .de-android,
+html:not(.app-puesta) .si-puesta,
+html.app-puesta .no-puesta { display: none; }
+/* El aviso del equipo manda: dos tiras seguidas, no. */
+html.con-tira:has(.aviso-global) .tira-app { display: none; }
+
+.tiendas-app { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
+.tienda-app {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-sm);
+  min-height: 48px;
+  padding: 0 var(--e-md);
+  border: 1px solid #a6a6a6;
+  border-radius: var(--radius-md);
+  background: #000;
+  color: #fff;
+  text-align: left;
+  text-decoration: none;
+}
+.tienda-app span { display: flex; flex-direction: column; line-height: 1.15; }
+.tienda-app small { font-size: var(--t-2xs); }
+.tienda-app b { font-size: var(--t-lg); font-weight: 600; white-space: nowrap; }
+.pie-tiendas { margin-top: var(--e-lg); }
+
+.app-qr { display: grid; flex: none; padding: var(--e-sm); border-radius: var(--radius-md); background: #fff; }
+.app-qr svg { display: block; }
+.nav-app-caja { position: relative; }
+.nav-app {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-xs);
+  padding: 0 var(--e-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--text);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.nav-app:hover { border-color: var(--acento); }
+.nav-app-pop {
+  position: absolute;
+  z-index: 120;
+  top: calc(100% + var(--e-sm));
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--e-sm);
+  width: 356px;
+  padding: var(--e-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+.nav-app-pop[hidden] { display: none; }
+.nav-app-pop b { font-size: var(--t-lg); }
+.nav-app-pop p { margin: 0 0 var(--e-sm); color: var(--text-mid); font-size: var(--t-sm); }
+.nav-app-pop .tiendas-app { flex-wrap: nowrap; }
+@media (max-width: 1399px) { .nav-app span { display: none; } .nav-app { justify-content: center; width: 44px; padding: 0; border-radius: 50%; } }
+/* La barra ya iba justa aquí (1693): el botón cabe si lo de la derecha se junta. */
+@media (min-width: 1240px) and (max-width: 1399px) { .nav-right { gap: var(--e-xs); } }
+@media (max-width: 900px) { .nav-app-caja { display: none; } }
+
+.app-esquina {
+  position: fixed;
+  z-index: 90;
+  right: var(--e-xl);
+  bottom: var(--e-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--e-md);
+  width: 344px;
+  padding: var(--e-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+}
+.app-esquina .tira-app-no { align-self: flex-start; margin: calc(-1 * var(--e-sm)); }
+.app-esquina p { margin: var(--e-xs) 0 0; color: var(--text-mid); font-size: var(--t-sm); }
+/* Por encima de la burbuja de la sección. */
+.bm-instalar-tarjeta.app-real { bottom: calc(140px + var(--seguro-abajo, 0px)); }
+.app-real .bm-instalar-texto { flex: 1; min-width: 0; }
+
+/* /app */
+.ap-pag { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: var(--e-2xl); }
+.ap-pag h1 { font-size: var(--t-3xl); }
+.ap-pag .subtext { max-width: 46ch; font-size: var(--t-lg); line-height: 1.55; }
+#appDescarga { display: grid; justify-items: start; gap: var(--e-lg); margin-top: var(--e-xl); }
+.ap-qr { display: flex; align-items: center; gap: var(--e-lg); color: var(--text-mid); }
+.ap-qr svg { padding: var(--e-sm); border-radius: var(--radius-md); background: #fff; }
+.ap-qr p { margin: 0; }
+.ap-fotos { position: relative; height: 560px; }
+.ap-fotos img { position: absolute; width: 240px; height: auto; border: 6px solid #0b0f13; border-radius: 30px; box-shadow: var(--shadow-lg); }
+.ap-fotos img:nth-child(1) { top: 52px; left: 0; transform: rotate(-6deg); }
+.ap-fotos img:nth-child(2) { top: 52px; right: 0; transform: rotate(6deg); }
+.ap-fotos img:nth-child(3) { top: 8px; left: 50%; margin-left: -120px; }
+@media (max-width: 900px) {
+  .ap-pag { display: block; text-align: center; }
+  .ap-pag .subtext { margin-inline: auto; }
+  .ap-qr { display: none; }
+  #appDescarga { justify-items: center; }
+  #appDescarga .tiendas-app { justify-content: center; }
+  .ap-fotos { height: 420px; max-width: 420px; margin: var(--e-xl) auto 0; overflow: hidden; }
+  .ap-fotos img { width: 176px; }
+  .ap-fotos img:nth-child(3) { margin-left: -88px; }
+}
+/* En el móvil, los dos botones del pie en su fila, debajo de la marca y las redes. */
+@media (max-width: 900px) { .pie-quien:has(.pie-tiendas) { flex-wrap: wrap; } .pie-tiendas { width: 100%; margin-top: var(--e-md); } }

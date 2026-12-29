@@ -10,6 +10,7 @@
 //      apunta a un fichero que existe.
 //   3. Los JSON que la web lee (novedades, manifiesto) se leen.
 //   4. Las funciones programadas llevan su horario escrito (la 1533).
+//   5. Los avisos de la app cuadran con su interruptor (la 1741).
 //
 // Es la misma regla que test-imports.mjs (rama `pruebas`), aquí sin las
 // pruebas: esto va en la rama que se despliega. Se corre también a mano:
@@ -113,6 +114,14 @@ for (const j of ['novedades.json', 'manifest.webmanifest']) {
 for (const f of ficheros(join(RAIZ, 'netlify/functions'), /\.m?js$/)) {
   const m = readFileSync(f, 'utf8').match(/^export const config = \{[^}]*\bschedule:\s*('[^']*'|"[^"]*"|[^,}\s]+)/m)
   if (m && !/^['"]/.test(m[1])) fallos.push(`${relativo(f)} pone el horario en «${m[1]}»: Netlify solo entiende el texto escrito ('*/5 * * * *')`)
+}
+
+// 5. La app en las tiendas (1741): las páginas, de acuerdo con el interruptor
+// (los dos enlaces de app-version.json). Uno sin lo otro sería medio encendido.
+{
+  const { conTiendas, VERSION, PAGINAS } = await import('../generar-tiendas.mjs')
+  const mal = PAGINAS().filter((f) => { const h = readFileSync(join(RAIZ, f), 'utf8'); return conTiendas(h, f, VERSION()) !== h })
+  if (mal.length) fallos.push(`${mal.length} páginas no cuadran con los enlaces de app-version.json: node generar-tiendas.mjs`)
 }
 
 if (fallos.length) {

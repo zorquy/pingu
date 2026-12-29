@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (976) — PINGU-Claude (1741 — Avisar de que hay app, APAGADO hasta que esté en las dos tiendas)
+
+- **Está apagado y la web se ve igual.** Se enciende poniendo los DOS enlaces en `app-version.json` y corriendo `node generar-tiendas.mjs`; con uno
+  solo no sale nada, y `antes-de-salir.mjs` para el despliegue si lo uno no cuadra con lo otro.
+- **Web**: tira arriba en el móvil (en el iPhone con Safari, el aviso de Apple), botón «App» con su QR en el PC, tarjeta en la esquina una vez, los dos
+  botones en el pie, Ajustes › Instalar y pokedoc.es/app, que lleva a cada móvil a su tienda. `generar-tiendas.mjs`, `app.html`, `js/tiendas-app.js`,
+  `js/tira-app.js`, `css/tiendas-app.css`, `assets/tienda-app/` (nuevos), `js/app.js`, `js/barra-movil.js`, `js/ajustes-instalar.js`, `js/enlaces-internos.js`,
+  `css/carta.css`, `manifest.webmanifest`, `netlify/lib/tarjetas-fijas.mjs`, `herramientas/antes-de-salir.mjs`. Nueve páginas más, solo por sus precargas.
+- **Apps (en la 127)**: el iPhone abre los enlaces de pokedoc.es como Android (`associatedDomains` y `netlify/functions/enlaces-iphone.mjs`, con
+  `APNS_TEAM_ID`), y Android dice que es de pokedoc.es (`app-movil/plugins/es-de-la-web.js`) para que la web sepa si ya la tienes.
+- **Pendiente**: sin subir, con la 1739 y la 1740. La web tiene que subirse ANTES de instalar la 127 en un iPhone: Apple lee los enlaces al instalarla.
+  Antes de encender: cambiar los dos botones por las insignias oficiales de Apple y Google, y probar un iPhone y un Android de verdad. Sin SQL.
+
 ## 2026-12-29 (975) — PINGU-Claude (1740 — Lo buscado, también en el otro catálogo)
 
 - **Web (PC y móvil)**: detrás de los resultados de Cartas › Buscar (y Mi colección › Buscar) sale «También en japonés» / «También en occidental»

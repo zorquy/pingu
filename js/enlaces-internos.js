@@ -51,6 +51,7 @@ export const PAGINAS = {
   '/tiendas': { sec: 'comunidad', icono: 'store', chapa: 'Tiendas', titulo: 'Las tiendas de PokeDoc', texto: 'Su escaparate, sus precios y cuáles tienen lo que buscas.' },
   '/para-tiendas': { sec: 'comunidad', icono: 'store', chapa: 'Para tiendas', titulo: 'Tu inventario, ordenado y a mano', texto: 'Tu stock carta a carta, el mostrador en el móvil y tu escaparate.' },
   '/colabora': { sec: 'comunidad', icono: 'heart', chapa: 'Colabora', titulo: 'Ayúdanos a hacer PokeDoc', texto: 'Escribe guías, corrige cartas o cuéntanos qué falta.' },
+  '/app': { sec: 'inicio', icono: 'smartphone', chapa: 'La app', titulo: 'PokeDoc, en tu móvil', texto: 'Escanea tus cartas, lleva tu colección encima y sigue tus torneos.' },
   '/sobre': { sec: 'inicio', icono: 'info', chapa: 'PokeDoc', titulo: 'Qué es PokeDoc', texto: 'La comunidad en español de Pokémon TCG: colección, foro, torneos y guías.' },
   '/torneos': { sec: 'jugar', icono: 'trophy', chapa: 'Torneos', titulo: 'Torneos de Pokémon TCG en PokeDoc', texto: 'Apúntate, juega tus rondas y mira la clasificación en directo.' },
   '/retos': { sec: 'aprender', icono: 'flame', chapa: 'Retos', titulo: 'Un reto de Pokémon TCG cada día', texto: 'Adivina la carta, la silueta o la más cara, y sube en la liga.' },

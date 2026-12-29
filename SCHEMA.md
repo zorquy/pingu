@@ -108572,6 +108572,26 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1741 — Avisar de que hay app, apagado hasta que esté en las dos tiendas
+
+PINGU: «cuando tengamos las aplicaciones en Play Store o App Store, que avise de que hay aplicación… esto estaría para cuando las dos estén publicadas,
+porque por ahora no». Aprobó la maqueta y «déjalo apagado».
+
+- **El interruptor son los dos enlaces de `app-version.json`**, los mismos que lee la app para avisar de una versión nueva. Con los dos,
+  `generar-tiendas.mjs` ESCRIBE los avisos en las páginas; sin ellos no queda ni una línea ni un byte. No es un `if` en el navegador a propósito:
+  la tira tiene que estar antes del primer pintado, y el aviso de Apple (`apple-itunes-app`) solo vale si viene en el HTML.
+- **La línea de la cabecera decide antes de pintar** (`con-tira`, `data-movil`, `app-puesta` en `<html>`), y la tira ya está en el HTML: CLS 0. En el
+  iPhone con Safari no sale la nuestra, que sería repetir; en Instagram, Chrome y demás, sí, porque el de Apple solo existe en Safari.
+- **`pd-tira-app` es «veces:cuándo»**: 30 días callada, y a la tercera, para siempre. `pd-app-pc`: la tarjeta del PC, en la segunda página y una vez.
+  `pd-app-real`: a quien guardó la web en su pantalla de inicio se le dice una vez. Donde se juega, se escribe o se está en una mesa (`SIN_AVISO`), nada.
+- **`--tira` es lo que se ve de la tira**: lo que va fijo arriba (volver y compartir de una carta) baja eso, y vuelve a su sitio al hacer scroll. La tira
+  lleva `position: relative` porque el halo de color de /carta se pintaba encima.
+- **«Abrir» va por el esquema de la app** (`intent://…;scheme=es.pokedoc.app`), que vale para cualquier página; el https solo abre la app en las rutas de
+  `intentFilters`. Sin el `#mensaje-…`: en un `intent://`, la almohadilla es de la dirección. Que la app está puesta lo dice Chrome
+  (`getInstalledRelatedApps`), y pide las dos mitades: `related_applications` en el manifiesto y `asset_statements` en la app.
+- **De 1240 a 1399 la barra no tenía sitio** (medido: la foto de tu cuenta se salía) y el hueco entre los botones de la derecha baja a 4 px.
+- **Los enlaces del iPhone los sirve una función**, no un fichero: el equipo de Apple ya vive en Netlify. Sin `APNS_TEAM_ID` contesta 503 sin guardar.
+
 ## Tanda 1740 — Lo buscado, también en el otro catálogo
 
 PINGU: «es que queda como dos botones ahí sueltos». De tres opciones montadas eligió la B: el desplegable de siempre y, detrás de los resultados, las

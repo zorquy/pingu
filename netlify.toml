@@ -440,6 +440,14 @@
   to = "/carta.html"
   status = 200
 
+# Los enlaces de pokedoc.es que abre la app del iPhone (1741). Apple lo pide sin
+# extensión, como JSON y sin saltos; el equipo sale de APNS_TEAM_ID.
+[[redirects]]
+  from = "/.well-known/apple-app-site-association"
+  to = "/.netlify/functions/enlaces-iphone"
+  status = 200
+  force = true
+
 # La galería de un ilustrador (tanda 791). La página lee el nombre de la
 # RUTA: una reescritura no le pasa la consulta (la 633).
 [[redirects]]

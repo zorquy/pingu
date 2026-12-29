@@ -596,7 +596,8 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
   // 1317 se ofrece tras un buen momento, en cualquier página (instalar.js).
   import('./instalar.js')
     .then((m) => {
-      if (!m.estaInstalada(window)) return m.montarInstalar()
+      // Con la app en las tiendas (1741) no se ofrece guardar la web: sería liar.
+      if (!m.estaInstalada(window)) return doc.getElementById('navApp') ? null : m.montarInstalar()
       // En el iPhone instalado tampoco hay gesto de volver (1530): Android ya lo tiene.
       if (window.navigator.standalone === true) import('./volver-con-dedo.js').then((v) => v.montarVolverConDedo()).catch(() => {})
       // Ni pellizcar para encoger la página, como en una app (1545).

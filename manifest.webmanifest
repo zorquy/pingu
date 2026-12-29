@@ -5,6 +5,7 @@
   "lang": "es",
   "start_url": "/",
   "scope": "/",
+  "related_applications": [{ "platform": "play", "id": "es.pokedoc.app" }],
   "display": "standalone",
   "background_color": "#1e5175",
   "theme_color": "#1e5175",

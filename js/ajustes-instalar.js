@@ -2,6 +2,7 @@
 // aparato. Aparte de instalar.js porque pinta clases de css/ajustes.css, y
 // instalar.js lo baja el móvil en todas las páginas.
 import { icons } from './icons.js'
+import { enlacesDeLaPagina, botonesDeTiendas } from './tiendas-app.js'
 import { estaInstalada, esIOS, pasosDeSafariHtml, instalarAhora } from './instalar.js'
 
 // Ajustes › «Instalar PokeDoc»: lo que toca en este aparato.
@@ -12,6 +13,9 @@ export function instalarHtml(win = window) {
   if (win.Capacitor?.isNativePlatform?.()) return `<h2>La app de PokeDoc</h2><p>La web va dentro de la app y se pone al día sola: al abrirla mira si hay cambios, se los baja y los ves en la siguiente pantalla.</p>
     <div class="aj-dato"><span>Versión de la web<br><small class="subtext" id="ajAppVersion">…</small></span><button type="button" class="btn-secondary" data-app-actualizar>Buscar actualización</button></div>
     <p class="aj-nota" id="ajAppEstado" hidden></p>`
+  // La app en las tiendas (1741): si está encendida, es lo que se ofrece aquí.
+  const tiendas = enlacesDeLaPagina(win.document)
+  if (tiendas) return `<h2>La app de PokeDoc</h2><p>Escanea tus cartas con la cámara y entérate al momento de tus cambios y torneos. Gratis, para iPhone y Android.</p>${botonesDeTiendas(tiendas)}`
   if (estaInstalada(win)) return `${cabeza}<p class="aj-nota">${icons.checkCircle(16)} Ya lo tienes instalado en este aparato.</p>`
   if (esIOS(win)) return `${cabeza}<h3>En el iPhone o el iPad, desde Safari</h3><div class="aj-instalar">${pasosDeSafariHtml()}</div>`
   return `${cabeza}

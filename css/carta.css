@@ -1416,7 +1416,7 @@
   .carta-flotantes {
     position: fixed;
     z-index: 96;
-    top: calc(var(--e-md) + var(--sa-top, env(safe-area-inset-top)));
+    top: calc(var(--e-md) + var(--sa-top, env(safe-area-inset-top)) + var(--tira, 0px));
     right: var(--e-lg);
     left: var(--e-lg);
     display: flex;
