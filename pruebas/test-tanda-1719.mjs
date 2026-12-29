@@ -7,7 +7,7 @@ const R = process.env.PD_RAIZ || "/home/user/pingu", lee = (f) => readFileSync(`
 const suelto = async (f) => { const d = mkdtempSync("/tmp/t-"); writeFileSync(`${d}/m.mjs`, lee(f).replaceAll("\x27../../../js/", `\x27${R}/js/`)); return import(`${d}/m.mjs`) }
 
 const { textoDeReparto } = await import(`${R}/js/logro-objetivo.js`)
-const tuyo = lee(A + 'pantallas/Tuyo.js'), enc = lee(A + 'piezas/Encontrar.js'), dat = lee(A + 'datos/encontrar.js'), ti = lee(A + 'pantallas/Tienda.js')
+const tuyo = lee(A + 'pantallas/Logros.js'), enc = lee(A + 'piezas/Encontrar.js'), dat = lee(A + 'datos/encontrar.js'), ti = lee(A + 'pantallas/Tienda.js')
 const app = (p, t) => textoDeReparto(p, t).replace(/\bla\b/, 'lo').replace(/^La\b/, 'Lo')
 check('un logro: «Lo tiene el 13 %»', app(13, 100) === 'Lo tiene el 13 %' && app(0, 100) === 'Nadie lo tiene aún' && app(1, 1000) === 'Lo tiene menos del 1 %' && tuyo.includes(".replace(/\\bla\\b/, 'lo').replace(/^La\\b/, 'Lo')"))
 check('¿La tengo?: tienes, la buscas o te falta', /`Tienes \$\{n\}`/.test(enc) && /'La buscas'/.test(enc) && /'Te falta'/.test(enc))

@@ -9,7 +9,7 @@ const check = (l, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? '  
 console.log('── Todos los términos tienen tema ──')
 const { readFileSync } = await import('node:fs')
 const ids = [...readFileSync(`${RAIZ}/js/glosario-datos.js`, 'utf8').matchAll(/\{ id: '([a-z0-9]+)'/g)].map((m) => m[1])
-const gl = readFileSync(`${RAIZ}/js/glosario.js`, 'utf8')
+const gl = readFileSync(`${RAIZ}/js/glosario-temas.js`, 'utf8')
 const conTema = new Set([...gl.slice(gl.indexOf('export const TEMAS'), gl.indexOf('export const temaDe')).matchAll(/'([a-z0-9]+)'/g)].map((m) => m[1]))
 const sin = ids.filter((i) => !conTema.has(i))
 check('cada término está en un tema (si no, cae en «Jugar» sin querer)', sin.length === 0, sin.join(', '))
