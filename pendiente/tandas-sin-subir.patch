@@ -1,14 +1,8 @@
-From e14aae4576cf9d235936e554d2586af3125074f6 Mon Sep 17 00:00:00 2001
+From 053923ab3caf510da832d6a438837523a9df4177 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 09:56:25 +0000
-Subject: [PATCH] =?UTF-8?q?Apps:=20mantener=20un=20=C3=A1lbum=20saca=20Edi?=
- =?UTF-8?q?tar=20y=20Borrar=20(1739)?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
+Subject: [PATCH] x
 
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
 ---
  BITACORA.md                            |  9 ++++++
  SCHEMA.md                              | 10 +++++++
@@ -23,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  create mode 100644 app-movil/src/piezas/Levantada.js
 
 diff --git a/BITACORA.md b/BITACORA.md
-index ed9936da..364f9be0 100644
+index ed9936da..8d4641c4 100644
 --- a/BITACORA.md
 +++ b/BITACORA.md
 @@ -4,6 +4,15 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
@@ -37,7 +31,7 @@ index ed9936da..364f9be0 100644
 +  `pantallas/MenuDeAlbum.js`, `piezas/Levantada.js` (nuevos; esta sale de `MenuDeCarta.js`, que ahora la usa), `pantallas/Album.js`
 +  (`usarCambiarAlbum`, `AjustesDeAlbum`), `pantallas/Cartas.js`.
 +- **Pendiente**: va en la 127. Propuesta enseñada a PINGU para el Occidental/Japonés de Buscar (A desplegable, B desplegable y las otras debajo, C las
-+  dos a la vez): espera respuesta. Siguen sin ejecutar los SQL 1732, 1734 y 1738.
++  dos a la vez): espera respuesta. Los SQL 1732, 1734 y 1738 ya están en la base.
 +
  ## 2026-12-29 (973) — PINGU-Claude (1738 — Buscar, Glosario, Avisos, Logros e Inicio, con dibujo)
  
