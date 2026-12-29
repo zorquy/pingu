@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (982) — PINGU-Claude (App 1.0.1 (127), con las tandas 1739 a 1746)
+
+- `app-movil/app.json` (`versionCode` 127) y `app-movil/src/base/version.js` (paquete 25). El iPhone lleva el mismo número.
+- La web sube antes que sus tres SQL: sin ellas, cada parte nueva se queda como estaba («Sigue donde lo dejaste», los retos sin las pistas nuevas,
+  la tienda sin álbumes).
+
+**Pendiente**: que PINGU ejecute la 1742, la 1743 y la 1745; probar los álbumes de tienda en un móvil de verdad.
+
 ## 2026-12-29 (981) — PINGU-Claude (1746 — Los álbumes de una tienda, en las apps)
 
 - **Android e iPhone, iguales**: Stock → Álbumes (`app-movil/src/tienda/Albumes.js`, `MeterEnAlbum.js`, `LibroDeTienda.js`, `albumes-datos.js`): crear,
