@@ -9,10 +9,10 @@ const b = await chromium.launch()
 await Promise.all([
   (async () => {
     const p = await abrirApp(b, { quien: 'user-1' })
-    await p.espera("d.querySelector('.app-hoy') && d.querySelector('.bm-burbuja') && d.querySelectorAll('.app-noticia').length > 1 && d.querySelectorAll('#foroVivo li').length > 4")
+    await p.espera("d.querySelector('.app-hoy') && d.querySelector('.bm-burbuja') && d.querySelectorAll('.app-noticia').length > 1 && d.querySelectorAll('#foroVivo li').length > 2")
     let r = await p.D("const t = (s) => d.querySelector(s).getBoundingClientRect().top; return { b: [...d.querySelectorAll('.bm-burbuja-item')].map((x) => x.textContent.trim()).join(), fotos: d.querySelectorAll('.app-noticia-foto').length, orden: t('.app-hoy') < t('.app-noticias') && t('.app-noticias') < t('#foroVivo'), temas: [...d.querySelectorAll('#foroVivo li')].filter((x) => x.offsetHeight).length, dos: new Set([...d.querySelectorAll('#foroVivo li a')].map((a) => a.href)).size }")
     ck('Inicio con su burbuja', r.b === 'Inicio,Noticias,Próximos,Novedades', r)
-    ck('las noticias con foto, y debajo seis temas distintos', r.fotos >= 2 && r.orden && r.temas === 6 && r.dos === 6, r)
+    ck('las noticias con foto, y debajo tres temas distintos (1736)', r.fotos >= 2 && r.orden && r.temas === 3 && r.dos === 3, r)
     await p.toca('.bm-burbuja-item[href*=lanzamientos]'); await p.waitForTimeout(1500)
     r = await p.evaluate(() => ({ activa: PokeDocMarco.activa, pila: PokeDocMarco.aqui.pila.length, ruta: PokeDocMarco.tarjeta.f.contentWindow.location.pathname }))
     ck('Próximos es otra parte de Inicio, no algo encima', r.activa === 'Inicio' && !r.pila && /lanzamientos/.test(r.ruta), r)

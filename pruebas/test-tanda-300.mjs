@@ -204,15 +204,11 @@ console.log('\n── 4. /aprender sabe leer el tema de la URL ──')
 console.log('\n── 5. El foro dice cuánta conversación hay ──')
 {
   const { page } = await abrir('/index.html')
-  // Desde la 844: el tema de delante dice «24 mensajes» en su pie, y las
-  // filas llevan la cuenta a la derecha (con la frase entera al pasar por
-  // encima, en singular cuando es uno).
-  check('el de delante, con su cuenta y la palabra', /24 mensajes/.test((await page.locator('.pb-foro-pie').textContent()) || ''))
-  const cuentas = page.locator('.pb-foro-n')
-  check('cada fila lleva su cuenta de mensajes', (await cuentas.count()) === TEMAS.length - 1, String(await cuentas.count()))
-  check('  …y se ven', await cuentas.first().isVisible())
-  const titulos = await cuentas.evaluateAll((es) => es.map((e) => e.getAttribute('title')))
-  check('  …y en singular cuando es uno', titulos.includes('1 mensaje') && !titulos.includes('1 mensajes'), titulos.join(' | '))
+  // Desde la 1736 cada tema lo dice en su pie, en respuestas (la primera no lo es).
+  const pies = await page.locator('#foroVivo .pb-hilo-pie').allTextContents()
+  check('cada tema lleva su cuenta de respuestas', pies.length === Math.min(3, TEMAS.length) && pies.every((t) => /respuesta/i.test(t)), pies.join(' | '))
+  check('  …y se ven', await page.locator('#foroVivo .pb-hilo-pie').first().isVisible())
+  check('  …y en singular cuando es una', !pies.some((t) => /(^|\D)1 respuestas/.test(t)), pies.join(' | '))
   await page.close()
 }
 

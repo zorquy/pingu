@@ -121,11 +121,11 @@ console.log('── 1. Con cuenta, en el ordenador ──')
 
   console.log('  · El foro')
   const foro = await texto(p, '#foroVivo')
-  check('el tema con la ráfaga de hoy va delante, «Lo más hablado» (1188: el título del bloque)', /Lo más hablado/.test(await texto(p, '#foroVivo .pb-cab h2')) && /¿Qué mazo me recomendáis para empezar\?/.test(await texto(p, '.pb-foro-cuatro .pb-hilo b')), foro.slice(0, 200))
+  check('el tema con la ráfaga de hoy va delante, «Lo más hablado» (1188: el título del bloque)', /Lo más hablado/.test(await texto(p, '#foroVivo .pb-cab h2')) && /¿Qué mazo me recomendáis para empezar\?/.test(await texto(p, '.pb-foro-tres .pb-hilo b')), foro.slice(0, 200))
   // Desde la 1207 los cuatro temas son iguales: sin el trocito del primero.
-  check('  …cada tema con la cara de quien escribió lo último', (await p.locator('.pb-foro-cuatro .pb-hilo .pb-cara').count()) === 4)
+  check('  …cada tema con la cara de quien escribió lo último', (await p.locator('.pb-foro-tres .pb-hilo .pb-cara').count()) === 3)
   check('  …cuánta gente ha escrito hoy', /\d+ hoy/.test(await texto(p, '#foroVivo .pb-vivo')))
-  check('  …y cuatro temas, sin repetir ninguno (1207)', (await p.locator('.pb-foro-cuatro > li').count()) === 4 && new Set(await p.$$eval('.pb-hilo', (xs) => xs.map((x) => x.getAttribute('href')))).size === 4)
+  check('  …y tres temas, sin repetir ninguno (1736)', (await p.locator('.pb-foro-tres > li').count()) === 3 && new Set(await p.$$eval('.pb-hilo', (xs) => xs.map((x) => x.getAttribute('href')))).size === 3)
   // Desde la 1203 un botón por bloque: «Foro» arriba, y el de abajo se fue.
   check('  …«Foro» arriba y sin «Todo el foro» abajo (1203)', (await p.locator('#foroVivo .pb-cab .ver-todo').getAttribute('href')) === '/foro' && (await p.locator('#foroVivo .pb-pie-enlace').count()) === 0)
 
@@ -167,7 +167,7 @@ console.log('── 3. Sin cuenta ──')
 {
   const { p, ctx, errores } = await abrir({ sesion: 'none' })
   check('sin errores, sin «Sigue» y sin comunidad', !errores.length && !(await p.locator('#sigueSeccion').isVisible()) && !(await p.locator('#homeActivity').isVisible()), errores.join(' | '))
-  check('  …el foro, las guías y las noticias, sí', (await p.locator('#foroVivo .pb-foro-cuatro > li').count()) >= 1 && (await p.locator('#aprende .pb-portada').count()) >= 1 && (await p.locator('.pb-noticia').count()) === 1)
+  check('  …el foro, las guías y las noticias, sí', (await p.locator('#foroVivo .pb-foro-tres > li').count()) >= 1 && (await p.locator('#aprende .pb-portada').count()) >= 1 && (await p.locator('.pb-noticia').count()) === 1)
   check('  …y «Participar» lleva a crear la cuenta', /auth\.html\?registro=1/.test(await p.locator('#foroVivo .pb-pie-enlace .pb-boton').getAttribute('href')))
   await ctx.close()
 }

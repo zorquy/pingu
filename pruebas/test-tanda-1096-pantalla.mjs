@@ -79,7 +79,7 @@ const leer = (page) => page.evaluate(() => {
     filas: [...document.querySelectorAll('.foro-lou-fila')].map((f) => {
       const a = f.querySelector('.foro-lou-titulo')
       const lh = parseFloat(getComputedStyle(a).lineHeight)
-      return { t: a.textContent.replace('Sin leer: ', '').trim(), href: a.getAttribute('href'), punto: !!f.querySelector('.foro-conv-punto'), meta: f.querySelector('small').textContent.replace(/\s+/g, ' ').trim(), lineas: Math.round(a.getBoundingClientRect().height / lh), avatar: !!f.querySelector('a[href*="/usuario/"], .mini-avatar, [class*="avatar"]') }
+      return { t: a.textContent.replace('Sin leer: ', '').trim(), href: f.getAttribute('href'), punto: !!f.querySelector('.foro-conv-punto'), meta: f.querySelector('small').textContent.replace(/\s+/g, ' ').trim(), lineas: Math.round(a.getBoundingClientRect().height / lh), avatar: !!f.querySelector('a[href*="/usuario/"], .mini-avatar, [class*="avatar"]') }
     }),
   }
 })
@@ -94,11 +94,11 @@ console.log('── 1. En el PC, con cuenta ──')
   check('«Lo último» va arriba del lateral', r.lateral && r.primero && r.titulo === 'Lo último', JSON.stringify(r))
   check('un tema por fila, el más nuevo primero, y sin la noticia', JSON.stringify(r.filas.map((f) => f.t)) === JSON.stringify([LARGO, 'Cambio Charizard', 'Duda con Boss', 'Lo mío']), JSON.stringify(r.filas.map((f) => f.t)))
   const [f1, f2, f3, f4] = r.filas
-  check('quién · cuándo · en qué foro', f1?.meta === 'Misty · hace 5 min · Dudas de reglas' && f2?.meta.endsWith('Mercadillo'), JSON.stringify(r.filas.map((f) => f.meta)))
+  check('en qué foro · cuántas respuestas · cuándo (1736)', f1?.meta === 'Dudas de reglas · 2 resp. · 5 min' && f2?.meta.startsWith('Mercadillo'), JSON.stringify(r.filas.map((f) => f.meta)))
   check('con el avatar de quien escribió', r.filas.every((f) => f.avatar))
   check('lo no leído con punto y a lo nuevo', f1?.punto && f1.href === '/tema/tema-1?nuevo=1' && f3?.punto && f3.href.endsWith('?nuevo=1'), JSON.stringify([f1, f3]))
   check('lo leído y lo tuyo, sin punto y al tema', !f2?.punto && f2.href === '/tema/tema-2' && !f4?.punto && f4.href === '/tema/tema-4', JSON.stringify([f2, f4]))
-  check('el título largo parte en dos líneas (ni una ni tres)', f1?.lineas === 2, JSON.stringify(f1))
+  check('el título largo, en una línea: debajo va lo que se ha dicho (1736)', f1?.lineas === 1, JSON.stringify(f1))
   check('los números siguen debajo', await page.$$eval('#foroLateral .foro-panel', (ps) => ps.length >= 2 && ps.slice(1).some((p) => /El foro en números/.test(p.textContent))))
   await ctx.close()
 }
@@ -117,9 +117,9 @@ console.log('── 3. En el móvil ──')
   const { page, ctx, errores } = await abrir({ movil: true })
   const r = await leer(page)
   check('sin errores', errores.length === 0, errores.join(' | '))
-  // Desde la 1221, sin franja; «Lo último» sale al final, solo él de la lateral.
+  // Desde la 1221, sin franja; «Lo último» sale solo él de la lateral, y desde la 1736 delante de las categorías.
   check('sin franja', !r.franja, JSON.stringify({ franja: r.franja }))
-  check('«Lo último» sale (al final de la lista), sin los números', r.lateral && r.primero && !(await page.$$eval('#foroLateral .foro-panel', (ps) => ps.slice(1).some((p) => p.getBoundingClientRect().height > 0))))
+  check('«Lo último» sale delante de las categorías (1736), sin los números', (await page.evaluate(() => document.getElementById('foroLateral').getBoundingClientRect().top < document.getElementById('foroPrincipal').getBoundingClientRect().top)) && r.lateral && r.primero && !(await page.$$eval('#foroLateral .foro-panel', (ps) => ps.slice(1).some((p) => p.getBoundingClientRect().height > 0))))
   await ctx.close()
 }
 

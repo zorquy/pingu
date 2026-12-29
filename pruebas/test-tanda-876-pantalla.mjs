@@ -76,7 +76,7 @@ for (const sesion of ['user-1', 'admin-1']) {
   check(`[${sesion}] el foro escondido no está en el índice (ni para administración)`, !foros.some((t) => /^Noticias$/.test(t.trim())) && foros.some((t) => /Presentaciones/.test(t)), foros.join(' | '))
   // La franja (con la noticia comentada) se fue en la 1221: lo que queda es
   // «Lo último», solo con temas de los foros que se ven.
-  const ultimos = await page.$$eval('#foroLateral .foro-lou-titulo', (xs) => xs.map((x) => x.getAttribute('href')))
+  const ultimos = await page.$$eval('#foroLateral .foro-lou-fila', (xs) => xs.map((x) => x.getAttribute('href')))
   check(`[${sesion}] sin franja; «Lo último» con el tema del foro visible`, (await page.locator('.foro-calientes').count()) === 0 && ultimos.some((h) => /\/tema\/t1/.test(h || '')), JSON.stringify(ultimos))
   check(`[${sesion}] y el hilo viejo del foro escondido no sale, aunque sea el mensaje más nuevo`, !ultimos.some((h) => /t-viejo/.test(h || '')), JSON.stringify(ultimos))
   await ctx.close()

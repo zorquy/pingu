@@ -249,7 +249,7 @@ console.log('\n── 3. En pantalla ──')
     fichas: [...document.querySelectorAll('.hoy-ficha b')].map((b) => b.textContent.trim()),
     // Desde la 1207 los cuatro temas son iguales: el primero, y su burbuja rosa.
     foro: document.querySelector('#foroVivo .pb-hilo b')?.getAttribute('title') || '',
-    nuevos: document.querySelector('#foroVivo .pb-hilo .pb-foro-n.nuevo') ? 'nuevo' : '',
+    nuevos: document.querySelector('#foroVivo .pb-hilo.nuevo') ? 'nuevo' : '',
     pasos: document.querySelector('#primerosPasos .primeros-pasos-cuenta')?.textContent.trim() || '',
   }))
   const con = await abrir('/index.html')
