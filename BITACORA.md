@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (977) — PINGU-Claude (1742 — «Para ti» en Inicio)
+
+- **El fallo de PINGU**: «Sigue leyendo» le salía con guías ya leídas. La app no miraba `read_at`, y `portada_hoy` mandaba también las leídas.
+- **«Para ti» (web en PC y móvil, Android e iPhone)**: hasta tres tarjetas con algo tuyo en vez de «Sigue donde lo dejaste»: quien te espera, lo que
+  dejaste a medias, tus cartas y algo que leer. Las elige la base (`para_ti_de`, dentro de `portada_hoy`). «Ahora no» la quita un mes en ese aparato:
+  en la app manteniéndola pulsada, en la web con su ✕.
+- **También**: sin una sola carta, en la app «Tu colección empieza con una carta» y sin «Tu 2026» (la web, desde la segunda visita); a quien no juega
+  torneos, el cuadro de torneo es el de sus cruces; en la app, las noticias sin abrir van delante (en la web siguen por fecha, como pidió PINGU).
+- **Ficheros**: `supabase-migration-1742-para-ti.sql`, `js/para-ti-puro.js`, `js/para-ti.js` (nuevos), `js/hoy.js`, `css/hoy.css`, `css/portada.css`,
+  `index.html`; `app-movil/src/piezas/ParaTi.js` (nuevo), `piezas/Levantada.js`, `pantallas/Inicio.js`, `pantallas/Guia.js`.
+- **Pendiente**: sin subir, con la 1739, la 1740 y la 1741. **SQL 1742 por ejecutar antes de subir** (sin ella todo sigue como antes, sin las leídas).
+
 ## 2026-12-29 (976) — PINGU-Claude (1741 — Avisar de que hay app, APAGADO hasta que esté en las dos tiendas)
 
 - **Está apagado y la web se ve igual.** Se enciende poniendo los DOS enlaces en `app-version.json` y corriendo `node generar-tiendas.mjs`; con uno

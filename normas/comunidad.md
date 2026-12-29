@@ -21,6 +21,9 @@
 - **De un tema se enseña lo último que se ha dicho** (1736): frase, quién y foto, con `js/foro-vivo.js` (`temasConLoUltimo`, `queDice`) en la portada,
   en «Lo último» y en toda lista de temas de la app (`piezas/TemaVivo.js`). En Inicio, ninguno cerrado. La portada la pide a la vez que
   `portada_foro`: es la única excepción a la norma siguiente.
+- **«Para ti» lo elige la base** (1742, `para_ti_de`, dentro de `portada_hoy`): una tarjeta nueva entra AHÍ, en su sitio del orden (te esperan, a
+  medias, tus cartas, algo que leer), con su `clave`, su `link` y su caso en `test-tanda-1742.mjs`; la web y las apps solo pintan. Sus pasos de un
+  trato son los de `estadoDe`: si cambian allí, cambian en la función. Y lo leído se mira por `read_at`: `status` solo dice si acabaste el curso.
 - **Lo de HOY de la portada, el bloque del foro y el índice del foro salen
   de UNA función cada uno** (tanda 1017, migración
   `supabase-migration-1017-portada-consultas.sql`): `portada_hoy()`

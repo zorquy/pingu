@@ -4,12 +4,12 @@ import { Tirar } from '../piezas/Tirar'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { anchoDe } from '../piezas/bloques'
 import { CATALOGOS, CuadroDeSet } from './Cartas'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import { useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { avisar } from '../base/avisar'
 import { BotonDeCabecera, SeccionDePartes, usarParte } from '../navegacion'
@@ -36,6 +36,8 @@ import { TemaEnBocadillo, usarForoVivo } from '../piezas/TemaVivo'
 import { usarRetosDeHoy } from './Retos'
 import { RETOS } from '../../../js/retos-xp.js'
 import { usarTuAnio } from './TuAnio'
+import { Abanico, Empieza, ParaTi } from '../piezas/ParaTi'
+import { leerPreferencia } from '../base/preferencias'
 import { ANIO, fase, seVe } from '../../../js/tu-anio-fecha.js'
 import Svg, { Circle } from 'react-native-svg'
 
@@ -68,8 +70,14 @@ function Hoy() {
   const foro = usarForoVivo()
   const sets = usarProximos()
   const c = cambioDesde(v.puntos, 30, true)
-  const sigue = hoy.data?.sigue?.progreso?.[0]
+  const sigue = hoy.data?.sigue?.progreso?.find((x) => !x.read_at)
+  // Al volver a Inicio, lo de hoy otra vez: si acabas de leer la guía o de contestar el cambio, su tarjeta ya no pinta nada.
+  useFocusEffect(useCallback(() => { if (yo && hoy.dataUpdatedAt && Date.now() - hoy.dataUpdatedAt > 15_000) hoy.refetch() }, [yo, hoy.dataUpdatedAt]))
+  // Las que no has abierto, delante; las demás, como estaban. Al volver a Inicio se mira otra vez.
+  const [vistas, setVistas] = useState([]); useFocusEffect(useCallback(() => { setVistas((leerPreferencia('noticias-vistas') || '').split(' ')) }, []))
+  const recientes = (noticias.data || []).slice(0, 6), ordenadas = [...recientes.filter((n) => !vistas.includes(n.id)), ...recientes.filter((n) => vistas.includes(n.id))]
   const torneo = (hoy.data?.torneos || []).filter((x) => new Date(x.start_at) > Date.now() - 864e5 && !['finished', 'cancelled'].includes(x.status)).sort((a, b) => new Date(a.start_at) - new Date(b.start_at))[0]
+  const cruces = !torneo && hoy.data?.cruces && !hoy.data.cruces.juega && hoy.data.cruces.personas > 0 ? hoy.data.cruces : null
   // Si no juegas ninguno, el próximo en el que te puedes apuntar. Con cuenta lo trae `portada_hoy`; sin ella se pregunta.
   const abierto = useQuery({ queryKey: ['torneo-abierto'], enabled: !yo, staleTime: 5 * 60_000, queryFn: async () => lanzar(await supabase.from('tournaments').select('id, slug, name, start_at').eq('status', 'registration_open').gte('start_at', new Date().toISOString()).order('start_at').limit(1))[0] || null })
   const juego = torneo || (yo ? hoy.data?.abierto : abierto.data) || null
@@ -85,18 +93,21 @@ function Hoy() {
         {/* Fuera del botón de la tarjeta: dentro, VoiceOver no llega a él. */}
         {!v.fallo && <View style={{ position: 'absolute', right: M, top: 24 }}><Ojo /></View>}
       </View>}
-      <MiAnio />
+      {sesion && v.vacia && <Empieza pasos={hoy.data?.pasos} />}
+      {!(sesion && v.vacia) && <MiAnio />}
+      {yo && <ParaTi key={yo} lista={hoy.data?.para_ti} />}
       <Tramo titulo="Para hoy" estilo={{ marginTop: 20 }} />
       <RetosDeHoy />
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>
-        <Loseta color="#8b5cf6" tinta={['#6d3fd0', '#b79bff']} dibujo={<><Icono nombre="trophy" tamano={24} color={t.oscuro ? '#b79bff' : '#6d3fd0'} /><Pokemon dex={pokemonDe(juego?.slug || 'torneos')} tamano={62} estilo={{ position: 'absolute', right: -8, top: -4 }} /></>} titulo={juego ? juego.name : 'Torneos'} texto={juego ? cuandoEs(juego.start_at) : 'Los próximos'} onPress={() => (juego ? nav.navigate('Torneo', { slug: juego.slug }) : nav.navigate('Jugar', { parte: { id: 'torneos', en: Date.now() } }))} />
+        {cruces ? <Loseta color="#8b5cf6" tinta={['#6d3fd0', '#b79bff']} dibujo={cruces.cartas?.filter(Boolean).length ? <Abanico L={cruces.cartas.filter(Boolean)} w={34} /> : <Icono nombre="arrowLeftRight" tamano={24} color={t.oscuro ? '#b79bff' : '#6d3fd0'} />} titulo="Tus cruces" texto={cruces.personas === 1 ? '1 persona' : `${cruces.personas} personas`} onPress={() => abrirEnlace(nav, '/mi-coleccion?ver=cambios')} /> : <Loseta color="#8b5cf6" tinta={['#6d3fd0', '#b79bff']} dibujo={<><Icono nombre="trophy" tamano={24} color={t.oscuro ? '#b79bff' : '#6d3fd0'} /><Pokemon dex={pokemonDe(juego?.slug || 'torneos')} tamano={62} estilo={{ position: 'absolute', right: -8, top: -4 }} /></>} titulo={juego ? juego.name : 'Torneos'} texto={juego ? cuandoEs(juego.start_at) : 'Los próximos'} onPress={() => (juego ? nav.navigate('Torneo', { slug: juego.slug }) : nav.navigate('Jugar', { parte: { id: 'torneos', en: Date.now() } }))} />}
         {sets.data?.[0] && <Loseta color="#e4a11b" tinta={['#8a5c00', '#f0c65a']} dibujo={<Image source={sets.data[0].logo_scrydex || sets.data[0].logo_tcggo} style={{ height: 48, width: '100%' }} contentFit="contain" />} titulo={sets.data[0].name} texto={quedan(sets.data[0].release_date)} onPress={() => nav.navigate('Inicio', { parte: { id: 'proximos', en: Date.now() } })} />}
         <Loseta color="#ec4899" tinta={['#b01e63', '#f79ac2']} dibujo={hablan.length ? <View style={{ flexDirection: 'row' }}>{hablan.slice(0, 3).map((x, i) => <View key={x.id || i} style={{ marginLeft: i ? -9 : 0, zIndex: 3 - i }}><Avatar perfil={x} tamano={32} aro={t.fondo} /></View>)}</View> : <Icono nombre="messageSquare" tamano={24} color={t.oscuro ? '#f79ac2' : '#b01e63'} />} titulo="El foro" texto={hoy.data?.hilos?.cuenta ? `${hoy.data.hilos.cuenta} sin leer` : yo ? 'Al día' : 'Qué se dice'} onPress={() => (hoy.data?.hilos?.uno ? nav.navigate('Tema', { id: hoy.data.hilos.uno, titulo: hoy.data.hilos.titulo }) : nav.navigate('Comunidad', { parte: { id: 'foro', en: Date.now() } }))} />
       </View>
-      {sigue?.guia && <Toque hunde={0.985} onPress={() => nav.navigate('Guia', { slug: sigue.guia.slug, titulo: sigue.guia.title })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginTop: 10, padding: 16, borderRadius: 20, backgroundColor: t.caja }}><Icono nombre="bookOpen" tamano={26} color={t.bien} /><View style={{ flex: 1 }}><Texto tipo="chico" color="medio">Sigue leyendo</Texto><Texto tipo="fuerte" numberOfLines={1}>{sigue.guia.title}</Texto></View><Icono nombre="chevronRight" tamano={20} color="tenue" /></Toque>}
+      {/* Sin la 1742 en la base, como antes; pero nunca una que ya has leído. */}
+      {!Array.isArray(hoy.data?.para_ti) && sigue?.guia && <Toque hunde={0.985} onPress={() => nav.navigate('Guia', { slug: sigue.guia.slug, titulo: sigue.guia.title })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginTop: 10, padding: 16, borderRadius: 20, backgroundColor: t.caja }}><Icono nombre="bookOpen" tamano={26} color={t.bien} /><View style={{ flex: 1 }}><Texto tipo="chico" color="medio">Sigue leyendo</Texto><Texto tipo="fuerte" numberOfLines={1}>{sigue.guia.title}</Texto></View><Icono nombre="chevronRight" tamano={20} color="tenue" /></Toque>}
       <Tramo titulo="Noticias" onPress={() => nav.navigate('Inicio', { parte: { id: 'noticias', en: Date.now() } })} />
       <Deslizable snapToInterval={width * 0.66 + 12} decelerationRate="fast" contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>
-        {noticias.data ? noticias.data.slice(0, 6).map((n) => <TarjetaDeNoticia key={n.id} n={n} ancho={width * 0.66} />) : [0, 1].map((i) => <Silueta key={i} ancho={width * 0.66} alto={200} radio={18} />)}
+        {noticias.data ? ordenadas.map((n) => <TarjetaDeNoticia key={n.id} n={n} ancho={width * 0.66} />) : [0, 1].map((i) => <Silueta key={i} ancho={width * 0.66} alto={200} radio={18} />)}
       </Deslizable>
       <Tramo titulo="En el foro" onPress={() => nav.navigate('Comunidad', { parte: { id: 'foro', en: Date.now() } })} estilo={{ marginBottom: 10 }} />
       {foro.data ? <View style={{ gap: 12, paddingHorizontal: M }}>{foro.data.map((x) => <TemaEnBocadillo key={x.id} x={x} />)}</View> : foro.isError ? null : <View style={{ gap: 12, paddingHorizontal: M }}>{[0, 1, 2].map((i) => <Silueta key={i} ancho={width - 2 * M} alto={158} radio={24} />)}</View>}

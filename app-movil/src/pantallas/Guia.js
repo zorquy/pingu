@@ -1,6 +1,7 @@
 // Una guía o una noticia, para leer: el título encima de la foto, una raya que dice cuánto queda,
 // el índice en una hoja y, al final, lo que se puede hacer con ella.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
 import { Share, View, useWindowDimensions } from 'react-native'
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { Image } from 'expo-image'
@@ -44,6 +45,8 @@ export default function Guia({ route, navigation }) {
   const bloques = useMemo(() => bloquesDe(leerHtml((cuerpo?.reference_blocks || []).map((b) => b.html || '').join(''))), [cuerpo])
   const indice = useMemo(() => bloques.map((n, i) => ({ n, i })).filter((x) => x.n.t === 'h2'), [bloques])
   const [hoja, setHoja] = useState(false)
+  // Inicio enseña primero las noticias que no has abierto (1742).
+  useEffect(() => { if (g?.kind !== 'news' || !g.id) return; const V = (leerPreferencia('noticias-vistas') || '').split(' ').filter((x) => x && x !== g.id); guardarPreferencia('noticias-vistas', [g.id, ...V].slice(0, 40).join(' ')) }, [g?.id, g?.kind])
   const lista = useRef(null)
   const sitios = useRef(new Map())
   const base = useRef(0)
@@ -55,7 +58,7 @@ export default function Guia({ route, navigation }) {
   const fondo = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (y.value - alto + 120) / 60)) }))
   useEffect(() => { if (cuerpo?.id) supabase.rpc('sumar_lectura_de_guia', { p_guia: cuerpo.id }).then(() => {}, () => {}) }, [cuerpo?.id])
   useLayoutEffect(() => navigation.setOptions({ headerShown: false }), [])
-  const marcar = async () => { vibrar('bien'); try { await markGuideRead(yo, g.id); avisar('Leída. +10 XP', 'bien'); qc.invalidateQueries({ queryKey: ['progreso'] }) } catch { avisar('No se ha podido guardar', 'error') } }
+  const marcar = async () => { vibrar('bien'); try { await markGuideRead(yo, g.id); avisar('Leída. +10 XP', 'bien'); qc.invalidateQueries({ queryKey: ['progreso'] }); qc.invalidateQueries({ queryKey: ['hoy'] }) } catch { avisar('No se ha podido guardar', 'error') } }
   if (q.isError && !g) return <View style={{ flex: 1, paddingTop: s.top }}><Fallo reintentar={q.refetch} /></View>
   if (q.data === null) return <View style={{ flex: 1, paddingTop: s.top + 60 }}><Texto tipo="titulo" centro>Esta guía ya no está</Texto><Boton texto="Volver" onPress={navigation.goBack} estilo={{ margin: 30 }} /></View>
   return (

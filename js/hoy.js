@@ -186,7 +186,7 @@ export function podioDe(torneos, uid, ahora = Date.now()) {
 }
 let podioDeHoy = null
 
-export function fichasHtml({ retos = null, torneo = null, lanzamiento = null, hilos = null, podio = null } = {}, ahora = Date.now()) {
+export function fichasHtml({ retos = null, torneo = null, lanzamiento = null, hilos = null, podio = null, cruces = null } = {}, ahora = Date.now()) {
   const cuando = torneo ? cuandoEs(torneo.start_at, ahora) : ''
   // Con la hora si es hoy o mañana (879): «Torneo hoy a las 19:00».
   const jornadas = Array.isArray(torneo?.matchday_dates) ? torneo.matchday_dates.length : 0
@@ -200,6 +200,9 @@ export function fichasHtml({ retos = null, torneo = null, lanzamiento = null, hi
       // torneo a la vista, la ficha lo celebra unos días.
       podio && !torneo?.mio
         ? { href: `/torneo?slug=${encodeURIComponent(podio.slug)}&ver=clasificacion`, icono: 'trophy', sec: 'jugar', rotulo: 'Tu torneo', titular: podio.puesto === 1 ? '¡Campeón!' : `${podio.puesto}.º puesto`, sub: nombreCorto(podio.name), destaca: true }
+        // A quien no juega nunca, el torneo de otros no le dice nada: con quién se cruza, sí (1742).
+        : cruces && !cruces.juega && cruces.personas > 0
+        ? { href: '/mi-coleccion?ver=cambios', icono: 'arrowLeftRight', sec: 'cartas', rotulo: 'Tus cruces', titular: `${cruces.personas} ${cruces.personas === 1 ? 'persona' : 'personas'}`, sub: 'con cartas para cambiar' }
         : torneo
         ? { href: `/torneo?slug=${encodeURIComponent(torneo.slug)}`, icono: 'trophy', sec: 'jugar', rotulo: torneo.mio ? 'Tu próximo torneo' : 'Próximo torneo', titular: /^\d/.test(cuando) ? `Torneo el ${cuando}` : `Torneo ${cuando}${hora}`, sub: subDeTorneo(torneo, jornadas), pct: torneo.jornada && jornadas ? (torneo.jornada / jornadas) * 100 : null }
         : { href: '/torneos.html', icono: 'trophy', sec: 'jugar', rotulo: 'Torneos', titular: 'Torneos', sub: 'Ninguno a la vista' }
@@ -435,9 +438,11 @@ export async function montarHoy(session, { doc = document } = {}) {
     intentar(() => estadoDeHoy(uid)),
   ])
   const torneo = mio ? { ...mio, mio: true } : abierto || null
+  // Para la próxima visita: a quien no tiene ninguna carta, «Tu 2026» no le cuenta nada (1742).
+  if (valor) try { valor.length ? localStorage.removeItem('pd-sin-cartas') : localStorage.setItem('pd-sin-cartas', '1') } catch { /* sin almacén, sale */ }
   // El logo, el mismo que la miniatura de la portada sin cuenta (home.js).
   const lanzamiento = sets?.[0] ? { nombre: sets[0].name || sets[0].name_en, fecha: sets[0].release_date, logo: sets[0].logo_scrydex || sets[0].logo_tcggo || '' } : null
-  caja.querySelector('.hoy-rejilla').innerHTML = valorHtml(valor ?? null, { productos: productos?.unidades ? productos.total : 0 }) + fichasHtml({ retos: retos ?? null, torneo, lanzamiento, hilos: hilos ?? null, podio: podioDeHoy })
+  caja.querySelector('.hoy-rejilla').innerHTML = valorHtml(valor ?? null, { productos: productos?.unidades ? productos.total : 0 }) + fichasHtml({ retos: retos ?? null, torneo, lanzamiento, hilos: hilos ?? null, podio: podioDeHoy, cruces: mio ? null : datos?.cruces || null })
   // En la app, los widgets y los avisos del móvil salen de esto (1636).
   if (doc.documentElement.classList.contains('en-app')) void import('./app-widgets.js').then((m) => m.apuntarHoy({ uid, valor, extra: productos?.unidades ? Number(productos.total) || 0 : 0, retos: retos ? { hechos: retos.hechos.size } : null })).catch(() => {})
   // Lo que dice la mascota (1301): un bocadillo al lado del abanico, con lo
@@ -465,10 +470,16 @@ export async function montarHoy(session, { doc = document } = {}) {
   }
   // En su hueco de la columna ancha (844); sin el hueco, debajo, como antes.
   const hueco = doc.getElementById('sigueSeccion')
-  if (sigue?.length && hueco) {
+  // «Para ti» (1742) va en ese hueco; sin la migración, «Sigue donde lo dejaste», como antes.
+  const tuyas = hueco && Array.isArray(datos?.para_ti) ? datos.para_ti : null
+  if (tuyas) {
+    hueco.classList.add('hoy-sigue')
+    await import('./para-ti.js').then((m) => m.pintarParaTi(hueco, tuyas)).catch(() => hueco.classList.add('hidden'))
+  } else if (!sigue?.length) hueco?.classList.add('hidden')
+  else if (hueco) {
     hueco.innerHTML = sigueHtml(sigue)
     hueco.classList.add('hoy-sigue')
     hueco.classList.remove('hidden')
-  } else if (sigue?.length) caja.insertAdjacentHTML('beforeend', `<section class="hoy-sigue">${sigueHtml(sigue)}</section>`)
+  } else caja.insertAdjacentHTML('beforeend', `<section class="hoy-sigue">${sigueHtml(sigue)}</section>`)
   return caja
 }

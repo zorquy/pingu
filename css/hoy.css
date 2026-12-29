@@ -224,6 +224,33 @@
   .hoy-sg { flex: 0 0 78%; scroll-snap-align: start; }
 }
 
+/* «Para ti» (1742): hasta tres tarjetas, todas igual de altas para que la fila no baile. */
+.pt-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--e-md); }
+.pt { position: relative; min-width: 0; border-radius: var(--radius-lg); background: linear-gradient(225deg, color-mix(in srgb, var(--c) 26%, var(--white)), var(--white) 85%); --ti: var(--tc); }
+[data-theme='dark'] .pt { --ti: var(--to); }
+.pt-enlace { display: flex; align-items: center; gap: var(--e-sm); height: 136px; padding: var(--e-md); border-radius: inherit; overflow: hidden; color: var(--text); text-decoration: none; }
+.pt-enlace:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.pt-texto { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.pt-texto small { display: flex; align-items: center; gap: 6px; color: var(--ti); font-size: var(--t-xs); font-weight: 700; }
+.pt-texto small svg { flex: none; }
+.pt-texto b { display: -webkit-box; overflow: hidden; font-family: var(--font-display); font-size: var(--t-md); line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.pt-texto > span { overflow: hidden; color: var(--text-mid); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
+.pt-barra { height: 6px; margin-top: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--c) var(--p), color-mix(in srgb, var(--c) 22%, transparent) 0); }
+.pt-cartas { display: flex; flex: none; }
+.pt-cartas img { width: 58px; height: 81px; border-radius: 4px; object-fit: cover; box-shadow: 0 4px 10px rgb(0 0 0 / 30%); }
+.pt-cartas img + img { margin-left: -30px; transform: rotate(7deg); }
+.pt-foto { flex: none; width: 104px; height: 84px; border-radius: var(--radius-md); object-fit: cover; }
+.pt-logo { flex: none; width: 96px; height: 60px; object-fit: contain; }
+.pt-pokemon { flex: none; width: 88px; height: 88px; object-fit: contain; }
+.pt-no { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0 0 12px 12px; border: 0; background: none; color: var(--text-mid); cursor: pointer; }
+@media (hover: hover) { .pt-no { opacity: 0; } .pt:is(:hover, :focus-within) .pt-no { opacity: 1; } }
+
+@media (max-width: 900px) {
+  .pt-fila { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(var(--e-md) * -1); padding: 0 var(--e-md); scroll-padding: 0 var(--e-md); scrollbar-width: none; }
+  .pt { flex: 0 0 84%; scroll-snap-align: start; }
+  .pt:only-child { flex-basis: 100%; }
+}
+
 /* A dos columnas el detalle puede ir en DOS líneas (1012, P2): una ficha
    cortada con puntos suspensivos parece rota aunque no lo esté. Y el titular
    también (1374: «Torneo en 5 d…»). */

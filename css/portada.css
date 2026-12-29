@@ -342,7 +342,9 @@
 
 
 /* Comunidad solo con sesión; con ella, su hueco desde el primer pintado (1200). */
-:root:not(.con-sesion) #homeActivity { display: none; }
+:root:not(.con-sesion) :is(#homeActivity, #sigueSeccion) { display: none; }
+/* Lo que mide «Para ti» (1742): el título y una fila de tarjetas. */
+.pt-esqueleto { height: 174px; }
 
 /* El mosaico de 12 columnas fijas (1188; el porqué en SCHEMA). */
 @media (min-width: 960px) {

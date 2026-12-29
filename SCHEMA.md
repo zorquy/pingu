@@ -108572,6 +108572,33 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1742 — «Para ti» en Inicio
+
+PINGU, con una captura: le salía «Sigue leyendo» con una guía que ya había leído, y pidió un Inicio distinto para cada persona. Propuesta en imágenes
+aprobada entera.
+
+**Qué se ve.** Hasta tres tarjetas. `para_ti_de(p_user, p_ahora)` devuelve seis como mucho, por este orden, y la pantalla enseña las tres primeras que no
+hayas escondido:
+
+1. `mesa` (la ronda en marcha, delante de todo) y `trato`: propuesta sin contestar, o un trato por correo en el que falta tu dirección, tu pago o tu
+   envío. Son las reglas de `estadoDe` (js/cambio-propuesta-puro.js) sin los pasos que solo son esperar. Si cambia allí, cambia aquí.
+2. `sigue` (guía empezada y sin leer entera, de los últimos 90 días) y `mazo` (de 1 a 59 cartas, tocado en 90 días).
+3. `redondo` (te da una que buscas y busca una que das), `casi` (te faltan de 1 a 5 y tienes el 90 %), `baja` (una que quieres, frente a hace un mes) y
+   `sube` (una tuya, frente a hace una semana). Los precios, con `precio_movido`, la de los avisos: un pico de un día no cuenta.
+4. `lee`: una guía sin abrir, del tema que te va (si juegas, mazos; si coleccionas, lo demás; si empiezas, primeros pasos), otra cada día.
+5. `escribe`: todas leídas y ninguna a medias.
+
+**Por qué en la base y dentro de `portada_hoy`.** La web y las apps enseñan lo mismo sin una consulta más, y cada tarjeta lleva ya las columnas de sus
+cartas (`para_ti_carta`). Cuando hay cinco tarjetas deja de mirar precios, que es lo caro: con 6.000 cartas y 700 buscadas, 55 ms. Si algo falla dentro,
+`[]`: Inicio no se cae por esto. `para_ti_de` y `para_ti_cruces` no se pueden llamar desde fuera, porque reciben de quién.
+
+**«Ahora no».** Se guarda en el aparato por `clave` y dura 30 días (js/para-ti-puro.js, la misma cuenta en la web y en la app). La clave lleva el paso
+del trato (`trato:<id>:manda`): esconder «te propone» no esconde el «mándale lo suyo» de después.
+
+**El hueco en la web.** `#sigueSeccion` nace con su esqueleto (174 px, lo que mide) y sin sesión no se ve. Sin tarjetas se recoge.
+
+Pruebas: `test-tanda-1742.mjs` (la función, contra PostgreSQL) y `test-tanda-1742-pantalla.mjs`.
+
 ## Tanda 1741 — Avisar de que hay app, apagado hasta que esté en las dos tiendas
 
 PINGU: «cuando tengamos las aplicaciones en Play Store o App Store, que avise de que hay aplicación… esto estaría para cuando las dos estén publicadas,

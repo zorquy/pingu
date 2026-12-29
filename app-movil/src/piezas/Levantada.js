@@ -21,11 +21,12 @@ export function usarLevantada(cerrar) {
 }
 export const Opciones = ({ O }) => { const t = usarTema(); return O.map(([icono, texto, hacer, color], i) => <Toque key={texto} hunde={0.98} vibra="toque" onPress={hacer} estilo={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, borderTopWidth: i ? 1 : 0, borderColor: t.raya }}><Icono nombre={icono} tamano={22} color={color || 'texto'} /><Texto tipo="fuerte" color={color === 'mal' ? 'mal' : undefined} estilo={{ flex: 1 }}>{texto}</Texto></Toque>) }
 // `proporcion` es ancho entre alto; `foto(ancho)` pinta lo levantado, y `mh` es lo que mide el menú.
-export function Levantada({ L, desde, proporcion, radio = 0.045, mh, foto, nombre, alTocar, children }) {
+// `ancho`, para lo que ya es ancho de por sí (una tarjeta de «Para ti»): se levanta a su tamaño.
+export function Levantada({ L, desde, ancho, proporcion, radio = 0.045, mh, foto, nombre, alTocar, children }) {
   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(), { p, fuera } = L
   // Crece en su sitio, pero nunca se sale ni deja al menú sin hueco.
   const o = desde || { x: width / 2 - 60, y: height / 3, w: 120 }
-  const W = Math.min(width * 0.44, 190), H = W / proporcion, mw = 250
+  const W = ancho || Math.min(width * 0.44, 190), H = W / proporcion, mw = 250
   const X = Math.max(M, Math.min(width - M - W, o.x + o.w / 2 - W / 2)), Y = Math.max(s.top + 12, Math.min(height - s.bottom - 16 - mh - 14 - H, o.y + o.w / proporcion / 2 - H / 2))
   const mx = X + W / 2 > width / 2 ? Math.max(M, X + W - mw) : Math.min(width - M - mw, X)
   const sitio = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(p.value, [0, 1], [o.x + o.w / 2 - W / 2, X]) }, { translateY: interpolate(p.value, [0, 1], [o.y + o.w / proporcion / 2 - H / 2, Y]) }, { scale: interpolate(p.value, [0, 1], [o.w / W, 1]) }] }))

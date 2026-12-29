@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-29", "tipo": "nuevo", "titulo": "Un Inicio hecho para ti", "texto": "Un cambio por contestar, una guía a medias, las tres cartas que te faltan o una que quieres y ha bajado: lo tuyo, arriba. Y si algo no te interesa, «Ahora no» lo quita un mes.", "enlace": "/" },
     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Lo que buscas, también en japonés", "texto": "Debajo de los resultados salen las mismas cartas del otro catálogo, con su foto: tócalas y se abren sin buscar otra vez.", "enlace": "/cartas?ver=buscar&q=charizard%20egawa" },
     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Buscar ya te enseña algo antes de escribir", "texto": "Las cartas que más gente quiere y las seis energías: toca «Fuego» y salen todas las de fuego, las nuevas primero.", "enlace": "/buscar" },
     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "El glosario, con cartas de ejemplo", "texto": "Full art, holo, secreta, Partidario… Cada palabra que se entiende viendo una carta la lleva al lado, y en grande al abrirla.", "enlace": "/glosario" },
