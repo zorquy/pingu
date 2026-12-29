@@ -26,12 +26,12 @@ const una = async (arg) => {
     if (u.pathname.startsWith('/realtime')) return r.abort()
     const tabla = u.pathname.split('/rest/v1/')[1]
     if (tabla?.startsWith('rpc/')) { const f = RPC[tabla.slice(4)]; if (process.env.APUNTA && /vender|comprar|cambio|deshacer|oferta_resp|reserva|apartar|publicar|stock/.test(tabla)) console.log('RPC', nombre, tabla.slice(4), r.request().postData()); if (log && f) return r.fulfill({ json: f(JSON.parse(r.request().postData() || '{}')), headers: cab }) }
-    else if (log && tabla && PRIVADO[tabla]) { const uno = /pgrst\.object/.test(r.request().headers().accept || ''); let L = PRIVADO[tabla](u, r.request()); if (L) { if (r.request().method() !== 'GET' && r.request().method() !== 'HEAD') return r.fulfill({ status: 201, json: uno ? { id: 'nuevo' } : [], headers: cab }); return r.fulfill({ json: uno ? L[0] ?? null : L, headers: { ...cab, 'content-range': `0-${L.length}/${L.length}` } }) } }
+    else if (log && tabla && PRIVADO[tabla]) { const uno = /pgrst\.object/.test(r.request().headers().accept || ''); let L = PRIVADO[tabla](u, r.request()); if (L) { if (r.request().method() !== 'GET' && r.request().method() !== 'HEAD') return r.fulfill({ status: 201, json: uno ? { id: 'nuevo' } : tabla === 'tienda_albumes' ? L : [], headers: cab }); return r.fulfill({ json: uno ? L[0] ?? null : L, headers: { ...cab, 'content-range': `0-${L.length}/${L.length}` } }) } }
     else if (r.request().method() !== 'GET' && r.request().method() !== 'HEAD') return r.fulfill({ status: 201, json: [], headers: cab })
     // Nada que escriba sale de aquí: ni aunque la base lo fuera a rechazar.
     if (!tabla?.startsWith('rpc/') && !/^(GET|HEAD)$/.test(r.request().method())) return r.fulfill({ status: 201, json: [], headers: cab })
     // Las funciones que apuntan algo (una lectura, un latido, una vista) tampoco salen: la base cuenta visitas de verdad.
-    if (tabla?.startsWith('rpc/') && /^(sumar|forum_ver|latido|contar|xp_|torneos_(?!lista)|tienda_(apartar|apuntar|avisar|borrar|cambio|cobros|comprar|deshacer|lote|oferta_|pedir|poner|publicar|reserva)|cambio_(envio_poner|proponer|valorar)|cuenta_|evento_voy|retos_jugar)/.test(tabla.slice(4))) return r.fulfill({ status: 200, json: null, headers: cab })
+    if (tabla?.startsWith('rpc/') && /^(sumar|forum_ver|latido|contar|xp_|torneos_(?!lista)|tienda_(album|apartar|apuntar|avisar|borrar|cambio|cobros|comprar|deshacer|lote|oferta_|pedir|poner|publicar|reserva)|cambio_(envio_poner|proponer|valorar)|cuenta_|evento_voy|retos_jugar)/.test(tabla.slice(4))) return r.fulfill({ status: 200, json: null, headers: cab })
     const h = { ...r.request().headers() }; delete h.authorization; h.authorization = `Bearer ${h.apikey}`
     try { const x = await r.fetch({ headers: h }); await r.fulfill({ response: x, headers: { ...x.headers(), ...cab } }) } catch { await r.abort().catch(() => {}) }
   })
