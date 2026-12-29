@@ -70,3 +70,26 @@ export function textoDeVendida(v, euros, ahora = new Date()) {
   const cuando = dia(d) === dia(ahora) ? 'hoy' : dia(d) === dia(ayer) ? 'ayer' : `el ${d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}`
   return v.precio != null ? `${cuando}, ${euros(Number(v.precio))}` : cuando
 }
+
+// Una página leída con la cámara contra el stock: qué línea va en cada hueco. `leidas`: [{ i, card_id, market, idioma,
+// variante }]; `lineas`: las del stock de esas cartas. Entre varias de la misma carta gana la del idioma y la versión que
+// se ha visto. Dos iguales en la hoja y una línea con dos copias: van en un hueco, así que la segunda no falta.
+export function casarHoja(leidas, lineas) {
+  const usadas = new Map()
+  const puestas = []
+  const faltan = []
+  const nota = (l, h) => (l.idioma === h.idioma ? 2 : 0) + ((l.variante || 'normal') === (h.variante || 'normal') ? 1 : 0)
+  for (const h of leidas) {
+    const suyas = lineas.filter((l) => l.card_id === h.card_id && (l.market || 'WEST') === (h.market || 'WEST') && l.unidades > 0).sort((a, b) => nota(b, h) - nota(a, h))
+    const libre = suyas.find((l) => !usadas.has(l.id))
+    if (libre) {
+      usadas.set(libre.id, 1)
+      puestas.push({ i: h.i, id: libre.id })
+      continue
+    }
+    const otra = suyas.find((l) => usadas.get(l.id) < l.unidades)
+    if (otra) usadas.set(otra.id, usadas.get(otra.id) + 1)
+    else faltan.push(h)
+  }
+  return { puestas, faltan }
+}

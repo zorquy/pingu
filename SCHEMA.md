@@ -108572,6 +108572,24 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1746 — Los álbumes de una tienda (apps)
+
+Las mismas funciones de la 1745. Las claves de React Query empiezan por `tienda-mia`, así que `releer()` tras cualquier venta también trae los álbumes.
+
+`casarHoja` (`js/tienda-albumes-puro.js`) casa la foto de una página con el stock: gana la línea del idioma y la versión que se ven, y una con dos copias
+cubre dos cartas iguales de la hoja. `ponerPagina` (`tienda/albumes-datos.js`) no mueve lo que ya está bien ni pisa un hueco con otra carta: la foto puede
+ser de una página que en PokeDoc va por otro lado. Lo que falta pasa a «Meter en el stock» con su hueco apuntado (`enAlbum`) y al entrar se coloca.
+
+`avisarSacar(ids)` abre la hoja desde cualquier parte (va montada en `Secciones.js`); el mostrador lo enseña en su propia pantalla de «Vendida».
+`usarLlevar` (`piezas/llevar.js`) es el gesto que estaba dentro de `Album.js`. Contar la visita se ha ido a `datos/visita-tienda.js`.
+
+`/tiendas/*` se añade a las direcciones que abre la app en los dos sistemas: sin eso el QR se quedaba en el navegador. En Android llega con el APK; en el
+iPhone, al subir la web y con la 127 instalada.
+
+En las capturas (`webtienda.mjs`): `DOS=1` dos álbumes, `VENDIDA=1` una vendida, `SIN_ALBUMES=1` ninguno.
+
+**Pruebas**: `test-tanda-1746.mjs`.
+
 ## Tanda 1745 — Los álbumes de una tienda (web)
 
 `supabase-migration-1745-albumes-de-tienda.sql`. `tienda_albumes` (nombre, rejilla, páginas, tapa, portada, visible) y `tienda_album_huecos`, con

@@ -4,11 +4,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Switch, TextInput, View, useWindowDimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Gesture } from 'react-native-gesture-handler'
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
-import { muelle } from '../base/muelle'
-import { scheduleOnRN } from 'react-native-worklets'
+import Animated from 'react-native-reanimated'
 import { Hojear } from '../piezas/Hojear'
+import { usarLlevar } from '../piezas/llevar'
 import { Vecinas, usarAbrir } from '../piezas/abrir'
 import { useNavigation } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -73,31 +71,18 @@ export default function Album({ route, navigation }) {
   const { columnas, filas, porPagina } = rejillaDe(x?.rejilla)
   const paginas = Math.max(1, Number(x?.paginas) || 0, Math.ceil(B.length / porPagina) + (mio && !x?.paginas ? 1 : 0))
   const [i, setI] = useState(0)
-  // La carta que se lleva el dedo: mantenida, se levanta; en el borde, pasa de página; al soltar, cambia de bolsillo.
-  const [lleva, setLleva] = useState(null); const fx = useSharedValue(0), fy = useSharedValue(0), alza = useSharedValue(0), borde = useSharedValue(0)
-  const llevada = useAnimatedStyle(() => ({ opacity: alza.value > 0.02 ? 1 : 0, transform: [{ translateX: fx.value }, { translateY: fy.value }, { scale: 0.96 + alza.value * 0.2 }, { rotate: `${alza.value * -3}deg` }] }))
-  const reloj = useRef(null); const viva = useRef({})
-  useEffect(() => () => clearInterval(reloj.current), [])
   const [hueco, setHueco] = useState(null); const [cogida, setCogida] = useState(null); const [ajustes, setAjustes] = useState(false); const [todas, setTodas] = useState(false)
   const { guardar } = usarCambiarAlbum(id)
   useLayoutEffect(() => navigation.setOptions({ title: x?.nombre || '', headerRight: () => x && mio && <BotonDeCabecera icono="settings" nombre="Ajustes del álbum" onPress={() => setAjustes(true)} /> }), [x, mio])
   const poner = (n, c) => { vibrar('bien'); const L = [...B]; while (L.length < n) L.push({}); L[n] = bolsilloDe(c); guardar({ cartas: L.slice(0, MAX_CARTAS) }) }
   const quitar = (n) => { vibrar('golpe'); guardar({ cartas: sinCola(B.map((b, k) => (k === n ? {} : b))) }) }
   const mover = (de, a2) => { vibrar('bien'); const L = [...B]; while (L.length <= a2) L.push({}); [L[de], L[a2]] = [L[a2], L[de]]; guardar({ cartas: sinCola(L) }); setCogida(null) }
-  if (!x) return q.isPending ? <Siluetas n={3} alto={180} /> : <Vacio icono="book" titulo="Este álbum ya no está" />
   const alto = height - s.top - s.bottom - 58 - 92 - 26, w = Math.floor(Math.min((width - 2 * M - 28 - 8 * (columnas - 1)) / columnas, ((alto - 28 - 8 * (filas - 1)) / filas) * PROPORCION))
   const llenos = B.filter((b) => b?.id), tuyas = llenos.filter((b) => tengo.has(llave(b))).length
   const tocar = (n) => { const b = B[n]; if (cogida != null) return cogida === n ? setCogida(null) : mover(cogida, n); if (!b?.id) return mio && setHueco(n); }
   const h = w / PROPORCION, PW = w * columnas + 8 * (columnas - 1) + 28, PH = Math.ceil(h * filas + 8 * (filas - 1) + 28)
-  viva.current = { i, B, lleva, paginas }
-  const bolsillo = (x1, y1) => { const c = Math.floor((x1 - 14) / (w + 8)), f = Math.floor((y1 - 14) / (h + 8)); return c < 0 || f < 0 || c >= columnas || f >= filas ? -1 : viva.current.i * porPagina + f * columnas + c }
-  const coger = (x1, y1) => { const n = bolsillo(x1, y1); if (n < 0 || !B[n]?.id) return; vibrar('golpe'); setCogida(null); setLleva(n); alza.value = muelle(1) }
-  const enBorde = (d) => { clearInterval(reloj.current); if (!d) return; reloj.current = setInterval(() => { const v = viva.current; const k = v.i + d; if (v.lleva != null && k >= 0 && k < v.paginas) { vibrar('toque'); setI(k) } }, 700) }
-  const soltar = (x1, y1) => { clearInterval(reloj.current); borde.value = 0; const de = viva.current.lleva; alza.value = withTiming(0, { duration: 130 }); setLleva(null); if (de == null) return; const n = bolsillo(x1, y1); if (n === de) setCogida(de); else if (n >= 0) mover(de, n) }
-  const llevar = Gesture.Pan().enabled(Boolean(mio)).activateAfterLongPress(280)
-    .onStart((e) => { fx.value = e.x - w / 2; fy.value = e.y - h * 0.62; scheduleOnRN(coger, e.x, e.y) })
-    .onUpdate((e) => { fx.value = e.x - w / 2; fy.value = e.y - h * 0.62; const d = e.x < 16 ? -1 : e.x > PW - 16 ? 1 : 0; if (d !== borde.value) { borde.value = d; scheduleOnRN(enBorde, d) } })
-    .onEnd((e, bien) => { scheduleOnRN(soltar, bien ? e.x : -99, bien ? e.y : -99) })
+  const { lleva, gesto: llevar, estilo: llevada } = usarLlevar({ activo: mio, i, setI, paginas, porPagina, columnas, filas, w, h, ancho: PW, hay: (n) => B[n]?.id, alCoger: () => setCogida(null), alMover: mover, alSoltarIgual: setCogida })
+  if (!x) return q.isPending ? <Siluetas n={3} alto={180} /> : <Vacio icono="book" titulo="Este álbum ya no está" />
   const todasLas = B.map((b) => b?.id && cartas.data?.get(llave(b))).filter(Boolean)
   const deB = (b) => cartas.data?.get(llave(b))
   return <Seccion value="Colección"><View style={{ flex: 1 }}>
@@ -131,8 +116,8 @@ export function Tapa({ x, ancho, portada, tres = [] }) {
     {e.cierre === 'goma' && <View style={{ position: 'absolute', right: ancho * 0.14, top: 0, bottom: 0, width: ancho * 0.035, backgroundColor: 'rgba(0,0,0,.45)' }} />}
   </View>
 }
-const Tapas = ({ puesta, elegir }) => { const t = usarTema(); return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{TAPAS.map((c) => <Toque key={c.id} vibra="toque" accessibilityLabel={c.nombre} accessibilityState={{ selected: puesta === c.id }} onPress={() => elegir(c.id)} estilo={{ width: 58, height: 74, borderRadius: 12, overflow: 'hidden', borderWidth: puesta === c.id ? 3 : 0, borderColor: t.texto }}><LinearGradient colors={TAPA[c.id]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }} /></Toque>)}</View> }
-const Formas = ({ puesta, elegir }) => { const t = usarTema(); const a = usarAcento('Colección'); return <View style={{ flexDirection: 'row', gap: 10 }}>{REJILLAS.map((r) => { const si = puesta === r.id; return <Toque key={r.id} vibra="toque" onPress={() => elegir(r.id)} accessibilityState={{ selected: si }} estilo={{ flex: 1, height: 92, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 2, borderColor: si ? a.color : 'transparent', backgroundColor: t.caja }}><View style={{ gap: 3 }}>{Array.from({ length: r.filas }, (_, y) => <View key={y} style={{ flexDirection: 'row', gap: 3 }}>{Array.from({ length: r.columnas }, (_, k) => <View key={k} style={{ width: 8, height: 10, borderRadius: 2, backgroundColor: si ? a.color : t.tenue }} />)}</View>)}</View><Texto tipo="nota">{r.columnas} × {r.filas}</Texto></Toque> })}</View> }
+export const Tapas = ({ puesta, elegir }) => { const t = usarTema(); return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{TAPAS.map((c) => <Toque key={c.id} vibra="toque" accessibilityLabel={c.nombre} accessibilityState={{ selected: puesta === c.id }} onPress={() => elegir(c.id)} estilo={{ width: 58, height: 74, borderRadius: 12, overflow: 'hidden', borderWidth: puesta === c.id ? 3 : 0, borderColor: t.texto }}><LinearGradient colors={TAPA[c.id]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }} /></Toque>)}</View> }
+export const Formas = ({ puesta, elegir, seccion = 'Colección' }) => { const t = usarTema(); const a = usarAcento(seccion); return <View style={{ flexDirection: 'row', gap: 10 }}>{REJILLAS.map((r) => { const si = puesta === r.id; return <Toque key={r.id} vibra="toque" onPress={() => elegir(r.id)} accessibilityState={{ selected: si }} estilo={{ flex: 1, height: 92, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 2, borderColor: si ? a.color : 'transparent', backgroundColor: t.caja }}><View style={{ gap: 3 }}>{Array.from({ length: r.filas }, (_, y) => <View key={y} style={{ flexDirection: 'row', gap: 3 }}>{Array.from({ length: r.columnas }, (_, k) => <View key={k} style={{ width: 8, height: 10, borderRadius: 2, backgroundColor: si ? a.color : t.tenue }} />)}</View>)}</View><Texto tipo="nota">{r.columnas} × {r.filas}</Texto></Toque> })}</View> }
 // La hoja de editar: la misma con la rueda de dentro que con «Editar» desde la lista.
 export function AjustesDeAlbum({ abierta, cerrar, x, alBorrar }) {
   const { guardar, borrar } = usarCambiarAlbum(x.id); const cartas = usarCartasDeAlbum(x, abierta)

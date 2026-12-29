@@ -13,7 +13,7 @@ import { cuentaDeCaja, periodoDeHoy, precioQueCuenta, rangoDePeriodo } from '../
 export const ZONA = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid'
 const K = 'tienda-mia'
 export const releer = () => cliente.invalidateQueries({ queryKey: [K] })
-const llamar = async (f, a) => lanzar(await supabase.rpc(f, a))
+export const llamar = async (f, a) => lanzar(await supabase.rpc(f, a))
 export const mensajeDe = (e, x = 'No se ha podido guardar') => (/PGRST202|schema cache|does not exist|42P01|42703/i.test(`${e?.code} ${e?.message}`) ? 'Falta un paso en la base para esto' : dicho(String(e?.message || x).replace(/^.*?ERROR:\s*/, '')))
 
 // Cada línea, con la carta o el producto para pintarla.

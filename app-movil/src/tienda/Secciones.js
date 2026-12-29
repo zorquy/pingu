@@ -21,11 +21,13 @@ import { Cifras, Hoy, Ventas } from './Panel'
 import { PorPoner, Stock } from './Stock'
 import { MensajesDeTienda, Ofertas, Reservas } from './Pedidos'
 import { Escaparate } from './TuTienda'
+import { Albumes } from './Albumes'
+import { HojaDeSacar } from './SacarDelAlbum'
 
 const Pestanas = createBottomTabNavigator()
 const PARTES = {
   Panel: [{ id: 'hoy', texto: 'Hoy', titulo: ({ perfil }) => perfil?.display_name || 'Tu tienda', icono: 'barChart', Pantalla: Hoy }, { id: 'ventas', texto: 'Ventas', icono: 'receipt', Pantalla: Ventas }, { id: 'cifras', texto: 'Cifras', icono: 'trendingUp', Pantalla: Cifras }],
-  Stock: [{ id: 'stock', texto: 'En stock', titulo: 'Stock', icono: 'package', Pantalla: Stock }, { id: 'porponer', texto: 'Sin precio', icono: 'tag', Pantalla: PorPoner, usarN: () => usarPendientes().data?.porPoner }],
+  Stock: [{ id: 'stock', texto: 'En stock', titulo: 'Stock', icono: 'package', Pantalla: Stock }, { id: 'albumes', texto: 'Álbumes', icono: 'bookOpen', Pantalla: Albumes }, { id: 'porponer', texto: 'Sin precio', icono: 'tag', Pantalla: PorPoner, usarN: () => usarPendientes().data?.porPoner }],
   Pedidos: [{ id: 'ofertas', texto: 'Ofertas', icono: 'tag', Pantalla: Ofertas, usarN: () => { const d = usarPendientes().data; return d ? d.ofertas + d.fotos : 0 } }, { id: 'reservas', texto: 'Reservas', icono: 'calendar', Pantalla: Reservas }, { id: 'mensajes', texto: 'Mensajes', icono: 'mail', Pantalla: MensajesDeTienda, usarN: () => usarNoLeidos().mensajes }],
   Tienda: [{ id: 'escaparate', texto: 'Escaparate', titulo: 'Tu tienda', icono: 'store', Pantalla: Escaparate }],
 }
@@ -33,9 +35,9 @@ const seccion = (n) => function Parte({ route }) { return <SeccionDePartes nombr
 const SPanel = seccion('Panel'), SStock = seccion('Stock'), SPedidos = seccion('Pedidos'), STienda = seccion('Tienda')
 
 export function SeccionesDeTienda() {
-  return <Pestanas.Navigator tabBar={(p) => <BarraDeTienda {...p} />} screenOptions={{ headerShown: false, lazy: true, animation: 'fade' }}>
+  return <><Pestanas.Navigator tabBar={(p) => <BarraDeTienda {...p} />} screenOptions={{ headerShown: false, lazy: true, animation: 'fade' }}>
     <Pestanas.Screen name="Panel" component={SPanel} /><Pestanas.Screen name="Stock" component={SStock} /><Pestanas.Screen name="Pedidos" component={SPedidos} /><Pestanas.Screen name="Tienda" component={STienda} />
-  </Pestanas.Navigator>
+  </Pestanas.Navigator><HojaDeSacar /></>
 }
 const ICONO = { Panel: 'barChart', Stock: 'package', Pedidos: 'messageSquare', Tienda: 'store' }
 function BarraDeTienda({ state, navigation, insets }) {

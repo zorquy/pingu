@@ -235,5 +235,6 @@
 - **Un hueco de un álbum de tienda es una línea del stock** (1745): nadie lo «vacía» al vender, se vacía porque la línea se queda sin unidades. Una
   forma nueva de vender no tiene que tocar los álbumes, pero sí llamar a `avisarSacar` (`js/tienda-albumes-sacar.js`) con las líneas que se van,
   para que la tienda sepa de qué página cogerlas. Al partir una línea en dos, el hueco se queda con la de siempre.
+- **En la app, lo mismo** (1746): una forma nueva de vender llama a `avisarSacar` de `app-movil/src/tienda/SacarDelAlbum.js` cuando ya ha ido bien.
 - **En la app, ninguna pieza con un campo de escribir se declara dentro de otra** (1731): el teclado se cierra tras la primera letra. Lo mira
   `herramientas/app-movil/campos-dentro.mjs`. Y la foto de un producto, siempre con `FotoProducto`.

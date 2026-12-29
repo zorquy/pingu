@@ -16,6 +16,7 @@ import { Ficha } from '../piezas/base'
 import { Deslizable } from '../piezas/Deslizable'
 import { precioSugerido } from '../../../js/tiendas-puro.js'
 import { mensajeDe, releer } from './datos'
+import { meterEn } from './albumes-datos'
 import { guardar, leerDe, paraLaBase, recordarIdiomaSellado, usarLineasDeCompra, valeDe } from './lineas'
 import { Elegir } from './Mostrador'
 import { Bola, CampoDePrecio, Dibujo, E, Grande, IdiomaDeSellado, Marcas, nombreDeLinea } from './piezas'
@@ -23,7 +24,10 @@ import { Bola, CampoDePrecio, Dibujo, E, Grande, IdiomaDeSellado, Marcas, nombre
 export default function EntrarStock({ route, navigation }) {
   const lote = route.params?.lote; const t = usarTema(); const s = useSafeAreaInsets(); const yo = usarYo(); const C = usarLineasDeCompra(100); const [entrada, setEntrada] = useState(() => (HAY_LECTOR && !route.params?.sellado ? leerDe('pd-mostrador-entrada', ['buscar', 'camara'], 'buscar') : 'buscar')); const [como, setComo] = useState(false); const [pct, setPct] = useState(() => Number(leerDe('pd-tienda-meter-pct', ['0', '-5', '10', '20'], '0'))); const [va, setVa] = useState(false)
   // Desde una expansión, con las que se han marcado ya puestas.
-  useEffect(() => { for (const carta of route.params?.cartas || []) C.meter({ carta }) }, [])
+  useEffect(() => { (route.params?.cartas || []).forEach((carta, i) => C.meter({ carta, idioma: route.params.idiomas?.[i] })) }, [])
+  // Las que faltaban al leer una página de un álbum: al entrar, cada una a su hueco (1746).
+  const enAlbum = route.params?.enAlbum
+  const alAlbum = async (N) => { const S = [...enAlbum.sitios], ids = [], p = []; for (const n of N) { const k = S.findIndex((y) => y.card_id === n.card_id && y.market === (n.market || 'WEST')); if (k >= 0) { ids.push(n.id); p.push(S.splice(k, 1)[0].posicion) } } if (ids.length) await meterEn(enAlbum.id, ids, { posiciones: p }).catch((e) => avisar(mensajeDe(e, 'Están en tu stock, pero no en el álbum'), 'error')) }
   const poner = (x) => { setEntrada(x); guardar('pd-mostrador-entrada', x) }
   const desglosar = async () => { setVa(true); try { const r = await supabase.rpc('tienda_lote_desglosar', { p_lote: lote.id, p_lineas: paraLaBase(C.L, 100) }); if (r.error) throw r.error; releer(); vibrar('bien'); avisar('Lote desglosado: están en Por poner'); navigation.goBack() } catch (e) { vibrar('mal'); avisar(mensajeDe(e, 'No se ha podido desglosar'), 'error'); setVa(false) } }
   // Lo escrito a mano manda; si no, el del mercado con el tanto por ciento elegido.
@@ -32,7 +36,7 @@ export default function EntrarStock({ route, navigation }) {
   const meter = async (conPrecio) => {
     setComo(false); setVa(true)
     const F = C.L.map((l) => { const v = valeDe(l), precio = conPrecio ? precioDe(l) : null; return { tienda_id: yo, market: l.market, ...(l.carta ? { card_id: l.carta.id, idioma: l.idioma, estado: l.gradeo ? 'NM' : l.estado, variante: l.variante, gradeo: l.gradeo || null } : { product_id: Number(l.product_id), idioma: l.idioma, estado: 'sellado', variante: 'normal', gradeo: null }), unidades: l.unidades, coste: l.coste ?? null, precio, valorado: v, por_poner: precio == null, visible: precio != null } })
-    try { const r = await supabase.from('tienda_stock').insert(F).select('id'); if (r.error) throw r.error; releer(); vibrar('bien'); const sin = F.filter((x) => x.por_poner).length; avisar(`${F.length === 1 ? 'Dentro' : `${F.length} dentro`}${sin ? `. ${sin === 1 ? 'Una espera' : `${sin} esperan`} precio en Por poner` : ''}`); navigation.goBack() } catch (e) { vibrar('mal'); avisar(mensajeDe(e), 'error'); setVa(false) }
+    try { const r = await supabase.from('tienda_stock').insert(F).select('id, card_id, market'); if (r.error) throw r.error; if (enAlbum) await alAlbum(r.data); releer(); vibrar('bien'); const sin = F.filter((x) => x.por_poner).length; avisar(`${F.length === 1 ? 'Dentro' : `${F.length} dentro`}${sin ? `. ${sin === 1 ? 'Una espera' : `${sin} esperan`} precio en Por poner` : ''}`); navigation.goBack() } catch (e) { vibrar('mal'); avisar(mensajeDe(e), 'error'); setVa(false) }
   }
   const camara = entrada === 'camara'
   return <Seccion value="Tienda"><View style={{ flex: 1, backgroundColor: t.fondo, paddingTop: camara ? 0 : s.top }}>

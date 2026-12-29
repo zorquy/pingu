@@ -91,6 +91,8 @@ import { Datos as DatosT, Novedades as NovedadesT, TorneosDeTienda as TorneosT }
 import EntrarStock from './tienda/EntrarStock'
 import { ExpansionDeTienda } from './tienda/Stock'
 import { Reservar } from './tienda/Pedidos'
+import { AlbumDeStock } from './tienda/Albumes'
+import AlbumDeTienda from './pantallas/AlbumDeTienda'
 import { QRGrande } from './tienda/TuTienda'
 
 // Lo de una tienda que no es una parte de ninguna sección: se abre encima, con su cabecera (1713).
@@ -135,6 +137,7 @@ const lasPantallas = (
     <Pila.Screen name="TemaNuevo" component={TemaNuevo} options={{ animation: 'slide_from_bottom' }} />
     <Pila.Screen name="Persona" component={Persona} options={{ headerShown: false }} />
     <Pila.Screen name="Tienda" component={Tienda} />
+    <Pila.Screen name="AlbumDeTienda" component={AlbumDeTienda} />
     <Pila.Screen name="Evento" component={Evento} />
     <Pila.Screen name="Torneo" component={Torneo} />
     <Pila.Screen name="TuMesa" component={TuMesa} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
@@ -179,6 +182,7 @@ const lasPantallas = (
     {SUELTAS_DE_TIENDA.map(([n, x, C]) => <Pila.Screen key={n} name={n} component={C} options={{ title: x }} />)}
     <Pila.Screen name="Mostrador" component={Mostrador} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
     <Pila.Screen name="EntrarStock" component={EntrarStock} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="AlbumDeStock" component={AlbumDeStock} />
     <Pila.Screen name="ExpansionDeTienda" component={ExpansionDeTienda} />
     <Pila.Screen name="Reservar" component={Reservar} options={{ animation: 'slide_from_bottom' }} />
     <Pila.Screen name="QRGrande" component={QRGrande} options={{ headerShown: false, animation: 'fade' }} />

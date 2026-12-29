@@ -31,6 +31,8 @@ import { Redondo } from './Carta'
 import { Ajustar, alMirar, faltaVersion, versionDe } from './Escaner'
 import { PreguntarVersiones } from '../piezas/CualVersion'
 import { NoEraEsta } from './NoEraEsta'
+import { ponerPagina } from '../tienda/albumes-datos'
+import { mensajeDe } from '../tienda/datos'
 import { ESTADO_POR_DEFECTO, euros } from '../../../js/cardmarket.js'
 import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
 import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
@@ -38,14 +40,16 @@ import { MAX_CARTAS, bolsilloDe, esDeSet } from '../../../js/mi-coleccion/album-
 import { rejillaDe } from '../../../js/mi-coleccion/album-forma.js'
 
 const AMBAR = '#f0a940', VERDE = '#0b8a60'
+// `tienda`: la página es de un álbum de TU TIENDA (1746). Las leídas se buscan en tu stock y va cada una a su hueco.
 export default function HojaDeAlbum({ route, navigation }) {
-  const { album = null, pagina = null, foto: deFuera = null } = route.params || {}
+  const { tienda = null, album = tienda, pagina = null, foto: deFuera = null } = route.params || {}
   const s = useSafeAreaInsets(), { width, height } = useWindowDimensions(), t = usarTema(), yo = usarYo(), pistas = usarPistas(), enfocada = useIsFocused(), qc = useQueryClient()
   const [permiso, pedir] = useCameraPermissions(), cam = useRef(null)
   const [forma, setForma] = useState(() => FORMAS.find((f) => f.id === (album?.rejilla || leerPreferencia('hoja-forma'))) || FORMAS[0])
   const [foto, setFoto] = useState(null), [H, setH] = useState([]), [va, setVa] = useState(false), [luz, setLuz] = useState(false)
   const [duda, setDuda] = useState(null), [toca, setToca] = useState(null), [mal, setMal] = useState(null), [busca, setBusca] = useState(null), [hecha, setHecha] = useState(false), [aAlbum, setAAlbum] = useState(false)
   const anadir = usarAnadir(), vuelta = useRef(0)
+  const [guarda, setGuarda] = useState(false), [faltan, setFaltan] = useState(null), [ocupados, setOcupados] = useState('')
   // La cámara y la foto son de 3 a 4: lo que cae en un hueco de la pantalla cae en el mismo de la foto.
   const w = Math.floor(Math.min(width, (height - s.top - s.bottom - 66 - 190) * 0.75)), h = Math.round(w / 0.75), R = rejilla(forma, w, h), lado = (width - w) / 2
   useEffect(() => () => { vuelta.current = -1; soltarFoto() }, [])
@@ -92,7 +96,19 @@ export default function HojaDeAlbum({ route, navigation }) {
   const anadirTodas = () => {
     if (!yo) return navigation.navigate('Entrar')
     if (dudas) return setDuda(H.findIndex((f) => f.carta && !f.segura && !f.dicha))
+    if (tienda) return enLaTienda()
     const sin = faltaVersion(C); if (sin.length) return setPregunta(sin); entrar({})
+  }
+  const enLaTienda = async () => {
+    setGuarda(true)
+    try {
+      const base = pagina * R.length, r = await ponerPagina(yo, tienda, base, H.map((f, i) => f.carta && { i, card_id: f.carta.id, market: f.carta.market || 'WEST', idioma: f.idioma, variante: f.variante, carta: f.carta }).filter(Boolean))
+      vibrar('bien'); const dicho = r.puestas ? (r.puestas === 1 ? 'Una en su hueco' : `${r.puestas} en su hueco`) : null; if (dicho) avisar(dicho)
+      const otra = r.ocupados ? (r.ocupados === 1 ? 'Un hueco tenía ya otra carta: sigue igual.' : `${r.ocupados} huecos tenían ya otra carta: siguen igual.`) : ''
+      if (!r.faltan.length) { if (otra) avisar(otra); return navigation.goBack() }
+      setOcupados(otra); setFaltan(r.faltan)
+    } catch (e) { vibrar('mal'); avisar(mensajeDe(e, 'No se han podido meter'), 'error') }
+    setGuarda(false)
   }
   const entrar = (d) => {
     setPregunta(null)
@@ -113,7 +129,7 @@ export default function HojaDeAlbum({ route, navigation }) {
 
   if (!HAY_HOJAS) return <Vacio icono="camera" titulo="Aquí no hay escáner" texto="Funciona en la app del móvil." boton="Volver" onPress={navigation.goBack} />
   const f0 = duda != null ? H[duda] : null
-  return <Seccion value="Colección"><View style={{ flex: 1, backgroundColor: '#05090d' }}>
+  return <Seccion value={tienda ? 'Tienda' : 'Colección'}><View style={{ flex: 1, backgroundColor: '#05090d' }}>
     <View style={{ height: 58, marginTop: s.top + 4, marginBottom: 4, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 8 }}>
       <Redondo icono={foto ? 'arrowLeft' : 'x'} nombre={foto ? 'Otra foto' : 'Cerrar'} onPress={foto ? otra : navigation.goBack} />
       <Texto tipo="titulo" color="#fff" centro numberOfLines={1} estilo={{ flex: 1 }}>{!foto ? 'La hoja, dentro de la rejilla' : leyendo ? 'Mirando…' : dudas ? `${dudas === 1 ? 'Una sin aclarar' : `${dudas} sin aclarar`}` : `${C.length} ${C.length === 1 ? 'carta' : 'cartas'}`}</Texto>
@@ -132,7 +148,7 @@ export default function HojaDeAlbum({ route, navigation }) {
           <Toque accessibilityLabel="Hacer la foto" disabled={va || !permiso?.granted} hunde={0.9} onPress={disparar} estilo={{ width: 82, height: 82, borderRadius: 41, borderWidth: 5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', opacity: permiso?.granted ? 1 : 0.4 }}><View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: '#e4b44a' }} /></Toque><View style={{ width: 46 }} /></View>
       </> : hecha ? <Animated.View entering={FadeInDown} style={{ gap: 10 }}>{!album && <Boton icono="book" texto="Ponerlas en un álbum" onPress={() => setAAlbum(true)} />}<Boton suave icono="camera" texto="Otra hoja" onPress={otra} /></Animated.View>
         : <Animated.View entering={FadeIn} style={{ gap: 12 }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', gap: 6 }}>{[...new Set(C.map((f) => f.idioma).filter(Boolean))].map((x) => <Bandera key={x} idioma={x} ancho={28} />)}</View><Texto tipo="cifra" color="#fff">{total > 0 ? euros(total) : ' '}</Texto></View>
-          <Boton icono={dudas ? 'eye' : 'plus'} vibra={null} desactivado={leyendo || !C.length} texto={leyendo ? `${H.filter((f) => !f.espera).length} de ${H.length}` : !C.length ? 'No veo ninguna' : dudas ? 'Aclarar las que faltan' : !yo ? 'Entrar y añadir' : C.length === 1 ? 'La tengo' : `Tengo las ${C.length}`} onPress={anadirTodas} /></Animated.View>}
+          <Boton icono={dudas ? 'eye' : 'plus'} vibra={null} desactivado={leyendo || guarda || !C.length} texto={guarda ? 'Buscando en tu stock…' : leyendo ? `${H.filter((f) => !f.espera).length} de ${H.length}` : !C.length ? 'No veo ninguna' : dudas ? 'Aclarar las que faltan' : tienda ? `A la página ${pagina + 1}` : !yo ? 'Entrar y añadir' : C.length === 1 ? 'La tengo' : `Tengo las ${C.length}`} onPress={anadirTodas} /></Animated.View>}
     </View>
     <Hoja abierta={duda != null} alCerrar={() => setDuda(null)} titulo="¿Cuál es?">{f0?.carta && <View style={{ paddingHorizontal: M, gap: 16 }}>
       {f0.foto && <Image source={f0.foto} style={{ width: 118, height: 118 / PROPORCION, borderRadius: 9, alignSelf: 'center' }} contentFit="cover" />}
@@ -143,6 +159,7 @@ export default function HojaDeAlbum({ route, navigation }) {
     <NoEraEsta f={mal} alCerrar={() => setMal(null)} buscar={() => { const i = H.findIndex((f) => f.id === mal?.id); setMal(null); if (i >= 0) setBusca(i) }} />
     <ElegirCarta abierta={busca != null} cerrar={() => setBusca(null)} titulo="¿Qué carta es?" desde="todas" elegir={(c) => poner(busca, c)} />
     <PreguntarVersiones fichas={pregunta} alCerrar={() => setPregunta(null)} alAcabar={entrar} />
+    <Hoja abierta={Boolean(faltan)} alCerrar={navigation.goBack} titulo={faltan?.length === 1 ? 'Una no está en tu stock' : `${faltan?.length || 0} no están en tu stock`} pie={<View style={{ gap: 8 }}><Boton ancho icono="plus" texto={faltan?.length === 1 ? 'Añadirla a mi stock' : 'Añadirlas a mi stock'} onPress={() => navigation.replace('EntrarStock', { cartas: faltan.map((f) => f.carta), idiomas: faltan.map((f) => f.idioma), enAlbum: { id: tienda.id, nombre: tienda.nombre, sitios: faltan.map((f) => ({ card_id: f.card_id, market: f.market, posicion: pagina * R.length + f.i })) } })} /><Boton ancho suave texto="Ahora no" onPress={navigation.goBack} /></View>}><View style={{ gap: 14 }}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M }}>{(faltan || []).map((f) => <Carta key={f.i} carta={f.carta} ancho={(width - 2 * M - 30) / 4} />)}</View><Texto color="medio" estilo={{ paddingHorizontal: M }}>{faltan?.length === 1 ? 'Le pones precio y va a su hueco.' : 'Les pones precio y van a su hueco.'}{ocupados ? ` ${ocupados}` : ''}</Texto></View></Hoja>
     <EnQueAlbum abierta={aAlbum} cerrar={() => setAAlbum(false)} elegir={meter} />
   </View></Seccion>
 }

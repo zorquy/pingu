@@ -3,7 +3,7 @@
 // y las rutas son las mismas que `intentFilters` de app-movil/app.json (lo compara la
 // prueba 1741). Es una función y no un fichero porque el equipo de la cuenta ya vive en
 // Netlify (APNS_TEAM_ID) y aquí no se copia.
-export const RUTAS = ['/carta/*', '/guia/*', '/noticias/*', '/tema/*', '/foro/*', '/usuario/*', '/torneo/*', '/eventos/*', '/curso/*', '/rep/*']
+export const RUTAS = ['/carta/*', '/guia/*', '/noticias/*', '/tema/*', '/foro/*', '/usuario/*', '/tiendas/*', '/torneo/*', '/eventos/*', '/curso/*', '/rep/*']
 
 export const asociacion = (equipo) => ({ applinks: { details: [{ appIDs: [`${equipo}.es.pokedoc.app`], components: RUTAS.map((r) => ({ '/': r })) }] } })
 

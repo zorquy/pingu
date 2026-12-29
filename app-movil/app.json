@@ -25,6 +25,7 @@
         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/tema/" },
         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/foro/" },
         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/usuario/" },
+        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/tiendas/" },
         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/torneo/" },
         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/eventos/" },
         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/curso/" },

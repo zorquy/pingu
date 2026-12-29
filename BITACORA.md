@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (981) — PINGU-Claude (1746 — Los álbumes de una tienda, en las apps)
+
+- **Android e iPhone, iguales**: Stock → Álbumes (`app-movil/src/tienda/Albumes.js`, `MeterEnAlbum.js`, `LibroDeTienda.js`, `albumes-datos.js`): crear,
+  meter varias o en un hueco, llevar una carta con el dedo a otro, ordenar, editar, QR y «Dónde está» hecho álbum. Desde la selección del stock, «Álbum».
+- **La foto de una página** (`pantallas/HojaDeAlbum.js`): cada carta leída va a su hueco si está en tu stock; las que no, se añaden al stock desde ahí.
+- **Al vender**, «Sácala del álbum» (`tienda/SacarDelAlbum.js`) en el mostrador, el cambio, la reserva y el pedido.
+- **El cliente** (`pantallas/AlbumDeTienda.js`): «Sus álbumes» en la tienda, y el QR abre el álbum en la app (`enlaces.js`). Para eso `/tiendas/` entra
+  en lo que abre la app: `app-movil/app.json` (Android) y `netlify/functions/enlaces-iphone.mjs` (iPhone). Las etiquetas de precio (`/s/…`) siguen en la web.
+- Llevar una carta de un hueco a otro es ahora una pieza (`piezas/llevar.js`), la misma para los álbumes de los usuarios.
+- **La web no cambia** (la suya es la 1745). **Pendiente**: la misma SQL que la 1745, y abrirlo en el emulador antes de dar la 127. Sin subir, con la 1739
+  a la 1745.
+
 ## 2026-12-29 (980) — PINGU-Claude (1745 — Los álbumes de una tienda, en la web)
 
 - **Lo que pidió PINGU**: que una tienda ordene su stock en álbumes con nombre, que se vacíe el hueco de lo que vende y que el cliente los hojee
