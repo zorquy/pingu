@@ -13,7 +13,7 @@ const b = await chromium.launch({ args: ['--ignore-certificate-errors'] })
 const hacer = process.argv.slice(2)
 const una = async (arg) => {
   const [nombre, ...pasos] = arg.split('@@')
-  const c = await b.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: Number(process.env.DSF || 1.5), colorScheme: process.env.CLARO ? 'light' : 'dark', hasTouch: true, ignoreHTTPSErrors: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' })
+  const c = await b.newContext({ viewport: { width: Number(process.env.ANCHO || 390), height: Number(process.env.ALTO || 800) }, deviceScaleFactor: Number(process.env.DSF || 1.5), colorScheme: process.env.CLARO ? 'light' : 'dark', hasTouch: true, ignoreHTTPSErrors: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' })
   await c.grantPermissions(['camera']).catch(() => {}); await c.addInitScript(() => { globalThis.__LECTOR = 1; try { if (!location.hash.includes('hola')) localStorage.setItem('pd-hola-beta', '1') } catch {}; addEventListener('dragstart', (e) => e.preventDefault(), true) })
   const p = await c.newPage(); const err = []
   p.on('pageerror', (e) => err.push(e.message.slice(0, 260) + (process.env.PILA ? e.stack.slice(0, 900) : ''))); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load|WebSocket|useNativeDriver|shadow\*|not wrapped/.test(m.text())) err.push('c: ' + m.text().slice(0, 260)) })

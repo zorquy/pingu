@@ -9613,7 +9613,7 @@ index 88c66f5e..01e00fd3 100644
 2.43.0
 
 
-From 71f545679b46f8914942ed980517d290130470ee Mon Sep 17 00:00:00 2001
+From bee7c41d85651aa52eeb7ee896d1b02d9e0f18fd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 15:16:26 +0000
 Subject: [PATCH 8/8] =?UTF-8?q?1746:=20los=20=C3=A1lbumes=20de=20una=20tie?=
@@ -9640,17 +9640,17 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  app-movil/src/tienda/EntrarStock.js      |   8 +-
  app-movil/src/tienda/LibroDeTienda.js    |  50 ++++++++++
  app-movil/src/tienda/MeterEnAlbum.js     |  77 +++++++++++++++
- app-movil/src/tienda/Mostrador.js        |   4 +-
+ app-movil/src/tienda/Mostrador.js        |  12 ++-
  app-movil/src/tienda/Pedidos.js          |   8 +-
  app-movil/src/tienda/SacarDelAlbum.js    |  33 +++++++
  app-movil/src/tienda/Secciones.js        |   8 +-
  app-movil/src/tienda/Stock.js            |  18 ++--
- app-movil/src/tienda/albumes-datos.js    |  97 +++++++++++++++++++
+ app-movil/src/tienda/albumes-datos.js    |  99 +++++++++++++++++++
  app-movil/src/tienda/datos.js            |   2 +-
  js/tienda-albumes-puro.js                |  23 +++++
  netlify/functions/enlaces-iphone.mjs     |   2 +-
  normas/tiendas.md                        |   1 +
- 25 files changed, 596 insertions(+), 51 deletions(-)
+ 25 files changed, 602 insertions(+), 55 deletions(-)
  create mode 100644 app-movil/src/datos/visita-tienda.js
  create mode 100644 app-movil/src/pantallas/AlbumDeTienda.js
  create mode 100644 app-movil/src/piezas/llevar.js
@@ -10357,9 +10357,18 @@ index 00000000..6316a409
 +  </View></Hoja>
 +}
 diff --git a/app-movil/src/tienda/Mostrador.js b/app-movil/src/tienda/Mostrador.js
-index 233135c3..54456e57 100644
+index 233135c3..815225db 100644
 --- a/app-movil/src/tienda/Mostrador.js
 +++ b/app-movil/src/tienda/Mostrador.js
+@@ -8,7 +8,7 @@ import { Image } from 'expo-image'
+ import { useNavigation } from '@react-navigation/native'
+ import { onlineManager, useQuery } from '@tanstack/react-query'
+ import Animated, { FadeIn, FadeInDown, SlideInRight, ZoomIn, useAnimatedStyle } from 'react-native-reanimated'
+-import { aparecer } from '../base/muelle'
++import { aparecer, recolocar } from '../base/muelle'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller'
+ import { LinearGradient } from 'expo-linear-gradient'
 @@ -41,6 +41,7 @@ import { guardar, leerDe, leerPct, paraLaBase, recordarIdiomaSellado, usarLineas
  import { AZUL, Bola, CampoDePrecio, Dibujo, E, Grande, IdiomaDeSellado, LineaDe, Marcas, ORO, PAGO, Segmento, nombreDeLinea } from './piezas'
  import { subirFotoDeLote } from './fotos'
@@ -10377,10 +10386,16 @@ index 233135c3..54456e57 100644
    const Bandeja = ({ x, L, total, color, lado, extra }) => <View style={{ marginHorizontal: M, borderRadius: 26, paddingVertical: 14, backgroundColor: `${color}22`, gap: 12 }}><View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 }}><Texto tipo="titulo" color={t.oscuro ? color : 'texto'} estilo={{ flex: 1 }}>{x}</Texto>{extra}<Texto tipo="grande">{E(total)}</Texto></View><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}><Toque vibra="toque" accessibilityLabel={`Añadir a ${x}`} onPress={() => setLado(lado)} estilo={{ width: 72, height: 100, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: color, alignItems: 'center', justifyContent: 'center', gap: 5 }}><Icono nombre="plus" color={t.oscuro ? color : 'texto'} /><Texto tipo="nota" color={t.oscuro ? color : 'texto'}>Añadir</Texto></Toque>{L.map((l) => <Toque key={l.id || l.clave} onPress={() => setLado(lado)} estilo={{ alignItems: 'center', gap: 5 }}>{l.lote ? <View style={{ width: 72, height: 100, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: t.cajaAlta }}><Icono nombre="layers" tamano={30} /></View> : <Dibujo x={l} ancho={72} />}<Texto tipo="nota">{E(lado === 'vender' ? precioCobrado(l) : l.pagas)}</Texto></Toque>)}</Deslizable></View>
    return <View style={{ flex: 1 }}><ScrollView contentContainerStyle={{ paddingTop: 68, paddingBottom: 20 }}>
      <Bandeja x="Te da" L={C.L} total={c.recibido} color={AZUL} lado="comprar" extra={<Toque vibra="toque" accessibilityLabel={`Cuentan al ${pct} por ciento`} onPress={() => setCual('pct')} estilo={{ height: 34, paddingHorizontal: 13, borderRadius: 17, justifyContent: 'center', backgroundColor: t.oscuro ? 'rgba(0,0,0,.28)' : 'rgba(255,255,255,.7)' }}><Texto tipo="chico" estilo={{ fontFamily: LETRA.fuerte }}>al {pct} %</Texto></Toque>} />
-@@ -265,5 +266,6 @@ function Hecho({ h, seguir }) {
-     <Animated.View entering={aparecer()} style={{ width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Icono nombre={h.guardada ? 'sinRed' : 'check'} tamano={50} color={a.tinta} /></Animated.View>
-     <Animated.View entering={FadeInDown.delay(110)} style={{ alignItems: 'center', gap: 2, marginTop: 18 }}><Texto tipo="grande">{h.guardada ? 'Guardada' : que}</Texto>{(h.modo !== 'cambio' || h.diferencia !== 0) && <Texto tipo="cifra" estilo={{ fontSize: 52, lineHeight: 60 }}>{E(h.total)}</Texto>}<Texto color="medio" centro>{debajo}</Texto>{h.vuelta > 0 && <View style={{ marginTop: 14, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 24, backgroundColor: 'rgba(52,211,153,.2)' }}><Texto tipo="titulo" color="bien">Devuélvele {E(h.vuelta)}</Texto></View>}</Animated.View>
-     {!h.guardada && !deshecho && <Animated.View entering={FadeInDown.delay(200)} style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 34 }}>{h.modo === 'comprar' && <Accion i="tag" x="Ponerles precio" f={() => nav.navigate('Secciones', { screen: 'Stock', params: { parte: { id: 'porponer', en: Date.now() } } }, { pop: true })} />}{h.modo === 'vender' && <Accion i="receipt" x="Recibo" f={() => setRecibo({ ticket: h.ticket, el: new Date().toISOString(), pago: h.pago, filas: h.L.map((l) => ({ ...l, unidades: l.vender, precio: l.cobrado })) })} />}<Accion i="refreshCw" x="Deshacer" f={deshacer} /></Animated.View>}
+@@ -262,8 +263,9 @@ function Hecho({ h, seguir }) {
+   const debajo = h.guardada ? 'Sin cobertura: sube sola al volver la señal' : h.modo === 'comprar' ? 'Ya están en tu stock, sin precio' : h.modo === 'cambio' ? (h.diferencia > 0 ? 'que te ha dado para cuadrar' : h.diferencia < 0 ? 'que le has dado para cuadrar' : 'Quedáis en paz') : `en ${PAGO[h.pago][1].toLowerCase()}${h.beneficio != null ? ` · ganas ${E(h.beneficio)}` : ''}`
+   const Accion = ({ i, x, f }) => <Toque vibra="toque" onPress={f} estilo={{ flex: 1, height: 72, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: t.caja }}><Icono nombre={i} tamano={22} /><Texto tipo="chico">{x}</Texto></Toque>
+   return <LinearGradient colors={t.oscuro ? ['#0d4a45', t.fondo, t.fondo] : ['#c4ebe6', t.fondo, t.fondo]} style={{ flex: 1, marginTop: -s.top, paddingTop: s.top + 20, paddingHorizontal: M, alignItems: 'center' }}><View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' }}>
+-    <Animated.View entering={aparecer()} style={{ width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Icono nombre={h.guardada ? 'sinRed' : 'check'} tamano={50} color={a.tinta} /></Animated.View>
+-    <Animated.View entering={FadeInDown.delay(110)} style={{ alignItems: 'center', gap: 2, marginTop: 18 }}><Texto tipo="grande">{h.guardada ? 'Guardada' : que}</Texto>{(h.modo !== 'cambio' || h.diferencia !== 0) && <Texto tipo="cifra" estilo={{ fontSize: 52, lineHeight: 60 }}>{E(h.total)}</Texto>}<Texto color="medio" centro>{debajo}</Texto>{h.vuelta > 0 && <View style={{ marginTop: 14, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 24, backgroundColor: 'rgba(52,211,153,.2)' }}><Texto tipo="titulo" color="bien">Devuélvele {E(h.vuelta)}</Texto></View>}</Animated.View>
+-    {!h.guardada && !deshecho && <Animated.View entering={FadeInDown.delay(200)} style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 34 }}>{h.modo === 'comprar' && <Accion i="tag" x="Ponerles precio" f={() => nav.navigate('Secciones', { screen: 'Stock', params: { parte: { id: 'porponer', en: Date.now() } } }, { pop: true })} />}{h.modo === 'vender' && <Accion i="receipt" x="Recibo" f={() => setRecibo({ ticket: h.ticket, el: new Date().toISOString(), pago: h.pago, filas: h.L.map((l) => ({ ...l, unidades: l.vender, precio: l.cobrado })) })} />}<Accion i="refreshCw" x="Deshacer" f={deshacer} /></Animated.View>}
++    <Animated.View entering={aparecer()} layout={recolocar()} style={{ width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Icono nombre={h.guardada ? 'sinRed' : 'check'} tamano={50} color={a.tinta} /></Animated.View>
++    <Animated.View entering={FadeInDown.delay(110)} layout={recolocar()} style={{ alignItems: 'center', gap: 2, marginTop: 18 }}><Texto tipo="grande">{h.guardada ? 'Guardada' : que}</Texto>{(h.modo !== 'cambio' || h.diferencia !== 0) && <Texto tipo="cifra" estilo={{ fontSize: 52, lineHeight: 60 }}>{E(h.total)}</Texto>}<Texto color="medio" centro>{debajo}</Texto>{h.vuelta > 0 && <View style={{ marginTop: 14, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 24, backgroundColor: 'rgba(52,211,153,.2)' }}><Texto tipo="titulo" color="bien">Devuélvele {E(h.vuelta)}</Texto></View>}</Animated.View>
++    {!h.guardada && !deshecho && <Animated.View entering={FadeInDown.delay(200)} layout={recolocar()} style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 34 }}>{h.modo === 'comprar' && <Accion i="tag" x="Ponerles precio" f={() => nav.navigate('Secciones', { screen: 'Stock', params: { parte: { id: 'porponer', en: Date.now() } } }, { pop: true })} />}{h.modo === 'vender' && <Accion i="receipt" x="Recibo" f={() => setRecibo({ ticket: h.ticket, el: new Date().toISOString(), pago: h.pago, filas: h.L.map((l) => ({ ...l, unidades: l.vender, precio: l.cobrado })) })} />}<Accion i="refreshCw" x="Deshacer" f={deshacer} /></Animated.View>}
 +    {!deshecho && h.modo !== 'comprar' && <Animated.View entering={FadeInDown.delay(260)} style={{ alignSelf: 'stretch', marginTop: 14 }}><SacarDelAlbum ids={(h.V || h.L).map((l) => l.id)} /></Animated.View>}
    </View><Grande texto="Siguiente cliente" icono="arrowRight" onPress={seguir} estilo={{ alignSelf: 'stretch', marginBottom: s.bottom + 14 }} /><Recibo venta={recibo} cerrar={() => setRecibo(null)} /></LinearGradient>
  }
@@ -10568,10 +10583,10 @@ index c4f12f81..40b4f7e8 100644
  
 diff --git a/app-movil/src/tienda/albumes-datos.js b/app-movil/src/tienda/albumes-datos.js
 new file mode 100644
-index 00000000..7d02fc7b
+index 00000000..e721fbdc
 --- /dev/null
 +++ b/app-movil/src/tienda/albumes-datos.js
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,99 @@
 +// LOS ÁLBUMES DE UNA TIENDA (1746), sus datos: las funciones de la web (supabase-migration-1745) con las mismas cuentas
 +// (js/tienda-albumes-puro.js). Van bajo la clave de «lo tuyo de tienda», así que una venta, que relee todo eso, también
 +// vacía el hueco en el álbum que tengas abierto.
@@ -10667,7 +10682,9 @@ index 00000000..7d02fc7b
 +  const mueven = new Set(puestas.map((x) => x.id)), libre = (x) => { const o = en.get(base + x.i); return !o || mueven.has(o.id) }
 +  const van = puestas.filter(libre)
 +  if (van.length) { await meterEn(album.id, van.map((x) => x.id), { posiciones: van.map((x) => base + x.i) }); releer() }
-+  return { puestas: van.length, ocupados: puestas.length - van.length, faltan: faltan.filter((h) => !en.get(base + h.i)) }
++  // Una segunda copia de una que ya está en su hueco no falta: va en el mismo.
++  const sobran = S.filter((l) => quietas.has(l.id)).map((l) => ({ ...l, unidades: l.unidades - 1 })), otra = (h) => { const l = sobran.find((y) => igual(h, y) && y.unidades > 0); if (l) l.unidades--; return Boolean(l) }
++  return { puestas: van.length, ocupados: puestas.length - van.length, faltan: faltan.filter((h) => !otra(h) && !en.get(base + h.i)) }
 +}
 diff --git a/app-movil/src/tienda/datos.js b/app-movil/src/tienda/datos.js
 index 5110326f..7c906733 100644
