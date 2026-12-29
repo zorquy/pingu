@@ -1,0 +1,24 @@
+// La web de los retos con los mismos tableros. Args: nombre@@pagina@@partida ; TAM=movil|pc
+import { BASE, contexto, chromium } from '/tmp/wt-pruebas/herramientas/propuesta-compacta/comun.mjs'
+import { D, partidaHecha } from './arbitro.mjs'; import { createHash } from 'crypto'; import fs from 'fs'
+import { loQueSeSabe, reaccionDeCarta } from './reaccion-reto.js'
+const CSS = fs.readFileSync('web.css', 'utf8'), JS = fs.readFileSync('web.js', 'utf8')
+const FR = { caro: ['¿Más cara o más barata?', '2 seguidas: esta vale el doble'], silueta: ['Haunter no es', 'Ahora se ve mejor. Te quedan 2 intentos.'], ordena: ['2 de 4 en su sitio', 'Las verdes ya se quedan. Te quedan 2 intentos.'], expansion: ['¿De dónde es?', 'Carta 3 de 5'], parejas: ['Encuentra las 6 parejas', 'Con 7 movimientos o menos, 30 XP.'] }
+const ROT = { era: 'Era', tipo: 'Tipo', rareza: 'Rareza', ilustrador: 'Ilustrador', inicial: 'Empieza por' }, VAL = { era: 'Sol y Luna', tipo: 'Planta', rareza: 'Común' }
+const SAL = process.env.SAL; fs.mkdirSync(SAL, { recursive: true }); const pc = process.env.TAM === 'pc'
+const FN = { carta: 'carta-del-dia', caro: 'mas-caro', silueta: 'quien-es', ordena: 'ordena-precio', expansion: 'que-expansion', parejas: 'parejas' }
+const b = await chromium.launch({ args: ['--ignore-certificate-errors'] })
+const una = async (arg) => {
+  const [n, j, partida, js] = arg.split('@@'); const c = await contexto(b, !pc, 'user-1')
+  await c.addInitScript(([f, cartas, dia, q, j]) => { window.__RETOS_FALSOS__ = f; window.__MIS__ = cartas; const pon = () => { window.__FAKE_CARTAS__ = [...(window.__FAKE_CARTAS__ || []), ...cartas]; window.__FAKE_SETS__ = [...(window.__FAKE_SETS__ || []), ...cartas.map((x) => ({ ...x.tcg_sets, market: 'WEST' }))]; window.__FAKE_ERAS__ = [{ id: 'sv', nombre: 'Escarlata y Púrpura', orden: 1 }, { id: 'swsh', nombre: 'Espada y Escudo', orden: 2 }, { id: 'sm', nombre: 'Sol y Luna', orden: 3 }, { id: 'xy', nombre: 'XY', orden: 4 }] }; pon(); if (q) localStorage.setItem('pokedoc-ficha-' + j, JSON.stringify({ dia, libre: null, ficha: btoa(JSON.stringify({ j, d: dia, l: null, e: JSON.parse(atob(q)).e })) })) }, [D.falsos, D.cartas, D.dia, partida ? (await partidaHecha(partida)).ficha : null, j])
+  await c.route(/\.netlify\/functions\//, (r) => { const u = new URL(r.request().url()), p = u.pathname.split('/').pop(); if (p === 'reto-foto') return r.fulfill({ path: `./fotos/${createHash('md5').update(u.searchParams.get('f')).digest('hex')}.webp` }); const k = Object.keys(FN).find((x) => FN[x] === p); return k ? r.fulfill({ json: D.mesas[k] }) : r.fulfill({ status: 404, body: '' }) })
+  await c.route(/sprite|artwork|githubusercontent/, async (r) => { const u = r.request().url(); const m = u.match(/(\d+)\.(png|webp|svg)/); if (process.env.VER) console.log(u); if (!m) return r.fallback(); r.fulfill({ path: 'gengar.png' }) }) // official-artwork/94
+  await c.route(/images\.(scrydex|tcggo)\.com|assets\.tcgdex\.net|raw\.githubusercontent\.com/, async (r) => { try { await r.fulfill({ response: await r.fetch() }) } catch { await r.abort().catch(() => {}) } })
+  const p = await c.newPage(); const err = []; p.on('pageerror', (e) => err.push(e.message.slice(0, 200)))
+  await p.setViewportSize(pc ? { width: 1440, height: Number(process.env.ALTO || 800) } : { width: 390, height: Number(process.env.ALTO || 664) })
+  await p.goto(`${BASE}/${FN[j]}.html`); await p.waitForTimeout(3200); if (js) { await p.evaluate(js); await p.waitForTimeout(700) }
+  if (process.env.NUEVO) { const h = partida ? await partidaHecha(partida) : null, I = j === 'carta' ? h.estado.intentos : []; const r = I.length ? reaccionDeCarta(I.at(-1).det, D.cartas.find((c) => c.id === I.at(-1).id).name) : null; await p.evaluate(`(${JS.trim()})(${JSON.stringify({ css: CSS, j, n, pc, R: r ? [r.titulo, r.texto] : FR[j], C: {}, S: loQueSeSabe(I, h?.estado.pistas || {}).map((d) => ({ ...d, rotulo: ROT[d.k], texto: d.estado === 'cerrada' ? `Al fallar ${d.al}` : VAL[d.k] || d.valor })), ult: I.map((x) => ({ foto: D.cartas.find((c) => c.id === x.id).image_scrydex + '/small', p: ['nombre', 'era', 'tipo', 'rareza'].map((k) => x.det[k].estado) })) })})`); await p.waitForTimeout(900) }
+  const m = await p.evaluate(() => { const y = (s) => { const e = document.querySelector(s); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().bottom + scrollY) : null }; const q = document.querySelector('main'); return { alto: innerHeight, main: Math.round(q.getBoundingClientRect().bottom), pagina: document.documentElement.scrollHeight } })
+  console.log(n, JSON.stringify(m), err.join('|')); await p.screenshot({ path: `${SAL}/${n}.png` }); if (process.env.ENTERA) await p.screenshot({ path: `${SAL}/${n}-entera.png`, fullPage: true }); await c.close()
+}
+const cola = process.argv.slice(2); await Promise.all([1, 2, 3, 4].map(async () => { while (cola.length) await una(cola.shift()) })); await b.close()

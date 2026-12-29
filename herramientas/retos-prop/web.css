@@ -1,0 +1,52 @@
+.rx { display:grid; justify-items:center; align-content:center; gap:2px; min-height:46px; text-align:center }
+.rx b { font: 600 var(--t-xl)/1.15 var(--font-display) } .rx span { color:var(--text-mid); font-size:var(--t-sm) }
+.dx { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:0; padding:0; list-style:none }
+.dx li { grid-column:span 2; display:grid; justify-items:center; align-content:center; gap:2px; height:54px; padding:0 6px; border-radius:14px; background:var(--white); border:1px solid var(--border); font-size:12px; color:var(--text-mid); min-width:0 }
+.dx li:nth-child(n+4) { grid-column:span 3 } .dx b { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; color:var(--text) }
+.dx .bien { background:#0d7a57; border-color:transparent; color:#fff } .dx .bien b { color:#fff } .dx .cer b { color:var(--text-mid); font-weight:500 } .dx .pis { border-color:var(--navy) }
+.sx { display:flex; justify-content:center; gap:10px } .sx div { display:grid; gap:4px; justify-items:center } .sx i { display:block; width:38px; aspect-ratio:245/342; border-radius:5px; border:1px solid var(--border); background:var(--white) center/cover } .sx .ya { border:2px solid var(--navy) } .sx p { display:flex; gap:3px; margin:0; height:7px } .sx s { width:7px; height:7px; border-radius:9px; background:var(--border) } .sx s.si { background:#34d399 } .sx s.casi { background:#fbbf24 }
+@media (max-width:768px) {
+  .bm, .footer, .rj-cabecera nav, .rj-cabecera h1, .volver-arriba, .cd-ayer, .op-leyenda, .mcr-leyenda { display:none !important }
+  body { padding-bottom:0 !important } .navbar { height:58px !important; min-height:0 !important }
+  main.page-content { box-sizing:border-box; height:calc(100dvh - 58px); min-height:0 !important; padding:6px 16px 14px !important; margin:0 !important; display:flex; flex-direction:column; gap:8px }
+  .rj-cabecera { justify-content:center; text-align:center; margin:0 !important; padding:0 !important; gap:6px !important; min-height:0 !important } .rj-cabecera > div:first-child { display:none } .rj-chip.xp { display:none }
+  .rj-pasos { justify-content:center } .rj-paso { width:34px !important; height:34px !important }
+  main > section { flex:1; min-height:0; display:flex !important; flex-direction:column; gap:10px !important; margin:0 !important; padding:0 !important }
+  .hueco { flex:1; min-height:0; display:grid; place-items:center }
+  .mcr-par { flex:1; align-items:center; min-height:0 } .mcr-foto { width:min(100%,calc((100dvh - 350px)*.716)) !important; margin:0 auto } .mcr-set, .mcr-diferencia:empty { display:none } .mcr-acciones { margin:0 !important; position:static !important }
+  .qe-escena { flex:1; min-height:0; aspect-ratio:auto !important } .qe-dibujo { max-height:92% }
+  .op-cartas { flex:1; align-content:center; gap:10px !important } .op-foto { width:calc((100dvh - 330px)/2*.716) !important; max-width:none !important; margin:0 auto } .op-intentos { display:none } .op-acciones { margin:0 !important }
+  .qx-carta { flex:1; min-height:0; width:auto !important; max-width:none !important; aspect-ratio:auto !important; display:grid; place-items:center; background:none !important; box-shadow:none !important } .qx-carta img { width:auto !important; height:calc(100dvh - 385px) !important; border-radius:12px } .qx-lado { margin:0 } .qx-opciones { grid-template-columns:1fr 1fr !important; gap:8px !important } .qx-opcion { grid-template-columns:1fr !important; justify-items:center; min-height:84px !important; padding:8px !important; text-align:center; gap:4px !important; position:relative } .qx-opcion small, .qx-tecla { display:none !important }
+  .pa-marcador { display:none !important } .pa-mesa { flex:1; align-content:center; width:min(100%,calc((100dvh - 190px)/4*.716*3 + 20px)); margin:0 auto; gap:10px !important }
+  .rj-acabado main > section { justify-content:center }
+}
+@media (min-width:1000px) {
+  .rj-cabecera { margin-bottom:12px !important } main.page-content { padding-bottom:12px !important; min-height:0 !important }
+  .cd-tablero { grid-template-columns:auto 1fr !important } .cd-recorte { width:calc((100dvh - 215px)*.716) !important; max-width:420px } .cd-pagina { max-width:1180px !important }
+  .cd-intento, .cd-intento-vacio { min-height:0 !important } .cd-intento-vacio { height:46px !important } .cd-leyenda { display:none }
+  .mcr-foto { width:min(100%,calc((100dvh - 455px)*.716)) !important; margin:0 auto }
+  .qx-tablero { grid-template-columns:auto 1fr !important } .qx-carta { width:calc((100dvh - 215px)*.716) !important }
+  .rj-acabado .op-foto { width:calc((100dvh - 560px)*.716) !important; margin:0 auto }
+  .rj-acabado #cdReparto, .rj-acabado .cd-cabeza { display:none }
+}
+@media (max-width:768px) {
+  html body::after { display:none !important }
+  main > section { align-items:stretch !important } main > section > * { width:100%; min-width:0; box-sizing:border-box }
+  .mcr-acciones, .qe-opciones { margin-bottom:0 !important } .rx { width:auto !important }
+  .cd-acciones { display:flex !important; gap:8px } .cd-acciones > :first-child { flex:1; width:auto !important; max-width:none !important }
+  .sx div { width:38px }
+  .pa-mesa { grid-template-columns:repeat(3,1fr) !important }
+  .rj-acabado .cd-lado-juego { display:block } .rj-acabado #cdPistas, .rj-acabado .cd-cabeza, .rj-acabado #cdIntentos, .rj-acabado #cdReparto, .rj-acabado .rj-reparto { display:none !important }
+  .rj-acabado .cd-lado-carta { position:static; flex:1; min-height:0; display:grid; place-items:center } .rj-acabado .cd-recorte { width:min(62vw,calc((100dvh - 455px)*.716)) !important }
+  .rj-acabado .op-cartas { flex:none; grid-template-columns:repeat(4,1fr) !important; gap:8px !important } .rj-acabado .op-foto { width:100% !important } .rj-acabado .op-nombre { font-size:11px }
+  .rj-final { gap:12px !important; text-align:center; justify-items:center } .rj-final > * { max-width:100% }
+  .rj-acabado .pa-mesa { display:none }
+}
+@media (min-width:1000px) {
+  .mcr-set, .op-intentos, .op-leyenda, .mcr-leyenda { display:none !important } .mcr-foto { width:min(100%,calc((100dvh - 500px)*.716)) !important }
+  .cd-recorte { width:calc((100dvh - 250px)*.716) !important } .qx-carta { width:calc((100dvh - 250px)*.716) !important }
+  .op-foto { width:min(100%,calc((100dvh - 440px)*.716)) !important; margin:0 auto } .rj-acabado .op-foto { width:calc((100dvh - 640px)*.716) !important }
+}
+.rj-acabado .cd-acciones { display:none !important }
+@media (max-width:768px) { .cd-tablero .cd-recorte { box-shadow:none !important } .rj-acabado .cd-recorte { width:min(50vw,calc((100dvh - 480px)*.716)) !important } }
+@media (min-width:1000px) { .cd-lado-juego { gap:8px !important } .cd-intento { padding-block:4px !important } .cd-intento-vacio { height:30px !important; padding:0 !important } .rj-acabado #cdPistas { display:none !important } .cd-lado-juego .dx li { height:46px } }
