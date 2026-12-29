@@ -30,6 +30,8 @@ import { sinMigracion } from './sin-migracion.js'
 import { claveDeVista, pintarUltimaVista, guardarVista, tomarPartes, vistaAlDia } from './ultima-vista.js'
 import { plegarTexto } from './texto.js'
 import { ultimosPorTema, avatarSpan } from './foro-conversaciones.js'
+import { respuestas, temasConLoUltimo } from './foro-vivo.js'
+import { misBloqueados } from './bloqueos.js'
 import { A_CAMBIOS, AVISO_VENTA, hablaDeVenderFuera } from './foro-cierre.js'
 import { formularioEncuestaHtml, engancharFormularioEncuesta, leerFormularioEncuesta, crearEncuesta } from './encuesta.js'
 
@@ -109,7 +111,7 @@ function engancharMarcarTodo() {
   })
 }
 
-const ULTIMOS = 6
+const ULTIMOS = 5
 
 async function marcasDeTemas(ids) {
   const vacio = { porTema: {}, todoHasta: null, hayDatos: false, mio: sesion?.user?.id || null }
@@ -126,39 +128,36 @@ async function marcasDeTemas(ids) {
   }
 }
 
+// «Lo último» (1096), con lo que se ha dicho desde la 1736: en el móvil va lo primero, porque el
+// índice solo enseñaba categorías y para saber de qué se hablaba había que entrar en cada una.
 async function loUltimo(idsForosVisibles = null, foros = []) {
-  const { data: mensajes, error } = await supabase.from('forum_posts').select('id, thread_id, author_id, created_at').order('created_at', { ascending: false }).limit(40)
-  if (error) return { ultimo: '' }
-  const { data: temas } = mensajes?.length
-    ? await supabase.from('forum_threads').select('*').in('id', [...new Set(mensajes.map((m) => m.thread_id))])
-    : { data: [] }
-  const temaPorId = Object.fromEntries((temas || []).filter((t) => !idsForosVisibles || idsForosVisibles.includes(t.board_id)).map((t) => [t.id, t]))
-  const delForo = (mensajes || []).filter((m) => temaPorId[m.thread_id]).map((m) => ({ clave: `tema:${m.thread_id}`, tema: temaPorId[m.thread_id], thread_id: m.thread_id, author_id: m.author_id, created_at: m.created_at }))
-  const vistos = new Set()
-  const ultimos = delForo.sort((x, y) => new Date(y.created_at) - new Date(x.created_at)).filter((m) => !vistos.has(m.clave) && vistos.add(m.clave)).slice(0, ULTIMOS)
-  if (!ultimos.length) return { ultimo: '' }
-  const [perfiles, leido] = await Promise.all([perfilesPorId(ultimos.map((m) => m.author_id)), marcasDeTemas(ultimos.map((m) => m.thread_id))])
-
+  let temas
+  try {
+    temas = await temasConLoUltimo(supabase, { foros: idsForosVisibles, limite: ULTIMOS, bloqueados: sesion ? await misBloqueados(sesion.user.id).catch(() => null) : null })
+  } catch (e) {
+    console.warn('loUltimo', e?.message || e)
+    return { ultimo: '' }
+  }
+  if (!temas.length) return { ultimo: '' }
+  const [perfiles, leido] = await Promise.all([perfilesPorId(temas.flatMap((t) => [t.dicho.autor, t.author_id])), marcasDeTemas(temas.map((t) => t.id))])
   const nombreForo = Object.fromEntries(foros.map((f) => [f.id, f.name]))
-  const ultimo = ultimos.length
-    ? `<section class="foro-panel foro-lou" aria-labelledby="foroLouTitulo">
+  const fila = (t) => {
+    const nuevo = estaSinLeer(t, leido)
+    const quien = firmaPokedoc(t, t.dicho.autor) ? PERFIL_POKEDOC : perfiles[t.dicho.autor] || perfiles[t.author_id]
+    return `<li><a class="foro-lou-fila${nuevo ? ' foro-lou-nuevo' : ''}" href="${urlTema(t.id)}${nuevo ? '?nuevo=1' : ''}">
+        ${avatarSpan(quien, 36)}
+        <span class="foro-lou-texto">
+          <b class="foro-lou-titulo">${nuevo ? '<span class="foro-conv-punto" aria-hidden="true"></span><span class="sr-only">Sin leer: </span>' : ''}${escapeHtml(t.title)}</b>
+          <span class="foro-lou-dice"><strong>${escapeHtml(nombreDe(quien))}:</strong> ${escapeHtml(t.dicho.dice || 'ha escrito aquí')}</span>
+          <small>${nombreForo[t.board_id] ? `<span class="foro-lou-foro">${escapeHtml(nombreForo[t.board_id])}</span> · ` : ''}${respuestas(t) ? `${respuestas(t)} resp. · ` : ''}${escapeHtml(haceCuanto(t.last_post_at).replace(/^hace /, ''))}</small>
+        </span>
+        ${t.dicho.foto ? `<img class="foro-lou-foto" src="${escapeHtml(t.dicho.foto)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
+      </a></li>`
+  }
+  return { ultimo: `<section class="foro-panel foro-lou" aria-labelledby="foroLouTitulo">
         <h3 id="foroLouTitulo"><span class="tramo-ico" aria-hidden="true">${icons.clock(16)}</span>Lo último</h3>
-        <ol class="foro-lou-lista">${ultimos
-          .map((m) => {
-            const nuevo = estaSinLeer(m.tema, leido)
-            const quien = firmaPokedoc(m.tema, m.author_id) ? PERFIL_POKEDOC : perfiles[m.author_id]
-            return `<li class="foro-lou-fila${nuevo ? ' foro-lou-nuevo' : ''}">
-              ${avatarHtml(quien, 24)}
-              <span class="foro-lou-texto">
-                <a class="foro-lou-titulo" href="${urlTema(m.thread_id)}${nuevo ? '?nuevo=1' : ''}">${nuevo ? '<span class="foro-conv-punto" aria-hidden="true"></span><span class="sr-only">Sin leer: </span>' : ''}${escapeHtml(m.tema.title)}</a>
-                <small>${escapeHtml(nombreDe(quien))} · ${escapeHtml(haceCuanto(m.created_at))}${nombreForo[m.tema.board_id] ? ` · <span class="foro-lou-foro">${escapeHtml(nombreForo[m.tema.board_id])}</span>` : ''}</small>
-              </span>
-            </li>`
-          })
-          .join('')}</ol>
-      </section>`
-    : ''
-  return { ultimo }
+        <ol class="foro-lou-lista">${temas.map(fila).join('')}</ol>
+      </section>` }
 }
 
 async function resumenDelForo() {
@@ -282,7 +281,9 @@ async function pintarIndice() {
   // En la app, por lo reciente (1633).
   if (document.documentElement.classList.contains('en-app')) import('./app-foro.js').then((m) => m.montarForoDeLaApp({ foros, sesion, marcasDe: marcasDeTemas })).catch(() => document.documentElement.classList.add('app-foro-salas'))
   // «Lo último» y los números, de una vez: el lateral no salta (981).
-  lateral.innerHTML = calientes.ultimo + (await lateralLista)
+  // En el móvil va arriba (1736) y los números no se ven: sin esperarlos, sale con el índice.
+  lateral.innerHTML = calientes.ultimo
+  lateral.insertAdjacentHTML('beforeend', await lateralLista)
   const hoy = document.getElementById('foroNHoy')
   if (hoy && porAquiHoy !== null) hoy.textContent = miles(porAquiHoy)
   // Lo de ahora, guardado para la próxima vez (894).
@@ -996,4 +997,5 @@ async function init() {
 
 init().catch(() => {
   principal.innerHTML = `<p class="empty-state">No se ha podido cargar el foro.</p>`
+  lateral.querySelector('.foro-lou-hueco')?.remove()
 })

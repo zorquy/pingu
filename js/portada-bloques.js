@@ -22,7 +22,9 @@ import { supabase } from './supabase.js'
 import { escapeHtml, arteDe } from './app.js'
 import { hoja, caraHtml, cabecera, verTodo, ic, nombre } from './pb-comun.js'
 import { rutaDeArticulo, cuandoFue, conVueltaAtrasDeTipo } from './articulos.js'
-import { haceCuanto, perfilesPorId, urlTema, etiquetaHtml, nombreDe } from './foro-comun.js'
+import { haceCuanto, perfilesPorId, urlTema, firmaPokedoc, PERFIL_POKEDOC } from './foro-comun.js'
+import { cuantasRespuestas, dichoDe, temasConLoUltimo } from './foro-vivo.js'
+import { misBloqueados } from './bloqueos.js'
 import { sinMigracion } from './sin-migracion.js'
 import { ponerHtml } from './pintar-sin-tirar.js'
 
@@ -47,30 +49,33 @@ function recoger(id) {
 
 // ── 2 · El foro ──
 //
-// Desde la 1207 (PINGU: «en el foro tiene un espacio bastante grande abajo y
-// parece que nunca se rellena»): SIEMPRE los cuatro temas, en cuatro filas
-// iguales que se reparten la caja —cada una con la cara de quien escribió lo
-// último, el foro y cuándo, y los mensajes en una burbuja (rosa si hay algo
-// que no has leído)—. Antes el tema que más se movía iba en grande con su
-// trocito y la caja quitaba filas hasta que cabían, y sobraba sitio abajo.
-// «Lo más hablado» solo si el primero ha tenido mensajes hoy; si no, es «En
-// el foro». Puro.
-export function foroHtml({ temas, perfiles = {}, foros = {}, hoy = {}, escribiendo = 0, nuevos = {}, sesion = false, tope = 4 }) {
+// Desde la 1736 (PINGU: «los temas del foro no se ven muy apetecibles para
+// clicar»): tres temas ABIERTOS con lo último que se ha dicho, quién lo dice y
+// la foto si la hay (`js/foro-vivo.js`). En el móvil, como una conversación,
+// con su bocadillo; en el PC la caja mide lo que la noticia y van en filas. Es
+// el mismo HTML: lo coloca la hoja. Sin la etiqueta del tema, que repetía el
+// nombre del foro. «Lo más hablado» solo si el primero ha tenido mensajes hoy.
+// Puro.
+export function foroHtml({ temas, perfiles = {}, foros = {}, hoy = {}, escribiendo = 0, nuevos = {}, sesion = false, tope = 3 }) {
   if (!temas?.length) return ''
   const masHablado = (hoy[temas[0].id] || 0) > 0
   const fila = (t) => {
-    const p = perfiles[t.last_post_author_id] || perfiles[t.author_id]
-    const n = t.post_count || 1
+    const d = t.dicho || dichoDe(t)
+    const p = firmaPokedoc(t, d.autor) ? PERFIL_POKEDOC : perfiles[d.autor] || perfiles[t.author_id]
     const foro = foros[t.board_id]
-    return `<li><a class="pb-hilo" href="${urlTema(t.id)}">
-      ${caraHtml(p, 40)}
-      <span class="pb-hilo-texto"><b title="${escapeHtml(t.title)}">${etiquetaHtml(t.prefix)}${escapeHtml(t.title)}</b><small>${foro ? `<span class="pb-chip">${escapeHtml(foro)}</span>` : ''}<span class="pb-hilo-quien">${escapeHtml(nombre(p))} · ${haceCuanto(t.last_post_at || t.created_at)}</span></small></span>
-      <span class="pb-foro-n${nuevos[t.id] > 0 ? ' nuevo' : ''}" title="${n === 1 ? '1 mensaje' : `${n} mensajes`}">${ic('messageSquare', 12)}${n}</span>
+    const nuevo = nuevos[t.id] > 0
+    return `<li><a class="pb-hilo${nuevo ? ' nuevo' : ''}" href="${urlTema(t.id)}">
+      <b title="${escapeHtml(t.title)}">${nuevo ? '<i class="pb-hilo-punto" aria-hidden="true"></i><span class="sr-only">Sin leer: </span>' : ''}${escapeHtml(t.title)}</b>
+      ${foro ? `<span class="pb-chip">${escapeHtml(foro)}</span>` : ''}
+      ${caraHtml(p, 36)}
+      <span class="pb-hilo-dice"><strong>${escapeHtml(nombre(p))}</strong> <span>${escapeHtml(d.dice || 'Ha escrito aquí')}</span></span>
+      ${d.foto ? `<img class="pb-hilo-foto" src="${escapeHtml(d.foto)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ''}
+      <span class="pb-hilo-pie"><span>${cuantasRespuestas(t)}</span><time>${haceCuanto(t.last_post_at)}</time></span>
     </a></li>`
   }
   const vivo = escribiendo > 1 ? `<span class="pb-vivo" title="${escribiendo} personas han escrito hoy"><i aria-hidden="true"></i>${escribiendo} hoy</span>` : ''
   return `${cabecera(masHablado ? 'Lo más hablado' : 'En el foro', `<span class="pb-cab-enlaces">${vivo}${verTodo('/foro', 'Foro')}</span>`, 'messageSquare')}
-    <ul class="pb-foro-cuatro">${temas.slice(0, tope).map(fila).join('')}</ul>
+    <ul class="pb-foro-tres">${temas.slice(0, tope).map(fila).join('')}</ul>
     ${sesion ? '' : '<div class="pb-pie-enlace"><a class="btn-secondary pb-boton" href="/auth.html?registro=1">Participar</a></div>'}`
 }
 
@@ -80,18 +85,41 @@ export function foroHtml({ temas, perfiles = {}, foros = {}, hoy = {}, escribien
 // eran siete consultas en cinco olas (`datosDelForoAntiguo`, que se queda
 // para mientras la migración no esté). `p_desde` es TU medianoche: «lo más
 // hablado hoy» se cuenta en la hora de quien mira.
+const masHabladoDelante = (temas, hoy = {}) => {
+  const top = [...temas].sort((a, b) => (hoy?.[b.id] || 0) - (hoy?.[a.id] || 0))[0]
+  return [top, ...temas.filter((t) => t !== top)]
+}
+
+// A la vez que `portada_foro`, no detrás: es otra consulta pero no otra ola.
+async function losAbiertos(bloqueados) {
+  try {
+    return await temasConLoUltimo(supabase, { limite: 4, bloqueados: await bloqueados })
+  } catch (e) {
+    console.warn('losAbiertos', e?.message || e)
+    return null
+  }
+}
+
 async function datosDelForo(session) {
   const medianoche = new Date()
   medianoche.setHours(0, 0, 0, 0)
-  const { data, error } = await supabase.rpc('portada_foro', { p_desde: medianoche.toISOString() })
+  const bloqueados = session ? misBloqueados(session.user.id).catch(() => null) : null
+  const [{ data, error }, vivos] = await Promise.all([
+    supabase.rpc('portada_foro', { p_desde: medianoche.toISOString() }),
+    losAbiertos(bloqueados),
+  ])
   if (error) {
     if (!sinMigracion(error)) console.warn('portada_foro', error.message || error)
     return datosDelForoAntiguo(session)
   }
   if (!data) return datosDelForoAntiguo(session)
   const perfiles = data.perfiles || {}
+  // Los abiertos, con lo que se ha dicho (1736); si no llegan, los de la base.
+  const temas = vivos?.length ? masHabladoDelante(vivos, data.hoy) : (data.temas || []).filter((t) => !t.is_locked)
+  const faltan = temas.map((t) => t.dicho?.autor).filter((id) => id && !perfiles[id])
+  if (faltan.length) Object.assign(perfiles, await perfilesPorId(faltan))
   return {
-    temas: data.temas || [],
+    temas,
     perfiles,
     foros: data.foros || {},
     hoy: data.hoy || {},

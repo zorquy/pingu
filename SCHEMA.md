@@ -108572,6 +108572,26 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1736 — El foro, con lo último que se ha dicho
+
+- PINGU: «los temas del foro no se ven muy apetecibles para clicar». Tres «Presentación» seguidas no dicen de qué se habla: ahora va la frase, quién
+  la dice y la foto. `js/foro-vivo.js` hace la consulta (`temasConLoUltimo`: el tema con sus mensajes más nuevos dentro, en un viaje) y saca la frase
+  (`queDice`: sin lo citado, del desplegable su título, «Ha puesto una foto» si no hay más). Pasada por los 473 mensajes de entonces.
+- **La portada** la pide a la vez que `portada_foro` (excepción a la 1017: la función no trae los mensajes y tocarla era una migración): de ahí
+  siguen saliendo la ráfaga de hoy y lo no leído. Lo bloqueado no sale: se usa el mensaje anterior.
+- **El índice en el móvil** solo enseñaba categorías; «Lo último» va delante (`order: -1`) y sin esperar a los números, que allí no se ven.
+  Su hueco va escrito en `foro.html` (se quita en una sala o una búsqueda): sin él, las categorías bajaban de golpe al llegar (CLS 0,43; con él, 0,03).
+  Lo cazó `test-tanda-1526-pantalla.mjs`.
+- **App**: `piezas/TemaVivo.js` (`TemaEnBocadillo` en Inicio, `FilaDeTema` en las listas). Al leer un tema su punto se quita de las listas guardadas.
+
+## Tanda 1737 — Los logros que la app no daba
+
+- PINGU: «cuando ganas logros en la app no salen». `mirarLogros` pasaba solo cuántas cartas tienes; los otros números de `js/logros-coleccion.js`
+  los cuenta el Panel de la web, y los de torneo la página del torneo de la web (`otorgarGloria`). Con solo la app, 18 de los 58 no llegaban nunca.
+- `mirarLogrosDeColeccion`: al entrar, al meter cartas (una vez por minuto como mucho, relee todos los precios) y al cerrar un trato. Si ya los tienes
+  todos no baja nada. `mirarLogrosDeTorneo`: al entrar y al ver uno tuyo acabado. `logrosDelServidor`: los que llegan hechos (`manual`, `adviento`)
+  se celebran comparando con los que el móvil conocía; la primera vez, callado, o saldrían los de siempre.
+
 ## Tanda 1735 — App: lo nuevo a la vista, los avisos dentro y las flechas del foro
 
 - **Lo nuevo se quedaba escondido encima de la lista** (PINGU: «la notificación está arriba, tienes que bajar un poco»). La app abre con lo

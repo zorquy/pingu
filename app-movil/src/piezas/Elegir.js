@@ -9,9 +9,10 @@ import Animated, { FadeIn, FadeOut, useSharedValue } from 'react-native-reanimat
 import { scheduleOnRN } from 'react-native-worklets'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { M, usarAcento, usarTema } from '../base/tema'
-import { usarYo } from '../base/sesion'
+import { usarSesion, usarYo } from '../base/sesion'
 import { avisar } from '../base/avisar'
 import { mirarLogros } from '../base/logros'
+import { mirarLogrosDeColeccion } from '../datos/logros-de-coleccion'
 import { aparecer } from '../base/muelle'
 import { usarFijar } from '../navegacion'
 import { ContextoDeElegir, usarDeEleccion, usarMarca } from './eleccion'
@@ -111,7 +112,7 @@ export function BarraDeElegir({ E, abajo }) {
   return activa ? <Barra E={E} abajo={abajo} /> : null
 }
 function Barra({ E, abajo }) {
-  const t = usarTema(), a = usarAcento(), s = useSafeAreaInsets(), yo = usarYo(), qc = useQueryClient(), n = usarElegidas(E), ocupada = usarDeEleccion(E, (e) => e.ocupada())
+  const t = usarTema(), a = usarAcento(), s = useSafeAreaInsets(), yo = usarYo(), qc = useQueryClient(), { releer: releerPerfil } = usarSesion(), n = usarElegidas(E), ocupada = usarDeEleccion(E, (e) => e.ocupada())
   const lineas = usarLineas().data, deseos = usarDeseos().data, [hoja, setHoja] = useState(null), [v, setV] = useState(null), [fichas, setFichas] = useState(null)
   const L = E.elegidas(), cartas = L.map((x) => x.carta)
   // De cada carta, la línea tuya con más copias; si la lista es de líneas, la suya.
@@ -130,7 +131,7 @@ function Barra({ E, abajo }) {
       avisar(r.texto, 'success', r.deshacer && { texto: 'Deshacer', hacer: async () => { try { await r.deshacer(); avisar('Como estaba') } catch (e) { avisar(e.message || 'No se ha podido deshacer', 'error') } releer(); if (r.despues) r.despues() } }); r.despues?.()
     } catch (e) { releer(); E.ocupar(false); avisar(e.message || 'No se ha podido guardar', 'error') }
   }
-  const guardar = (filas) => hacer(async () => { const r = await anadirLas(yo, filas); mirarLogros(yo, { coleccion: { cartas: new Set([...(lineas || []).map((l) => l.card_id), ...filas.map((f) => f.card_id)]).size } }); return r })
+  const guardar = (filas) => hacer(async () => { const r = await anadirLas(yo, filas); mirarLogros(yo, { coleccion: { cartas: new Set([...(lineas || []).map((l) => l.card_id), ...filas.map((f) => f.card_id)]).size } }, releerPerfil); mirarLogrosDeColeccion(yo, releerPerfil, 7000); return r })
   const anadir = () => {
     // Las que ya son una copia tuya, otra igual; las demás, su idioma y su estado una vez para todas.
     if (L.every((x) => x.linea)) return guardar(L.map(({ linea: l }) => ({ card_id: l.card_id, market: l.market || 'WEST', idioma: l.idioma, estado: l.estado, variante: l.variante || 'normal', cantidad: 1 })))

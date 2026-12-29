@@ -11,7 +11,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BotonDeCabecera } from '../navegacion'
 import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
-import { usarYo } from '../base/sesion'
+import { usarSesion, usarYo } from '../base/sesion'
+import { mirarLogrosDeColeccion } from '../datos/logros-de-coleccion'
 import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
 import { Tirar } from '../piezas/Tirar'
@@ -283,10 +284,10 @@ function Datos({ hoja, o, yo, cerrar, hacer, nombre }) {
 }
 // Al acabar: ¿ha ido bien? Es lo que sale en su perfil.
 function Valorar({ o, nombre }) {
-  const yo = usarYo(); const t = usarTema()
+  const yo = usarYo(); const { releer } = usarSesion(); const t = usarTema()
   const q = useQuery({ queryKey: ['confirmacion', o.confirmacion], enabled: Boolean(o.confirmacion), queryFn: async () => (await confirmacionesPorId([o.confirmacion])) })
   const c = q.data?.get?.(o.confirmacion) || (Array.isArray(q.data) ? q.data[0] : null)
   if (!c || miValoracion(c, yo)) return null
-  const dar = async (v) => { vibrar('bien'); const { error } = await supabase.rpc('cambio_valorar', { p_id: o.confirmacion, p_valor: v }); if (error) return avisar(error.message, 'error'); avisar('¡Gracias!', 'bien'); q.refetch() }
+  const dar = async (v) => { vibrar('bien'); const { error } = await supabase.rpc('cambio_valorar', { p_id: o.confirmacion, p_valor: v }); if (error) return avisar(error.message, 'error'); avisar('¡Gracias!', 'bien'); q.refetch(); mirarLogrosDeColeccion(yo, releer, 1500) }
   return <View style={{ marginHorizontal: M, padding: 18, borderRadius: 26, gap: 14, backgroundColor: t.caja }}><Texto tipo="titulo" centro>¿Ha ido bien con {nombre}?</Texto><View style={{ flexDirection: 'row', gap: 10 }}><Boton texto="Todo bien" icono="smile" color="#0b8a60" tinta="#fff" onPress={() => dar('bien')} estilo={{ flex: 1 }} /><Boton suave texto="No" onPress={() => dar('problema')} estilo={{ flex: 1, backgroundColor: t.cajaAlta }} /></View></View>
 }

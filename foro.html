@@ -210,7 +210,9 @@
       <div id="foroPrincipal">
         <div class="skeleton" style="height: 120px;"></div>
       </div>
-      <aside class="foro-lateral" id="foroLateral"></aside>
+      <!-- El sitio de «Lo último» (1736): en el móvil va delante, y sin hueco empujaba las categorías al llegar. -->
+      <aside class="foro-lateral" id="foroLateral"><section class="foro-panel foro-lou foro-lou-hueco" aria-hidden="true"><span class="skeleton"></span><ol class="foro-lou-lista"><li><span class="foro-lou-fila"><span class="skeleton"></span></span></li><li><span class="foro-lou-fila"><span class="skeleton"></span></span></li><li><span class="foro-lou-fila"><span class="skeleton"></span></span></li><li><span class="foro-lou-fila"><span class="skeleton"></span></span></li><li><span class="foro-lou-fila"><span class="skeleton"></span></span></li></ol></section></aside>
+      <script>(function(){if(!/^\/foro(\.html)?\/?$/.test(location.pathname)||/[?&](q|f|foro|slug)=/.test(location.search))document.querySelector('.foro-lou-hueco').remove()})()</script>
     </div>
   </main>
 

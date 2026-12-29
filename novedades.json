@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "El foro, con lo último que se ha dicho", "texto": "En Inicio y en el foro ves la última frase de cada tema, quién la dice y su foto. En el móvil, «Lo último» va arriba del todo.", "enlace": "/foro" },
     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Un tema cerrado te dice por qué", "texto": "Al entrar en un tema cerrado del foro ves el motivo. Y si ibas a anunciar una venta, te lleva a Cambios.", "enlace": "/foro" },
     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Busca por el nombre y algo más", "texto": "Prueba «charizard full art», «slowpoke tomokazu», «umbreon arte alternativo» o «pikachu japonés»: salen justo esas.", "enlace": "/cartas?ver=buscar&q=charizard%20full%20art" },
     { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "Las rarezas japonesas ya se encuentran", "texto": "En el catálogo japonés, filtrar por rareza o escribir «pikachu sar» no encontraba nada. Ahora sí.", "enlace": "/cartas?catalogo=JP&ver=buscar&q=pikachu%20sar" },

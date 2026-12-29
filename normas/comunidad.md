@@ -18,6 +18,9 @@
   entra ahí con su umbral de «empeora» (proporción Y absoluto, con medidas
   suficientes en las dos ventanas), no como otra tabla; y una tanda de
   velocidad empieza mirando ese bloque, no el iPhone simulado.
+- **De un tema se enseña lo último que se ha dicho** (1736): frase, quién y foto, con `js/foro-vivo.js` (`temasConLoUltimo`, `queDice`) en la portada,
+  en «Lo último» y en toda lista de temas de la app (`piezas/TemaVivo.js`). En Inicio, ninguno cerrado. La portada la pide a la vez que
+  `portada_foro`: es la única excepción a la norma siguiente.
 - **Lo de HOY de la portada, el bloque del foro y el índice del foro salen
   de UNA función cada uno** (tanda 1017, migración
   `supabase-migration-1017-portada-consultas.sql`): `portada_hoy()`

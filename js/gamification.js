@@ -499,7 +499,8 @@ export async function checkAchievements(userId, extra = null) {
     const bonusXp = newlyUnlocked.reduce((sum, a) => sum + (a.xp_reward || 0), 0)
     if (bonusXp > 0) await addXP(userId, bonusXp)
 
-    showAchievementModal(newlyUnlocked[0])
+    // En la app hacen cola, uno detrás de otro (1737); en la web, el primero.
+    for (const a of newlyUnlocked.slice(0, typeof document === 'undefined' ? 3 : 1)) showAchievementModal(a)
   }
 
   return newlyUnlocked.map((a) => a.id)

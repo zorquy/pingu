@@ -25,6 +25,7 @@ import { MasDePersona } from '../piezas/MasDePersona'
 import { usarBloqueados } from '../datos/bloqueos'
 import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Vacio, nombreDe } from '../piezas/base'
 import { haceCuanto } from '../../../js/foro-comun.js'
+import { foroHaCambiado, yaLeido } from '../piezas/TemaVivo'
 import { usarSalas } from './Foro'
 import { fuera } from '../enlaces'
 import { CrearEncuesta, Encuesta, encuestaVacia, falloDeEncuesta } from '../piezas/Encuesta'
@@ -73,14 +74,14 @@ export default function Tema({ route, navigation }) {
     const T = n ? [150, 500].map((ms) => setTimeout(() => lista.current?.scrollToIndex({ index: n, animated: false }), ms)) : []
     return () => T.forEach(clearTimeout)
   }, [d, q.isFetching])
-  useEffect(() => { if (d?.tema) supabase.rpc('forum_ver_tema', { p_thread: id }).then(() => {}, () => {}); if (yo && d?.tema) supabase.from('forum_thread_reads').upsert({ user_id: yo, thread_id: id, last_read_at: new Date().toISOString() }).then(() => {}, () => {}) }, [Boolean(d), yo])
+  useEffect(() => { if (d?.tema) supabase.rpc('forum_ver_tema', { p_thread: id }).then(() => {}, () => {}); if (yo && d?.tema) supabase.from('forum_thread_reads').upsert({ user_id: yo, thread_id: id, last_read_at: new Date().toISOString() }).then(() => yaLeido(qc, id), () => {}) }, [Boolean(d), yo])
   const sigo = useQuery({ queryKey: ['sigo', id, yo], enabled: Boolean(yo), queryFn: async () => Boolean(lanzar(await supabase.from('forum_subscriptions').select('thread_id').eq('user_id', yo).eq('thread_id', id).maybeSingle())) })
   // Lo mismo que deja la base: lo tuyo lo cambias tú; el equipo, lo de todos.
   const staff = Boolean(perfil?.is_admin || perfil?.is_moderator), mando = Boolean(d?.tema && (staff || d.tema.author_id === yo))
   const [cierra, setCierra] = useState(false)
-  const cerrarCon = async (m) => { setCierra(false); vibrar('golpe'); const antes = qc.getQueryData(k); qc.setQueryData(k, (x) => ({ ...x, tema: { ...x.tema, is_locked: true, cierre: m.id } })); const { data, error } = await cerrarTemas(supabase, [id], m.id); if (error || !data?.length) { qc.setQueryData(k, antes); avisar('No se ha podido cerrar', 'error') } else { avisar('Cerrado'); qc.invalidateQueries({ queryKey: ['temas'] }) } }
-  const cambiarTema = async (c, dicho) => { setDeTema(false); setTitulo(null); const antes = qc.getQueryData(k); qc.setQueryData(k, (x) => ({ ...x, tema: { ...x.tema, ...c } })); vibrar('golpe'); const { error } = await supabase.from('forum_threads').update(c).eq('id', id); if (error) { qc.setQueryData(k, antes); avisar('No se ha podido guardar', 'error') } else { avisar(dicho); qc.invalidateQueries({ queryKey: ['temas'] }) } }
-  const borrarTema = () => { setDeTema(false); Alert.alert('¿Borrar el tema entero?', 'No se puede recuperar.', [{ text: 'No', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { const { error } = await supabase.from('forum_threads').delete().eq('id', id); if (error) return avisar('No se ha podido borrar', 'error'); qc.invalidateQueries({ queryKey: ['temas'] }); navigation.goBack() } }]) }
+  const cerrarCon = async (m) => { setCierra(false); vibrar('golpe'); const antes = qc.getQueryData(k); qc.setQueryData(k, (x) => ({ ...x, tema: { ...x.tema, is_locked: true, cierre: m.id } })); const { data, error } = await cerrarTemas(supabase, [id], m.id); if (error || !data?.length) { qc.setQueryData(k, antes); avisar('No se ha podido cerrar', 'error') } else { avisar('Cerrado'); foroHaCambiado(qc) } }
+  const cambiarTema = async (c, dicho) => { setDeTema(false); setTitulo(null); const antes = qc.getQueryData(k); qc.setQueryData(k, (x) => ({ ...x, tema: { ...x.tema, ...c } })); vibrar('golpe'); const { error } = await supabase.from('forum_threads').update(c).eq('id', id); if (error) { qc.setQueryData(k, antes); avisar('No se ha podido guardar', 'error') } else { avisar(dicho); foroHaCambiado(qc) } }
+  const borrarTema = () => { setDeTema(false); Alert.alert('¿Borrar el tema entero?', 'No se puede recuperar.', [{ text: 'No', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { const { error } = await supabase.from('forum_threads').delete().eq('id', id); if (error) return avisar('No se ha podido borrar', 'error'); foroHaCambiado(qc); navigation.goBack() } }]) }
   const borrarMensaje = (m) => { setMio(null); Alert.alert('¿Borrar el mensaje?', '', [{ text: 'No', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { const antes = qc.getQueryData(k); qc.setQueryData(k, (x) => ({ ...x, mensajes: x.mensajes.filter((y) => y.id !== m.id) })); const { error } = await supabase.from('forum_posts').delete().eq('id', m.id); if (error) { qc.setQueryData(k, antes); avisar('No se ha podido borrar', 'error') } } }]) }
   // Aquí solo se corrige texto: un mensaje con fotos, enlaces o negritas las perdería, y se cambia en la web.
   const sencillo = (h) => !/<(?!\/?p\b|br\b)/i.test(h || '')
@@ -93,7 +94,7 @@ export default function Tema({ route, navigation }) {
     mutationFn: async (v) => lanzar(await supabase.from('forum_posts').insert({ thread_id: id, author_id: yo, body_html: v.html, reply_to_id: v.cita?.id || null }).select('id').single()),
     onMutate: (v) => { const antes = qc.getQueryData(k); qc.setQueryData(k, (x) => ({ ...x, mensajes: [...x.mensajes, { id: `mio-${Date.now()}`, author_id: yo, body_html: v.html, created_at: new Date().toISOString(), reply_to_id: v.cita?.id, enviando: true }], gente: x.gente.some((p) => p.id === yo) ? x.gente : [...x.gente, perfil || { id: yo }] })); setTimeout(() => lista.current?.scrollToEnd({ animated: true }), 80); return { antes } },
     onError: (e, v, c) => { qc.setQueryData(k, c.antes); setEscrito(v.texto); setCita(v.cita); avisar('No se ha podido publicar', 'error') },
-    onSuccess: () => { vibrar('bien'); qc.invalidateQueries({ queryKey: k }); qc.invalidateQueries({ queryKey: ['temas'] }) },
+    onSuccess: () => { vibrar('bien'); qc.invalidateQueries({ queryKey: k }); foroHaCambiado(qc) },
   })
   const mandar = () => { if (!escrito.trim()) return; if (edita) return guardarEdicion(); enviar.mutate({ html: aHtml(escrito), texto: escrito, cita }); setEscrito(''); setCita(null) }
   const gracias = async (m) => { if (!yo) return navigation.navigate('Entrar'); const mia = d.gracias.some((r) => r.post_id === m.id && r.user_id === yo); vibrar('golpe'); qc.setQueryData(k, (x) => ({ ...x, gracias: mia ? x.gracias.filter((r) => !(r.post_id === m.id && r.user_id === yo)) : [...x.gracias, { post_id: m.id, user_id: yo, kind: 'like' }] })); const { error } = mia ? await supabase.from('forum_post_reactions').delete().eq('post_id', m.id).eq('user_id', yo) : await supabase.from('forum_post_reactions').insert({ post_id: m.id, user_id: yo, kind: 'like' }); if (error) q.refetch() }
@@ -148,7 +149,7 @@ export function TemaNuevo({ route, navigation }) {
       const { error } = await supabase.from('forum_posts').insert({ thread_id: tema.id, author_id: yo, body_html: aHtml(texto) })
       if (error) { await supabase.from('forum_threads').delete().eq('id', tema.id); throw error }
       if (encuesta && await crearEncuesta(tema.id, { ...encuesta, pregunta: encuesta.pregunta.trim(), etiquetas: encuesta.etiquetas.map((x) => x.trim()).filter(Boolean) })) avisar('El tema está publicado, pero la encuesta no ha llegado', 'error')
-      vibrar('bien'); qc.invalidateQueries({ queryKey: ['temas'] }); navigation.replace('Tema', { id: tema.id, titulo: titulo.trim() })
+      vibrar('bien'); foroHaCambiado(qc); navigation.replace('Tema', { id: tema.id, titulo: titulo.trim() })
     } catch (e) { setManda(false); avisar('No se ha podido publicar', 'error') }
   }
   useLayoutEffect(() => navigation.setOptions({ title: 'Tema nuevo', headerRight: () => <Boton texto={manda ? '…' : 'Publicar'} desactivado={!vale} onPress={publicar} estilo={{ minHeight: 40, paddingHorizontal: 16 }} /> }), [vale, manda, sala, titulo, texto, encuesta])

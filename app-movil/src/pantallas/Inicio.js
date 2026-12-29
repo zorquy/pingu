@@ -30,7 +30,7 @@ import { usarNoLeidos } from '../datos/avisos'
 import { abrirEnlace } from '../enlaces'
 import { euros } from '../../../js/cardmarket.js'
 import { haceCuanto } from '../../../js/foro-comun.js'
-import { FilaDeTema } from './Foro'
+import { TemaEnBocadillo, usarForoVivo } from '../piezas/TemaVivo'
 import { usarRetosDeHoy } from './Retos'
 import { RETOS } from '../../../js/retos-xp.js'
 import { usarTuAnio } from './TuAnio'
@@ -50,13 +50,6 @@ const COLUMNAS = 'id, slug, title, description, published_at, cover_image, kind'
 export const pedirNoticias = async (n = 30) => lanzar(await supabase.from('guides').select(COLUMNAS).eq('kind', 'news').not('published_at', 'is', null).order('published_at', { ascending: false }).limit(n))
 const usarNoticias = () => useQuery({ queryKey: ['noticias'], queryFn: () => pedirNoticias() })
 export const usarProximos = (mercado = 'WEST') => useQuery({ queryKey: ['proximos', mercado], staleTime: 36e5, queryFn: async () => lanzar(await supabase.from('tcg_sets').select('id,name,name_en,release_date,logo_tcggo,logo_scrydex,oculto,tcggo_id,card_count_total').eq('market', mercado).neq('serie_id', 'tcgp').gte('release_date', new Date().toISOString().slice(0, 10)).order('release_date').limit(12)).filter((s) => (!s.oculto || s.tcggo_id) && s.release_date) })
-export const pedirForo = async (n = 6) => {
-  const salas = lanzar(await supabase.from('forum_boards').select('id, name, slug, is_hidden')).filter((f) => !f.is_hidden)
-  const temas = lanzar(await supabase.from('forum_threads').select('id, title, prefix, post_count, last_post_at, author_id, last_post_author_id, board_id, de_pokedoc').in('board_id', salas.map((f) => f.id)).order('last_post_at', { ascending: false }).limit(n))
-  const ids = [...new Set(temas.map((t) => t.last_post_author_id || t.author_id).filter(Boolean))]
-  const gente = ids.length ? lanzar(await supabase.from('user_profiles').select('id, username, display_name, avatar_url').in('id', ids)) : []
-  return temas.map((t) => ({ ...t, sala: salas.find((f) => f.id === t.board_id)?.name, quien: gente.find((p) => p.id === (t.last_post_author_id || t.author_id)) }))
-}
 const cortaFecha = (iso) => new Date(iso.length > 10 ? iso : `${iso}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
 const faltan = (iso) => Math.max(0, Math.ceil((new Date(`${iso}T00:00:00`) - Date.now()) / 864e5))
 
@@ -70,7 +63,7 @@ function Hoy() {
   const v = usarValor(), [oculto] = usarOculto()
   const hoy = useQuery({ queryKey: ['hoy', yo], enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.rpc('portada_hoy')) })
   const noticias = usarNoticias()
-  const foro = useQuery({ queryKey: ['foro-inicio'], queryFn: () => pedirForo() })
+  const foro = usarForoVivo()
   const sets = usarProximos()
   const c = cambioDesde(v.puntos, 30, true)
   const sigue = hoy.data?.sigue?.progreso?.[0]
@@ -99,8 +92,8 @@ function Hoy() {
       <Deslizable snapToInterval={width * 0.66 + 12} decelerationRate="fast" contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>
         {noticias.data ? noticias.data.slice(0, 6).map((n) => <TarjetaDeNoticia key={n.id} n={n} ancho={width * 0.66} />) : [0, 1].map((i) => <Silueta key={i} ancho={width * 0.66} alto={200} radio={18} />)}
       </Deslizable>
-      <Tramo titulo="En el foro" onPress={() => nav.navigate('Comunidad', { parte: { id: 'foro', en: Date.now() } })} estilo={{ marginBottom: 2 }} />
-      {foro.data ? foro.data.map((x) => <FilaDeTema key={x.id} x={x} />) : <Siluetas n={4} />}
+      <Tramo titulo="En el foro" onPress={() => nav.navigate('Comunidad', { parte: { id: 'foro', en: Date.now() } })} estilo={{ marginBottom: 10 }} />
+      {foro.data ? <View style={{ gap: 12, paddingHorizontal: M }}>{foro.data.map((x) => <TemaEnBocadillo key={x.id} x={x} />)}</View> : foro.isError ? null : <View style={{ gap: 12, paddingHorizontal: M }}>{[0, 1, 2].map((i) => <Silueta key={i} ancho={width - 2 * M} alto={158} radio={24} />)}</View>}
     </ScrollView>
   )
 }

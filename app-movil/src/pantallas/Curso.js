@@ -26,6 +26,7 @@ import { Boton, Fallo, Siluetas, Vacio } from '../piezas/base'
 import { MEDALLA, usarGuias, COLOR_TEMA } from './Aprender'
 import { anotarRespuesta, cerrarPartida, claveDePregunta, esPractica, multiplicadorDe, normaliza, nuevaPartida, xpPorMejoraDeMedalla } from '../../../js/curso-juego.js'
 import { guardarPartida, mejorPartida } from '../../../js/curso-datos.js'
+import { temasCompletosTras } from '../../../js/temas-completos.js'
 import { cartasPorIds } from '../../../js/mi-coleccion/datos.js'
 
 const limpio = (s) => textoPlano(String(s || '').replace(/\[\/?\w+(=[^\]]*)?\]/g, '').replace(/\*\*/g, ''))
@@ -68,7 +69,9 @@ export default function Curso({ route, navigation }) {
       const xp = (primera ? g.xp_reward || 20 : 0) + xpPorMejoraDeMedalla(antes?.medal, fila?.medal || r.medal)
       if (xp > 0) await supabase.rpc('xp_sumar', { p_cuanto: xp })
       setFinal({ ...r, xp })
-      qc.invalidateQueries({ queryKey: ['progreso'] }); releer(); mirarLogros(yo, null, releer)
+      qc.invalidateQueries({ queryKey: ['progreso'] }); releer()
+      const T = await temasCompletosTras(supabase, yo, { guia: g.id, tema: g.category_id, slug: temas.find((c) => c.id === g.category_id)?.slug }).catch(() => [])
+      mirarLogros(yo, T.length ? { temasCompletos: T } : null, releer)
     } catch { avisar('No se ha podido guardar', 'error') }
   }
   if (q.isError && !q.data) return <View style={{ flex: 1, paddingTop: s.top }}><Fallo reintentar={q.refetch} /></View>

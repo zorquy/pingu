@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (972) — PINGU-Claude (1736 — El foro, con lo último que se ha dicho; 1737 — los logros de la app)
+
+- **Foro, web (PC y móvil) y apps**: de cada tema se ve la última frase, quién la dice y su foto. En Inicio, tres temas como una conversación;
+  en «Lo último» del foro, filas, y en el móvil delante de las categorías; en la app, toda lista de temas. Los cerrados no salen en Inicio.
+  `js/foro-vivo.js` (nuevo, compartido), `js/portada-bloques.js`, `js/foro.js`, `css/portada-bloques.css`, `css/foro.css`,
+  `app-movil/src/piezas/TemaVivo.js` (nuevo), `pantallas/Inicio.js`, `Foro.js`, `Tema.js`, `Buscar.js`.
+- **Fallo, apps (1737)**: no se ganaban los logros de colección (primera joya, set completo, región, ilustrador, tratos), ni los de torneo, ni el de
+  un tema de cursos entero; y si caían dos a la vez solo se celebraba uno. `datos/logros-de-coleccion.js` y `datos/logros-de-torneo.js` (nuevos),
+  `base/logros.js`, `datos/alEntrar.js`, `js/gamification.js`, `js/temas-completos.js` (nuevo, sale de `js/curso.js`).
+- `test-tanda-1736.mjs`. Sin SQL. Las apps, con la 126.
+- **Pendiente**: ejecutar el SQL 1734 (y el 1732 si falta).
+
 ## 2026-12-29 (971) — PINGU-Claude (1735 — App: avisos, mensajes y temas largos)
 
 - **Apps (Android y iPhone); en la web no toca nada**: Avisos, Mensajes y todas las listas ya no esconden lo nuevo encima al abrirse

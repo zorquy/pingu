@@ -1497,40 +1497,33 @@ a.foro-cita-quien:hover {
   list-style: none;
 }
 .foro-lou-fila {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: var(--e-sm);
-  align-items: start;
-  padding: var(--e-sm) 0;
-  border-top: 1px solid var(--border);
+  display: flex;
+  gap: var(--e-md);
+  align-items: flex-start;
+  padding: var(--e-md) 0;
+  color: inherit;
+  text-decoration: none;
 }
-.foro-lou-fila:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-.foro-lou-fila:last-child {
-  padding-bottom: 0;
-}
+.foro-lou-lista > li + li { border-top: 1px solid var(--border); }
+.foro-lou-lista > li:first-child .foro-lou-fila { padding-top: 0; }
+.foro-lou-lista > li:last-child .foro-lou-fila { padding-bottom: 0; }
+.foro-lou-fila .mini-avatar { flex: none; }
 .foro-lou-texto {
   display: grid;
-  gap: 0;
+  flex: 1;
+  gap: 2px;
   min-width: 0;
 }
 .foro-lou-titulo {
-  display: -webkit-box;
   overflow: hidden;
   color: var(--text);
-  font-size: var(--t-sm);
+  font-size: var(--t-md);
   font-weight: 600;
   line-height: 1.35;
-  text-decoration: none;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.foro-lou-titulo:hover {
-  color: var(--navy);
-  text-decoration: underline;
-}
+.foro-lou-fila:hover .foro-lou-titulo { color: var(--navy); }
 .foro-lou-nuevo .foro-lou-titulo {
   font-weight: 800;
 }
@@ -1541,15 +1534,38 @@ a.foro-cita-quien:hover {
   margin-right: var(--e-xs);
   vertical-align: 1px;
 }
+/* Lo que se ha dicho, que es lo que da ganas de entrar (1736). */
+.foro-lou-dice {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-mid);
+  font-size: var(--t-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.foro-lou-dice strong { color: var(--text); }
 .foro-lou-texto small {
   overflow: hidden;
-  color: var(--text-dim);
+  color: var(--text-mid);
   font-size: var(--t-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .foro-lou-foro {
-  color: var(--text-mid);
+  color: var(--pink);
+  font-weight: 600;
+}
+/* El hueco mientras llega: lo que miden el título y las tres líneas de cada fila (1736). */
+.foro-lou-hueco > .skeleton { display: block; width: 45%; height: 26px; margin-bottom: var(--e-md); }
+.foro-lou-hueco .foro-lou-fila .skeleton { flex: 1; height: 56px; }
+.foro-lou-foto {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
 }
 
 /* En móvil se cae todo a una columna: las cuatro columnas de un índice de
@@ -2952,7 +2968,12 @@ html:has(#temaResponder) {
     background: none;
   }
   .foro-banda :is(.banda-s-ceja, .banda-s-cifras) { display: none; }
-  .foro-en-indice .foro-lateral { display: flex; margin-top: var(--e-lg); }
+  /* «Lo último», delante de las categorías (1736). */
+  .foro-en-indice .foro-lateral,
+  .foro-lateral:has(> .foro-lou-hueco) { display: flex; order: -1; }
+  .foro-en-indice .foro-lateral:empty { display: none; }
+  .foro-lou-lista > li:nth-child(n + 5) { display: none; }
+  .foro-lou-lista > li:nth-child(4) .foro-lou-fila { padding-bottom: 0; }
   .foro-en-indice .foro-lateral > :not(.foro-lou) { display: none; }
 }
 

@@ -15,7 +15,7 @@ import { avisar } from '../base/avisar'
 import { deVerdad, esDeRed } from '../base/red'
 import { volar } from '../base/escena'
 import { mirarLogros } from '../base/logros'
-import { usarYo } from '../base/sesion'
+import { usarSesion, usarYo } from '../base/sesion'
 
 const HORA = 36e5
 export const logosDe = (s) => [s.market === 'WEST' ? s.logo_scrydex : s.logo_tcggo, s.logo_tcggo, s.logo_scrydex, urlDeLogo(s.logo_path, s.market)].filter(Boolean)
@@ -128,8 +128,8 @@ export const usarAnadir = () => usarCambio('anadir',
   (L, { carta, _yo, _id, _vuela, ...l }, yo) => { const i = L.findIndex((x) => x.card_id === l.card_id && x.idioma === l.idioma && x.estado === l.estado && (x.variante || 'normal') === (l.variante || 'normal') && (x.gradeo || null) === (l.gradeo || null) && !l.notas && !l.valor_manual && !l.precio_compra); return i >= 0 ? L.map((x, n) => (n === i ? { ...x, cantidad: x.cantidad + l.cantidad } : x)) : [{ id: _id, user_id: yo, market: carta.market || 'WEST', created_at: new Date().toISOString(), ...l }, ...L] }, (v) => (v._vuela ? null : 'En tu colección'))
 // Añadir viéndola volar: `desde` es dónde está la carta en la pantalla.
 export function usarAnadirVolando() {
-  const m = usarAnadir(); const { data } = usarLineas(); const yo = usarYo()
-  return (v, desde) => { const antes = (data || []).reduce((n, l) => n + (Number(l.cantidad) || 1), 0); m.mutate({ ...v, _vuela: true }); volar({ carta: v.carta, desde, antes, cuantas: v.cantidad || 1 }); mirarLogros(yo, { coleccion: { cartas: new Set([...(data || []).map((l) => l.card_id), v.card_id]).size } }) }
+  const m = usarAnadir(); const { data } = usarLineas(); const yo = usarYo(); const { releer: releerPerfil } = usarSesion()
+  return (v, desde) => { const antes = (data || []).reduce((n, l) => n + (Number(l.cantidad) || 1), 0); m.mutate({ ...v, _vuela: true }); volar({ carta: v.carta, desde, antes, cuantas: v.cantidad || 1 }); mirarLogros(yo, { coleccion: { cartas: new Set([...(data || []).map((l) => l.card_id), v.card_id]).size } }, releerPerfil); import('./logros-de-coleccion').then((m) => m.mirarLogrosDeColeccion(yo, releerPerfil, 7000)) }
 }
 export const usarCambiarLinea = () => usarCambio('cambiar', (L, { id, _yo, _id, ...c }) => (c.cantidad === 0 ? L.filter((x) => x.id !== id) : L.map((x) => (x.id === id ? { ...x, ...c } : x))))
 // «Separar una copia»: de una línea con varias, una pasa a la suya para poder cambiarla sola.

@@ -1,7 +1,8 @@
 // Comunidad: el foro (recientes y salas), los eventos, la gente y los creadores.
-import { memo, useLayoutEffect, useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
 import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '../piezas/Lista'
+import { FilaDeTema, pedirTemas } from '../piezas/TemaVivo'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -34,18 +35,6 @@ export const PARTES = [
 ]
 export default function Comunidad({ route }) { return <SeccionDePartes nombre="Comunidad" partes={PARTES} irA={route.params?.parte} /> }
 
-export const FilaDeTema = memo(function FilaDeTema({ x, sinSala }) {
-  const nav = useNavigation()
-  const n = Math.max(0, (x.post_count || 1) - 1)
-  return <Fila titulo={x.title} debajo={[nombreDe(x.quien), !sinSala && x.sala].filter(Boolean).join(' · ')} izquierda={<Avatar perfil={x.quien} />} onPress={() => nav.navigate('Tema', { id: x.id, titulo: x.title })}
-    derecha={<View style={{ alignItems: 'flex-end', gap: 4 }}><Texto tipo="nota" color="medio">{haceCuanto(x.last_post_at).replace(/^hace /, '').replace('un momento', 'ahora')}</Texto>{n > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icono nombre="messageSquare" tamano={13} color="tenue" /><Texto tipo="nota" color="medio">{n}</Texto></View>}</View>} />
-})
-const TEMAS = 'id, title, prefix, post_count, last_post_at, author_id, last_post_author_id, board_id, is_pinned, solved_post_id'
-const conGente = async (temas) => {
-  const ids = [...new Set(temas.map((t) => t.last_post_author_id || t.author_id).filter(Boolean))]
-  const P = ids.length ? lanzar(await supabase.from('user_profiles').select('id, username, display_name, avatar_url').in('id', ids)) : []
-  return temas.map((t) => ({ ...t, quien: P.find((p) => p.id === (t.last_post_author_id || t.author_id)) }))
-}
 export const usarSalas = () => useQuery({ queryKey: ['salas'], staleTime: 5 * 60_000, queryFn: async () => { const [s, b] = await Promise.all([supabase.from('forum_sections').select('*').order('position'), supabase.from('forum_boards_resumen').select('*').order('position')]); return { secciones: lanzar(s), salas: lanzar(b).filter((x) => !x.is_hidden) } } })
 function ElForo() {
   const p = usarParte('foro')
@@ -57,19 +46,17 @@ function ElForo() {
   const salas = usarSalas()
   const S = salas.data?.salas || []
   const q = useQuery({ queryKey: ['temas', ver, yo], enabled: S.length > 0 && ver !== 'salas', queryFn: async () => {
-    let c = supabase.from('forum_threads').select(TEMAS).in('board_id', S.map((x) => x.id)).order('last_post_at', { ascending: false }).limit(40)
-    if (ver === 'sin') c = c.eq('post_count', 1)
-    if (ver === 'sigo') { const L = lanzar(await supabase.from('forum_subscriptions').select('thread_id').eq('user_id', yo).limit(1000)); if (!L.length) return []; c = c.in('id', L.map((x) => x.thread_id)) }
-    return conGente(lanzar(await c))
+    const sigo = ver === 'sigo' ? lanzar(await supabase.from('forum_subscriptions').select('thread_id').eq('user_id', yo).limit(1000)).map((x) => x.thread_id) : null
+    if (sigo && !sigo.length) return []
+    return pedirTemas(yo, { foros: S.map((x) => x.id), limite: 40, cerrados: ver !== 'sin', con: (c) => (sigo ? c.in('id', sigo) : ver === 'sin' ? c.eq('post_count', 1) : c) })
   } })
-  const nombres = useMemo(() => new Map(S.map((x) => [x.id, x.name])), [S])
   const opciones = [{ id: 'recientes', texto: 'Recientes', icono: 'clock' }, { id: 'salas', texto: 'Categorías', icono: 'layoutGrid' }, ...(yo ? [{ id: 'sigo', texto: 'Siguiendo', icono: 'bookmark' }] : []), { id: 'sin', texto: 'Sin respuesta', icono: 'helpCircle' }]
   return (
     <View style={{ flex: 1 }}>
       <PestanasArriba opciones={opciones} elegida={ver} alElegir={setVer} />
       {ver === 'salas'
         ? <Categorias p={p} salas={salas} />
-        : <FlashList key={ver} {...p} data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo + (yo ? 62 : 0) }} refreshControl={<Tirar onRefresh={q.refetch} />} ListEmptyComponent={q.isError || salas.isError ? <Fallo reintentar={() => { salas.refetch(); q.refetch() }} /> : q.isPending ? <Siluetas n={8} /> : <Vacio icono="messageSquare" titulo={ver === 'sigo' ? 'No sigues ningún tema' : 'Todo contestado'} texto={ver === 'sigo' ? 'En un tema, toca «Seguir» y saldrá aquí.' : ''} />} renderItem={({ item: x }) => <FilaDeTema x={{ ...x, sala: nombres.get(x.board_id) }} />} />}
+        : <FlashList key={ver} {...p} data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo + (yo ? 62 : 0) }} refreshControl={<Tirar onRefresh={q.refetch} />} ListEmptyComponent={q.isError || salas.isError ? <Fallo reintentar={() => { salas.refetch(); q.refetch() }} /> : q.isPending ? <Siluetas n={8} /> : <Vacio icono="messageSquare" titulo={ver === 'sigo' ? 'No sigues ningún tema' : 'Todo contestado'} texto={ver === 'sigo' ? 'En un tema, toca «Seguir» y saldrá aquí.' : ''} />} renderItem={({ item: x, index }) => <FilaDeTema x={x} primera={!index} />} />}
       {yo && <Toque accessibilityLabel="Escribir un tema" vibra="golpe" onPress={() => nav.navigate('TemaNuevo', {})} estilo={{ position: 'absolute', right: M, bottom: 92, width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color, boxShadow: '0 8px 22px rgba(0,0,0,.3)' }}><Icono nombre="edit" tamano={24} color={a.tinta} /></Toque>}
     </View>
   )
@@ -99,9 +86,9 @@ export function Sala({ route, navigation }) {
   const { slug } = route.params
   const t = usarTema()
   const yo = usarYo()
-  const q = useQuery({ queryKey: ['sala', slug], queryFn: async () => { const b = lanzar(await supabase.from('forum_boards_resumen').select('*').eq('slug', slug).maybeSingle()); if (!b) return null; const T = await conGente(lanzar(await supabase.from('forum_threads').select(TEMAS).eq('board_id', b.id).order('is_pinned', { ascending: false }).order('last_post_at', { ascending: false }).limit(60))); return { b, T } } })
+  const q = useQuery({ queryKey: ['sala', slug, yo], queryFn: async () => { const b = lanzar(await supabase.from('forum_boards_resumen').select('*').eq('slug', slug).maybeSingle()); if (!b) return null; const T = await pedirTemas(yo, { foros: [b.id], limite: 60, cerrados: true, con: (c) => c.order('is_pinned', { ascending: false }) }); return { b, T } } })
   useLayoutEffect(() => navigation.setOptions({ title: route.params.titulo || q.data?.b?.name || '', headerRight: () => yo && q.data?.b?.post_policy === 'todos' ? <BotonDeCabecera icono="edit" nombre="Escribir un tema" onPress={() => navigation.navigate('TemaNuevo', { board: q.data.b })} /> : null }), [q.data, yo])
-  return <Seccion value="Comunidad"><FlashList data={q.data?.T || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={q.data?.b?.description ? <Texto color="medio" estilo={{ paddingHorizontal: M, paddingBottom: 8 }}>{q.data.b.description}</Texto> : null} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="messageSquare" titulo={q.data === null ? 'Esta sala ya no está' : 'Aún no hay temas'} />} renderItem={({ item: x }) => <FilaDeTema x={x} sinSala />} /></Seccion>
+  return <Seccion value="Comunidad"><FlashList data={q.data?.T || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={q.data?.b?.description ? <Texto color="medio" estilo={{ paddingHorizontal: M, paddingBottom: 8 }}>{q.data.b.description}</Texto> : null} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="messageSquare" titulo={q.data === null ? 'Esta sala ya no está' : 'Aún no hay temas'} />} renderItem={({ item: x, index }) => <FilaDeTema x={x} sinSala primera={!index} />} /></Seccion>
 }
 // ── Eventos ──
 const TIPO_EVENTO = { card_show: 'Card show', trade_night: 'Trade night', torneo: 'Torneo', prerelease: 'Prerelease' }

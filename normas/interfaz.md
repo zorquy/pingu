@@ -888,6 +888,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Lo que pasa por encima de todo se pide con `base/escena.js`** (1668) y lo pinta `<Escena/>`: `volar` (la carta que va a tu
   colección), `celebrar` (logro, nivel, racha, expansión entera) y `conMascota` (al refrescar). Refrescar es `<Tirar>`, nunca
   `RefreshControl` suelto. Los logros se miran con `mirarLogros(yo)`.
+- **Un logro nuevo se cuenta también en la app** (1737): los de colección, en `datos/logros-de-coleccion.js`; los de torneo, en `datos/logros-de-torneo.js`;
+  los que da el servidor solo se celebran (`logrosDelServidor`). Si la web lo da desde una página suya, en la app no llega: 18 de 58 no llegaban.
 - **Lo que la web hace al cargar una página, la app lo hace al abrirse** (1668, `datos/alEntrar.js`): el día de la racha y el
   «en línea». Faltaba, y quien solo usara la app perdía la racha. Si `initNavbar` gana algo así, aquí también.
 - **En la app, un módulo de la web que se pide con `import()` se importa también arriba en la pantalla que lo usa** (1669,

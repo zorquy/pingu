@@ -1209,7 +1209,6 @@ html.en-app #foroVivo .pb-hilo b { display: block; overflow: hidden; font: 600 1
 html.en-app #foroVivo .pb-hilo small { display: flex; gap: 0; color: var(--text-mid); font-size: 14px; }
 html.en-app #foroVivo .pb-chip { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
 html.en-app #foroVivo .pb-chip::after { content: ' · '; white-space: pre; }
-html.en-app #foroVivo .pb-foro-cuatro > li:nth-child(n + 4) { display: none; }
 html.en-app .msg-fila[hidden] { display: none !important; }
 
 /* ══ 1641: APRENDER Y JUGAR ══ */
@@ -2625,8 +2624,6 @@ html.en-app .app-noticia-foto { position: relative; display: block; aspect-ratio
 html.en-app .app-noticia-foto img { width: 100%; height: 100%; object-fit: cover; }
 html.en-app .app-noticia b { display: -webkit-box; overflow: hidden; font: 600 16px/1.3 var(--font-body, inherit); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 html.en-app .app-noticia small { color: var(--text-mid); font-size: 14px; }
-html.en-app #foroVivo .pb-foro-cuatro > li:nth-child(n) { display: list-item; }
-html.en-app #foroVivo .pb-foro-cuatro > li:nth-child(n + 7) { display: none; }
 
 /* Guías: los temas en cuadraditos. */
 html.en-app #apTemas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 20px; padding: 0; overflow: visible; }

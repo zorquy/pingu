@@ -53,27 +53,6 @@ export async function montarInicio(win) {
     if (t.dataset.html !== html) { t.dataset.html = html; t.innerHTML = html }
   }
 
-  // «Lo más hablado» trae cuatro temas; aquí caben seis (1658, PINGU: «muestra solo 3 temas»).
-  let pedidos = null
-  const masTemas = () => {
-    const ul = doc.querySelector('#foroVivo .pb-foro-cuatro')
-    if (!ul || ul.children.length >= 6) return
-    const ids = [...ul.querySelectorAll('a')].map((a) => a.getAttribute('href').split('/').pop())
-    pedidos ||= (async () => {
-      const [{ supabase }, { perfilesPorId }, { foroHtml }] = await Promise.all([import('./supabase.js'), import('./foro-comun.js'), import('./portada-bloques.js')])
-      const { data: salas } = await supabase.from('forum_boards').select('id, name, is_hidden')
-      const ven = (salas || []).filter((f) => !f.is_hidden)
-      const { data } = await supabase.from('forum_threads').select('id, title, prefix, post_count, last_post_at, created_at, author_id, last_post_author_id, board_id').in('board_id', ven.map((f) => f.id)).order('last_post_at', { ascending: false }).limit(10)
-      const temas = (data || []).filter((t) => !ids.includes(String(t.id))).slice(0, 2)
-      if (!temas.length) return []
-      const perfiles = await perfilesPorId(temas.map((t) => t.last_post_author_id || t.author_id))
-      const d = doc.createElement('div')
-      d.innerHTML = foroHtml({ temas, perfiles, foros: Object.fromEntries(ven.map((f) => [f.id, f.name])), sesion: true, tope: 2 })
-      return [...d.querySelectorAll('li')]
-    })().catch(() => [])
-    void pedidos.then((L) => { const u = doc.querySelector('#foroVivo .pb-foro-cuatro'); if (u && u.children.length < 6) u.append(...L.map((x) => x.cloneNode(true)).slice(0, 6 - u.children.length)) })
-  }
-
   // Lo de estos días (1657): el Adviento y «Tu 2026», dos fichas más de «Para hoy». Arriba del
   // todo, las dos tiras de la web se pisaban y empujaban fuera lo de cada día.
   const fiestas = (caja) => {
@@ -101,7 +80,6 @@ export async function montarInicio(win) {
   const vestir = () => {
     suben()
     noticias()
-    masTemas()
     const rejilla = doc.querySelector('.hoy-rejilla')
     if (!rejilla) return
     const fichas = [...rejilla.querySelectorAll(':scope > .hoy-ficha')]

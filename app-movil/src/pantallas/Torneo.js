@@ -7,7 +7,8 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { useQuery } from '@tanstack/react-query'
 import { BotonDeCabecera } from '../navegacion'
 import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
-import { usarYo } from '../base/sesion'
+import { usarSesion, usarYo } from '../base/sesion'
+import { mirarLogrosDeTorneo } from '../datos/logros-de-torneo'
 import { avisar } from '../base/avisar'
 import { WEB } from '../base/arranque'
 import { Tirar } from '../piezas/Tirar'
@@ -41,6 +42,8 @@ export default function Torneo({ route, navigation }) {
   const T = d?.T || previa; const nombre = (T?.name || '').replace(/\p{Extended_Pictographic}|️/gu, '').trim()
   const enVivo = usarRondaViva(x, yo); const [ver, setVer] = useState(null); const [mas, setMas] = useState(false); const [jugador, setJugador] = useState(null)
   useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <View style={{ flexDirection: 'row' }}><BotonDeCabecera icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${nombre || 'Torneo'}\n${WEB}/torneo/${slug}` })} />{x.mia && !['finished', 'cancelled'].includes(T?.status) && <BotonDeCabecera icono="moreHorizontal" nombre="Más" onPress={() => setMas(true)} />}</View> }), [nombre, x.mia, T?.status])
+  const { releer } = usarSesion()
+  useEffect(() => { if (x.mia && d?.T?.status === 'finished') { const r = setTimeout(() => mirarLogrosDeTorneo(yo, releer), 1800); return () => clearTimeout(r) } }, [Boolean(x.mia), d?.T?.status])
   if (x.isError && !d) return <Fallo reintentar={x.refetch} />
   if (x.nohay) return <Vacio icono="trophy" titulo="Este torneo ya no está" />
   const antes = ANTES.includes(T?.status), juega = T?.status === 'in_progress', fin = T?.status === 'finished', cuadro = d?.R.some((r) => r.phase === 'top_cut')

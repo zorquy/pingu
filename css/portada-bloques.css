@@ -125,23 +125,6 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 25%, transparent);
 }
 
-.pb-foro-n {
-  display: grid;
-  min-width: 28px;
-  height: 24px;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  background: var(--bg);
-  color: var(--text-mid);
-  font-size: var(--t-xs);
-  font-weight: 700;
-}
-
-.pb-foro-n.nuevo {
-  background: var(--pink);
-  color: var(--blanco-fijo);
-}
-
 /* ── Guías nuevas (1188): portadas ── */
 .pb-cab-enlaces {
   display: inline-flex;
@@ -676,65 +659,109 @@
   background: linear-gradient(90deg, var(--s), transparent 80%);
 }
 
-/* El foro: cuatro filas iguales. */
-.pb-foro-cuatro {
+/* El foro (1736): tres temas con lo último que se ha dicho. En el móvil, una
+ * conversación con su bocadillo; en el PC, filas (más abajo). Mismo HTML. */
+.pb-foro-tres {
   display: grid;
-  grid-auto-rows: 1fr;
+  gap: var(--e-md);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.pb-foro-cuatro > li + li {
-  border-top: 1px solid var(--border);
-}
-
 .pb-hilo {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--e-md);
-  height: 100%;
-  padding: var(--e-sm) 0;
+  grid-template-areas:
+    'titulo titulo foro foro'
+    'cara dice dice foto'
+    '. pie pie pie';
+  grid-template-columns: 36px minmax(0, 1fr) auto auto;
+  gap: var(--e-sm);
+  padding: var(--e-md);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
   text-decoration: none;
 }
 
-.pb-hilo:hover b { color: var(--navy); }
-
-.pb-hilo-texto {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e-xs);
-  min-width: 0;
-}
-
-/* El título entero en el móvil (la 316); en el PC la caja mide lo que la
- * noticia, así que va en dos líneas y entero al pasar el ratón (`title`). */
-.pb-hilo-texto b {
-  font-size: var(--t-sm);
+.pb-hilo > b {
+  display: -webkit-box;
+  grid-area: titulo;
+  overflow: hidden;
+  font-size: var(--t-lg);
+  font-weight: 700;
   line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.pb-hilo-texto small {
-  display: flex;
-  align-items: center;
-  gap: var(--e-sm);
+.pb-hilo:hover > b { color: var(--navy); }
+
+.pb-hilo-punto {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: var(--e-sm);
+  border-radius: 50%;
+  background: var(--s);
+  vertical-align: 1px;
+}
+
+.pb-hilo > .pb-chip {
+  grid-area: foro;
+  align-self: start;
+  justify-self: end;
+  background: color-mix(in srgb, var(--s) 15%, transparent);
+  color: var(--s);
+}
+
+.pb-hilo > .pb-cara {
+  grid-area: cara;
+  align-self: end;
+}
+
+.pb-hilo-dice {
+  grid-area: dice;
   min-width: 0;
-  color: var(--text-mid);
+  padding: var(--e-sm) var(--e-md);
+  border-radius: 16px 16px 16px 5px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  font-size: var(--t-md);
+  line-height: 1.4;
+}
+
+.pb-hilo-dice strong {
+  display: block;
+  color: var(--s);
   font-size: var(--t-xs);
 }
 
-.pb-hilo-quien {
+.pb-hilo-dice span {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.pb-hilo .pb-foro-n {
-  display: inline-flex;
-  gap: var(--e-xs);
-  padding: 0 var(--e-sm);
+/* Sin foto, el bocadillo llega hasta el final. */
+.pb-hilo:not(:has(.pb-hilo-foto)) .pb-hilo-dice { grid-column-end: -1; }
+
+.pb-hilo-foto {
+  grid-area: foto;
+  align-self: end;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.pb-hilo-pie {
+  display: flex;
+  grid-area: pie;
+  justify-content: space-between;
+  color: var(--text-mid);
+  font-size: var(--t-xs);
 }
 
 /* Lo que está vivo, late. */
@@ -858,7 +885,44 @@
 
   #foroVivo .pb-cab,
   #homeActivityFeed .pb-cab { margin-bottom: var(--e-sm); }
-  .pb-foro-cuatro { flex: 1; }
+  .pb-foro-tres { flex: 1; gap: 0; grid-auto-rows: 1fr; }
+  .pb-foro-tres > li + li { border-top: 1px solid var(--border); }
+  .pb-hilo {
+    grid-template-areas:
+      'cara titulo titulo foto'
+      'cara dice dice foto'
+      'cara foro pie pie';
+    grid-template-columns: 40px auto minmax(0, 1fr) auto;
+    align-content: center;
+    gap: 2px var(--e-md);
+    height: 100%;
+    padding: var(--e-xs) 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .pb-hilo > b { font-size: var(--t-md); -webkit-line-clamp: 1; }
+  .pb-hilo > .pb-cara { align-self: start; margin-top: 2px; }
+  .pb-hilo-dice {
+    display: -webkit-box;
+    overflow: hidden;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: var(--t-sm);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .pb-hilo-dice strong,
+  .pb-hilo-dice span { display: inline; }
+  .pb-hilo-dice strong { color: var(--text); font-size: inherit; }
+  .pb-hilo-dice strong::after { content: ':'; }
+  .pb-hilo > .pb-chip { padding: 0; background: none; }
+  .pb-hilo-pie { justify-content: flex-start; margin-left: calc(var(--e-sm) * -1); white-space: nowrap; }
+  .pb-hilo-pie > ::before { content: '·'; margin: 0 var(--e-xs); }
+  .pb-hilo-foto { align-self: center; }
   #homeActivityFeed .suc-lista { flex: 1; min-height: 0; }
   #foroVivo .pb-pie-enlace { margin-top: var(--e-sm); }
 
@@ -874,11 +938,4 @@
   }
 
   #aprende .pb-portada { aspect-ratio: auto; }
-
-  .pb-hilo-texto b {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
 }

@@ -4,7 +4,9 @@ import { useEffect } from 'react'
 import { AppState } from 'react-native'
 import { supabase } from '../base/supabase'
 import { usarSesion } from '../base/sesion'
-import { mirarLogros } from '../base/logros'
+import { logrosDelServidor, mirarLogros } from '../base/logros'
+import { mirarLogrosDeColeccion } from './logros-de-coleccion'
+import { mirarLogrosDeTorneo } from './logros-de-torneo'
 import { checkDailyStreak } from '../../../js/gamification.js'
 
 const token = globalThis.crypto?.randomUUID?.() || null // uno por cada vez que se abre: no sirve para seguir a nadie
@@ -21,10 +23,13 @@ export function AlEntrar() {
       dia = hoy
       try { await checkDailyStreak(yo); await releer() } catch { dia = null }
       mirarLogros(yo, null, releer)
+      mirarLogrosDeTorneo(yo, releer)
+      mirarLogrosDeColeccion(yo, releer, 9000)
     }
     const r = setTimeout(entra, 2500)
     const s = AppState.addEventListener('change', (e) => { if (e === 'active') entra(); else clearInterval(reloj) })
     return () => { clearTimeout(r); clearInterval(reloj); s.remove() }
   }, [yo, persona])
+  useEffect(() => { if (yo && perfil?.id === yo && persona) logrosDelServidor(yo, perfil.achievements) }, [yo, persona, perfil?.achievements])
   return null
 }
