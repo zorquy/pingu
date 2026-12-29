@@ -58,7 +58,8 @@ jobs:
         working-directory: web/app-movil
         env: { CI: 1, EXPO_NO_TELEMETRY: 1 }
         run: |
-          N=$((100 + ${{ github.run_number }}))
+          # El mismo número que en Android (versionCode): con dos distintos, la 126 salía en TestFlight como «121».
+          N=$(node -p "require('./app.json').expo.android.versionCode")
           node -e "const f='app.json',fs=require('fs'),j=JSON.parse(fs.readFileSync(f));j.expo.ios.buildNumber='$N';fs.writeFileSync(f,JSON.stringify(j,null,2))"
           npx expo prebuild -p ios --no-install
           # Las piezas de dentro llevan el mismo número que la app: si no, Apple la devuelve.
