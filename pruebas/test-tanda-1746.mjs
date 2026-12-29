@@ -37,4 +37,5 @@ ok('venta y cambio dicen de qué álbum sacarla', M.includes('<SacarDelAlbum ids
 ok('pedido y reserva, también', (P.match(/avisarSacar\(/g) || []).length === 2 && !/mutate\(\{ que: 'hecha'/.test(P))
 ok('esa hoja está montada en el modo tienda', lee('app-movil/src/tienda/Secciones.js').includes('<HojaDeSacar'))
 ok('la visita la cuentan los dos: tienda y álbum', ['Tienda', 'AlbumDeTienda'].every((f) => lee(`app-movil/src/pantallas/${f}.js`).includes('contarVisita(')))
+ok('los dos sistemas abren /tiendas/ en la app', lee('app-movil/app.json').includes('"/tiendas/"') && lee('netlify/functions/enlaces-iphone.mjs').includes("'/tiendas/*'"))
 console.log(mal ? `\n❌ ${mal} MAL` : '\n✅ TODO BIEN'); process.exit(mal ? 1 : 0)

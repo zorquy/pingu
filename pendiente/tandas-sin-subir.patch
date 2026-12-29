@@ -9613,7 +9613,7 @@ index 88c66f5e..01e00fd3 100644
 2.43.0
 
 
-From 92ea93ecc0a0b54d696839b9a09bb0efb9ddee78 Mon Sep 17 00:00:00 2001
+From 71f545679b46f8914942ed980517d290130470ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 15:16:26 +0000
 Subject: [PATCH 8/8] =?UTF-8?q?1746:=20los=20=C3=A1lbumes=20de=20una=20tie?=
@@ -9625,8 +9625,9 @@ Content-Transfer-Encoding: 8bit
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
 ---
- BITACORA.md                              |  11 +++
- SCHEMA.md                                |  15 +++
+ BITACORA.md                              |  12 +++
+ SCHEMA.md                                |  18 ++++
+ app-movil/app.json                       |   1 +
  app-movil/src/App.js                     |   4 +
  app-movil/src/datos/visita-tienda.js     |  10 ++
  app-movil/src/enlaces.js                 |   2 +
@@ -9647,8 +9648,9 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  app-movil/src/tienda/albumes-datos.js    |  97 +++++++++++++++++++
  app-movil/src/tienda/datos.js            |   2 +-
  js/tienda-albumes-puro.js                |  23 +++++
+ netlify/functions/enlaces-iphone.mjs     |   2 +-
  normas/tiendas.md                        |   1 +
- 23 files changed, 590 insertions(+), 50 deletions(-)
+ 25 files changed, 596 insertions(+), 51 deletions(-)
  create mode 100644 app-movil/src/datos/visita-tienda.js
  create mode 100644 app-movil/src/pantallas/AlbumDeTienda.js
  create mode 100644 app-movil/src/piezas/llevar.js
@@ -9659,10 +9661,10 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  create mode 100644 app-movil/src/tienda/albumes-datos.js
 
 diff --git a/BITACORA.md b/BITACORA.md
-index 3420640b..87268186 100644
+index 3420640b..8c6f002c 100644
 --- a/BITACORA.md
 +++ b/BITACORA.md
-@@ -4,6 +4,17 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
  antes de cada push (ver CLAUDE.md). Formato:
  
  ```
@@ -9672,7 +9674,8 @@ index 3420640b..87268186 100644
 +  meter varias o en un hueco, llevar una carta con el dedo a otro, ordenar, editar, QR y «Dónde está» hecho álbum. Desde la selección del stock, «Álbum».
 +- **La foto de una página** (`pantallas/HojaDeAlbum.js`): cada carta leída va a su hueco si está en tu stock; las que no, se añaden al stock desde ahí.
 +- **Al vender**, «Sácala del álbum» (`tienda/SacarDelAlbum.js`) en el mostrador, el cambio, la reserva y el pedido.
-+- **El cliente** (`pantallas/AlbumDeTienda.js`): «Sus álbumes» en la tienda, y el QR abre el álbum en la app (`enlaces.js`).
++- **El cliente** (`pantallas/AlbumDeTienda.js`): «Sus álbumes» en la tienda, y el QR abre el álbum en la app (`enlaces.js`). Para eso `/tiendas/` entra
++  en lo que abre la app: `app-movil/app.json` (Android) y `netlify/functions/enlaces-iphone.mjs` (iPhone). Las etiquetas de precio (`/s/…`) siguen en la web.
 +- Llevar una carta de un hueco a otro es ahora una pieza (`piezas/llevar.js`), la misma para los álbumes de los usuarios.
 +- **La web no cambia** (la suya es la 1745). **Pendiente**: la misma SQL que la 1745, y abrirlo en el emulador antes de dar la 127. Sin subir, con la 1739
 +  a la 1745.
@@ -9681,10 +9684,10 @@ index 3420640b..87268186 100644
  
  - **Lo que pidió PINGU**: que una tienda ordene su stock en álbumes con nombre, que se vacíe el hueco de lo que vende y que el cliente los hojee
 diff --git a/SCHEMA.md b/SCHEMA.md
-index 5a3222ae..32ea0a68 100644
+index 5a3222ae..8eb24a4c 100644
 --- a/SCHEMA.md
 +++ b/SCHEMA.md
-@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+@@ -108572,6 +108572,24 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
  En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
  cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
  
@@ -9699,6 +9702,9 @@ index 5a3222ae..32ea0a68 100644
 +`avisarSacar(ids)` abre la hoja desde cualquier parte (va montada en `Secciones.js`); el mostrador lo enseña en su propia pantalla de «Vendida».
 +`usarLlevar` (`piezas/llevar.js`) es el gesto que estaba dentro de `Album.js`. Contar la visita se ha ido a `datos/visita-tienda.js`.
 +
++`/tiendas/*` se añade a las direcciones que abre la app en los dos sistemas: sin eso el QR se quedaba en el navegador. En Android llega con el APK; en el
++iPhone, al subir la web y con la 127 instalada.
++
 +En las capturas (`webtienda.mjs`): `DOS=1` dos álbumes, `VENDIDA=1` una vendida, `SIN_ALBUMES=1` ninguno.
 +
 +**Pruebas**: `test-tanda-1746.mjs`.
@@ -9706,6 +9712,18 @@ index 5a3222ae..32ea0a68 100644
  ## Tanda 1745 — Los álbumes de una tienda (web)
  
  `supabase-migration-1745-albumes-de-tienda.sql`. `tienda_albumes` (nombre, rejilla, páginas, tapa, portada, visible) y `tienda_album_huecos`, con
+diff --git a/app-movil/app.json b/app-movil/app.json
+index d34574cd..d52a47ce 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -25,6 +25,7 @@
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/tema/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/foro/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/usuario/" },
++        { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/tiendas/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/torneo/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/eventos/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/curso/" },
 diff --git a/app-movil/src/App.js b/app-movil/src/App.js
 index f8b40102..9768d4b5 100644
 --- a/app-movil/src/App.js
@@ -10695,6 +10713,19 @@ index b157ece1..b3e37efb 100644
 +  }
 +  return { puestas, faltan }
 +}
+diff --git a/netlify/functions/enlaces-iphone.mjs b/netlify/functions/enlaces-iphone.mjs
+index 9269db84..8b759f31 100644
+--- a/netlify/functions/enlaces-iphone.mjs
++++ b/netlify/functions/enlaces-iphone.mjs
+@@ -3,7 +3,7 @@
+ // y las rutas son las mismas que `intentFilters` de app-movil/app.json (lo compara la
+ // prueba 1741). Es una función y no un fichero porque el equipo de la cuenta ya vive en
+ // Netlify (APNS_TEAM_ID) y aquí no se copia.
+-export const RUTAS = ['/carta/*', '/guia/*', '/noticias/*', '/tema/*', '/foro/*', '/usuario/*', '/torneo/*', '/eventos/*', '/curso/*', '/rep/*']
++export const RUTAS = ['/carta/*', '/guia/*', '/noticias/*', '/tema/*', '/foro/*', '/usuario/*', '/tiendas/*', '/torneo/*', '/eventos/*', '/curso/*', '/rep/*']
+ 
+ export const asociacion = (equipo) => ({ applinks: { details: [{ appIDs: [`${equipo}.es.pokedoc.app`], components: RUTAS.map((r) => ({ '/': r })) }] } })
+ 
 diff --git a/normas/tiendas.md b/normas/tiendas.md
 index cce632de..4645b4cd 100644
 --- a/normas/tiendas.md
