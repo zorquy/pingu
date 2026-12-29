@@ -19,7 +19,7 @@ import { Boton } from '../piezas/base'
 import { HAY_HISTORIAS, aInstagram } from '../../modules/casa'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { colorDeCarta } from './Carta'
-import { Medalla } from './Tuyo'
+import { Medalla } from './Logros'
 import { Semanas } from '../piezas/RetosDeTodos'
 import { num } from '../piezas/bloques'
 

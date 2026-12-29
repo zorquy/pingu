@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query'
 import { SeccionDePartes, usarParte } from '../navegacion'
 import { Tirar } from '../piezas/Tirar'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
-import { M, Seccion, usarAcento, usarTema } from '../base/tema'
+import { M, Seccion, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { cliente, lanzar } from '../base/datos'
@@ -17,15 +17,13 @@ import { Texto } from '../piezas/Texto'
 import { Toque } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Pokemon } from '../piezas/Pokemon'
-import { Hoja } from '../piezas/Hoja'
-import { Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio } from '../piezas/base'
-import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+import { Boton, Fallo, Fila, Siluetas, Tramo, Vacio } from '../piezas/base'
 import { prepararRetos, usarRetosDeHoy } from './Retos'
 import { COLOR_RETO } from '../base/color-reto'
 import { RetosDeTodos } from '../piezas/RetosDeTodos'
 import { otraLibre } from '../../../js/retos-libre.js'
 import { RETOS } from '../../../js/retos-xp.js'
-import { GLOSARIO } from '../../../js/glosario-datos.js'
+import { Glosario } from './Glosario'
 
 export const PARTES = [
   { id: 'guias', texto: 'Guías', icono: 'bookOpen', Pantalla: Guias },
@@ -114,14 +112,4 @@ function Retos() {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{RETOS.map((r) => { const h = hechos[r.juego]; return <Toque key={r.juego} onPress={() => nav.navigate('Reto', { juego: r.juego, libre: h ? otraLibre() : undefined })} estilo={{ width: w, height: 148, borderRadius: 24, padding: 16, backgroundColor: COLOR_RETO[r.juego], opacity: 1 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Icono nombre={r.icono} tamano={34} color="#fff" />{h && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 11, borderRadius: 17, backgroundColor: 'rgba(8,16,24,.5)' }}><Icono nombre="refreshCw" tamano={16} color="#fff" /><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_600SemiBold' }}>Otra</Texto></View>}</View><View style={{ flex: 1 }} /><Texto tipo="fuerte" color="#fff" numberOfLines={2}>{r.titulo}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 }}>{h && <Icono nombre="checkCircle" tamano={15} color="#fff" />}<Texto tipo="nota" color="#ffffffd9">{h ? (h.xp ? `+${h.xp} XP` : 'Hecho') : r.chips[0]}</Texto></View></Toque> })}</View>
     <RetosDeTodos />
   </ScrollView>
-}
-const plano = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-function Glosario() {
-  const p = usarParte('glosario')
-  const t = usarTema()
-  const [b, setB] = useState('')
-  const [x, setX] = useState(null)
-  const L = useMemo(() => { const n = plano(b.trim()); return [...GLOSARIO].filter((g) => !n || plano([g.termino, g.en, ...(g.alias || [])].join(' ')).includes(n)).sort((a, c) => a.termino.localeCompare(c.termino, 'es')) }, [b])
-  return <View style={{ flex: 1 }}><View style={{ paddingVertical: 8 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Reverse, slab, staple…" /></View><FlashList {...p} data={L} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" keyExtractor={(g) => g.id} contentContainerStyle={{ paddingBottom: p.abajo }} ListEmptyComponent={<Vacio icono="book" titulo="No lo tenemos" />} renderItem={({ item: g, index: i }) => <>{(!i || plano(L[i - 1].termino)[0] !== plano(g.termino)[0]) && <Texto tipo="titulo" color="medio" estilo={{ paddingHorizontal: M, paddingTop: 18 }}>{plano(g.termino)[0].toUpperCase()}</Texto>}<Fila titulo={g.termino} debajo={g.def} onPress={() => setX(g)} /></>} />
-    <Hoja abierta={Boolean(x)} alCerrar={() => setX(null)} titulo={x?.termino || ' '}><View style={{ paddingHorizontal: M, gap: 14, paddingBottom: 12 }}>{!!x?.en && x.en !== x.termino && <Texto color="medio">En inglés: {x.en}</Texto>}<Texto estilo={{ fontSize: 17, lineHeight: 26 }}>{x?.def}</Texto>{!!x?.ejemplo && <View style={{ padding: 14, borderRadius: 16, backgroundColor: t.caja }}><Texto color="medio">{x.ejemplo}</Texto></View>}</View></Hoja></View>
 }

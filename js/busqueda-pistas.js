@@ -30,6 +30,9 @@ export const FAMILIAS = [
 ]
 const ENERGIAS = [['Fire', 'Fuego', /\b(fuego|fire)\b/], ['Water', 'Agua', /\b(agua|water)\b/], ['Grass', 'Planta', /\b(planta|grass)\b/], ['Lightning', 'Rayo', /\b(rayo|electric[oa]|lightning)\b/], ['Psychic', 'Psíquico', /\b(psiquic[oa]|psychic)\b/], ['Fighting', 'Lucha', /\b(lucha|fighting)\b/], ['Darkness', 'Oscura', /\b(oscur[oa]|siniestr[oa]|dark(ness)?)\b/], ['Metal', 'Metal', /\b(acero|steel)\b/], ['Dragon', 'Dragón', /\bdragon\b/], ['Fairy', 'Hada', /\b(hada|fairy)\b/], ['Colorless', 'Incolora', /\b(incolor[oa]|colorless)\b/]]
 const IDIOMA = /\b(japones(as?|es)?|japan(ese)?|jp)\b/
+// «tipo fuego» y nada más: todas las de esa energía, las nuevas primero (1738). Sin «tipo», «planta» o «rayo» son nombres.
+const DE_TIPO = /\btipos? (?=\S)/
+export const soloDeTipo = (crudo) => { const { resto, pistas } = leerPistas(crudo); return !resto && pistas.length > 0 && DE_TIPO.test(normalizeSearch(crudo)) && pistas.some((p) => p.tipo === 'energia') && pistas.every((p) => ['energia', 'idioma'].includes(p.tipo)) }
 const SOBRAN = /\b(cartas?|pokemon|de|del|la|el|los|las|con|en|por|ilustrad[ao]s?|(psa|bgs|cgc|beckett)( ?\d+(\.5)?)?)\b/g
 const juntar = (t) => t.replace(/\s+/g, ' ').trim()
 
@@ -48,7 +51,8 @@ export function leerPistas(crudo) {
   FAMILIAS.some((f) => saca(f.como, { tipo: 'familia', valor: f.id, rotulo: f.rotulo }))
   const anio = t.match(/\b(199[6-9]|20[0-3]\d)\b/)
   if (anio) saca(/\b(199[6-9]|20[0-3]\d)\b/, { tipo: 'anio', valor: Number(anio[0]), rotulo: anio[0] })
-  ENERGIAS.some(([valor, rotulo, r]) => saca(r, { tipo: 'energia', valor, rotulo }))
+  const conTipo = DE_TIPO.test(t)
+  if (ENERGIAS.some(([valor, rotulo, r]) => saca(r, { tipo: 'energia', valor, rotulo })) && conTipo) { const p = pistas.at(-1); t = ` ${t} `.replace(/ tipos? /, ' '); p.dicho = `tipo ${p.dicho}` }
   return { resto: juntar(t.replace(SOBRAN, ' ')), pistas }
 }
 // Quitar una pista de lo escrito: con ella se van las palabras que la unían («slowpoke ilustrado por» tomokazu).

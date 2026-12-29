@@ -55,7 +55,9 @@ import { EntradaQR, TuMesa } from './pantallas/TorneoJugar'
 import { Consola, MesasDeJuez, Puerta, ResolverMesa, Tele } from './pantallas/TorneoJuez'
 import Buscar from './pantallas/Buscar'
 import Mensajes, { Conversacion } from './pantallas/Mensajes'
-import { Ajustes, Avisos, Entrar, MisCartas } from './pantallas/Cuenta'
+import { Ajustes, Entrar, MisCartas } from './pantallas/Cuenta'
+import { Avisos } from './pantallas/Avisos'
+import { Logros } from './pantallas/Logros'
 import Foto from './pantallas/Foto'
 import Trato, { Proponer } from './pantallas/Trato'
 import Album from './pantallas/Album'
@@ -168,7 +170,8 @@ const lasPantallas = (
     <Pila.Screen name="Producto" component={Producto} getId={({ params }) => String(params?.id || params?.producto?.id)} />
     <Pila.Screen name="SuColeccion" component={Vistas.SuColeccion} />
     {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion'].map((n) => <Pila.Screen key={n} name={n} component={CON_CERROJO[n] || Vistas[n]} />)}
-    {['Logros', 'Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
+    <Pila.Screen name="Logros" component={Logros} />
+    {['Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
     <Pila.Screen name="TuAnio" component={TuAnio} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
     <Pila.Screen name="Repeticiones" component={Repeticiones} />
     <Pila.Screen name="Repeticion" component={Repeticion} />

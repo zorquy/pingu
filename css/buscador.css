@@ -726,6 +726,7 @@ input.bs-input[type='search']:focus {
 
 .bs-antes {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--e-sm);
 }
 
@@ -770,6 +771,20 @@ input.bs-input[type='search']:focus {
 .bs-reciente-x:hover {
   color: var(--text);
 }
+
+/* 1738: lo que más se busca (una tira que se desliza) y las seis energías. */
+.bs-tira { display: flex; gap: var(--e-md); overflow-x: auto; padding: var(--e-xs) var(--e-md) var(--e-sm); scrollbar-width: none; scroll-snap-type: x proximity; }
+.bs-tira::-webkit-scrollbar { display: none; }
+.bs-tira > .bs-baldosa { flex: 0 0 104px; scroll-snap-align: start; scroll-margin-inline: var(--e-md); }
+.bs-quieren { display: flex; align-items: center; gap: 4px; }
+.bs-quieren svg { flex: none; color: #d6336c; }
+:root[data-theme='dark'] .bs-quieren svg { color: #f0699a; }
+.bs-hueco .bs-baldosa-foto { border-radius: var(--radius-sm); background: var(--ice); }
+.bs-energias { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-sm); padding: 0 var(--e-md); }
+.bs-energia { position: relative; overflow: hidden; height: 76px; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-lg); background: linear-gradient(140deg, var(--k), color-mix(in srgb, var(--k) 62%, #0b1219)); color: #fff; font-family: var(--font-display); font-weight: 600; text-decoration: none; }
+.bs-energia:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.bs-energia-arte { position: absolute; right: -8px; bottom: -10px; width: 62px; height: 62px; }
+@media (min-width: 700px) { .bs-energias { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
 /* 1504: lo último que has visto (hilos, torneos, guías) en filas. */
 .bs-vistos { display: grid; gap: var(--e-sm); padding: 0 var(--e-md); }

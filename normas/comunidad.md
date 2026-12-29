@@ -559,6 +559,8 @@
   los tipos de `NOMBRE_DELANTE`) y la carta de `?carta=` / `/carta?id=`. Un
   aviso nuevo que quiera cara o carta lleva ese enlace. Las píldoras de acción
   (`ACCIONES`) son texto dentro del enlace de la fila, no botones aparte.
+- **Un término que se entiende viendo una carta la lleva en `js/glosario-cartas.js`** (1738): la ruta de TCGdex con su idioma, mirada antes. Vale
+  para la web y las apps. El que no, su icono.
 - **El Glosario va por temas y cada término plegado** (tanda 1568): `TEMAS`
   en `js/glosario.js` (Jugar · Cartas · Torneos · Coleccionar). Un término
   nuevo en `glosario-datos.js` se apunta también en su tema; la 1568 lo

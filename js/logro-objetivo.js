@@ -121,6 +121,8 @@ export const TIPOS = [
 
 export function familiaDeLogro(logro) {
   if (String(logro?.id || '').startsWith('torneo_')) return 'torneos'
+  // Los de un tema concreto o de un quiz tienen tipos que no están en la lista, y también son de cursos (1738).
+  if (/^(completed_category|correct_quiz)/.test(logro?.condition?.type || '')) return 'cursos'
   return TIPOS.find((t) => t.tipo === logro?.condition?.type)?.familia || 'comunidad'
 }
 

@@ -6,6 +6,9 @@ import { leerVistos, olvidarVistos } from './vistos.js'
 import { destinoDe, interiorDe, engancharFotos, baldosaDe } from './buscador-filas.js'
 import { cuentaDeGrupo, esPersona, sugerenciasDeNombres, trozosDeSugerencia, EJEMPLOS_DE_BUSQUEDA } from './buscador-puro.js'
 import { supabase } from './supabase.js'
+import { COLUMNAS_CARTA } from './buscador.js'
+import { ENERGIAS_PARA_TOCAR, masBuscadas } from './mas-buscadas.js'
+import { artePokemonHtml } from './arte-pokemon.js'
 
 const $ = (id) => document.getElementById(id)
 const input = $('searchInput')
@@ -37,6 +40,10 @@ function apuntarEnLaDireccion(q) {
   if (nueva !== location.pathname + location.search) history.replaceState(null, '', nueva)
 }
 
+// Lo que más gente tiene en Quiero (1738). Se guarda su sitio mientras llega: debajo hay más cosas y saltaban.
+let buscadas = null
+const SILUETAS = `<div class="bs-tira" aria-hidden="true">${'<span class="bs-baldosa bs-hueco"><span class="bs-baldosa-foto"></span><span class="bs-baldosa-nombre">&nbsp;</span><small>&nbsp;</small></span>'.repeat(8)}</div>`
+const buscadasHtml = (L) => `<p class="bs-seccion">Lo que más se busca</p><div class="bs-tira">${L.map((c) => baldosaDe(c).replace(/<small>[\s\S]*?<\/small>/, `<small class="bs-quieren">${icons.heart(12)}${c.personas} personas</small>`)).join('')}</div>`
 let antesVersion = 0
 function pintarRecientes() {
   const v = ++antesVersion
@@ -47,6 +54,9 @@ function pintarRecientes() {
     ${lista.length ? `<section class="bs-antes-bloque"><p class="bs-seccion">Lo que buscaste<button type="button" class="bs-borrar" id="bsOlvidar">Borrar</button></p>
       <div class="bs-antes-chips">${lista.map((t) => `<span class="bs-reciente-chip"><button type="button" class="bs-reciente" data-reciente="${escapeHtml(t)}">${icons.clock(14)}<span>${escapeHtml(t)}</span></button><button type="button" class="bs-reciente-x" data-quitar="${escapeHtml(t)}" aria-label="Quitar «${escapeHtml(t)}»">${icons.x(14)}</button></span>`).join('')}</div></section>` : ''}
     ${vistosHtml(vistos)}
+    <section class="bs-antes-bloque" id="bsBuscadas"${buscadas && !buscadas.length ? ' hidden' : ''}>${buscadas ? buscadasHtml(buscadas) : `<p class="bs-seccion">Lo que más se busca</p>${SILUETAS}`}</section>
+    <section class="bs-antes-bloque"><p class="bs-seccion">Por energía</p>
+      <div class="bs-energias">${ENERGIAS_PARA_TOCAR.map((e) => `<a class="bs-energia" style="--k:${e.color}" href="${enCartas(e.buscar)}">${e.nombre}${artePokemonHtml(e.dex, 'bs-energia-arte')}</a>`).join('')}</div></section>
     <section class="bs-antes-bloque" id="bsAcaba" hidden></section>
     <section class="bs-antes-bloque"><p class="bs-seccion">Prueba con</p>
       <div class="bs-antes-chips">${EJEMPLOS_DE_BUSQUEDA.map((t) => `<button type="button" class="chip-filtro bs-ejemplo" data-ejemplo="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')}</div></section>
@@ -61,6 +71,13 @@ function pintarRecientes() {
     caja.hidden = false
     import('./marcas-carta.js').then((m) => m.marcarCartas(caja)).catch(() => {})
   }).catch(() => {})
+  if (!buscadas) masBuscadas(COLUMNAS_CARTA, 8).catch(() => []).then((L) => {
+    buscadas = L
+    const caja = $('bsBuscadas')
+    if (v !== antesVersion || !caja) return
+    caja.innerHTML = buscadasHtml(L)
+    caja.hidden = !L.length
+  })
   loQueAcabaDeSalir().then((set) => {
     const caja = $('bsAcaba')
     if (v !== antesVersion || !caja || !set) return

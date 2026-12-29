@@ -1000,3 +1000,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Una casilla de una versión lleva `__variante` y `__imagen`** (1730), y `recyclingKey` con las dos: si no, al reciclar la fila se ve la foto de otra.
 - **Parar el escáner no es apagar la cámara** (1730, `callada`): sigue mirando para saber si la carta de delante es otra, y no da ninguna.
 - **El final de una sección deja sitio a la burbuja y a nada más** (1735c, PINGU: «hay como mucho espacio abajo»). `usarParte().abajo` es 96 —la barra de abajo ya no está encima de la lista, así que su alto no se suma— y la burbuja, que se aparta al bajar, vuelve al llegar abajo del todo. Quien tenga además un botón redondo suma lo suyo.
+- **Un aviso enseña a quien es o la carta, y solo si se sabe seguro** (1738, `datos/caras-de-avisos.js`): sale de su `link`. Un tipo nuevo de aviso
+  necesita su enlace de verdad, su icono en `ICONO_AVISO` y su montón en `MONTONES` (`pantallas/Avisos.js`); con botón, solo si espera algo de ti.
+- **Lo que llevas de un logro sale de `avancesDeLogros`** (1738), con las mismas cuentas que lo dan. Una condición nueva entra en `SE_CUENTAN` solo si
+  su número es el que dice su frase.

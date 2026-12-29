@@ -1,5 +1,5 @@
 // Lo que cuelga de «Tú»: los logros, lo guardado, tu código QR e invitar a un amigo.
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { ScrollView, Share, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '../piezas/Lista'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -12,34 +12,15 @@ import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
 import { Texto } from '../piezas/Texto'
 import { Icono } from '../piezas/Icono'
-import { Toque } from '../piezas/Toque'
-import { Avatar, Boton, Fallo, Ficha, Siluetas, Vacio, nombreDe } from '../piezas/base'
+import { Avatar, Boton, Fallo, Siluetas, Vacio, nombreDe } from '../piezas/base'
 import { compartirVista } from '../piezas/compartir'
 import { FilaDeGuia } from './Aprender'
 import { SinCuenta } from './Coleccion'
 import { leerPrivado, misInvitados } from '../../../js/perfil-privado.js'
-import { textoDeReparto } from '../../../js/logro-objetivo.js'
 import { matrizQR } from '../../../js/qr.js'
 import { enlaceDeInvitacion, progresoEmbajador, textoDeFalta } from '../../../js/invitar-puro.js'
 
 const titulo = (navigation, title) => useLayoutEffect(() => navigation.setOptions({ title }), [])
-export const METAL = { gold: ['#eab308', '#7a5a06'], silver: ['#c3ced6', '#5b6b78'], bronze: ['#d79a66', '#6b4122'], platinum: ['#8fd3f4', '#2c6d92'], diamond: ['#b79bff', '#5637a8'] }
-export function Medalla({ x, tiene = true, tamano = 58 }) {
-  const t = usarTema(); const c = tiene ? METAL[x.rarity] || METAL.bronze : [t.cajaAlta, t.cajaAlta]
-  return <LinearGradient colors={c} style={{ width: tamano, height: tamano, borderRadius: tamano * 0.34, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={/^[a-zA-Z]+$/.test(x.emoji || '') ? x.emoji : 'medal'} tamano={tamano * 0.48} color={tiene ? '#fff' : 'tenue'} /></LinearGradient>
-}
-export function Logros({ route, navigation }) {
-  const { perfil: yo } = usarSesion(); const p = route.params?.perfil || yo; const t = usarTema(); const [ver, setVer] = useState('')
-  titulo(navigation, 'Logros')
-  const q = useQuery({ queryKey: ['logros'], staleTime: 36e5, queryFn: async () => lanzar(await supabase.from('achievement_definitions').select('*').neq('is_active', false)) })
-  const tiene = useMemo(() => new Set(p?.achievements || []), [p]); const T = q.data || [], n = T.filter((x) => tiene.has(x.id)).length
-  const parte = useQuery({ queryKey: ['logros-reparto'], staleTime: 36e5, queryFn: async () => Object.fromEntries((lanzar(await supabase.rpc('logros_reparto')) || []).map((x) => [x.id, textoDeReparto(Number(x.personas), Number(x.total)).replace(/\bla\b/, 'lo').replace(/^La\b/, 'Lo')])) }).data || {}
-  const L = useMemo(() => T.filter((x) => !ver || (ver === 'si') === tiene.has(x.id)).sort((a, b) => tiene.has(b.id) - tiene.has(a.id)), [q.data, ver, tiene])
-  return <Seccion value="Inicio"><FlashList data={L} keyExtractor={(x) => String(x.id)} contentContainerStyle={{ paddingBottom: 40 }}
-    ListHeaderComponent={T.length ? <View style={{ paddingHorizontal: M, gap: 14, paddingBottom: 14 }}><View style={{ padding: 18, borderRadius: 26, gap: 12, backgroundColor: t.caja }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}><Texto tipo="cifra">{n}</Texto><Texto tipo="titulo" color="medio">de {T.length}</Texto></View><View style={{ height: 11, borderRadius: 6, backgroundColor: t.cajaAlta }}><View style={{ height: 11, borderRadius: 6, width: `${(n / T.length) * 100}%`, backgroundColor: '#eab308' }} /></View></View><View style={{ flexDirection: 'row', gap: 8 }}>{[['', 'Todos', 'layoutGrid'], ['si', 'Conseguidos', 'check'], ['no', 'Por conseguir', 'lock']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={ver === k} onPress={() => setVer(k)} />)}</View></View> : null}
-    ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={7} alto={76} /> : <Vacio icono="medal" titulo="Ninguno aquí" />}
-    renderItem={({ item: x }) => { const si = tiene.has(x.id); return <Toque disabled={!si || p.id !== yo?.id} hunde={0.985} onPress={() => navigation.navigate('Historia', { que: 'logro', logro: { title: x.title, description: x.description, rarity: x.rarity, emoji: x.emoji } })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginBottom: 10, padding: 12, borderRadius: 22, backgroundColor: t.caja }}><Medalla x={x} tiene={si} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte" color={si ? 'texto' : 'medio'}>{x.title}</Texto><Texto tipo="chico" color="medio">{x.description}</Texto>{!!parte[x.id] && <Texto tipo="nota" color="ambar">{parte[x.id]}</Texto>}</View>{si && <Icono nombre="check" tamano={22} color="bien" />}</Toque> }} /></Seccion>
-}
 export function Guardados({ navigation }) {
   const yo = usarYo(); titulo(navigation, 'Guardados')
   const q = useQuery({ queryKey: ['guardadas-lista', yo], enabled: Boolean(yo), queryFn: async () => { const ids = [...((await leerPrivado(supabase, yo)).saved_guides || [])].reverse(); if (!ids.length) return []; const G = lanzar(await supabase.from('guides').select('id, slug, title, kind, cover_image, category_id, view_count, reading_time, published_at').in('id', ids)); return ids.map((i) => G.find((g) => g.id === i)).filter(Boolean) } })

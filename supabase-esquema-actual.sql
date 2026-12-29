@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 363 migraciones en el orden en que
+-- (rama pruebas), aplicando las 364 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -2547,6 +2547,22 @@ begin
   end loop;
   return new;
 end;
+$$;
+
+--
+-- Name: cartas_mas_buscadas(integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cartas_mas_buscadas(p_limite integer DEFAULT 12) RETURNS TABLE(card_id text, personas bigint)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select w.card_id, count(distinct w.user_id)
+    from public.user_wants w
+   group by w.card_id
+  having count(distinct w.user_id) >= 2
+   order by 2 desc, max(w.created_at) desc, 1
+   limit least(greatest(coalesce(p_limite, 12), 1), 40);
 $$;
 
 --
@@ -27017,6 +27033,14 @@ GRANT ALL ON FUNCTION public.cardmarket_guardar_pares(p_pares jsonb, p_market te
 REVOKE ALL ON FUNCTION public.carpetas_resumen() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.carpetas_resumen() TO authenticated;
 GRANT ALL ON FUNCTION public.carpetas_resumen() TO service_role;
+
+--
+-- Name: FUNCTION cartas_mas_buscadas(p_limite integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cartas_mas_buscadas(p_limite integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.cartas_mas_buscadas(p_limite integer) TO anon;
+GRANT ALL ON FUNCTION public.cartas_mas_buscadas(p_limite integer) TO authenticated;
 
 --
 -- Name: FUNCTION catalogo_borrar_carta(p_id text, p_market text, p_destino text); Type: ACL; Schema: public; Owner: -

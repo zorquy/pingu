@@ -22,7 +22,9 @@ import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Grafica } from '../piezas/Grafica'
-import { Boton, Fallo, Ficha, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe , deLaWeb } from '../piezas/base'
+import { Avatar, Boton, Fallo, Ficha, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe , deLaWeb } from '../piezas/base'
+import { Pokemon } from '../piezas/Pokemon'
+import { pokemonDe } from '../../../js/arte-pokemon.js'
 import { cambioDesde, usarValor } from '../datos/coleccion'
 import { TAPADO, usarOculto } from '../datos/oculto'
 import { Ojo } from '../piezas/Ojo'
@@ -68,7 +70,11 @@ function Hoy() {
   const c = cambioDesde(v.puntos, 30, true)
   const sigue = hoy.data?.sigue?.progreso?.[0]
   const torneo = (hoy.data?.torneos || []).filter((x) => new Date(x.start_at) > Date.now() - 864e5 && !['finished', 'cancelled'].includes(x.status)).sort((a, b) => new Date(a.start_at) - new Date(b.start_at))[0]
-  const todo = () => Promise.all([v.refetch(), hoy.refetch(), noticias.refetch(), foro.refetch(), sets.refetch()])
+  // Si no juegas ninguno, el próximo en el que te puedes apuntar. Con cuenta lo trae `portada_hoy`; sin ella se pregunta.
+  const abierto = useQuery({ queryKey: ['torneo-abierto'], enabled: !yo, staleTime: 5 * 60_000, queryFn: async () => lanzar(await supabase.from('tournaments').select('id, slug, name, start_at').eq('status', 'registration_open').gte('start_at', new Date().toISOString()).order('start_at').limit(1))[0] || null })
+  const juego = torneo || (yo ? hoy.data?.abierto : abierto.data) || null
+  const hablan = [...new Map((foro.data || []).filter((x) => x.quien).map((x) => [x.quien.id || x.quien.username, x.quien])).values()]
+  const todo = () => Promise.all([v.refetch(), hoy.refetch(), noticias.refetch(), foro.refetch(), sets.refetch(), ...(yo ? [] : [abierto.refetch()])])
   return (
     <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={todo} />}>
       {lista && !sesion && <Bienvenida />}
@@ -83,9 +89,9 @@ function Hoy() {
       <Tramo titulo="Para hoy" estilo={{ marginTop: 20 }} />
       <RetosDeHoy />
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>
-        <Loseta color="#8b5cf6" icono="trophy" titulo={torneo ? torneo.name : 'Torneos'} texto={torneo ? cortaFecha(torneo.start_at) : 'Los próximos'} onPress={() => (torneo ? nav.navigate('Torneo', { slug: torneo.slug }) : nav.navigate('Jugar', { parte: { id: 'torneos', en: Date.now() } }))} />
-        {sets.data?.[0] && <Loseta color="#e4a11b" logo={sets.data[0].logo_scrydex || sets.data[0].logo_tcggo} titulo={sets.data[0].name} texto={`Sale el ${cortaFecha(sets.data[0].release_date)}`} onPress={() => nav.navigate('Inicio', { parte: { id: 'proximos', en: Date.now() } })} />}
-        <Loseta color="#ec4899" icono="messageSquare" titulo={hoy.data?.hilos?.cuenta ? `${hoy.data.hilos.cuenta} sin leer` : 'El foro'} texto={hoy.data?.hilos?.cuenta ? 'en lo que sigues' : 'Al día'} onPress={() => (hoy.data?.hilos?.uno ? nav.navigate('Tema', { id: hoy.data.hilos.uno, titulo: hoy.data.hilos.titulo }) : nav.navigate('Comunidad'))} />
+        <Loseta color="#8b5cf6" tinta={['#6d3fd0', '#b79bff']} dibujo={<><Icono nombre="trophy" tamano={24} color={t.oscuro ? '#b79bff' : '#6d3fd0'} /><Pokemon dex={pokemonDe(juego?.slug || 'torneos')} tamano={62} estilo={{ position: 'absolute', right: -8, top: -4 }} /></>} titulo={juego ? juego.name : 'Torneos'} texto={juego ? cuandoEs(juego.start_at) : 'Los próximos'} onPress={() => (juego ? nav.navigate('Torneo', { slug: juego.slug }) : nav.navigate('Jugar', { parte: { id: 'torneos', en: Date.now() } }))} />
+        {sets.data?.[0] && <Loseta color="#e4a11b" tinta={['#8a5c00', '#f0c65a']} dibujo={<Image source={sets.data[0].logo_scrydex || sets.data[0].logo_tcggo} style={{ height: 48, width: '100%' }} contentFit="contain" />} titulo={sets.data[0].name} texto={quedan(sets.data[0].release_date)} onPress={() => nav.navigate('Inicio', { parte: { id: 'proximos', en: Date.now() } })} />}
+        <Loseta color="#ec4899" tinta={['#b01e63', '#f79ac2']} dibujo={hablan.length ? <View style={{ flexDirection: 'row' }}>{hablan.slice(0, 3).map((x, i) => <View key={x.id || i} style={{ marginLeft: i ? -9 : 0, zIndex: 3 - i }}><Avatar perfil={x} tamano={32} aro={t.fondo} /></View>)}</View> : <Icono nombre="messageSquare" tamano={24} color={t.oscuro ? '#f79ac2' : '#b01e63'} />} titulo="El foro" texto={hoy.data?.hilos?.cuenta ? `${hoy.data.hilos.cuenta} sin leer` : yo ? 'Al día' : 'Qué se dice'} onPress={() => (hoy.data?.hilos?.uno ? nav.navigate('Tema', { id: hoy.data.hilos.uno, titulo: hoy.data.hilos.titulo }) : nav.navigate('Comunidad', { parte: { id: 'foro', en: Date.now() } }))} />
       </View>
       {sigue?.guia && <Toque hunde={0.985} onPress={() => nav.navigate('Guia', { slug: sigue.guia.slug, titulo: sigue.guia.title })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginTop: 10, padding: 16, borderRadius: 20, backgroundColor: t.caja }}><Icono nombre="bookOpen" tamano={26} color={t.bien} /><View style={{ flex: 1 }}><Texto tipo="chico" color="medio">Sigue leyendo</Texto><Texto tipo="fuerte" numberOfLines={1}>{sigue.guia.title}</Texto></View><Icono nombre="chevronRight" tamano={20} color="tenue" /></Toque>}
       <Tramo titulo="Noticias" onPress={() => nav.navigate('Inicio', { parte: { id: 'noticias', en: Date.now() } })} />
@@ -107,15 +113,23 @@ function Bienvenida() {
     </LinearGradient>
   )
 }
-function Loseta({ color, icono, logo, titulo, texto, onPress }) {
+// Los tres cuadros de «Para hoy» (1738): cada uno dice lo suyo de verdad (cuándo, cuánto falta, quién habla).
+function Loseta({ color, tinta, dibujo, titulo, texto, onPress }) {
   const t = usarTema()
   return (
-    <Toque onPress={onPress} estilo={{ flex: 1, minHeight: 124, padding: 12, borderRadius: 20, justifyContent: 'space-between', backgroundColor: `${color}${t.oscuro ? '2e' : '22'}` }}>
-      {logo ? <Image source={logo} style={{ height: 48, width: '100%' }} contentFit="contain" /> : <Icono nombre={icono} tamano={28} color={color} />}
-      <View style={{ gap: 1 }}><Texto tipo="chico" numberOfLines={2} estilo={{ fontFamily: 'Inter_600SemiBold', lineHeight: 17 }}>{titulo}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{texto}</Texto></View>
+    <Toque onPress={onPress} accessibilityLabel={`${titulo}. ${texto}`} estilo={{ flex: 1, minHeight: 124, padding: 12, borderRadius: 20, overflow: 'hidden', justifyContent: 'space-between', gap: 8, backgroundColor: `${color}${t.oscuro ? '2e' : '22'}` }}>
+      <View style={{ height: 48, justifyContent: 'center' }}>{dibujo}</View>
+      <View style={{ gap: 1 }}><Texto tipo="chico" numberOfLines={2} estilo={{ fontFamily: 'Inter_600SemiBold', lineHeight: 17 }}>{titulo}</Texto><Texto tipo="nota" numberOfLines={1} color={tinta[t.oscuro ? 1 : 0]}>{texto}</Texto></View>
     </Toque>
   )
 }
+// «Hoy, 22:00», «Mañana, 18:30», «sáb, 17:00» o «12 ene».
+export function cuandoEs(iso, ahora = new Date()) {
+  const d = new Date(iso), dias = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date(ahora).setHours(0, 0, 0, 0)) / 864e5), hora = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+  if (dias < 0) return 'En juego'
+  return dias === 0 ? (d <= ahora ? 'En juego' : `Hoy, ${hora}`) : dias === 1 ? `Mañana, ${hora}` : dias < 7 ? `${d.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '')}, ${hora}` : cortaFecha(iso)
+}
+const quedan = (iso) => { const n = faltan(iso); return n === 0 ? 'Sale hoy' : n === 1 ? 'Sale mañana' : `Faltan ${n} días` }
 function TarjetaDeNoticia({ n, ancho }) {
   const nav = useNavigation()
   const t = usarTema()

@@ -311,6 +311,10 @@ details.glosario-termino > summary::-webkit-details-marker { display: none; }
 details.glosario-termino > summary::after { content: '▾'; flex: none; color: var(--text-dim); }
 details.glosario-termino[open] > summary::after { content: '▴'; }
 .glosario-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--acento) 15%, var(--white)); color: var(--acento); }
+.glosario-ico.con-carta { width: 36px; height: 50px; background: none; }
+.glosario-ico img { width: 36px; height: 50px; border-radius: 3px; object-fit: cover; }
+.glosario-carta { width: 150px; height: auto; border-radius: var(--radius-sm); }
+.glosario-hoy-foto { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .glosario-sum { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .glosario-sum b { font-size: var(--t-md); font-family: var(--font-display); }
 .glosario-linea { color: var(--text-mid); font-size: var(--t-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

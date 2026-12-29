@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1738 — Cinco pantallas con dibujo
+
+- PINGU eligió cinco de las seis zonas propuestas; Torneos se queda como está («ya sería rizar el rizo»).
+- **Lo que más se busca** sale de `cartas_mas_buscadas(p_limite)`: personas distintas por carta en `user_wants`, desde dos, 40 como mucho. Es
+  `security definer` para contar sin la RLS fila a fila; la tabla ya es de lectura pública, así que no enseña nada nuevo. `user_wants` no dice el
+  mercado: `juntarBuscadas` da la occidental si el id está en los dos. Sin la función, lista vacía y el trozo no sale.
+- **Las energías escriben «tipo fuego»**, no «fuego»: «planta» o «rayo» también son nombres y su búsqueda no cambia. `soloDeTipo` deja pasar esa
+  búsqueda sin nombre, y se ordena en la base por fecha de la expansión (`tcg_sets!inner`): con el orden por nombre, las 400 primeras eran las de la A.
+- **El Glosario**: `js/glosario-cartas.js` da la ruta de TCGdex de cada término con su idioma (miradas una a una; Base Set solo está en inglés).
+  Los temas y la palabra del día pasan a `js/glosario-temas.js`, sin pantalla, y `glosario.js` los reexporta e importa.
+- **Lo que llevas de un logro**: `checkAchievements` se parte en dos (`numerosDe`) y `avancesDeLogros` da `{lleva, meta}` con las mismas cuentas.
+  Los de un tema o un quiz no dan número: `achievementValue` cae en «cualquier guía» y sería falso.
+- **La cara de un aviso** sale de su `link` con `pantallaDe` (`datos/caras-de-avisos.js`), sin columna nueva. De un tema sin decir qué mensaje, la cara
+  solo si su último mensaje es del mismo minuto que el aviso: si no, saldría otra persona. Lo que no se sabe se queda con su icono.
+
 ## Tanda 1736 — El foro, con lo último que se ha dicho
 
 - PINGU: «los temas del foro no se ven muy apetecibles para clicar». Tres «Presentación» seguidas no dicen de qué se habla: ahora va la frase, quién

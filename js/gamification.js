@@ -391,7 +391,8 @@ function achievementValue(condition, stats) {
   }
 }
 
-export async function checkAchievements(userId, extra = null) {
+// Lo que llevas hecho de cada logro que se cuenta. Lo mira `checkAchievements` y lo enseña la app (1738).
+async function numerosDe(userId, extra = null) {
   const [
     { count: completedCount },
     { count: approvedGuidesCount },
@@ -458,7 +459,7 @@ export async function checkAchievements(userId, extra = null) {
     }
   }
 
-  if (!profile) return []
+  if (!profile) return null
 
   const unlocked = profile.achievements || []
   const stats = {
@@ -479,6 +480,21 @@ export async function checkAchievements(userId, extra = null) {
       ((completedCount || 0) > 0 ? 1 : 0) +
       ((mensajesForoCount || 0) > 0 ? 1 : 0),
   }
+  return { achievements, unlocked, stats }
+}
+
+// Los de un tema o un quiz no salen: la cuenta que los da no es la que dice su frase, y sería enseñar un número falso.
+const SE_CUENTAN = /^(total_xp|completed_guides_count|quiz_correct_count|approved_guides_count|forum_|referrals_count|collection_|trades_done_count|retos_|carta_aciertos|caro_perfectos)/
+export async function avancesDeLogros(userId, extra = null) {
+  const n = await numerosDe(userId, extra)
+  if (!n) return {}
+  return Object.fromEntries(n.achievements.filter((a) => !n.unlocked.includes(a.id) && Number(a.condition?.count) > 1 && SE_CUENTAN.test(a.condition.type)).map((a) => [a.id, { lleva: Math.min(Math.floor(Number(achievementValue(a.condition, n.stats)) || 0), Number(a.condition.count)), meta: Number(a.condition.count) }]))
+}
+
+export async function checkAchievements(userId, extra = null) {
+  const numeros = await numerosDe(userId, extra)
+  if (!numeros) return []
+  const { achievements, unlocked, stats } = numeros
   const newlyUnlocked = []
 
   for (const a of achievements) {

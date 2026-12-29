@@ -20,6 +20,8 @@
   que pide a la red va en `js/buscar-antes.js` (la 909 vigila que `buscador.js`
   no pregunte a `tcg_cards`), y un ejemplo de «Prueba con» va en
   `EJEMPLOS_DE_BUSQUEDA`, que la 1147 pulsa entero: si no da nada, no va.
+  **«tipo fuego» y nada más son todas las de fuego** (1738, `soloDeTipo`): sin «tipo», «planta» o «rayo» son nombres. Es lo que escriben los cuadros
+  de energía.
   **Lo que se escribe además del nombre** (1733: «full art», un ilustrador, el año, «japonés») se lee en `js/busqueda-pistas.js`: una palabra
   nueva va en `FAMILIAS`, con `antes` solo si ninguna carta se llama así, y se prueba en `test-tanda-1733.mjs`. Las rarezas se filtran con
   `filtroDeRareza` (en japonés `rarity` va vacía). Y buscar entre cartas que ya se tienen a mano es `casaConLoEscrito`, no un `includes` del nombre.

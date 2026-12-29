@@ -33,6 +33,8 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Buscar ya te enseña algo antes de escribir", "texto": "Las cartas que más gente quiere y las seis energías: toca «Fuego» y salen todas las de fuego, las nuevas primero.", "enlace": "/buscar" },
+    { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "El glosario, con cartas de ejemplo", "texto": "Full art, holo, secreta, Partidario… Cada palabra que se entiende viendo una carta la lleva al lado, y en grande al abrirla.", "enlace": "/glosario" },
     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "El foro, con lo último que se ha dicho", "texto": "En Inicio y en el foro ves la última frase de cada tema, quién la dice y su foto. En el móvil, «Lo último» va arriba del todo.", "enlace": "/foro" },
     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Un tema cerrado te dice por qué", "texto": "Al entrar en un tema cerrado del foro ves el motivo. Y si ibas a anunciar una venta, te lleva a Cambios.", "enlace": "/foro" },
     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Busca por el nombre y algo más", "texto": "Prueba «charizard full art», «slowpoke tomokazu», «umbreon arte alternativo» o «pikachu japonés»: salen justo esas.", "enlace": "/cartas?ver=buscar&q=charizard%20full%20art" },

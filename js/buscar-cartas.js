@@ -2,7 +2,7 @@ import { supabase } from './supabase.js'
 import { normalizeSearch } from './texto.js'
 import { esDelTCG, deSetVisible, nombreDeSet } from './catalogo-series.js'
 import { rarezaEnBusqueda, rarezaEs } from './rarezas-nombres.js'
-import { afinarPorPistas, filtrarPorPistas, filtroDeRareza, ilustradorDicho, leerPistas, vaAntes } from './busqueda-pistas.js'
+import { afinarPorPistas, filtrarPorPistas, filtroDeRareza, ilustradorDicho, leerPistas, vaAntes, soloDeTipo } from './busqueda-pistas.js'
 import { cartasConVersion, versionEnBusqueda } from './version-dicha.js'
 import { entenderBusqueda, partirBusqueda, filtroDeNumero, conPrefijoPegado, prefijoSuelto, expansionEnBusqueda, tocaProbarExpansion } from './mi-coleccion/busqueda.js'
 
@@ -105,18 +105,20 @@ async function buscarConPistas(crudo, limite, { sets = [], idioma = false, ...op
   const market = idioma && P.pistas.some((p) => p.tipo === 'idioma') ? 'JP' : opciones.market || 'WEST'
   if (!idioma) P.pistas = P.pistas.filter((p) => p.tipo !== 'idioma')
   // Sin una pista de verdad ni dos palabras no hay nada que buscar que no se haya buscado ya.
-  if (P.resto.length < 2 && !P.pistas.some((p) => p.tipo === 'familia')) return null
+  const soloTipo = soloDeTipo(crudo)
+  if (P.resto.length < 2 && !soloTipo && !P.pistas.some((p) => p.tipo === 'familia')) return null
   let columnas = opciones.columnas || '*'
   const pedidas = columnas.split(',').map((x) => x.trim())
   if (!pedidas.includes('*')) for (const c of ['rarity', 'rarity_en', 'illustrator']) if (!pedidas.includes(c)) columnas = `${c},${columnas}`
   if (!/tcg_sets/.test(columnas)) columnas += ',tcg_sets(name,serie_id,release_date,oculto)'
   // Con un año, solo las cartas cuya expansión es de ese año (sin `!inner`, vendrían todas con la expansión vacía).
-  if (P.pistas.some((p) => p.tipo === 'anio')) columnas = columnas.replace('tcg_sets(', 'tcg_sets!inner(')
+  if (soloTipo || P.pistas.some((p) => p.tipo === 'anio')) columnas = columnas.replace('tcg_sets(', 'tcg_sets!inner(')
   const pedir = async (setIds) => {
     const montar = () => {
       let q = supabase.from('tcg_cards').select(columnas).eq('market', market)
       if (setIds) q = q.in('set_id', setIds)
       q = filtrarPorPistas(q, P, market)
+      if (soloTipo) q = q.not('tcg_sets.release_date', 'is', null).order('tcg_sets(release_date)', { ascending: false })
       return opciones.filtrar ? opciones.filtrar(q) : q
     }
     return afinarPorPistas((await pedirHasta(montar, Math.max(limite, 400))).filter(delTCG), P)
@@ -143,7 +145,7 @@ async function buscarConPistas(crudo, limite, { sets = [], idioma = false, ...op
 export async function buscarComoEnCartas(crudo, limite, { sets = [], idioma = false, ...opciones } = {}) {
   const conPistas = () => buscarConPistas(crudo, limite, { ...opciones, sets, idioma }).catch(() => null)
   const { pistas } = leerPistas(crudo)
-  if (vaAntes(pistas) || (idioma && pistas.some((p) => p.tipo === 'idioma'))) {
+  if (soloDeTipo(crudo) || vaAntes(pistas) || (idioma && pistas.some((p) => p.tipo === 'idioma'))) {
     const r = await conPistas()
     if (r) return r
   }

@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (973) — PINGU-Claude (1738 — Buscar, Glosario, Avisos, Logros e Inicio, con dibujo)
+
+- **Web (PC y móvil) y apps**: antes de escribir, el buscador enseña «Lo que más se busca» (cuánta gente la tiene en Quiero) y las seis energías,
+  que escriben «tipo fuego» y dan todas las de fuego, las nuevas primero; y el Glosario lleva la carta de ejemplo en 20 términos.
+  `js/mas-buscadas.js`, `js/glosario-cartas.js`, `js/glosario-temas.js` (nuevos), `js/search.js`, `js/glosario.js`, `js/busqueda-pistas.js`,
+  `js/buscar-cartas.js`, `css/buscador.css`, `css/glosario.css`.
+- **Solo apps**: Inicio (los tres cuadros dicen cuándo, cuánto falta y quién habla), Logros (medallas por familias, lo que llevas de cada una y la que
+  tienes más cerca) y Avisos (por días, con la carta o la cara de quien es, montones y un botón en lo que espera respuesta). Torneos se queda como
+  estaba: lo dijo PINGU. `pantallas/Logros.js`, `Avisos.js`, `Glosario.js`, `piezas/AntesDeBuscar.js`, `datos/caras-de-avisos.js` (nuevos),
+  `pantallas/Inicio.js`, `Buscar.js`, `Tuyo.js`, `Cuenta.js`, `Aprender.js`, `js/gamification.js` (`avancesDeLogros`), `js/logro-objetivo.js`.
+- **SQL**: `supabase-migration-1738-mas-buscadas.sql` (una función que cuenta; no toca tablas). Sin ella ese trozo no sale y lo demás va igual.
+- `test-tanda-1738.mjs`. App 1.0.1 (126), `PAQUETE` 24.
+- **Pendiente**: subir la web con el próximo «sube»; ejecutar los SQL 1738 y 1734 (y el 1732 si falta). Visto y sin tocar: el primer curso que acabas
+  da de golpe seis logros que son de otra cosa (los de tema y los de quiz), porque `achievementValue` cuenta «cualquier guía» en los que no conoce.
+
 ## 2026-12-29 (972) — PINGU-Claude (1736 — El foro, con lo último que se ha dicho; 1737 — los logros de la app)
 
 - **Foro, web (PC y móvil) y apps**: de cada tema se ve la última frase, quién la dice y su foto. En Inicio, tres temas como una conversación;

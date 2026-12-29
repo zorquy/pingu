@@ -1,20 +1,18 @@
-// Tú: tu menú, tus cartas, los avisos, entrar y los ajustes.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, Linking, ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
+// Tú: tus cartas, entrar y los ajustes.
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Linking, ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
 import { Image } from 'expo-image'
 import { FlashList } from '../piezas/Lista'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import * as WebBrowser from 'expo-web-browser'
 import { BotonDeCabecera } from '../navegacion'
-import { LETRA, M, Seccion, enNavidad, temasDeHoy, usarAcento, usarTema } from '../base/tema'
+import { LETRA, M, Seccion, enNavidad, temasDeHoy, usarTema } from '../base/tema'
 import { Deslizable } from '../piezas/Deslizable'
 import { Pokemon } from '../piezas/Pokemon'
 import { CambiarDeCuenta } from '../tienda/Cuentas'
 import { APPLE, entrarConApple, entrarConCorreo, entrarConGoogle, salir, usarSesion, usarYo } from '../base/sesion'
-import { supabase } from '../base/supabase'
-import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
 import { usarPreferencias } from '../base/preferencias'
 import { WEB } from '../base/arranque'
@@ -22,34 +20,23 @@ import { PAQUETE, VERSION } from '../base/version'
 import { ContarFallo } from '../piezas/Bienvenida'
 import { BorrarCuenta, BotonApple, GenteBloqueada, UnirApple } from '../piezas/TuCuenta'
 import { usarBloqueados } from '../datos/bloqueos'
-import { abrirAviso } from '../datos/abrir-aviso'
-import { AvisoEntero } from '../piezas/AvisoEntero'
-import { seccionDeAviso } from '../../../js/numeros-seccion.js'
 import { Tirar } from '../piezas/Tirar'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
-import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
-import { CartaConPrecio, SinCuenta } from './Coleccion'
+import { Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio } from '../piezas/base'
+import { CartaConPrecio } from './Coleccion'
 import { Vecinas } from '../piezas/abrir'
 import { BarraDeElegir, BotonDeElegir, Elegir, cabeceraDeElegir, usarActiva } from '../piezas/Elegir'
 import { usarEleccion } from '../piezas/eleccion'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
-import { usarNoLeidos } from '../datos/avisos'
-import { AvisosApagados, usarAvisosDelMovil } from '../piezas/OfrecerAvisos'
+import { usarAvisosDelMovil } from '../piezas/OfrecerAvisos'
 import { cambiarCerrojo, usarCerrojo } from '../base/cerrojo'
 import { Hoja } from '../piezas/Hoja'
 import { HAY_AZULEJO, HAY_CASA, pegarWidget, ponerAzulejo } from '../../modules/casa'
 import { usarLineas, valorDeCopia } from '../datos/coleccion'
 import { cartasPorClaves, claveDeLineaEnMercado, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
-import { NIVELES, milesXp, nivelDeXp } from '../../../js/niveles.js'
-import { Carta } from '../piezas/Carta'
-import { Cuadro, anchoDe, num } from '../piezas/bloques'
-import { CabezaDePersona } from './Persona'
-import { usarMejores } from '../datos/coleccion'
-import { usarTratos } from '../datos/tratos'
-import { estaViva } from '../../../js/cambio-propuesta-puro.js'
-import { haceCuanto } from '../../../js/foro-comun.js'
+import { anchoDe } from '../piezas/bloques'
 import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
 
 // Editar tu perfil viéndolo: tocas lo que quieres cambiar y se cambia ahí mismo.
@@ -63,21 +50,6 @@ export function MisCartas({ navigation }) {
   const filas = useMemo(() => { if (!c.data) return []; const n = b.trim().toLowerCase(); return L.map((l) => ({ l, carta: c.data.C.get(claveDeLineaEnMercado(l)), v: valorDeCopia({ ...l, cantidad: 1 }, c.data.P) || 0 })).filter((x) => x.carta && casaConLoEscrito(x.carta, n)).sort((x, y) => orden === 'valor' ? y.v - x.v : orden === 'nombre' ? (x.carta.name_es || x.carta.name).localeCompare(y.carta.name_es || y.carta.name, 'es') : String(y.l.created_at || '').localeCompare(String(x.l.created_at || ''))) }, [c.data, L, orden, b])
   const porElegir = useMemo(() => filas.map((x) => ({ k: String(x.l.id), carta: x.carta, linea: x.l })), [filas])
   return <Seccion value="Colección"><Vecinas L={filas.map((x) => x.carta)}><Elegir E={E} items={porElegir} lista={lista} lados><FlashList ref={lista} data={filas} numColumns={3} keyExtractor={(x) => String(x.l.id)} contentContainerStyle={{ paddingBottom: activa ? 150 : 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={<View style={{ gap: 12, paddingBottom: 16 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en tus cartas" /><View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M }}>{[['valor', 'Más caras'], ['nuevo', 'Últimas'], ['nombre', 'A-Z']].map(([k, x]) => <Ficha key={k} texto={x} puesta={orden === k} onPress={() => setOrden(k)} />)}</View></View>} ListEmptyComponent={q.isPending || (L.length && c.isPending) ? <Siluetas n={3} alto={170} /> : q.isError || c.isError ? <Fallo reintentar={() => { q.refetch(); c.refetch() }} /> : <Vacio icono="cards" titulo={b ? 'Ninguna se llama así' : 'Aún no tienes cartas'} />} renderItem={({ item: x, index: i }) => <View style={{ paddingLeft: M - ((i % 3) * (2 * M - 10)) / 3, paddingBottom: 16 }}><CartaConPrecio carta={x.carta} clave={String(x.l.id)} ancho={w} precio={x.v} n={x.l.cantidad} /></View>} /></Elegir></Vecinas><BarraDeElegir E={E} /></Seccion>
-}
-const ICONO_AVISO = [[/mensaje|message/, 'mail'], [/foro|forum|thread|post|reply/, 'messageSquare'], [/trato|trade|offer|cruce|cambio/, 'arrowLeftRight'], [/torneo|tournament|round|match/, 'trophy'], [/guide|guia/, 'bookOpen'], [/follow|seguid/, 'user'], [/price|precio/, 'trendingUp'], [/achiev|logro/, 'medal'], [/evento/, 'calendar'], [/tienda/, 'store'], [/comment/, 'messageSquare'], [/invitado/, 'gift']]
-const DE_SECCION = { Comunidad: 'messageSquare', Jugar: 'trophy', 'Colección': 'arrowLeftRight', Mensajes: 'mail' }
-const iconoDe = (x) => ICONO_AVISO.find(([r]) => r.test(x.type))?.[1] || DE_SECCION[seccionDeAviso(x.type)] || 'bell'
-export function Avisos({ navigation, route }) {
-  const pide = route.params?.aviso || route.params?.titulo ? route.params : null; const [leo, setLeo] = useState(null)
-  useEffect(() => { if (pide) { setLeo(pide); navigation.setParams({ aviso: undefined, titulo: undefined, texto: undefined, fuera: undefined }) } }, [pide])
-  const yo = usarYo(); const t = usarTema(); const qc = useQueryClient(); const a = usarAcento('Comunidad'); const k = ['avisos', yo]
-  const q = useQuery({ queryKey: k, enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('user_notifications').select('id, type, title, body, link, read_at, created_at').eq('recipient_id', yo).order('created_at', { ascending: false }).limit(80)) })
-  const hay = (q.data || []).some((x) => !x.read_at)
-  const todos = async () => { vibrar('bien'); const ahora = new Date().toISOString(); qc.setQueryData(k, (L) => L.map((x) => ({ ...x, read_at: x.read_at || ahora }))); await supabase.from('user_notifications').update({ read_at: ahora }).eq('recipient_id', yo).is('read_at', null); qc.invalidateQueries({ queryKey: ['no-leidos'] }) }
-  useLayoutEffect(() => navigation.setOptions({ title: 'Avisos', headerRight: () => hay ? <BotonDeCabecera icono="checkSquare" nombre="Marcar todos como leídos" onPress={todos} /> : null }), [hay])
-  if (!yo) return <SinCuenta icono="bell" titulo="Tus avisos" texto="Entra y te diremos cuándo te contestan o sube una carta tuya." />
-  const abrir = (x) => { if (!x.read_at) { qc.setQueryData(k, (L) => L.map((y) => y.id === x.id ? { ...y, read_at: new Date().toISOString() } : y)); supabase.from('user_notifications').update({ read_at: new Date().toISOString() }).eq('id', x.id).then(() => qc.invalidateQueries({ queryKey: ['no-leidos'] }), () => {}) } abrirAviso(navigation, x) }
-  return <Seccion value="Comunidad"><AvisoEntero x={leo} cerrar={() => setLeo(null)} /><FlashList data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={AvisosApagados} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="bell" titulo="Todo visto" />} renderItem={({ item: x }) => <Toque hunde={0.985} onPress={() => abrir(x)} estilo={{ flexDirection: 'row', gap: 14, paddingHorizontal: M, paddingVertical: 14, backgroundColor: x.read_at ? 'transparent' : `${a.color}1c` }}><Icono nombre={iconoDe(x)} tamano={24} color={x.read_at ? 'medio' : a.color} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte" numberOfLines={2}>{x.title}</Texto>{!!x.body && <Texto tipo="chico" color="medio" numberOfLines={2}>{x.body}</Texto>}</View><Texto tipo="nota" color="medio">{haceCuanto(x.created_at).replace(/^hace /, '')}</Texto></Toque>} /></Seccion>
 }
 export function Entrar({ navigation, route }) {
   const t = usarTema(); const s = useSafeAreaInsets()

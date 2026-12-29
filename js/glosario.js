@@ -4,6 +4,8 @@ import { GLOSARIO, formasDelGlosario, primerasApariciones } from './glosario-dat
 import { normalizeSearch } from './texto.js'
 import { glosarioApagado } from './glosario-ajuste.js'
 import { icons } from './icons.js'
+import { TEMAS, temaDe, palabraDelDia } from './glosario-temas.js'
+import { cartaDeTermino } from './glosario-cartas.js'
 
 const POR_ID = new Map(GLOSARIO.map((g) => [g.id, g]))
 const NO_ENTRAR = 'a, button, code, pre, h1, h2, h3, h4, .glosa, .glosa-pop, textarea, input, select'
@@ -114,18 +116,7 @@ function abrir(b, { alPasar = false } = {}) {
 // La letra por la que se ordena un término (sin acento: «Ñ» y «N» van juntas).
 export const letraDe = (termino) => normalizeSearch(termino).charAt(0).toUpperCase()
 
-// LOS TEMAS (tanda 1568, PINGU eligió los recomendados: «Jugar · Cartas ·
-// Torneos · Coleccionar»). 64 términos seguidos medían 10.700 px en el móvil;
-// por temas y cada uno PLEGADO (su nombre y la primera línea; al tocarlo, lo
-// demás) caben en unas tres pantallas. Un término nuevo va en su tema aquí;
-// el que no está, cae en «Jugar».
-export const TEMAS = [
-  { id: 'jugar', nombre: 'Jugar', icono: 'zap', ids: ['activo', 'banca', 'premio', 'ko', 'retirar', 'mulligan', 'basico', 'evolucion', 'brick', 'checkmate', 'donk', 'whiff', 'misplay', 'gust', 'outs', 'wincon', 'stall', 'chip', 'ohko', 'tempo', 'setup', 'sack', 'deckout', 'lock', 'snipe', 'salir'] },
-  { id: 'cartas', nombre: 'Cartas', icono: 'layers', ids: ['entrenador', 'partidario', 'objeto', 'estadio', 'herramienta', 'ex', 'tech', 'consistencia', 'motor'] },
-  { id: 'torneos', nombre: 'Torneos', icono: 'trophy', ids: ['formato', 'marca', 'rotacion', 'meta', 'decklist', 'suizo', 'topcut', 'tcglive', 'matchup', 'mirror', 'bo3'] },
-  { id: 'coleccionar', nombre: 'Coleccionar', icono: 'gem', ids: ['sir', 'ir', 'reverse', 'holo', 'fullart', 'nm', 'gradeo', 'setmaestro', 'secreta', 'binder', 'chase', 'pullrate', 'godpack', 'hit', 'bulk', 'fundas', 'sellado'] },
-]
-export const temaDe = (id) => TEMAS.find((t) => t.ids.includes(id)) || TEMAS[0]
+export { TEMAS, temaDe, palabraDelDia }
 
 export function pintarGlosario(caja) {
   const lista = [...GLOSARIO].sort((a, b) => a.termino.localeCompare(b.termino, 'es'))
@@ -137,10 +128,11 @@ export function pintarGlosario(caja) {
     return `
     <details class="glosario-termino" id="${escapeHtml(g.id)}" data-letra="${letraDe(g.termino)}" data-tema="${tema.id}">
       <summary>
-        <span class="glosario-ico" aria-hidden="true">${icons[tema.icono]?.(16) || ''}</span>
+        ${cartaDeTermino(g.id) ? `<span class="glosario-ico con-carta" aria-hidden="true"><img src="${cartaDeTermino(g.id)}" width="36" height="50" loading="lazy" decoding="async" alt="" data-icono="${tema.icono}"></span>` : `<span class="glosario-ico" aria-hidden="true">${icons[tema.icono]?.(16) || ''}</span>`}
         <span class="glosario-sum"><b>${escapeHtml(g.termino)}${g.en && normalizeSearch(g.en) !== normalizeSearch(g.termino) ? ` <span class="glosario-en" lang="en">${escapeHtml(g.en)}</span>` : ''}</b><span class="glosario-linea">${escapeHtml(g.def)}</span></span>
       </summary>
       <div class="glosario-cuerpo">
+        ${cartaDeTermino(g.id) ? `<img class="glosario-carta" src="${cartaDeTermino(g.id)}" width="245" height="337" loading="lazy" decoding="async" alt="Carta de ejemplo">` : ''}
         <p class="glosario-def">${escapeHtml(g.def)}</p>
         ${g.ejemplo ? `<p class="glosa-ejemplo">${escapeHtml(g.ejemplo)}</p>` : ''}
         ${otros.length ? `<p class="glosario-otros">También: ${otros.map((a) => escapeHtml(a)).join(', ')}</p>` : ''}
@@ -190,23 +182,18 @@ export function pintarMandos(caja, lista, { temas, buscar }) {
   abrirDeLaDireccion(lista)
 }
 
-export function palabraDelDia(fecha = new Date(), lista = GLOSARIO) {
-  const orden = [...lista].sort((a, b) => a.id.localeCompare(b.id))
-  if (!orden.length) return null
-  const dia = Math.floor(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()) / 864e5)
-  return orden[dia % orden.length]
-}
 async function pintarHoy(caja) {
   const g = palabraDelDia()
   if (!caja || !g) return
-  const { artePokemonHtml, pokemonDe } = await import('./arte-pokemon.js')
+  const foto = cartaDeTermino(g.id, 'high')
+  const { artePokemonHtml, pokemonDe } = foto ? {} : await import('./arte-pokemon.js')
   caja.innerHTML = `<a class="glosario-hoy-caja" href="#${escapeHtml(g.id)}">
     <span class="glosario-hoy-texto">
       <span class="glosario-hoy-ceja">La palabra de hoy</span>
       <strong>${escapeHtml(g.termino)}${g.en && normalizeSearch(g.en) !== normalizeSearch(g.termino) ? ` <span class="glosario-en" lang="en">${escapeHtml(g.en)}</span>` : ''}</strong>
       <span class="glosario-hoy-def">${escapeHtml(g.def)}${g.ejemplo ? ` <i>«${escapeHtml(g.ejemplo)}»</i>` : ''}</span>
     </span>
-    <span class="glosario-hoy-carta" aria-hidden="true">${artePokemonHtml(pokemonDe(g.id), 'glosario-hoy-arte')}</span>
+    <span class="glosario-hoy-carta" aria-hidden="true">${foto ? `<img class="glosario-hoy-foto" src="${foto}" width="600" height="825" decoding="async" alt="">` : artePokemonHtml(pokemonDe(g.id), 'glosario-hoy-arte')}</span>
   </a>`
 }
 
@@ -216,6 +203,12 @@ if (typeof document !== 'undefined' && document.getElementById('glosarioLista'))
   const poner = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = String(n) }
   poner('glosarioNTerminos', GLOSARIO.length)
   poner('glosarioNLetras', TEMAS.length)
+  // Si una foto no llega, vuelve el icono de su tema.
+  lista.addEventListener('error', (e) => {
+    const i = e.target
+    if (i.matches?.('.glosario-carta')) i.remove()
+    else if (i.dataset?.icono) { i.parentElement.classList.remove('con-carta'); i.parentElement.innerHTML = icons[i.dataset.icono]?.(16) || '' }
+  }, true)
   void pintarHoy(document.getElementById('glosarioHoy')).catch(() => {})
   if (document.getElementById('glosarioTemas')) pintarMandos(document.getElementById('glosarioMandos'), lista, { temas: document.getElementById('glosarioTemas'), buscar: document.getElementById('glosarioBuscar') })
 }
