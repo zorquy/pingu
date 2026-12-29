@@ -65,11 +65,12 @@ console.log('── 1. Lo puro: qué tecla pulsa qué ──')
 }
 
 console.log('── 2. En el PC, a 1440 px ──')
-for (const [pag, juego, sel, minimo] of [['quien-es', 'silueta', '.qe-escena', 500], ['carta-del-dia', 'carta', '.cd-recorte', 430], ['que-expansion', 'expansion', '.qx-carta', 430], ['mas-caro', 'caro', '.mcr-foto', 330], ['parejas', 'parejas', '.pa-carta', 140]]) {
+for (const [pag, juego, sel, minimo] of [['quien-es', 'silueta', '.qe-escena', 500], ['carta-del-dia', 'carta', '.cd-recorte', 400], ['que-expansion', 'expansion', '.qx-carta', 430], ['mas-caro', 'caro', '.mcr-foto', 270], ['parejas', 'parejas', '.pa-carta', 140]]) {
   const { page, ctx, errores } = await abrir(pag, juego, 1440)
   const w = await ancho(page, sel)
   check(`${pag}: la imagen crece (${sel} ≥ ${minimo} px)`, w >= minimo, `${w} px`)
   check('  …y nada se sale de la pantalla', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  check('  …y cabe sin bajar (1743): la imagen y lo que se toca, dentro de la pantalla', await page.evaluate((x) => [...document.querySelectorAll(x + ', .qe-opcion, .qx-opcion, .mcr-boton, .cd-acciones, .pa-carta')].every((e) => !e.offsetParent || e.getBoundingClientRect().bottom <= innerHeight), sel))
   check('  …sin errores', !errores.length, errores.join(' | '))
   await ctx.close()
 }
@@ -104,7 +105,7 @@ console.log('── 3. En el móvil, igual que antes ──')
   check('  …y nada se sale', r.ancho)
   await ctx.close()
   const q = await abrir('que-expansion', 'expansion', 390)
-  check('¿De qué expansión?: la carta al ancho de antes (≤ 320 px)', (await ancho(q.page, '.qx-carta')) <= 320)
+  check('¿De qué expansión?: la carta y sus cuatro opciones, sin bajar (1743)', await q.page.evaluate(() => document.querySelector('.qx-carta img').getBoundingClientRect().height > 250 && document.documentElement.scrollHeight <= innerHeight && [...document.querySelectorAll('.qx-opcion')].every((e) => e.getBoundingClientRect().bottom <= innerHeight)))
   await q.ctx.close()
 }
 

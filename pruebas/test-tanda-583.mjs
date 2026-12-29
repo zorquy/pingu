@@ -67,7 +67,7 @@ console.log('── 2. Responder: se destapa, se marca y se pasa ──')
   await page.click('#mcrAcciones [data-respuesta="mas"]')
   await page.waitForTimeout(300)
   check('un fallo se marca en rojo', (await page.locator('#mcrB.mal').count()) === 1)
-  check('  …y lo dice: «¡Vaya!»', /¡Vaya!/.test(await page.locator('#mcrVeredicto').innerText()))
+  check('  …y lo dice: «Esta no» (1743)', /Esta no/.test(await page.locator('#rjDice').innerText()))
   await page.waitForTimeout(1500)
   check('  …y en la tira', (await page.locator('#mcrTira li.mal').count()) === 1)
 }

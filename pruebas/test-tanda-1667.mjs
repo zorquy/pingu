@@ -21,7 +21,7 @@ ok('Deslizable es el de los gestos', /from 'react-native-gesture-handler'/.test(
 const r = lee(A + 'pantallas/Retos.js'), web = lee(R + '/js/carta-del-dia-juego.js')
 ok('salen todas las que casan, por expansiones, no las doce primeras', /ordenarPorExpansion/.test(r) && /buscarComoEnCartas\(x, 800/.test(r) && !/slice\(0, 12\)/.test(r))
 ok('las dos escrituras de la categoría, en la app y en la web', [r, web].every((s) => /in\('category', \['Pokemon', 'Pokémon'\]\)/.test(s)) && !/eq\('category', 'Pokemon'\)/.test(web))
-ok('el campo no cambia de sitio al escribir (se cerraba el teclado)', (r.match(/\{arriba\}/g) || []).length === 1)
+ok('el campo no cambia de sitio al escribir (se cerraba el teclado)', (r.match(/<CampoDeBuscar valor=\{b\}/g) || []).length === 1 && r.indexOf('<CampoDeBuscar valor={b}') < r.indexOf('? <Posibles b={b}'))
 ok('los retos que quedan bajan mientras miras la lista', /prepararRetos\(/.test(lee(A + 'pantallas/Aprender.js')))
 // Los idiomas de cada catálogo.
 const b = lee(A + 'piezas/Bandera.js'), t = fs.mkdtempSync('/tmp/t67-') + '/x.mjs'

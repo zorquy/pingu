@@ -199,11 +199,11 @@ const GUARDADO = (x) => ({ retos_guardar: { nuevo: true, xp: x, perfecto: false,
   // ¿Más caro?: la racha dentro del reto y lo que vale cada acierto.
   const { page, ctx, errores } = await abrir('mas-caro', { local: { 'pokedoc-mas-caro': { dia: hoy, respuestas: [true, true] }, ...fichaFalsa('caro', hoy, { respuestas: [true, true] }) } })
   check('Más caro: sin errores', !errores.length, errores.join(' | '))
-  check('  …tras dos aciertos, «Racha ×2»', await page.locator('#mcrCombo').isVisible() && /×2/.test(await page.locator('#mcrCombo').innerText()))
+  check('  …tras dos aciertos, avisa de que la siguiente vale el doble (1743)', /2 seguidas: esta vale el doble/.test(await page.locator('#rjDice').innerText()))
   // Ronda 3: A = a3 (15), B = a4 (40): «vale más».
   await page.click('#mcrAcciones [data-respuesta="mas"]')
   await page.waitForTimeout(900)
-  check('  …acertar con la racha dice «+6 XP (×2)» y el precio sube hasta el de verdad', /\+6 XP \(×2\)/.test(await page.locator('#mcrVeredicto').innerText()) && /40,00/.test(await page.locator('#mcrB .mcr-precio').innerText()) && /más/.test(await page.locator('#mcrDiferencia').innerText()), await page.locator('#mcrVeredicto').innerText())
+  check('  …acertar dice «¡Sí!» (sin cuenta, sin prometer XP: 1743) y el precio sube hasta el de verdad', /^¡Sí!\n/.test(await page.locator('#rjDice').innerText()) && /40,00/.test(await page.locator('#mcrB .mcr-precio').innerText()) && /más/.test(await page.locator('#mcrDiferencia').innerText()), await page.locator('#rjDice').innerText())
   await ctx.close()
 }
 {
@@ -238,7 +238,7 @@ const GUARDADO = (x) => ({ retos_guardar: { nuevo: true, xp: x, perfecto: false,
   check('  …cada carta lleva su número', (await page.$$eval('.op-numero', (ns) => ns.map((n) => n.textContent).join())) === '1,2,3,4')
   await page.click('#opComprobar')
   await page.waitForTimeout(300)
-  check('  …tras comprobar, las dos que están en su sitio se quedan fijas', (await page.locator('.op-carta.fija').count()) === 2 && /2 de 4 en su sitio/.test(await page.locator('#opSub').innerText()), await page.locator('#opSub').innerText())
+  check('  …tras comprobar, las dos que están en su sitio se quedan fijas', (await page.locator('.op-carta.fija').count()) === 2 && /2 de 4 en su sitio/.test(await page.locator('#rjDice').innerText()), await page.locator('#opSub').innerText())
   await page.click('.op-carta[data-id="c"]')
   await page.click('.op-carta[data-id="b"]')
   await page.click('#opComprobar')

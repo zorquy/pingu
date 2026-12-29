@@ -123,6 +123,11 @@ insert into public.carta_del_dia values (current_date, 'sv3-125');`)
   // Sentencia a sentencia, cada una en su conexión (631).
   const mig = readFileSync(join(REPO, 'supabase-migration-1268-retos-arbitro.sql'), 'utf8')
   check('  …y no usa tablas temporales entre sentencias', !/create\s+temp/i.test(mig))
+  // La 1743 vuelve a crear retos_carta_det y retos_vista: el árbitro de hoy es ese.
+  for (const vez of ['carga', 'se puede ejecutar otra vez']) {
+    r = psql(['-t', '-A', '-d', BD, '-f', join(REPO, 'supabase-migration-1743-retos-responden.sql')])
+    check(`la migración 1743 ${vez}, con sus tres true`, r.status === 0 && /t\|t\|t/.test(r.stdout), r.stderr + r.stdout)
+  }
 
   // ── El catálogo de la prueba ──
   const SETS = [['sv3', 'sv', '2023-08-11', 'Obsidian Flames'], ['sv1', 'sv', '2023-03-31', 'Scarlet & Violet'], ['swsh1', 'swsh', '2020-02-07', 'Sword & Shield'], ['swsh12', 'swsh', '2022-11-11', 'Silver Tempest'], ['base1', 'base', '1999-01-09', 'Base']]
@@ -136,6 +141,11 @@ insert into public.carta_del_dia values (current_date, 'sv3-125');`)
     { id: 'base1-4', set_id: 'base1', local_id: '4', name: 'Charizard', dex_ids: [6], types: ['Fire'], rarity: 'Rare Holo' },
     { id: 'sv1-200', set_id: 'sv1', local_id: '200', name: 'Pikachu', dex_ids: [25], types: ['Lightning'], rarity: 'Special Illustration Rare' },
     { id: 'sv1-raro', set_id: 'sv1', local_id: '201', name: 'Raichu', dex_ids: [26], types: null, rarity: null, rarity_en: 'Illustration Rare' },
+    // El tipo y la rareza en español, y las palabras al revés (1743).
+    { id: 'sv1-es1', set_id: 'sv1', local_id: '301', name: 'Umbreon', dex_ids: [197], types: ['Oscura'], rarity: 'Rara' },
+    { id: 'sv1-es2', set_id: 'sv1', local_id: '302', name: 'Vulpix', dex_ids: [37], types: ['Fuego'], rarity: 'Común' },
+    { id: 'swsh1-es3', set_id: 'swsh1', local_id: '303', name: 'Ninetales', dex_ids: [38], types: ['Fire'], rarity: 'Rare Ultra' },
+    { id: 'swsh1-es4', set_id: 'swsh1', local_id: '304', name: 'Kirlia', dex_ids: [281], types: ['Psíquico'], rarity: 'Ninguno' },
   ]
   sql(`insert into tcg_sets (id, serie_id, release_date, name) values ${SETS.map(([id, s, d, n]) => `('${id}', '${s}', '${d}', '${n.replace(/'/g, "''")}')`).join(',')}`)
   sql(`insert into tcg_cards (id, set_id, local_id, name, category, dex_ids, types, rarity, rarity_en) values ${CARTAS.map((c) => `('${c.id}', '${c.set_id}', '${c.local_id}', '${c.name}', 'Pokemon', ${c.dex_ids ? `'{${c.dex_ids}}'` : 'null'}, ${c.types ? `'{${c.types}}'` : 'null'}, ${c.rarity ? `'${c.rarity}'` : 'null'}, ${c.rarity_en ? `'${c.rarity_en}'` : 'null'})`).join(',')}`)
