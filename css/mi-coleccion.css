@@ -1609,6 +1609,17 @@
   gap: var(--e-lg) var(--e-md);
 }
 
+/* Lo buscado, en el otro catálogo (1740): una fila que se desliza, detrás de los resultados. */
+.mc-tambien { margin-top: var(--e-xl); }
+.mc-tambien-cabeza { display: flex; align-items: center; gap: var(--e-sm); width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.mc-tambien-cabeza b { flex: 1; font-weight: 600; }
+.mc-tambien-cabeza span, .mc-tambien-cabeza svg { color: var(--text-mid); font-size: var(--t-sm); }
+.mc-tambien-cabeza .pv-bandera { width: 24px; height: 17px; }
+.mc-tambien-cabeza:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: var(--radius-sm); }
+.mc-tambien-tira { display: flex; gap: var(--e-md); overflow-x: auto; padding: 4px 4px var(--e-sm); margin-inline: -4px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.mc-tambien-tira::-webkit-scrollbar { display: none; }
+.mc-tambien-tira > .mc-resultado { flex: 0 0 104px; min-width: 0; scroll-snap-align: start; scroll-margin-inline: 4px; }
+
 .mc-resultado {
   display: flex;
   flex-direction: column;

@@ -3408,6 +3408,7 @@ async function buscarEnTodo({ variantes = null } = {}) {
   const caja = $('mcBuscarResultados')
   const cuenta = $('mcBuscarCuantas')
   const { soloNumero } = partirBusqueda(texto)
+  if ($('mcBuscarTambien')) $('mcBuscarTambien').innerHTML = ''
   if (texto.length < 2 && !soloNumero) {
     vacio?.classList.remove('hidden')
     caja.innerHTML = ''
@@ -3454,8 +3455,32 @@ async function buscarEnTodo({ variantes = null } = {}) {
   if (buscarPorVersiones()) await versiones
   if (mio !== turnoBuscarTodo) return
   pintarResultadosBuscar()
+  void enElOtroCatalogo(campo.value, mio)
   const conEllas = buscarPorVersiones()
   void versiones.then(() => { if (!conEllas && album.split && mio === turnoBuscarTodo) pintarResultadosBuscar() })
+}
+
+// Lo mismo en el otro catálogo (1740). Con filtros, eligiendo carta o con «japonés» escrito, no: ya has dicho cuáles quieres.
+async function enElOtroCatalogo(escrito, mio) {
+  const caja = $('mcBuscarTambien'), otra = VISTAS_VISIBLES.find((v) => v.mercado !== mercado)
+  if (!caja || !otra || eligiendo || versionBuscada || FILTROS_CATALOGO.some((g) => filtrosCatalogo[g.id].size) || leerPistas(escrito).pistas.some((p) => p.tipo === 'idioma')) return
+  const sigue = () => mio === turnoBuscarTodo && !eligiendo
+  const { pintarTambienEn } = await import('./mi-coleccion/tambien-en.js')
+  await pintarTambienEn(caja, {
+    market: otra.mercado,
+    sigue,
+    buscar: async (tope) => buscarComoEnCartas(escrito, tope, opcionesDeBuscar({ market: otra.mercado, sets: await setsPara(otra.mercado) })),
+    preparar: async (lista) => {
+      if (ordenCatalogo === 'precio') await cargarPreciosDe(lista.map((c) => c.id))
+      return ordenarLista(lista, ordenCatalogo, sentidoCatalogo, { tengo: (id) => tengoDe(id), nombre: (c) => nombreDe(c), precio: (c) => precioDeCartaDelAlbum(c) })
+    },
+    cartaHtml: (c) => resultadoHtml(c),
+    ir: async (carta) => {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      await cambiarVista(otra.id, { recordar: false })
+      if (carta) abrirCarta(carta.id, carta)
+    },
+  })
 }
 
 let afinar = { serie: '', set: '', que: 'todas' }

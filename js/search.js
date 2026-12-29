@@ -166,11 +166,11 @@ const fila = (g, f, extra = '', q = '') => `<a class="bs-fila bs-${g}${extra}" h
 // B2 (972): la carta que lo escrito señala, arriba y en grande.
 const mejorHtml = (estado, q = '') => (estado?.mejor ? `<section class="bs-grupo"><h2 class="bs-seccion">Lo más probable</h2>${fila('cartas', estado.mejor, ' bs-mejor', q)}</section>` : '')
 
-// B3 (972): cuántas hay en el catálogo japonés, a Cartas › Buscar allí.
+// B3 (972): cuántas hay en el catálogo japonés, a Cartas › Buscar allí. Y debajo, cuáles son (1740).
 function lineaDeJapon(estado, q) {
   const j = estado.japon
   if (!j?.total) return ''
-  return `<a class="bs-fila bs-japon" href="/cartas?catalogo=JP&amp;ver=buscar&amp;q=${encodeURIComponent(q)}"><span class="bs-texto">También en japonés</span><span class="bs-japon-n">${j.hayMas ? `${j.total}+` : j.total} ${j.total === 1 ? 'carta' : 'cartas'} ›</span></a>`
+  return `<a class="bs-fila bs-japon" href="/cartas?catalogo=JP&amp;ver=buscar&amp;q=${encodeURIComponent(q)}"><i class="pv-bandera" data-idioma="ja" aria-hidden="true"></i><span class="bs-texto">También en japonés</span><span class="bs-japon-n">${j.hayMas ? `${j.total}+` : j.total} ${j.total === 1 ? 'carta' : 'cartas'} ›</span></a>${j.filas?.length ? `<div class="bs-tira bs-japon-tira">${j.filas.map((c) => baldosaDe(c, q)).join('')}</div>` : ''}`
 }
 
 function masCartas(estado, q) {

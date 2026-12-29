@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (975) — PINGU-Claude (1740 — Lo buscado, también en el otro catálogo)
+
+- **Web (PC y móvil)**: detrás de los resultados de Cartas › Buscar (y Mi colección › Buscar) sale «También en japonés» / «También en occidental»
+  con su bandera, cuántas y las doce primeras; tocar una cambia de catálogo y la abre. En /buscar, la línea de «También en japonés» lleva debajo sus
+  cartas con foto y precio. El selector de arriba no cambia. `js/mi-coleccion/tambien-en.js` (nuevo), `js/mi-coleccion.js`, `js/buscador.js`,
+  `js/search.js`, `css/mi-coleccion.css`, `css/buscador.css`, `cartas.html`, `mi-coleccion.html`.
+- **Apps (Android e iPhone)**: los dos botones sueltos son el desplegable de siempre, con cuántas hay en cada uno, al lado de «N cartas»; y debajo de
+  las cartas, la misma fila. `piezas/TambienEn.js` (nuevo), `pantallas/Buscar.js`, `piezas/Bandera.js` (borde, para el tema claro).
+- **Pendiente**: sin subir, con la 1739. La web sale con el próximo «sube»; las apps, en la 127. Sin SQL.
+
 ## 2026-12-29 (974) — PINGU-Claude (1739 — Mantener un álbum: editarlo o borrarlo sin entrar)
 
 - **Solo apps (Android e iPhone)**: en Cartas › Álbumes, mantener pulsado un álbum —o tocar su ⋯— saca Editar, Hacerlo privado / Que lo vea

@@ -22,6 +22,8 @@
   `EJEMPLOS_DE_BUSQUEDA`, que la 1147 pulsa entero: si no da nada, no va.
   **«tipo fuego» y nada más son todas las de fuego** (1738, `soloDeTipo`): sin «tipo», «planta» o «rayo» son nombres. Es lo que escriben los cuadros
   de energía.
+  **Lo buscado en el otro catálogo va detrás de los resultados** (1740, `mi-coleccion/tambien-en.js`; app, `piezas/TambienEn.js`), en su caja. En la
+  web, una carta del otro catálogo se abre cambiando ANTES de vista: la ficha añade con el `mercado` puesto y la guardaría en el que no es.
   **Lo que se escribe además del nombre** (1733: «full art», un ilustrador, el año, «japonés») se lee en `js/busqueda-pistas.js`: una palabra
   nueva va en `FAMILIAS`, con `antes` solo si ninguna carta se llama así, y se prueba en `test-tanda-1733.mjs`. Las rarezas se filtran con
   `filtroDeRareza` (en japonés `rarity` va vacía). Y buscar entre cartas que ya se tienen a mano es `casaConLoEscrito`, no un `includes` del nombre.

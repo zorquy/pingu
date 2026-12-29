@@ -14,6 +14,7 @@ import { expansionesQueCasan, mejorResultado, esPersona, sinArroba } from './bus
 export const COLUMNAS_CARTA = 'id, market, set_id, local_id, name, name_es, name_en, image_path, image_tcggo, tcg_sets(name, name_en, serie_id, release_date, oculto)'
 // El de la pestaña Buscar de Cartas: con 120 de vuelta, «hay más, afina».
 export const TOPE_CARTAS = 120
+const EN_JAPONES = 8
 
 export function ordenarPorExpansion(lista, { numero = null, prefijo = null } = {}, sets = []) {
   const fechaDeSet = new Map(sets.map((s) => [s.id, s.release_date]))
@@ -63,7 +64,14 @@ const CONSULTAS = {
     const japonesas = setsDelCatalogo('JP', { cliente: supabase })
       .catch(() => [])
       .then((setsJp) => buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'JP', sets: setsJp }))
-      .then((r) => ({ total: r.lista.length, hayMas: r.lista.length >= TOPE_CARTAS }))
+      .then(async (r) => {
+        // Las primeras, con su precio (1740). Lo parecido y las versiones no son «lo mismo, en japonés».
+        const filas = r.parecidas || r.version ? [] : ordenarPorExpansion(r.lista, r.leida).slice(0, EN_JAPONES)
+        const { data } = filas.length ? await supabase.from('tcg_card_prices').select('*').in('card_id', filas.map((c) => c.id)) : {}
+        const porId = new Map((data || []).map((p) => [p.card_id, p]))
+        for (const c of filas) c.valor = valorDe(precioDeFila(porId.get(c.id)), 'ja')
+        return { total: r.lista.length, hayMas: r.lista.length >= TOPE_CARTAS, filas }
+      })
       .catch(() => null)
     const { lista, porIlustrador, parecidas, version, leida } = await buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'WEST', sets })
     const todas = ordenarPorExpansion(lista, leida, sets)

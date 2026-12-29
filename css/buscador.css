@@ -485,9 +485,12 @@ input.bs-input[type='search']:focus {
   font-size: var(--t-lg);
 }
 
-/* El japonés va después de «Ver todas las cartas» y en pequeño: buscas en
-   tu catálogo, lo otro es secundario (1146b). */
+/* El japonés va después de «Ver todas las cartas»: buscas en tu catálogo, lo otro es secundario (1146b). Con sus fotos
+   debajo (1740); la bandera va aquí porque la hoja que las trae todas (`cardmarket.css`) no se baja en /buscar. */
+.bs-japon .pv-bandera { flex: none; width: 24px; height: 17px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); background: radial-gradient(circle at 50% 50%, #bc002d 32%, #fff 34%); }
+.bs-japon .bs-texto { color: var(--text); font-size: var(--t-md); font-weight: 600; }
 .bs-japon {
+  margin-top: var(--e-md);
   justify-content: space-between;
   color: var(--text-mid);
   font-size: var(--t-sm);

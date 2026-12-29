@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1740 — Lo buscado, también en el otro catálogo
+
+PINGU: «es que queda como dos botones ahí sueltos». De tres opciones montadas eligió la B: el desplegable de siempre y, detrás de los resultados, las
+del otro catálogo.
+
+- **En la web, tocar una japonesa desde el occidental cambia ANTES de catálogo** (`enElOtroCatalogo` → `cambiarVista` → `abrirCarta`): la ficha añade
+  con `mercado`, el que está puesto, y sin eso se guardaba como occidental. Se cambia sin recordarlo (`recordar: false`), como «pikachu japonés».
+- La fila va en `#mcBuscarTambien`, fuera de `#mcBuscarResultados`: ahí dentro la contarían el escáner, las marcas y el corazón de Quiero.
+- **No sale** con filtros, eligiendo carta para un álbum, buscando una versión, con «japonés» escrito, ni cuando lo de allí es solo parecido.
+- **El tope es mil** (una petición): con 400 «Pikachu» decía 359 y luego eran 376, porque las de TCG Pocket se quitan después de pedirlas.
+- En /buscar la bandera se dibuja en `buscador.css`: `cardmarket.css`, que las trae todas, no se baja ahí.
+- **En la app** la fila va fuera de `ContextoDeElegir`: lo que se selecciona es de la lista de arriba. Y el desplegable sale aunque no haya ninguna
+  carta, que las expansiones y el sellado de debajo también dependen de él.
+- Prueba: `test-tanda-1740.mjs`.
+
 ## Tanda 1739 — Mantener un álbum (apps)
 
 PINGU: «debería estar guay que yo pudiese editar el álbum manteniéndolo. Que me salga editar, eliminar el álbum». Había que entrar, tocar la rueda,

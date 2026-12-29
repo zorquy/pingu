@@ -21,7 +21,7 @@ const puesto = (k) => (ORDEN.indexOf(k) + 1 || 99)
 export const HAY_BANDERA = Object.keys(DIBUJO).filter((k) => k !== 'occ').sort((a, b) => puesto(a) - puesto(b))
 export function Bandera({ idioma, ancho = 28 }) {
   if (!DIBUJO[idioma]) return null
-  return <View accessibilityLabel={idioma === 'occ' ? 'Occidental' : idiomaDe(idioma).nombre} style={{ width: ancho, height: (ancho * 2) / 3, borderRadius: ancho * 0.13, overflow: 'hidden' }}><Svg width={ancho} height={(ancho * 2) / 3} viewBox="0 0 30 20">{DIBUJO[idioma]}</Svg></View>
+  return <View accessibilityLabel={idioma === 'occ' ? 'Occidental' : idiomaDe(idioma).nombre} style={{ width: ancho, height: (ancho * 2) / 3, borderRadius: ancho * 0.13, overflow: 'hidden' }}><Svg width={ancho} height={(ancho * 2) / 3} viewBox="0 0 30 20">{DIBUJO[idioma]}</Svg>{/* El blanco de Japón o Corea se perdía sobre el fondo claro. */}<View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: ancho * 0.13, borderWidth: 1, borderColor: 'rgba(0,0,0,0.16)' }} /></View>
 }
 // Cada catálogo tiene sus idiomas: una carta occidental no existe en japonés, ni al revés.
 const ASIATICOS = ['ja', 'ko', 'zh']
