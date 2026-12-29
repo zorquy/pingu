@@ -8,7 +8,8 @@ import { xpDe, xpDelSiguienteCaro, mejorQue } from './retos-xp.js'
 import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { showToast } from './toast.js'
-import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado, decir } from './retos-ui.js'
+import { reaccionDeCaro } from './reto-reaccion.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { libreDeDireccion, claveLibre } from './retos-libre.js'
@@ -129,10 +130,11 @@ function pintarFinal() {
   if (!terminado()) {
     final.classList.add('hidden')
     $('mcrAcciones').classList.remove('hidden')
+    decir(reaccionDeCaro({ respuestas: estado.respuestas }))
     return
   }
   $('mcrAcciones').classList.add('hidden')
-  $('mcrVeredicto').classList.add('hidden')
+  $('rjDice').classList.add('hidden')
   const aciertos = estado.respuestas.filter(Boolean).length
   const rondas = estado.respuestas.map((bien, i) => {
     const a = cartas[i]
@@ -216,6 +218,7 @@ async function responder(respuesta) {
   const i = ronda()
   const b = cartas[i + 1]
   const vale = xpDelSiguienteCaro(estado.respuestas)
+  const antes = estado.respuestas
   destapando = true
   let r
   try {
@@ -231,16 +234,12 @@ async function responder(respuesta) {
   pintarCarta($('mcrB'), b, { precio: precios[i + 1], veredicto: bien })
   contarHasta($('mcrB').querySelector('.mcr-precio'), precios[i + 1])
   $('mcrDiferencia').innerHTML = diferenciaHtml(precios[i], precios[i + 1])
-  const ver = $('mcrVeredicto')
-  ver.className = `mcr-veredicto${bien ? '' : ' mal'}`
-  const dice = Number(precios[i + 1]) > Number(precios[i]) ? 'Vale más' : 'Vale menos'
-  ver.innerHTML = `<b>${bien ? icons.checkCircle(24) : icons.xCircle(24)} ${bien ? `¡Bien! ${dice}` : `¡Vaya! ${dice}`}</b>${bien && !libre ? `<span class="rj-chip xp">${icons.zap(14)} +${vale} XP${vale === 6 ? ' (×2)' : ''}</span>` : ''}`
+  decir(reaccionDeCaro({ respuestas: antes, eco: { bien }, xp: sesion && !libre ? vale : 0 }))
   pintarTira()
   // Con «menos movimiento» no hay pausa que esperar: se pasa ya.
   const pausa = sinMovimiento() ? 0 : 1500
   setTimeout(() => {
     destapando = false
-    if (!terminado()) ver.classList.add('hidden')
     pintarTodo()
   }, pausa)
 }

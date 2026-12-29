@@ -674,6 +674,14 @@
   medias la corta. Y las respuestas rápidas salen de `respuestasRapidas`
   (cambio-propuesta-puro.js) según el paso del trato de arriba: tocarlas las
   deja en la caja, nunca las manda solas. Una frase nueva va ahí, con su caso.
+- **Un reto cabe entero en la pantalla y contesta a cada intento** (tanda 1743,
+  PINGU: «tiene que ser como más reactivo»). La frase sale de
+  `js/reto-reaccion.js`, la misma en la web y en la app: un reto nuevo pone ahí
+  la suya, no en su pantalla. El tamaño lo da `css/reto-pantalla.css`: lo fijo
+  ocupa lo suyo y la carta, en su caja medida (`cqh`), se queda con el resto;
+  nada de alturas restadas a mano. Una pista no cuenta nunca lo que ya has
+  acertado, y eso va en la base (`retos_vista`) y en su gemela a la vez. Lo mide
+  `test-tanda-1743-pantalla.mjs` en cinco tamaños.
 - **El final de un reto cabe en una pantalla del móvil** (tanda 1552, PINGU
   eligió la C de «Repaso de la web»): `salidasHtml` es UN botón grande para
   seguir y tres iconos con su palabra (Retar, Compartir, Otra vez, con su

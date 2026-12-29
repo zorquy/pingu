@@ -9,7 +9,8 @@ import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { traerRetoConFotos } from './reto-fotos.js'
 import { showToast } from './toast.js'
-import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado, decir } from './retos-ui.js'
+import { reaccionDeSilueta } from './reto-reaccion.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
@@ -86,6 +87,8 @@ function pintarBote() {
 function pintarFinal() {
   marcarAcabado(terminado())
   const f = $('qeFinal')
+  $('rjDice').classList.toggle('hidden', terminado())
+  if (!terminado()) decir(reaccionDeSilueta({ fallos: fallos().length, nombre: nombre(fallos().at(-1)) }))
   if (!terminado() || !buena) { f.classList.add('hidden'); return }
   const n = fallos().length + 1
   f.className = `qe-final rj-final${estado.acertada ? '' : ' fallado'}`
@@ -122,7 +125,7 @@ function pintarTodo() {
   pintarOpciones()
   pintarBote()
   pintarFinal()
-  $('qeSub').textContent = `${libre ? 'Partida libre' : `Reto #${numeroDelDia(dia)}`} · ${terminado() ? 'resuelto' : fallos().length ? `intento ${fallos().length + 1} de ${INTENTOS}: ahora se ve mejor` : `intento 1 de ${INTENTOS}: borroso, y cada fallo lo aclara`}`
+  $('qeSub').textContent = `${libre ? 'Partida libre' : `Reto #${numeroDelDia(dia)}`} · ${terminado() ? 'resuelto' : `intento ${fallos().length + 1} de ${INTENTOS}`}`
 }
 
 async function elegir(dex) {
@@ -181,6 +184,7 @@ async function init() {
     arbitro = partida('silueta', { dia, libre })
     aplicar(await arbitro.abrir())
   } catch (err) {
+    $('qeSub').classList.add('rj-sin')
     $('qeSub').textContent = err.sinArbitro ? err.message : 'Hoy no se ha podido traer el reto. Vuelve en un rato.'
     return
   }

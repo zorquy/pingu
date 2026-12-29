@@ -176,37 +176,6 @@
   }
 }
 
-/* Lo que pasó al contestar. */
-.mcr-veredicto {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--e-md);
-  padding: var(--e-sm) var(--e-md);
-  border: 1px solid var(--success);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--success) 28%, transparent), color-mix(in srgb, var(--success) 8%, transparent));
-}
-
-.mcr-veredicto b {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--e-sm);
-  color: var(--success);
-  font-family: var(--font-display);
-  font-size: var(--t-xl);
-}
-
-.mcr-veredicto.mal {
-  border-color: var(--danger);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--danger) 22%, transparent), color-mix(in srgb, var(--danger) 6%, transparent));
-}
-
-.mcr-veredicto.mal b {
-  color: var(--danger);
-}
-
 /* El final: la nota grande a un lado, las cinco rondas al otro. */
 .mcr-final {
   display: grid;

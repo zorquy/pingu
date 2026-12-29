@@ -108572,6 +108572,29 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1743 — Los seis retos responden y caben en una pantalla
+
+A PINGU le dijeron que en «¿Qué carta es?» acertar la era «no te dice nada», y que en algunos retos había que bajar. Propuesta en imágenes aprobada entera.
+
+**Lo que contesta** está en `js/reto-reaccion.js`, sin pantalla: una función por juego que devuelve `{tono, titulo, texto}`. La usan la web (`decir()` de
+`retos-ui.js`, en `#rjDice`) y la app (`Reaccion`), así que dicen lo mismo. `loQueSeSabe(intentos, pistas)` da las cinco casillas de la carta: acertada (con
+el valor que dijiste), contada por una pista, o cerrada con flecha o con el fallo que la abre. En «¿Más caro?», `respuestas` son las de ANTES de la que se contesta.
+Sin cuenta no se anuncia XP, porque no se gana.
+
+**Las pistas** se abren una por fallo, pero saltándose lo que ya está acertado: `retos_vista` en la base y `pistasAbiertas` en `js/carta-del-dia.js`, su gemela.
+La web contaba «cuántas van abiertas»; con el salto eso ya no vale, hay que mirar cuáles.
+
+**El tipo y la rareza** se comparan por una clave (`retos_tipo_clave`, `retos_rareza_clave`; `TIPO_CLAVE` y `RAREZA_CLAVE` en la gemela): unas 4.400 cartas tienen el
+tipo en español y las demás en inglés, y «Planta» contra «Grass» salía como fallo. `test-tanda-1268` compara las dos con PostgreSQL de verdad.
+
+**Una pantalla.** `css/reto-pantalla.css` va solo en las seis páginas (`<body class="rj-juega">`). La página mide `100dvh`, lo fijo ocupa lo suyo y la carta se queda
+con el resto: su caja es un contenedor (`container-type: size`) y la foto mide en `cqh`, así que no hay que restar alturas a mano en cada móvil. Por debajo de
+480 px de alto (560 en el PC) no se aplica y se baja, como antes. El `h1` no se quita: se encoge a 1 px, porque la cabecera del móvil copia de él el título.
+Las tarjetas de instalar y de avisos van debajo, no flotando: tapaban «Retar» y «Otra vez».
+
+**Pruebas**: `test-tanda-1743.mjs` (frases, casillas y que las pantallas las usan), `test-tanda-1743-pantalla.mjs` (los seis en cinco tamaños, retado y libre) y
+`test-tanda-1268.mjs`. `test-tanda-835-pantalla` y `test-tanda-988` ya se paraban antes por sus dobles de las funciones, anteriores a la 1111.
+
 ## Tanda 1742 — «Para ti» en Inicio
 
 PINGU, con una captura: le salía «Sigue leyendo» con una guía que ya había leído, y pidió un Inicio distinto para cada persona. Propuesta en imágenes

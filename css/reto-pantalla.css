@@ -1,0 +1,210 @@
+/* Los seis retos, en una pantalla y sin bajar (1743; el porqué, en SCHEMA). La cargan
+   solo las seis páginas de juego, detrás de su hoja. La carta crece hasta el sitio que
+   le quede (cqh) en vez de medir siempre lo mismo. */
+
+/* La frase que contesta, siempre en el mismo sitio y con su hueco guardado. */
+.rj-dice {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-height: 48px;
+  margin: 0;
+  text-align: center;
+}
+.rj-dice b { font: 600 var(--t-xl)/1.15 var(--font-display); }
+.rj-dice span { color: var(--text-mid); font-size: var(--t-sm); line-height: 1.3; }
+.rj-dice .xp { color: var(--success); }
+.rj-dice.nueva > * { animation: rj-dice 0.26s var(--ease) both; }
+@keyframes rj-dice { from { opacity: 0; transform: translateY(6px); } }
+
+/* Lo que ya sabes de la carta: acertado (verde), contado por una pista o cerrado. */
+.rj-juega .cd-pistas { gap: var(--e-sm); }
+.rj-juega .cd-pista {
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  height: 54px;
+  padding: 0 var(--e-xs);
+  border: 1px solid var(--navy);
+  background: var(--white);
+  color: var(--text-mid);
+  font-size: var(--t-xs);
+}
+.rj-juega .cd-pista > span,
+.rj-juega .cd-pista b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; min-width: 0; }
+.rj-juega .cd-pista b { font-size: var(--t-sm); overflow-wrap: normal; }
+.rj-juega .cd-pista b i { overflow: hidden; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.rj-juega .cd-pista svg { flex: none; }
+.rj-juega .cd-pista-cerrada { border: 1px solid var(--border); }
+.rj-juega .cd-pista-cerrada b { color: var(--text-mid); font-weight: 500; }
+.rj-juega .cd-pista-rumbo { border-color: transparent; background: var(--warning-bg); }
+.rj-juega .cd-pista-rumbo b { color: var(--warning); font-weight: 700; }
+.rj-juega .cd-pista-bien { border-color: transparent; background: var(--rj-si); color: var(--blanco-fijo); }
+.rj-juega .cd-pista-bien b { color: var(--blanco-fijo); }
+.cd-pista.recien { animation: cd-recien 0.42s var(--ease) both; }
+@keyframes cd-recien { 0% { transform: scale(0.94); } 55% { transform: scale(1.05); } }
+
+/* Los intentos en miniatura (móvil): la carta que dijiste y sus cuatro puntos. */
+.cd-ranuras { display: none; }
+.cd-ranura {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.cd-ranura > span { width: 38px; aspect-ratio: 245 / 342; overflow: hidden; border: 1px solid var(--border); border-radius: 5px; background: var(--white); }
+.cd-ranura img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cd-ranura.ahora > span { border: 2px solid var(--navy); }
+.cd-ranura.mirada > span { outline: 2px solid var(--navy); outline-offset: 2px; }
+.cd-puntos { display: flex; gap: 3px; height: 7px; }
+.cd-puntos i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--text-mid) 38%, transparent); }
+.cd-puntos i.si { background: var(--success); }
+.cd-puntos i.casi { background: var(--warning); }
+
+/* El camino hasta la carta, en el final (móvil). */
+.cd-camino { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rj-dice.nueva > *, .cd-pista.recien { animation: none; }
+}
+
+/* ── El móvil: de la cabecera al borde, sin barra de abajo ── */
+@media (max-width: 900px) and (min-height: 480px) {
+  html:has(body.rj-juega)::after,
+  html.con-barra-movil body.rj-juega::after,
+  .rj-juega :is(.bm, .bm-burbuja, .bm-velo, .volver-arriba, .footer),
+  .rj-juega :is(.cd-ayer, .op-leyenda, .mcr-leyenda, .mcr-set, .mcr-diferencia:empty, .pa-marcador, .op-intentos, #mcrCombo) { display: none; }
+  html.con-barra-movil body.rj-juega.rj-juega:has(> .bm) { padding-bottom: 0; }
+  body.rj-juega { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
+  body.rj-juega.rj-acabado { height: auto; min-height: 100dvh; }
+  .rj-juega > .navbar { flex: none; }
+  /* El título del juego sube a la barra: el sitio es para la carta. */
+  .rj-juega .bm-cab-titulo small { display: none; }
+  .rj-juega .bm-cab-titulo span { display: block; font-size: var(--t-lg); }
+  html.con-barra-movil .rj-juega main.page-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--e-sm);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 0;
+    margin: 0 auto;
+    padding: var(--e-xs) 16px calc(14px + env(safe-area-inset-bottom));
+  }
+  .rj-juega .rj-cabecera { flex-wrap: wrap; align-items: center; gap: var(--e-sm); margin: 0; padding: 0; min-height: 30px; }
+  /* La línea y las bolitas, en una fila; el aviso (retado, libre), entero debajo. */
+  .rj-juega .rj-cabecera > :first-child { display: contents; }
+  .rj-juega .rj-cabecera h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .rj-juega .rj-cabecera .subtext { flex: 1; min-width: 0; overflow: hidden; margin: 0; font-size: var(--t-xs); text-overflow: ellipsis; white-space: nowrap; }
+  .rj-juega .rj-cabecera .rj-sin { white-space: normal; font-size: var(--t-md); }
+  .rj-juega .rj-pasos { gap: 6px; }
+  .rj-juega .rj-paso { width: 30px; height: 30px; font-size: var(--t-sm); }
+  .rj-juega .rj-libre,
+  .rj-juega .rj-reta-llega { order: 9; flex: 1 0 100%; box-sizing: border-box; margin: 0; padding: var(--e-xs) var(--e-sm); font-size: var(--t-xs); }
+  .rj-juega main > section { display: flex; flex: 1; flex-direction: column; align-items: stretch; gap: var(--e-sm); min-height: 0; }
+  .rj-juega main > section.hidden { display: none; }
+
+  /* ¿Qué carta es? */
+  .rj-juega:not(.rj-acabado) .cd-lado-juego { display: contents; }
+  .rj-juega .cd-acciones { order: 1; }
+  .rj-juega .cd-ranuras { display: flex; order: 2; justify-content: center; gap: var(--e-sm); margin: 0; padding: 0; list-style: none; }
+  .rj-juega .cd-lado-carta { position: static; order: 3; }
+  .cd-lado-juego .rj-dice { order: 4; }
+  .rj-juega .cd-pistas { order: 5; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .rj-juega .cd-pista { grid-column: span 2; }
+  .rj-juega .cd-pista:nth-child(n + 4) { grid-column: span 3; }
+  .rj-juega .cd-pista > span svg { display: none; }
+  .rj-juega :is(.cd-cabeza, .cd-intentos, .cd-leyenda, .cd-gastados, #cdReparto) { display: none; }
+  .rj-juega:not(.rj-acabado) .cd-recorte { box-shadow: none; }
+  .rj-acabado :is(.cd-ranuras, .cd-pistas, .rj-dice) { display: none; }
+  .rj-acabado .cd-lado-carta { order: 0; }
+  .rj-acabado .cd-lado-juego { display: block; order: 1; }
+  .rj-acabado .cd-lado-carta { display: grid; flex: 1 0 150px; place-items: center; max-height: 300px; container-type: size; }
+  .rj-acabado .cd-recorte { width: min(50cqw, 71.6cqh); }
+  .rj-acabado .cd-camino { display: grid; gap: 4px; justify-content: center; }
+  .cd-camino > span { display: flex; gap: 4px; }
+  .cd-camino i { width: 34px; height: 12px; border-radius: 4px; background: var(--border); }
+  .cd-camino i.si { background: var(--success); }
+  .cd-camino i.casi { background: var(--warning); }
+
+  /* ¿Más caro o más barato? */
+
+  /* Ordena por precio */
+  .rj-acabado .op-nombre { font-size: var(--t-2xs); }
+  .rj-juega .op-acciones > .btn-primary { flex: 1; min-height: 52px; }
+
+  /* ¿De qué expansión es? */
+  .rj-juega .qx-lado { gap: var(--e-sm); }
+  .rj-juega .qx-opciones { grid-template-columns: 1fr 1fr; }
+  .rj-juega .qx-opcion { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 4px; min-height: 84px; padding: var(--e-sm); text-align: center; }
+  .rj-juega .qx-opcion > span { min-width: 0; max-width: 100%; }
+  .rj-juega .qx-opcion b { display: -webkit-box; overflow: hidden; line-height: 1.2; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .rj-juega .qx-opcion small { display: none; }
+  .rj-juega .qx-logo { height: 36px; }
+  .rj-juega .qx-logo img { max-width: 110px; max-height: 36px; }
+
+  /* La tarjeta de instalar o de avisos, debajo: flotando tapaba «Retar» y «Otra vez». */
+  .rj-juega .bm-instalar-tarjeta { position: static; flex: none; width: auto; margin: 0 16px 14px; }
+  .rj-juega .rj-final { gap: 12px; justify-items: center; text-align: center; }
+  .rj-juega .rj-final > * { max-width: 100%; }
+  .rj-acabado main > section { justify-content: center; }
+}
+
+/* ── El PC: el juego llena lo que queda de pantalla ── */
+@media (min-width: 901px) and (min-height: 560px) {
+  .rj-juega { --rj-alto: calc(100dvh - 232px); }
+  .rj-juega main.page-content { min-height: 0; padding-top: var(--e-md); padding-bottom: var(--e-md); }
+  .rj-juega .rj-cabecera { margin-bottom: var(--e-md); }
+  .rj-juega :is(.op-leyenda, .mcr-leyenda, .cd-leyenda, .pa-marcador, .op-intentos, #mcrCombo) { display: none; }
+  .rj-juega:not(.rj-acabado) :is(.mcr-tablero, .op-tablero, .pa-tablero) { display: flex; flex-direction: column; gap: var(--e-md); height: var(--rj-alto); }
+  .rj-juega .cd-tablero { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: var(--e-xl); }
+  .rj-juega .cd-lado-carta { position: static; }
+  .rj-juega:not(.rj-acabado) .cd-lado-carta { height: var(--rj-alto); }
+  .rj-juega .cd-lado-juego { gap: var(--e-sm); }
+  .rj-juega .cd-intentos { gap: 6px; }
+  .rj-juega .cd-intento { min-height: 0; padding-block: 4px; }
+  .rj-juega .cd-intento-vacio { height: 30px; padding: 0; }
+  .rj-acabado :is(.cd-pistas, .rj-dice, .cd-cabeza, #cdReparto) { display: none; }
+  .rj-juega:not(.rj-acabado) .qe-tablero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; gap: var(--e-md) var(--e-xl); height: var(--rj-alto); }
+  .rj-juega:not(.rj-acabado) .qe-escena { grid-row: 1 / -1; aspect-ratio: auto; height: 100%; min-height: 0; }
+  .rj-juega:not(.rj-acabado) .rj-dice { grid-column: auto; }
+  .rj-juega:not(.rj-acabado) .qe-tablero .rj-dice { grid-column: 2; grid-row: 2; }
+  .rj-juega:not(.rj-acabado) .qe-opciones { grid-column: 2; grid-row: 3; }
+  .rj-juega:not(.rj-acabado) .qx-tablero { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: center; gap: var(--e-xl); }
+  .rj-juega:not(.rj-acabado) .qx-carta { height: var(--rj-alto); }
+  .rj-acabado .op-foto { width: min(100%, calc((100dvh - 610px) * 0.716)); min-width: 90px; }
+}
+
+/* Lo que crece con el sitio: su caja es la medida (contenedor) y la carta se ajusta a ella. */
+@media (max-width: 900px) and (min-height: 480px), (min-width: 901px) and (min-height: 560px) {
+  .rj-juega:not(.rj-acabado) :is(.cd-lado-carta, .mcr-par, .op-cartas, .qx-carta, .pa-hueco) { flex: 1; min-height: 0; container-type: size; }
+  .rj-juega:not(.rj-acabado) .cd-lado-carta { display: grid; place-items: center; }
+  .rj-juega:not(.rj-acabado) .cd-recorte { width: min(100cqw, 71.6cqh); max-width: none; }
+  .rj-juega:not(.rj-acabado) .mcr-foto { width: min(100%, calc((100cqh - 138px) * 0.716)); }
+  .rj-juega:not(.rj-acabado) .mcr-par { align-items: start; align-content: center; }
+  .rj-juega .mcr-vs { align-self: center; }
+  .rj-juega:not(.rj-acabado) .op-cartas { align-items: start; align-content: center; }
+  .rj-juega:not(.rj-acabado) .op-carta { --foto: min(100%, calc((100cqh - 32px) * 0.716)); }
+  .rj-juega:not(.rj-acabado) .op-foto { max-width: none; width: var(--foto); }
+  .rj-juega:not(.rj-acabado) .op-numero { left: calc(50% - var(--foto) / 2 + 8px); }
+  .rj-juega .cd-bote { white-space: nowrap; }
+  .rj-juega .qx-carta { width: 100%; margin: 0; aspect-ratio: auto; overflow: visible; background: none; box-shadow: none; }
+  .rj-juega .qx-carta:not(.hidden) { display: grid; place-items: center; }
+  .rj-juega .qx-carta img { width: min(100cqw, 71.6cqh); height: auto; aspect-ratio: 245 / 342; border-radius: var(--radius-lg); box-shadow: 0 12px 34px rgb(0 0 0 / 30%); }
+  .rj-juega .pa-hueco { display: grid; place-items: center; }
+  .rj-juega .pa-mesa { width: min(100cqw, calc((50cqh - 6px) * 0.716 * 6 + 60px)); gap: 12px; }
+  .rj-juega:not(.rj-acabado) .qe-escena { flex: 1; min-height: 0; aspect-ratio: auto; }
+}
+@media (max-width: 900px) and (min-height: 480px) {
+  .rj-juega:not(.rj-acabado) .mcr-foto { width: min(100%, calc((100cqh - 104px) * 0.716)); }
+  .rj-juega:not(.rj-acabado) .op-carta { --foto: min(100%, calc((50cqh - 30px) * 0.716)); }
+  .rj-juega .pa-mesa { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(100cqw, calc((25cqh - 7.5px) * 0.716 * 3 + 20px)); }
+}
+/* La carta pequeña no tapa su foto con lo que vale. */
+@container (max-height: 250px) { .rj-juega .cd-bote { padding: 2px 8px; font-size: var(--t-2xs); text-align: center; white-space: normal; } }
+@container (max-height: 170px) { .rj-juega .cd-bote { display: none; } }

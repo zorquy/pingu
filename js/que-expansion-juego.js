@@ -8,7 +8,8 @@ import { RONDAS, numeroDelDia, textoParaCompartir, ENLACE } from './que-expansio
 import { xpDe, mejorQue } from './retos-xp.js'
 import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
-import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado, decir } from './retos-ui.js'
+import { reaccionDeExpansion } from './reto-reaccion.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
@@ -125,7 +126,7 @@ function pintarPremios() {
 
 function pintarTodo() {
   pintarPasos()
-  if (!terminado()) pintarRonda()
+  if (!terminado()) { pintarRonda(); decir(reaccionDeExpansion({ n: ronda(), total: RONDAS })) }
   pintarFinal()
   $('qxSub').textContent = `${libre ? 'Partida libre' : `Reto #${numeroDelDia(dia)}`} · ${terminado() ? 'resuelto' : `carta ${ronda() + 1} de ${RONDAS}`}`
 }
@@ -150,12 +151,9 @@ async function elegir(setId) {
   const bien = Boolean(r.eco?.bien)
   pintarRonda(i)
   pintarPasos()
-  const v = $('qxVeredicto')
-  v.className = `qx-veredicto${bien ? '' : ' mal'}`
-  v.innerHTML = bien ? `${icons.checkCircle(22)} ¡Bien!${sesion && !libre ? ' +4 XP' : ''}` : `${icons.xCircle(22)} Era ${escapeHtml(nombreBueno(i))}`
+  decir(reaccionDeExpansion({ n: i, total: RONDAS, eco: { bien }, buena: nombreBueno(i), xp: sesion && !libre ? 4 : 0 }))
   setTimeout(() => {
     pasando = false
-    v.classList.add('hidden')
     pintarTodo()
   }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 1400)
 }
@@ -192,7 +190,7 @@ function sinTablero(texto) {
 async function ponerCambiarCarta() {
   const perfil = await getProfile(sesion.user.id).catch(() => null)
   if (!perfil?.is_admin) return
-  $('qxVeredicto').insertAdjacentHTML('afterend', '<p class="subtext"><button type="button" class="link-btn" id="qxCambiar">Cambiar esta carta para todos (admin)</button></p>')
+  $('qxOpciones').insertAdjacentHTML('afterend', '<p class="subtext"><button type="button" class="link-btn" id="qxCambiar">Cambiar esta carta para todos (admin)</button></p>')
   const b = $('qxCambiar')
   b.addEventListener('click', async () => {
     if (terminado()) return

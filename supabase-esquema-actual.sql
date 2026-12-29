@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 365 migraciones en el orden en que
+-- (rama pruebas), aplicando las 366 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -8924,14 +8924,15 @@ begin
   v_fi := g.release_date;
   v_fr := nullif(left(coalesce(p_r->>'release_date', ''), 10), '')::date;
 
-  v_ti := lower(coalesce(g.types[1], ''));
-  v_tr := lower(coalesce(p_r->'types'->>0, ''));
+  v_ti := public.retos_tipo_clave(g.types[1]);
+  v_tr := public.retos_tipo_clave(p_r->'types'->>0);
 
-  v_zi := lower(coalesce(nullif(g.rarity_en, ''), nullif(g.rarity, ''), ''));
-  v_zr := lower(coalesce(nullif(p_r->>'rarity_en', ''), nullif(p_r->>'rarity', ''), ''));
+  v_zi := public.retos_rareza_clave(coalesce(nullif(g.rarity_en, ''), g.rarity));
+  v_zr := public.retos_rareza_clave(coalesce(nullif(p_r->>'rarity_en', ''), p_r->>'rarity'));
   v_ri := public.retos_rango_rareza(v_zi);
   v_rr := public.retos_rango_rareza(v_zr);
-  v_misma_rareza := v_zi <> '' and v_zi = v_zr;
+  -- «Rare Ultra» y «Ultra Rare» son la misma: se comparan por sus palabras, sin mirar el orden.
+  v_misma_rareza := v_zi <> '' and public.retos_palabras(v_zi) = public.retos_palabras(v_zr);
 
   return jsonb_build_object(
     'nombre', jsonb_build_object('estado', v_nombre, 'flecha', null)
@@ -9406,6 +9407,17 @@ CREATE FUNCTION public.retos_ordena_bien(p_precios jsonb, p_orden jsonb) RETURNS
 $$;
 
 --
+-- Name: retos_palabras(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.retos_palabras(p text) RETURNS text
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO 'public'
+    AS $$
+  select coalesce(string_agg(w, ' ' order by w collate "C"), '') from unnest(string_to_array(coalesce(p, ''), ' ')) as w;
+$$;
+
+--
 -- Name: retos_racha_de(uuid, date); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9452,6 +9464,20 @@ CREATE FUNCTION public.retos_rango_rareza(p text) RETURNS integer
 $$;
 
 --
+-- Name: retos_rareza_clave(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.retos_rareza_clave(p text) RETURNS text
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO 'public'
+    AS $$
+  select case lower(coalesce(p, ''))
+    when 'none' then '' when 'ninguno' then '' when 'común' then 'common'
+    when 'poco común' then 'uncommon' when 'infrecuente' then 'uncommon' when 'rara' then 'rare'
+    else lower(coalesce(p, '')) end;
+$$;
+
+--
 -- Name: retos_resultado(text, jsonb); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9493,6 +9519,25 @@ CREATE FUNCTION public.retos_terminada(p_juego text, p_datos jsonb, e jsonb) RET
 $$;
 
 --
+-- Name: retos_tipo_clave(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.retos_tipo_clave(p text) RETURNS text
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO 'public'
+    AS $$
+  select case lower(coalesce(p, ''))
+    when 'planta' then 'grass' when 'fuego' then 'fire' when 'agua' then 'water'
+    when 'rayo' then 'lightning' when 'eléctrico' then 'lightning'
+    when 'psíquico' then 'psychic' when 'psíquica' then 'psychic' when 'lucha' then 'fighting'
+    when 'oscura' then 'darkness' when 'oscuro' then 'darkness' when 'oscuridad' then 'darkness'
+    when 'metálica' then 'metal' when 'metálico' then 'metal' when 'acero' then 'metal'
+    when 'hada' then 'fairy' when 'dragón' then 'dragon'
+    when 'incolora' then 'colorless' when 'incoloro' then 'colorless'
+    else lower(coalesce(p, '')) end;
+$$;
+
+--
 -- Name: retos_vista(text, jsonb, jsonb); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9506,15 +9551,24 @@ declare
   v_pub jsonb := e - 'mesa' - 'abierta' - 'cerrada';
   v_pistas jsonb := '{}'::jsonb;
   v_k text;
-  v_i int := 0;
+  v_it jsonb;
+  v_sabe text[] := '{}';
 begin
   if p_juego = 'carta' then
     v_n := jsonb_array_length(coalesce(e->'intentos', '[]'));
-    foreach v_k in array array['era', 'tipo', 'rareza', 'ilustrador', 'inicial'] loop
-      exit when not v_fin and v_i >= v_n;
-      v_pistas := v_pistas || jsonb_build_object(v_k, p_datos->'pistas'->v_k);
-      v_i := v_i + 1;
-    end loop;
+    if v_fin then
+      foreach v_k in array array['era', 'tipo', 'rareza', 'ilustrador', 'inicial'] loop
+        v_pistas := v_pistas || jsonb_build_object(v_k, p_datos->'pistas'->v_k);
+      end loop;
+    else
+      -- Una por fallo, y nunca de algo que ya has acertado (la misma cuenta que pistasAbiertas).
+      for v_it in select x from jsonb_array_elements(coalesce(e->'intentos', '[]')) with ordinality as t(x, i) order by i loop
+        v_sabe := v_sabe || array(select k from unnest(array['era', 'tipo', 'rareza']) as k where v_it->'det'->k->>'estado' = 'si');
+        select t.k into v_k from unnest(array['era', 'tipo', 'rareza', 'ilustrador', 'inicial']) with ordinality as t(k, i)
+          where not t.k = any(v_sabe) and not v_pistas ? t.k order by t.i limit 1;
+        if v_k is not null then v_pistas := v_pistas || jsonb_build_object(v_k, p_datos->'pistas'->v_k); end if;
+      end loop;
+    end if;
     return v_pub || jsonb_build_object('terminada', v_fin, 'pistas', v_pistas,
       'foto', case when v_fin then null else p_datos->'fotos'->>least(v_n, 5) end,
       'respuesta', case when v_fin then p_datos->'respuesta'->>'id' end);
@@ -28301,10 +28355,22 @@ REVOKE ALL ON FUNCTION public.retos_mover(p_juego text, p_datos jsonb, e jsonb, 
 REVOKE ALL ON FUNCTION public.retos_ordena_bien(p_precios jsonb, p_orden jsonb) FROM PUBLIC;
 
 --
+-- Name: FUNCTION retos_palabras(p text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.retos_palabras(p text) FROM PUBLIC;
+
+--
 -- Name: FUNCTION retos_racha_de(p_user uuid, p_hasta date); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.retos_racha_de(p_user uuid, p_hasta date) FROM PUBLIC;
+
+--
+-- Name: FUNCTION retos_rareza_clave(p text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.retos_rareza_clave(p text) FROM PUBLIC;
 
 --
 -- Name: FUNCTION retos_resultado(p_juego text, e jsonb); Type: ACL; Schema: public; Owner: -
@@ -28317,6 +28383,12 @@ REVOKE ALL ON FUNCTION public.retos_resultado(p_juego text, e jsonb) FROM PUBLIC
 --
 
 REVOKE ALL ON FUNCTION public.retos_terminada(p_juego text, p_datos jsonb, e jsonb) FROM PUBLIC;
+
+--
+-- Name: FUNCTION retos_tipo_clave(p text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.retos_tipo_clave(p text) FROM PUBLIC;
 
 --
 -- Name: FUNCTION retos_vista(p_juego text, p_datos jsonb, e jsonb); Type: ACL; Schema: public; Owner: -

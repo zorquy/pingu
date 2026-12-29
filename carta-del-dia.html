@@ -71,6 +71,7 @@
   <link rel="modulepreload" href="/js/reto-arbitro.js" />
   <link rel="modulepreload" href="/js/toast.js" />
   <link rel="modulepreload" href="/js/retos-ui.js" />
+  <link rel="modulepreload" href="/js/reto-reaccion.js" />
   <link rel="modulepreload" href="/js/reta-amigo.js" />
   <link rel="modulepreload" href="/js/retos-siguiente.js" />
   <link rel="modulepreload" href="/js/retos-libre.js" />
@@ -114,9 +115,10 @@
   <link rel="stylesheet" href="css/elegir-carta.css" />
   <link rel="stylesheet" href="css/retos-juego.css" />
   <link rel="stylesheet" href="css/carta-del-dia.css" />
+  <link rel="stylesheet" href="css/reto-pantalla.css" />
   <link rel="stylesheet" href="/css/movil.css" media="(max-width: 900px)">
 </head>
-<body>
+<body class="rj-juega">
   <!-- Saltar al contenido (tanda 313). Primero de todo en el cuerpo
        porque su razón de ser es no tener que tabular por los doce
        enlaces de la barra en CADA página. Solo se ve al enfocarlo. -->
@@ -228,7 +230,9 @@
         <div class="cd-acciones" id="cdAcciones">
           <button type="button" class="cd-adivinar" id="cdAdivinar"><span aria-hidden="true" id="cdLupa"></span> Escribe el nombre de la carta…</button>
         </div>
-        <ol class="cd-pistas" id="cdPistas" aria-label="Pistas"></ol>
+        <ol class="cd-ranuras" id="cdRanuras" aria-label="Tus intentos"></ol>
+        <p class="rj-dice" id="rjDice" role="status"></p>
+        <ol class="cd-pistas" id="cdPistas" aria-label="Lo que sabes de la carta"></ol>
         <div class="cd-cabeza" aria-hidden="true"><span></span><span>Nombre</span><span>Era</span><span>Tipo</span><span>Rareza</span></div>
         <ol class="cd-intentos" id="cdIntentos" aria-label="Tus intentos"></ol>
         <p class="cd-leyenda subtext"><span><i class="si"></i> Coincide</span><span><i class="casi"></i> Casi: misma familia, menos de un año, rareza vecina</span><span><i class="no"></i> No</span><span>La flecha dice por dónde ir</span></p>

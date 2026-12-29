@@ -8,7 +8,8 @@ import { xpDe, xpSiAciertasOrdena } from './retos-xp.js'
 import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { showToast } from './toast.js'
-import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado, decir } from './retos-ui.js'
+import { reaccionDeOrdena } from './reto-reaccion.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
@@ -138,10 +139,10 @@ function pintarTodo() {
   pintarIntentos()
   pintarBote()
   pintarFinal()
-  // Tras un intento, lo que dice: las verdes se quedan.
-  const ultimo = estado.intentos.at(-1)
-  const pista = ultimo ? ` · ${(bienes.at(-1) || []).filter(Boolean).length} de ${CARTAS} en su sitio; las verdes se quedan` : ' · toca de la más barata a la más cara'
-  $('opSub').textContent = `${libre ? 'Partida libre' : `Reto #${numeroDelDia(dia)}`} · ${terminado() ? 'resuelto' : `intento ${estado.intentos.length + 1} de ${INTENTOS}${pista}`}`
+  // Tras un intento, lo que dice: las verdes se quedan (1743, reto-reaccion.js).
+  $('rjDice').classList.toggle('hidden', terminado())
+  if (!terminado()) decir(reaccionDeOrdena({ bien: bienes, quedan: INTENTOS - estado.intentos.length }))
+  $('opSub').textContent = `${libre ? 'Partida libre' : `Reto #${numeroDelDia(dia)}`} · ${terminado() ? 'resuelto' : `intento ${estado.intentos.length + 1} de ${INTENTOS}`}`
 }
 
 function tocar(id) {

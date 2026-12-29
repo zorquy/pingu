@@ -66,6 +66,7 @@
   <link rel="modulepreload" href="/js/retos-datos.js" />
   <link rel="modulepreload" href="/js/reto-arbitro.js" />
   <link rel="modulepreload" href="/js/retos-ui.js" />
+  <link rel="modulepreload" href="/js/reto-reaccion.js" />
   <link rel="modulepreload" href="/js/reta-amigo.js" />
   <link rel="modulepreload" href="/js/retos-siguiente.js" />
   <link rel="modulepreload" href="/js/reto-compartir.js" />
@@ -92,9 +93,10 @@
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/retos-juego.css" />
   <link rel="stylesheet" href="css/que-expansion.css" />
+  <link rel="stylesheet" href="css/reto-pantalla.css" />
   <link rel="stylesheet" href="/css/movil.css" media="(max-width: 900px)">
 </head>
-<body>
+<body class="rj-juega">
   <!-- Saltar al contenido (tanda 313). Primero de todo en el cuerpo
        porque su razón de ser es no tener que tabular por los doce
        enlaces de la barra en CADA página. Solo se ve al enfocarlo. -->
@@ -190,8 +192,8 @@
     <section class="qx-tablero">
       <div class="qx-carta" id="qxCarta"></div>
       <div class="qx-lado">
+        <p class="rj-dice" id="rjDice" role="status"></p>
         <div class="qx-opciones" id="qxOpciones" role="group" aria-label="¿De qué expansión es?"></div>
-        <div class="qx-veredicto hidden" id="qxVeredicto" aria-live="polite"></div>
       </div>
       <div class="qx-final hidden" id="qxFinal"></div>
     </section>

@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (978) — PINGU-Claude (1743 — Los seis retos responden y caben en una pantalla)
+
+- **Lo que pidió PINGU** (se lo dijeron en «¿Qué carta es?»): si acertabas la era no pasaba nada, y había que bajar para jugar. Propuesta con imágenes aprobada.
+- **Cada intento contesta**, en la web (PC y móvil), Android e iPhone, con las mismas frases: `js/reto-reaccion.js`. En la carta, lo acertado se pone verde y
+  no gasta su pista, hay flecha hacia dónde ir en era y rareza, y tus intentos quedan a la vista (tocar uno relee su respuesta).
+- **Sin bajar**: `css/reto-pantalla.css`, solo en las seis páginas. En el móvil, sin la barra de abajo mientras juegas y con el título en la cabecera.
+- **Arreglado**: en la app las pistas decían «sm», «Grass» y «[object Object]»; en la web y la app, un tipo guardado en español («Planta») contaba como fallo
+  contra el mismo en inglés (unas 4.400 cartas); y la tarjeta de instalar tapaba «Retar» al acabar.
+- **Ficheros**: `supabase-migration-1743-retos-responden.sql`, `js/reto-reaccion.js`, `css/reto-pantalla.css` (nuevos), `js/carta-del-dia.js`, los seis `*-juego.js`
+  con su HTML, `js/retos-ui.js`, `css/mas-caro.css`, `css/que-expansion.css`, `app-movil/src/pantallas/Retos.js`.
+- **Pendiente**: sin subir, con la 1739 a la 1742. **SQL 1743 por ejecutar antes de subir.** Falta abrir la 127 en el emulador antes de darla.
+
 ## 2026-12-29 (977) — PINGU-Claude (1742 — «Para ti» en Inicio)
 
 - **El fallo de PINGU**: «Sigue leyendo» le salía con guías ya leídas. La app no miraba `read_at`, y `portada_hoy` mandaba también las leídas.

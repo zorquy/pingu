@@ -79,6 +79,18 @@ export function avisoLibreHtml(hechaHoy, ruta) {
   return `<p class="rj-libre" role="note">${icons.refreshCw(16)}<span><b>Partida libre:</b> esta no da XP. ${hechaHoy ? 'La de hoy ya la tienes.' : `<a href="${escapeHtml(ruta)}">Juega antes la de hoy</a>, que sí da.`}</span></p>`
 }
 
+// La frase del reto (1743, reto-reaccion.js), siempre en su sitio. Solo se mueve si cambia.
+export function decir(r, caja = document.getElementById('rjDice')) {
+  if (!caja || !r) return
+  const html = `<b>${escapeHtml(r.titulo)}</b><span>${escapeHtml(r.texto || '')}</span>`
+  if (caja.dataset.dicho === html) return
+  const primera = !caja.dataset.dicho
+  caja.dataset.dicho = html
+  caja.innerHTML = html
+  caja.classList.remove('nueva')
+  if (!primera) { void caja.offsetWidth; caja.classList.add('nueva') }
+}
+
 // Acabado (1552): la página lo sabe para esconder lo que ya no se juega (la
 // pareja grande, las opciones) y dejar el final arriba, en una pantalla.
 export function marcarAcabado(si) {

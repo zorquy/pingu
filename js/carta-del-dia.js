@@ -35,8 +35,18 @@ export function claveDeNombre(nombre) {
     .trim()
 }
 
-const rarezaDe = (c) => String(c?.rarity_en || c?.rarity || '').toLowerCase()
-const tipoDe = (c) => String((Array.isArray(c?.types) ? c.types[0] : c?.types) || '').toLowerCase()
+// La misma cuenta que retos_tipo_clave y retos_rareza_clave (1743): hay cartas con el tipo y la rareza en español.
+const TIPO_CLAVE = {
+  planta: 'grass', fuego: 'fire', agua: 'water', rayo: 'lightning', eléctrico: 'lightning', psíquico: 'psychic', psíquica: 'psychic',
+  lucha: 'fighting', oscura: 'darkness', oscuro: 'darkness', oscuridad: 'darkness', metálica: 'metal', metálico: 'metal', acero: 'metal',
+  hada: 'fairy', dragón: 'dragon', incolora: 'colorless', incoloro: 'colorless',
+}
+const RAREZA_CLAVE = { none: '', ninguno: '', común: 'common', 'poco común': 'uncommon', infrecuente: 'uncommon', rara: 'rare' }
+const clave = (tabla, v) => { const t = String(v || '').toLowerCase(); return tabla[t] ?? t }
+const palabras = (t) => t.split(' ').sort().join(' ')
+
+const rarezaDe = (c) => clave(RAREZA_CLAVE, c?.rarity_en || c?.rarity)
+const tipoDe = (c) => clave(TIPO_CLAVE, Array.isArray(c?.types) ? c.types[0] : c?.types)
 const eraDe = (c) => String(c?.tcg_sets?.serie_id || c?.serie_id || '').toLowerCase()
 
 export function compararIntento(intento, respuesta) {
@@ -44,7 +54,7 @@ export function compararIntento(intento, respuesta) {
     nombre: claveDeNombre(intento?.name) === claveDeNombre(respuesta?.name),
     era: Boolean(eraDe(intento)) && eraDe(intento) === eraDe(respuesta),
     tipo: Boolean(tipoDe(intento)) && tipoDe(intento) === tipoDe(respuesta),
-    rareza: Boolean(rarezaDe(intento)) && rarezaDe(intento) === rarezaDe(respuesta),
+    rareza: Boolean(rarezaDe(intento)) && palabras(rarezaDe(intento)) === palabras(rarezaDe(respuesta)),
   }
 }
 
@@ -95,7 +105,7 @@ export function compararDetallado(intento, respuesta, { familia = () => false } 
   const tipo = { estado: Boolean(tipoDe(intento)) && tipoDe(intento) === tipoDe(respuesta) ? 'si' : 'no', flecha: null }
   const ri = rangoDeRareza(rarezaDe(intento))
   const rr = rangoDeRareza(rarezaDe(respuesta))
-  const mismaRareza = Boolean(rarezaDe(intento)) && rarezaDe(intento) === rarezaDe(respuesta)
+  const mismaRareza = Boolean(rarezaDe(intento)) && palabras(rarezaDe(intento)) === palabras(rarezaDe(respuesta))
   const rareza = {
     estado: mismaRareza ? 'si' : ri != null && rr != null && Math.abs(ri - rr) === 1 ? 'casi' : 'no',
     flecha: !mismaRareza && ri != null && rr != null && ri !== rr ? (rr > ri ? 'rara' : 'comun') : null,
@@ -106,8 +116,19 @@ export function compararDetallado(intento, respuesta, { familia = () => false } 
 // De las casillas detalladas a las de antes (para lo que aún las espera).
 export const comoBooleanas = (d) => Object.fromEntries(ORDEN_CASILLAS.map((k) => [k, d?.[k]?.estado === 'si']))
 
-// Las pistas, en el orden en que se abren: una por fallo.
+// Las pistas, en el orden en que se abren: una por fallo, y nunca de algo que ya has acertado (1743; la
+// misma cuenta que retos_vista). Las que se abren tras esos intentos, en su orden.
 export const PISTAS = ['era', 'tipo', 'rareza', 'ilustrador', 'inicial']
+export function pistasAbiertas(intentos = []) {
+  const sabe = new Set()
+  const abiertas = []
+  for (const it of intentos) {
+    for (const k of ['era', 'tipo', 'rareza']) if (it?.det?.[k]?.estado === 'si') sabe.add(k)
+    const k = PISTAS.find((x) => !sabe.has(x) && !abiertas.includes(x))
+    if (k) abiertas.push(k)
+  }
+  return abiertas
+}
 
 export function textoParaCompartir({ dia, comparaciones, acertada, rachaDias = 0 }) {
   const n = comparaciones.length

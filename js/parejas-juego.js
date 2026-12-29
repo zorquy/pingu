@@ -9,7 +9,8 @@ import { PAREJAS, numeroDelDia, xpQueQueda, xpDeMovimientos, textoParaCompartir,
 import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { showToast } from './toast.js'
-import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado, decir } from './retos-ui.js'
+import { reaccionDeParejas } from './reto-reaccion.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
@@ -31,6 +32,8 @@ let estado = { dia: null, movimientos: 0, hechas: [], tira: [] }
 let vistas = {}
 // Los huecos vueltos ahora mismo.
 let abiertas = []
+// Si las dos últimas eran pareja; null mientras no se sabe.
+let ultima = null
 let arbitro = null
 let bloqueado = false
 let sesion = null
@@ -72,10 +75,12 @@ function pintarMesa() {
 function pintarMarcador() {
   $('paMovimientos').textContent = String(estado.movimientos)
   $('paHechas').textContent = `${estado.hechas.length}/${PAREJAS}`
+  $('rjDice').classList.toggle('hidden', terminado())
+  decir(reaccionDeParejas({ hechas: estado.hechas.length, movimientos: estado.movimientos, pareja: ultima }))
   const b = $('paBote')
   b.classList.toggle('hidden', terminado() || Boolean(libre))
   b.innerHTML = `${icons.zap(14)} ${sesion ? 'Ahora vale' : 'Con cuenta, ahora vale'} +${xpQueQueda(estado.movimientos, estado.hechas.length)} XP`
-  $('paSub').textContent = `${libre ? 'Partida libre' : `Reto #${numeroDelDia(dia)}`} · ${terminado() ? 'resuelto' : 'da la vuelta a dos cartas: si son la misma, se quedan'}`
+  $('paSub').textContent = `${libre ? 'Partida libre' : `Reto #${numeroDelDia(dia)}`} · ${terminado() ? 'resuelto' : `quedan ${PAREJAS - estado.hechas.length} parejas`}`
 }
 
 function pintarFinal() {
@@ -145,6 +150,7 @@ async function tocar(k) {
   enVuelo = false
   const eco = r.eco || {}
   vistas[k] = eco.carta
+  ultima = eco.otro == null ? null : Boolean(eco.pareja)
   if (eco.otro == null) {
     // La primera de dos: se queda vuelta esperando a la otra.
     aplicar(r)

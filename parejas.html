@@ -66,6 +66,7 @@
   <link rel="modulepreload" href="/js/reto-arbitro.js" />
   <link rel="modulepreload" href="/js/toast.js" />
   <link rel="modulepreload" href="/js/retos-ui.js" />
+  <link rel="modulepreload" href="/js/reto-reaccion.js" />
   <link rel="modulepreload" href="/js/reta-amigo.js" />
   <link rel="modulepreload" href="/js/retos-siguiente.js" />
   <link rel="modulepreload" href="/js/reto-compartir.js" />
@@ -91,10 +92,11 @@
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/retos-juego.css" />
   <link rel="stylesheet" href="css/parejas.css" />
+  <link rel="stylesheet" href="css/reto-pantalla.css" />
   <link rel="preload" as="image" href="assets/dorso-pokemon.webp" type="image/webp" />
   <link rel="stylesheet" href="/css/movil.css" media="(max-width: 900px)">
 </head>
-<body>
+<body class="rj-juega">
   <!-- Saltar al contenido (tanda 313). Primero de todo en el cuerpo
        porque su razón de ser es no tener que tabular por los doce
        enlaces de la barra en CADA página. Solo se ve al enfocarlo. -->
@@ -189,8 +191,10 @@
     </header>
     <section class="pa-tablero">
       <p class="pa-marcador" aria-live="polite"><span>Movimientos <b id="paMovimientos">0</b></span><span>Parejas <b id="paHechas">0/6</b></span></p>
+      <p class="rj-dice" id="rjDice" role="status"></p>
       <!-- Las doce boca abajo desde el primer pintado (990): el dorso no necesita
            las cartas, así que la mesa está antes de que lleguen. -->
+      <div class="pa-hueco">
       <div class="pa-mesa" id="paMesa" role="group" aria-label="Las doce cartas" aria-busy="true">
         <button type="button" class="pa-carta" disabled aria-label="Carta 1, boca abajo"><span class="pa-dorso" aria-hidden="true"></span><span class="pa-cara"></span></button>
         <button type="button" class="pa-carta" disabled aria-label="Carta 2, boca abajo"><span class="pa-dorso" aria-hidden="true"></span><span class="pa-cara"></span></button>
@@ -204,6 +208,7 @@
         <button type="button" class="pa-carta" disabled aria-label="Carta 10, boca abajo"><span class="pa-dorso" aria-hidden="true"></span><span class="pa-cara"></span></button>
         <button type="button" class="pa-carta" disabled aria-label="Carta 11, boca abajo"><span class="pa-dorso" aria-hidden="true"></span><span class="pa-cara"></span></button>
         <button type="button" class="pa-carta" disabled aria-label="Carta 12, boca abajo"><span class="pa-dorso" aria-hidden="true"></span><span class="pa-cara"></span></button>
+      </div>
       </div>
       <div class="pa-final hidden" id="paFinal"></div>
     </section>

@@ -10,13 +10,14 @@ import { buscarComoEnCartas, buscarCartasUnaVez } from './buscar-cartas.js'
 import { ordenarPorExpansion, TOPE_CARTAS } from './buscador.js'
 import { setsDelCatalogo } from './sets-catalogo.js'
 import {
-  INTENTOS, PISTAS, ORDEN_CASILLAS, comoBooleanas, textoParaCompartir, rachaDeDias, numeroDelDia, ENLACE,
+  INTENTOS, ORDEN_CASILLAS, comoBooleanas, textoParaCompartir, rachaDeDias, numeroDelDia, ENLACE,
 } from './carta-del-dia.js'
 import { xpDe, xpSiAciertasCarta } from './retos-xp.js'
 import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { showToast } from './toast.js'
-import { premiosHtml, repartoHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+import { premiosHtml, repartoHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado, decir } from './retos-ui.js'
+import { loQueSeSabe, reaccionDeCarta } from './reto-reaccion.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { libreDeDireccion, claveLibre } from './retos-libre.js'
@@ -45,6 +46,9 @@ let numeros = null
 let guardado = null
 let pararCuenta = () => {}
 let estado = { dia: null, intentos: [], acertada: false }
+// Lo que ya estaba en verde, para que solo salte lo nuevo; y el intento que has tocado para releerlo.
+let enVerde = null
+let mirando = null
 
 const leerJson = (clave, defecto) => {
   try {
@@ -79,7 +83,7 @@ function apuntarHistorial() {
 const terminado = () => Boolean(estado.terminada) || estado.acertada || estado.intentos.length >= INTENTOS
 const estadoDe = (it, k) => it.det?.[k]?.estado || (it.casillas?.[k] ? 'si' : 'no')
 const esAcierto = (it) => estadoDe(it, 'nombre') === 'si'
-const nombreDeEra = (c) => eras.get(String(c?.tcg_sets?.serie_id || '').toLowerCase()) || c?.tcg_sets?.serie_id || '—'
+const nombreDeEra = (c) => eras.get(String(c?.tcg_sets?.serie_id || '').toLowerCase()) || c?.tcg_sets?.serie_name || c?.tcg_sets?.serie_id || '—'
 
 function ponerFoto(img, cadena) {
   let i = 0
@@ -118,28 +122,50 @@ function pintarFoto() {
   $('cdGastados').innerHTML = Array.from({ length: INTENTOS }, (_, i) => `<i${i < n ? ' class="gastado"' : ''}></i>`).join('')
 }
 
-function pista(cual) {
-  const v = pistas[cual]
-  if (cual === 'era') return ['Era', eras.get(String(v || '').toLowerCase()) || v || '—', 'layers']
-  if (cual === 'tipo') return ['Tipo', tipoEs(v) || '—', 'droplet']
-  if (cual === 'rareza') return ['Rareza', rarezaDeCarta(v || {}) || '—', 'gem']
-  if (cual === 'ilustrador') return ['Ilustrador', v || '—', 'palette']
-  if (cual === 'inicial') return ['Empieza por', `«${v || '?'}»`, 'hash']
-  return ['', '', 'lightbulb']
+const ROTULO = { era: ['Era', 'layers'], tipo: ['Tipo', 'droplet'], rareza: ['Rareza', 'gem'], ilustrador: ['Ilustrador', 'palette'], inicial: ['Empieza por', 'hash'] }
+const RUMBO = { nueva: 'Más nueva', antigua: 'Más antigua', rara: 'Más rara', comun: 'Más común' }
+const giro = (n) => `<span style="display:inline-flex;transform:rotate(180deg)">${icons.arrowDown(n)}</span>`
+
+function valorDePista(k, v) {
+  if (k === 'era') return eras.get(String(v || '').toLowerCase()) || v || '—'
+  if (k === 'tipo') return tipoEs(v) || '—'
+  if (k === 'rareza') return rarezaDeCarta(v || {}) || '—'
+  return v || '—'
 }
 
+// Lo que sabes de la carta (1743): lo que has acertado, en verde y sin gastar su pista; lo que te
+// ha contado una; y lo cerrado, con hacia dónde ir o con qué fallo se abre.
 function pintarPistas() {
-  const abiertas = PISTAS.filter((p) => p in pistas).length
-  $('cdPistas').innerHTML = PISTAS.map((p, i) => {
-    const [rotulo, valor, icono] = pista(p)
-    return i < abiertas
-      ? `<li class="cd-pista">${(icons[icono] || icons.lightbulb)(16)}${escapeHtml(rotulo)}<b>${escapeHtml(valor)}</b></li>`
-      : `<li class="cd-pista cd-pista-cerrada">${icons.lock(16)}${escapeHtml(rotulo)}<b>al fallar ${i + 1}</b></li>`
+  const datos = loQueSeSabe(estado.intentos, pistas)
+  const verdes = new Set(datos.filter((d) => d.estado === 'bien').map((d) => d.k))
+  $('cdPistas').innerHTML = datos.map((d) => {
+    const [rotulo, icono] = ROTULO[d.k]
+    const bien = d.estado === 'bien'
+    const cerrada = d.estado === 'cerrada'
+    const clase = bien ? ` cd-pista-bien${enVerde && !enVerde.has(d.k) ? ' recien' : ''}` : cerrada ? ` cd-pista-cerrada${d.flecha ? ' cd-pista-rumbo' : ''}` : ''
+    const texto = bien ? estado.intentos[d.de].valores?.[d.k] || 'Acertado' : !cerrada ? valorDePista(d.k, d.valor) : RUMBO[d.flecha] || `al fallar ${d.al}`
+    const dibujo = bien ? icons.checkCircle(14) : !cerrada ? '' : d.flecha ? (/nueva|rara/.test(d.flecha) ? giro(14) : icons.arrowDown(14)) : icons.lock(14)
+    return `<li class="cd-pista${clase}"><span>${(icons[icono] || icons.lightbulb)(14)}${escapeHtml(rotulo)}</span><b title="${escapeHtml(texto)}">${dibujo}<i>${escapeHtml(texto)}</i></b></li>`
   }).join('')
+  enVerde = verdes
+}
+
+// Los seis huecos del móvil: la carta que dijiste y sus cuatro puntos. Tocar uno relee su respuesta.
+function pintarRanuras() {
+  const n = estado.intentos.length
+  $('cdRanuras').innerHTML = Array.from({ length: INTENTOS }, (_, i) => {
+    const it = estado.intentos[i]
+    if (!it) return `<li class="cd-ranura${i === n ? ' ahora' : ''}"><span></span><i class="cd-puntos"></i></li>`
+    const oido = ORDEN_CASILLAS.map((k) => `${k}: ${{ si: 'bien', casi: 'casi', no: 'mal' }[estadoDe(it, k)]}`).join(', ')
+    return `<li><button type="button" class="cd-ranura${mirando === i ? ' mirada' : ''}" data-intento="${i}" aria-label="${escapeHtml(it.nombre)} — ${oido}"><span>${it.foto ? `<img src="${escapeHtml(it.foto)}" alt="" width="38" height="53" onerror="this.remove()" />` : ''}</span><i class="cd-puntos">${ORDEN_CASILLAS.map((k) => `<i class="${estadoDe(it, k)}"></i>`).join('')}</i></button></li>`
+  }).join('')
+  const it = estado.intentos[mirando ?? n - 1]
+  $('rjDice').classList.toggle('hidden', terminado())
+  decir(reaccionDeCarta(it?.det, it?.nombre))
 }
 
 // ── Los intentos ──
-const flechaArriba = (t) => `<small><span style="display:inline-flex;transform:rotate(180deg)">${icons.arrowDown(10)}</span>${t}</small>`
+const flechaArriba = (t) => `<small>${giro(10)}${t}</small>`
 const flechaAbajo = (t) => `<small>${icons.arrowDown(10)}${t}</small>`
 
 function casillaHtml(it, k) {
@@ -195,6 +221,7 @@ function pintarFinal() {
     <p class="rj-final-titulo cd-final-titulo">${estado.acertada ? `¡Acertada en ${n}!` : `Era ${escapeHtml(nombre)}`}</p>
     <p class="subtext cd-final-sub">${escapeHtml(nombre)} · ${escapeHtml(nombreDeSet(respuesta.tcg_sets) || respuesta.set_id)} · ${escapeHtml(respuesta.local_id || '')}<span id="cdGente"></span> · toca la carta para ver su ficha</p>
     ${libre ? '' : caraACaraHtml({ juego: 'carta', dia, ...marcador })}<div id="cdPremios"></div>
+    <div class="cd-camino" aria-hidden="true">${estado.intentos.map((it) => `<span>${ORDEN_CASILLAS.map((k) => `<i class="${esAcierto(it) ? 'si' : estadoDe(it, k)}"></i>`).join('')}</span>`).join('')}</div>
     <div id="cdReparto"></div>
     ${salidasHtml({ juego: 'carta', ruta: '/carta-del-dia', dia: hoy, libre, compartirId: 'cdCompartir', cuentaId: 'cdCuenta' , reta: true })}`
   final.classList.remove('hidden')
@@ -253,6 +280,7 @@ const textoCompartido = () => textoParaCompartir({
 function pintarTodo() {
   pintarFoto()
   pintarPistas()
+  pintarRanuras()
   pintarIntentos()
   pintarFinal()
   $('cdSub').textContent = `${libre ? 'Partida libre' : `Reto #${numeroDelDia(dia)}`} · ${terminado() ? 'resuelta' : `intento ${estado.intentos.length + 1} de ${INTENTOS}`}`
@@ -319,6 +347,7 @@ async function intentar(carta) {
     return
   }
   jugando = false
+  mirando = null
   await aplicar(r)
   if (estado.acertada) apuntarAcierto()
   if (terminado()) apuntarHistorial()
@@ -424,6 +453,10 @@ function vaciarBuscador() {
 
 async function init() {
   $('cdLupa').innerHTML = icons.search(18)
+  // Los nombres de las eras, desde el principio (1743): los intentos de antes se escriben al abrir,
+  // y si llegaban después salía «sm» en vez de «Sol y Luna».
+  const pideEras = supabase.from('tcg_eras').select('id,nombre').eq('market', 'WEST')
+    .then(({ data }) => { eras = new Map((data || []).map((e) => [String(e.id).toLowerCase(), e.nombre])) }, () => {})
   let r
   try {
     r = await traerRetoConFotos('carta-del-dia', { libre, cadenasDe: (x) => (x.foto ? [[x.foto]] : []) })
@@ -432,8 +465,12 @@ async function init() {
     foto = r.foto
     ayer = r.ayer || null
     arbitro = partida('carta', { dia, libre })
-    await aplicar(await arbitro.abrir())
+    const abierta = await arbitro.abrir()
+    await pideEras
+    await aplicar(abierta)
   } catch (err) {
+    $('cdSub').classList.add('rj-sin')
+    document.querySelector('.cd-tablero')?.classList.add('hidden')
     $('cdSub').textContent = err.sinFoto ? TEXTO_SIN_FOTO : err.sinArbitro ? err.message : 'Hoy no se ha podido traer la carta. Vuelve en un rato.'
     $('cdAcciones').classList.add('hidden')
     // Con salida (1325): los otros retos del día sí pueden estar.
@@ -460,11 +497,6 @@ async function init() {
     $('cdAyer').hidden = false
   }
   sesion = await getSession().catch(() => null)
-  // Los nombres de las eras, para la pista: sin ellos saldría «sv».
-  try {
-    const { data } = await supabase.from('tcg_eras').select('id,nombre').eq('market', 'WEST')
-    eras = new Map((data || []).map((e) => [String(e.id).toLowerCase(), e.nombre]))
-  } catch {}
   pintarTodo()
   if (sesion && !libre) misNumeros(400).then((n) => { numeros = n; pintarPremios() }).catch(() => {})
   // Las expansiones del buscador, de fondo.
@@ -472,6 +504,12 @@ async function init() {
     $('nvSet').innerHTML = '<option value="">Todas</option>' + sets.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(nombreDeSet(s) || s.id)}</option>`).join('')
   }).catch(() => {})
 
+  $('cdRanuras').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-intento]')
+    if (!b) return
+    mirando = Number(b.dataset.intento)
+    pintarRanuras()
+  })
   $('cdAdivinar').addEventListener('click', () => {
     $('nvElegir').showModal()
     $('nvBuscar').focus()
