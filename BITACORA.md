@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (980) — PINGU-Claude (1745 — Los álbumes de una tienda, en la web)
+
+- **Lo que pidió PINGU**: que una tienda ordene su stock en álbumes con nombre, que se vacíe el hueco de lo que vende y que el cliente los hojee
+  con un código. En la web, PC y móvil; las apps van en la 1746 y las pegatinas NFC en la 1747.
+- **Stock → Álbumes** (`js/tienda-albumes.js`, `css/tienda-albumes.css`): crear, meter varias o en un hueco, arrastrar en el PC, ordenar, editar,
+  QR para imprimir. «A un álbum» en la selección del stock (`js/tienda-stock.js`) y «Dónde está» convertido en álbum.
+- **Al vender**, «Sácala del álbum» con página, fila y hueco (`js/tienda-albumes-sacar.js`): mostrador, cambio, reserva recogida y pedido
+  (`js/tienda-vender.js`, `js/tienda-comprar.js`, `js/tienda-apartar.js`, `js/mensajes-oferta.js`).
+- **El cliente**: tapas en el escaparate y `/tiendas/<usuario>?album=<id>` (`js/tienda-album-publico.js`, `js/perfil-tienda.js`).
+- **Plan**: uno gratis, sin límite desde Puesto (lo decidió PINGU).
+- **Pendiente**: ejecutar `supabase-migration-1745-albumes-de-tienda.sql` (dos `true`) ANTES de subir. Sin subir, con la 1739 a la 1744.
+
 ## 2026-12-29 (979) — PINGU-Claude (1744 — La portada de un álbum, entre todas sus cartas)
 
 - **El fallo de PINGU**: al poner una carta de portada solo dejaba elegir las primeras. Era un tope de 40, en la app y en la web.

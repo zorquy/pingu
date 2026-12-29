@@ -269,6 +269,11 @@ export function engancharOfertas(raiz, { alCambiar, miId = null }) {
       return
     }
     showToast((o.cartas && (HECHO_PEDIDO[accion] || HECHO_PEDIDO[`${accion}-ok`])) || HECHO[accion] || HECHO[`${accion}-ok`] || 'Hecho.', 'success')
+    // Lo pagado se va a preparar, y lo entregado sin pasar por ahí se está cogiendo ahora: dónde está (1745).
+    if (accion === 'pagada' || (accion.startsWith('hecha') && o.estado !== 'pagada')) {
+      const suyas = o.cartas ? (o.lineas || []).filter((l) => !l.quitada).map((l) => l.stock_id) : [o.stock_id]
+      import('./tienda-albumes-sacar.js').then((m) => m.avisarSacar(suyas)).catch(() => {})
+    }
     await alCambiar?.()
   })
 }

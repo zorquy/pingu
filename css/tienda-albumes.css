@@ -1,0 +1,201 @@
+/* Los álbumes de una tienda (1745): la estantería, el álbum abierto y las hojas de sus ajustes. Lo usan el panel de la
+   tienda, el aviso de «Sácala del álbum» y el escaparate; entra por import(), nadie más la baja. */
+.tal-tapa[data-tapa], .tal-hojas[data-tapa], .tal-colores [data-tapa], .tal-cuales [data-tapa] { --tapa: var(--navy-solid); }
+.tal-tapa[data-tapa='rojo'], .tal-hojas[data-tapa='rojo'], .tal-colores [data-tapa='rojo'], .tal-cuales [data-tapa='rojo'] { --tapa: #a3323a; }
+.tal-tapa[data-tapa='verde'], .tal-hojas[data-tapa='verde'], .tal-colores [data-tapa='verde'], .tal-cuales [data-tapa='verde'] { --tapa: #0d7a56; }
+.tal-tapa[data-tapa='amarillo'], .tal-hojas[data-tapa='amarillo'], .tal-colores [data-tapa='amarillo'], .tal-cuales [data-tapa='amarillo'] { --tapa: #b0821a; }
+.tal-tapa[data-tapa='morado'], .tal-hojas[data-tapa='morado'], .tal-colores [data-tapa='morado'], .tal-cuales [data-tapa='morado'] { --tapa: #6d4aa8; }
+.tal-tapa[data-tapa='rosa'], .tal-hojas[data-tapa='rosa'], .tal-colores [data-tapa='rosa'], .tal-cuales [data-tapa='rosa'] { --tapa: #b0406f; }
+.tal-tapa[data-tapa='negro'], .tal-hojas[data-tapa='negro'], .tal-colores [data-tapa='negro'], .tal-cuales [data-tapa='negro'] { --tapa: #22303d; }
+.tal-tapa[data-tapa='crema'], .tal-hojas[data-tapa='crema'], .tal-colores [data-tapa='crema'], .tal-cuales [data-tapa='crema'] { --tapa: #8f7f60; }
+
+/* ── La estantería ── */
+.tal-cab { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-md); margin-bottom: var(--e-lg); }
+.tal-resumen { flex: 1; margin: 0; color: var(--text-mid); }
+.tal-cab .btn-primary, .tal-cab .btn-secondary, .tal-primero .btn-primary { display: inline-flex; align-items: center; gap: var(--e-xs); min-height: 44px; }
+.tal-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--e-xl) var(--e-lg); margin: 0; padding: 0; list-style: none; }
+.tal-album { display: grid; gap: 2px; width: 100%; padding: 0; border: 0; border-radius: var(--radius-lg); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tal-album strong { margin-top: var(--e-sm); font-family: var(--font-display); font-size: var(--t-lg); overflow-wrap: anywhere; }
+.tal-album > span:not(.tal-tapa) { font-size: var(--t-sm); }
+.tal-album small { color: var(--text-mid); font-size: var(--t-xs); }
+.tal-album:focus-visible, .tal-hueco:focus-visible, .tal-redondo:focus-visible, .tal-cand:focus-visible { outline: none; box-shadow: var(--shadow-ring); }
+.tal-tapa { position: relative; display: grid; place-items: center; aspect-ratio: 0.8; overflow: hidden; border-radius: 6px var(--radius-lg) var(--radius-lg) 6px; background: linear-gradient(140deg, color-mix(in srgb, var(--tapa), #fff 14%), color-mix(in srgb, var(--tapa), #000 24%)); box-shadow: var(--shadow-lg); transition: transform 0.2s var(--ease); }
+.tal-tapa::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 12%; border-right: 1px solid rgb(255 255 255 / 18%); background: rgb(0 0 0 / 22%); }
+.tal-tapa-carta { width: 58%; margin-left: 12%; aspect-ratio: 245 / 342; overflow: hidden; border-radius: 4.5%; background: rgb(0 0 0 / 25%); box-shadow: 0 6px 14px rgb(0 0 0 / 40%); }
+.tal-tapa-carta img { width: 100%; height: 100%; object-fit: cover; }
+.tal-tapa-nombre { margin: 0 var(--e-md) 0 calc(12% + var(--e-md)); color: var(--blanco-fijo); font-family: var(--font-display); font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+@media (hover: hover) { .tal-album:hover .tal-tapa { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .tal-tapa { transition: none; } }
+.tal-vacio { padding: var(--e-xl); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text-mid); }
+.tal-primero { display: flex; align-items: center; gap: var(--e-xl); }
+.tal-primero .tal-tapa { flex: none; width: 150px; }
+.tal-primero h3 { margin: 0 0 var(--e-sm); color: var(--text); font-size: var(--t-xl); }
+.tal-primero p { max-width: 56ch; margin: 0 0 var(--e-lg); }
+.tal-sitios { margin-top: var(--e-2xl); }
+.tal-sitios h3 { margin: 0; font-size: var(--t-lg); }
+.tal-sitios p { margin: 2px 0 var(--e-md); color: var(--text-mid); font-size: var(--t-sm); }
+.tal-sitios ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--e-sm); margin: 0; padding: 0; list-style: none; }
+.tal-sitios li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-md); padding: var(--e-sm) var(--e-sm) var(--e-sm) var(--e-lg); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); }
+.tal-sitios li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.tal-sitios small { color: var(--text-mid); }
+.tal-sitios .btn-secondary { flex: none; min-height: 44px; }
+
+/* ── El álbum abierto ── */
+.tal-titulo { flex: 1; min-width: 0; }
+.tal-titulo h2, .tal-titulo h3 { margin: 0; font-family: var(--font-display); font-size: var(--t-2xl); line-height: 1.15; overflow-wrap: anywhere; }
+.tal-titulo p { margin: 0; color: var(--text-mid); font-size: var(--t-sm); }
+.tal-mandos { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
+.tal-redondo { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--ice); color: var(--text); cursor: pointer; }
+.tal-redondo:disabled { opacity: 0.35; cursor: default; }
+.tal-hojas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-xs); max-width: 560px; margin-inline: auto; touch-action: pan-y; }
+/* En el PC el libro cabe entero, con sus flechas: el ancho sale del alto que queda y de la forma de la hoja. */
+.tal-hojas.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: max(640px, calc((100dvh - 330px) * var(--forma, 0.72) * 2)); }
+.tal-hoja { display: grid; grid-template-columns: repeat(var(--columnas), minmax(0, 1fr)); gap: clamp(5px, 0.7vw, 9px); align-content: start; padding: clamp(8px, 1vw, 14px); border: 2px solid color-mix(in srgb, var(--tapa), #fff 28%); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--tapa), #000 30%); }
+.tal-hueco { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 245 / 342; min-width: 0; padding: 0; overflow: hidden; border: 0; border-radius: 5%; background: color-mix(in srgb, var(--tapa), #000 58%); color: #cfe0ea; font: inherit; }
+button.tal-hueco { cursor: pointer; }
+.tal-hueco > img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.tal-hueco.reservada > img { opacity: 0.45; }
+.tal-hueco.oculta > img { opacity: 0.35; }
+.tal-hueco.encima, .tal-hueco.destino { outline: 3px solid #f0c048; outline-offset: -3px; }
+.tal-hueco.moviendo { opacity: 0.45; }
+.tal-hueco.vendida { padding: 4px; border: 1.5px dashed color-mix(in srgb, var(--tapa), #fff 45%); }
+.tal-mas { opacity: 0.4; }
+@media (hover: hover) { button.tal-hueco:hover .tal-mas { opacity: 1; } }
+.tal-precio, .tal-uds, .tal-oculta { position: absolute; padding: 2px 7px; border-radius: var(--radius-pill); background: rgb(9 15 21 / 90%); color: #fff; font-size: clamp(0.66rem, 1vw, 0.8rem); font-weight: 700; line-height: 1.4; }
+.tal-precio { bottom: 5px; left: 5px; }
+.tal-precio.oferta { background: var(--danger-solid); }
+.tal-uds { top: 5px; right: 5px; }
+.tal-oculta { top: 5px; left: 5px; }
+.tal-tuya { position: absolute; top: 5px; left: 5px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #c62a5c; color: #fff; }
+.tal-hueco.tuya { box-shadow: 0 0 0 3px #f06c9b; }
+.tal-vendida { display: grid; gap: 1px; min-width: 0; max-width: 100%; font-size: clamp(0.64rem, 1vw, 0.78rem); line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.tal-vendida b { color: #fff; }
+.tal-buscas { display: inline-flex; align-items: center; gap: 3px; color: var(--pink); font-weight: 600; vertical-align: bottom; }
+.tal-pie { display: flex; align-items: center; justify-content: center; gap: var(--e-lg); margin-top: var(--e-md); text-align: center; }
+.tal-pie p { display: grid; min-width: 150px; margin: 0; }
+.tal-pie p span { color: var(--text-mid); font-size: var(--t-sm); }
+.tal-aviso { display: flex; align-items: center; justify-content: space-between; gap: var(--e-md); margin-bottom: var(--e-md); padding: var(--e-sm) var(--e-lg); border-radius: var(--radius-md); background: var(--warning-bg); }
+.tal-aviso[hidden] { display: none; }
+.tal-aviso .link-btn { flex: none; min-height: 44px; }
+
+/* ── El stock a la izquierda (PC) o en su hoja (móvil) ── */
+.tal-panel { min-width: 0; }
+.tal-abierto > .tal-panel { display: none; }
+.tal-panel-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--e-sm); margin-bottom: var(--e-sm); }
+.tal-panel-cab h3 { margin: 0; font-family: var(--font-display); font-size: var(--t-xl); }
+.tal-panel .seg-btn { min-height: 40px; }
+.tal-busca, .tal-campo input:not([type='radio']), .tal-campo select, .tal-cands-pie select { width: 100%; min-height: 44px; padding: 0 var(--e-md); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--white); color: var(--text); font: inherit; font-size: max(16px, var(--t-md)); }
+.tal-campo select, .tal-cands-pie select { padding-right: 36px; text-overflow: ellipsis; }
+.tal-cands-cab { display: flex; align-items: center; justify-content: space-between; min-height: 36px; color: var(--text-mid); font-size: var(--t-sm); }
+.tal-cands-cab .link-btn { min-height: 36px; }
+.tal-cands { margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.tal-cands li + li { border-top: 1px solid var(--border); }
+.tal-cand { display: flex; align-items: center; gap: var(--e-md); width: 100%; min-height: 68px; padding: var(--e-xs) var(--e-sm); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tal-cand.si { background: color-mix(in srgb, var(--acento) 16%, transparent); box-shadow: inset 3px 0 0 var(--acento); }
+.tal-cand-foto { flex: none; width: 42px; aspect-ratio: 245 / 342; overflow: hidden; border-radius: 4px; background: var(--ice); }
+.tal-cand-foto img { width: 100%; height: 100%; object-fit: cover; }
+.tal-cand-texto { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.tal-cand-texto strong { overflow-wrap: anywhere; line-height: 1.2; }
+.tal-cand-texto small { color: var(--text-mid); font-size: var(--t-xs); }
+.tal-cand-det { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-xs); color: var(--text-mid); font-size: var(--t-xs); }
+.tal-cand > b { flex: none; font-variant-numeric: tabular-nums; }
+.tal-cands-mas { width: 100%; min-height: 44px; margin-top: var(--e-sm); }
+.tal-nada { padding: var(--e-xl) var(--e-sm); color: var(--text-mid); text-align: center; }
+.tal-cands-pie { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm); padding-top: var(--e-md); border-top: 1px solid var(--border); }
+.tal-cands-pie[hidden] { display: none; }
+.tal-cands-pie label { display: grid; gap: 2px; color: var(--text-mid); font-size: var(--t-xs); }
+.tal-cands-pie .btn-primary { grid-column: 1 / -1; min-height: 48px; }
+
+/* ── Los diálogos ── */
+.tal-dialogo { width: min(560px, calc(100% - 32px)); padding: 0; border: 0; border-radius: var(--radius-xl); background: var(--white); color: var(--text); box-shadow: var(--shadow-lg); }
+.tal-dialogo[open] { inset: 0; max-height: min(90dvh, 800px); margin: auto; overflow-y: auto; overscroll-behavior: contain; }
+.tal-dialogo::backdrop { background: rgb(13 27 42 / 45%); }
+html:has(.tal-dialogo[open]) { overflow: hidden; }
+.tal-dialogo-cuerpo { display: grid; gap: var(--e-lg); padding: var(--e-lg) var(--e-xl) calc(var(--e-xl) + var(--seguro-abajo)); }
+.tal-dialogo-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--e-md); }
+.tal-dialogo h2 { min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--t-xl); overflow-wrap: anywhere; }
+.tal-dialogo-alto .tal-cands { max-height: 46dvh; }
+.tal-form { display: grid; gap: var(--e-lg); }
+.tal-form > .btn-primary { min-height: 48px; }
+.tal-campo { display: grid; gap: var(--e-sm); min-width: 0; margin: 0; padding: 0; border: 0; font-weight: 600; }
+.tal-campo[hidden] { display: none; }
+.tal-campo input, .tal-campo select { font-weight: 400; }
+.tal-campo legend { margin-bottom: var(--e-sm); padding: 0; }
+.tal-colores { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
+.tal-colores input, .tal-rejillas input, .tal-cuales input { position: absolute; opacity: 0; pointer-events: none; }
+.tal-colores span[data-tapa] { display: block; width: 44px; height: 44px; border: 3px solid var(--white); border-radius: 50%; background: var(--tapa); box-shadow: 0 0 0 1px var(--border-strong); cursor: pointer; }
+.tal-colores input:checked + span, .tal-colores input:focus-visible + span { box-shadow: 0 0 0 3px var(--acento); }
+.tal-rejillas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-sm); }
+.tal-rejillas span { display: grid; justify-items: center; align-content: space-between; gap: var(--e-sm); height: 100%; padding: var(--e-md) var(--e-xs); border: 1px solid var(--border-strong); border-radius: var(--radius-md); font-size: var(--t-sm); cursor: pointer; }
+.tal-rejillas input:checked + span, .tal-cuales input:checked + span { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+.tal-rejillas input:focus-visible + span, .tal-cuales input:focus-visible + span { box-shadow: var(--shadow-ring); }
+.tal-mini { display: grid; flex: none; grid-template-columns: repeat(var(--columnas), 10px); gap: 3px; }
+.tal-mini i { aspect-ratio: 245 / 342; border-radius: 2px; background: var(--border-strong); }
+.tal-mini i.es { background: var(--acento); }
+.tal-cuales { display: grid; gap: var(--e-sm); max-height: 34dvh; overflow-y: auto; }
+.tal-cuales span { display: flex; align-items: center; gap: var(--e-md); min-height: 48px; padding: var(--e-xs) var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-md); cursor: pointer; }
+.tal-cuales i { display: grid; flex: none; place-items: center; width: 26px; height: 32px; border-radius: 3px 6px 6px 3px; background: var(--tapa, var(--ice)); }
+.tal-cuales b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tal-cuales small, .tal-nota { color: var(--text-mid); font-weight: 400; }
+.tal-nota { margin: 0; }
+.tal-check { display: flex; align-items: center; gap: var(--e-md); min-height: 44px; font-weight: 600; }
+.tal-check input { width: 22px; height: 22px; accent-color: var(--acento); }
+.tal-check small { display: block; color: var(--text-mid); font-weight: 400; }
+.tal-error { margin: 0; color: var(--danger); }
+.tal-error:empty { display: none; }
+.tal-form-pie { display: grid; grid-template-columns: auto 1fr; gap: var(--e-sm); }
+.tal-form-pie button, .tal-opciones button { min-height: 48px; }
+.tal-borrar { color: var(--danger); }
+.tal-opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--e-sm); }
+.tal-ficha { display: flex; gap: var(--e-lg); }
+.tal-ficha > div { display: grid; gap: var(--e-xs); align-content: center; }
+.tal-ficha-foto { flex: none; width: 120px; aspect-ratio: 245 / 342; overflow: hidden; border-radius: 6px; background: var(--ice); }
+.tal-ficha-foto img { width: 100%; height: 100%; object-fit: cover; }
+.tal-ficha-precio { font-family: var(--font-display); font-size: var(--t-2xl); }
+
+/* El cartel del QR: blanco siempre, que es lo que sale en papel. */
+.tal-cartel { display: grid; justify-items: center; gap: var(--e-sm); padding: var(--e-xl); border: 1px solid var(--border); border-radius: var(--radius-lg); background: #fff; color: #0d1b2a; text-align: center; }
+.tal-cartel strong { font-family: var(--font-display); font-size: var(--t-2xl); overflow-wrap: anywhere; }
+.tal-cartel-qr svg { display: block; width: min(220px, 60vw); height: auto; }
+.tal-cartel small { color: #52717f; }
+.tal-imprime { display: none; }
+@media print {
+  html.tal-imprimiendo body > *:not(.tal-imprime) { display: none !important; }
+  html.tal-imprimiendo .tal-imprime { display: grid; place-items: start center; }
+  .tal-imprime .tal-cartel { width: 8.5cm; }
+  .tal-imprime .tal-cartel-qr svg { width: 5.5cm; }
+}
+
+/* ── «Sácala del álbum» ── */
+.tal-sacar-lista { display: grid; gap: var(--e-md); margin: 0; padding: 0; list-style: none; }
+.tal-sacar-lista li { display: flex; align-items: center; gap: var(--e-lg); padding: var(--e-md); border-radius: var(--radius-lg); background: var(--ice); }
+.tal-sacar-foto { flex: none; width: 64px; aspect-ratio: 245 / 342; overflow: hidden; border-radius: 5px; }
+.tal-sacar-foto img { width: 100%; height: 100%; object-fit: cover; }
+.tal-sacar-texto { display: grid; flex: 1; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.tal-sacar-texto > span, .tal-sacar-texto small { color: var(--text-mid); font-size: var(--t-sm); }
+.tal-sacar .btn-primary { min-height: 48px; }
+
+/* ── En el escaparate ── */
+.tal-escaparate h2 { margin: 0 0 var(--e-md); font-size: var(--t-xl); }
+.tal-tira { display: grid; grid-auto-columns: 124px; grid-auto-flow: column; justify-content: start; gap: var(--e-lg); margin: 0; padding: var(--e-xs) 0; overflow-x: auto; overscroll-behavior-x: contain; list-style: none; }
+.tal-publico { display: grid; gap: var(--e-xs); }
+.tal-publico > .tal-escaparate { margin-top: var(--e-xl); }
+
+@media (min-width: 1000px) {
+  .tal-abierto { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--e-xl); align-items: start; }
+  .tal-abierto > .tal-panel { position: sticky; top: calc(var(--nav-alto, 68px) + var(--e-md)); display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; max-height: calc(100dvh - 110px); }
+  .tal-solo-movil { display: none !important; }
+}
+@media (max-width: 999px) {
+  .tal-cab-album .tal-titulo { flex-basis: 60%; }
+  .tal-mandos { flex-wrap: nowrap; width: 100%; margin-inline: 0; overflow-x: auto; scrollbar-width: none; }
+  .tal-mandos > * { flex: none; }
+}
+@media (max-width: 640px) {
+  .tal-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tal-primero { flex-direction: column; align-items: flex-start; }
+  .tal-primero .tal-tapa { width: 110px; }
+  .tal-hoja { gap: 5px; padding: 7px; }
+  .tal-dialogo[open] { inset: auto 0 0; width: 100%; max-width: none; max-height: 92dvh; margin: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+  .tal-dialogo-cuerpo { padding-inline: var(--e-lg); }
+}

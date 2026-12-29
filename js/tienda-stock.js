@@ -759,6 +759,7 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base 
       <label>Dónde está (opcional)<input name="ubicacion" maxlength="60" list="tdsUbicaciones" placeholder="Vitrina, carpeta 3…" value="${escapeHtml(v.ubicacion || '')}" /></label>
       <label class="tds-check-label"><input type="checkbox" name="visible" ${v.visible === false ? '' : 'checked'} /> Se ve en el escaparate</label>
     </div>
+    ${fila && !esProducto ? '<p class="tds-nota" data-en-album hidden></p>' : ''}
     <datalist id="tdsUbicaciones">${Object.keys(est.facetas.ubicacion || {}).map((u) => `<option value="${escapeHtml(u)}"></option>`).join('')}</datalist>
     <label>Notas (opcional)<input name="notas" maxlength="300" value="${escapeHtml(v.notas || '')}" /></label>
     ${fila && est.apartadas.get(fila.id)?.length ? `<div class="tds-apartadas"><b>${icons.clock(16)} Reservadas</b>${est.apartadas.get(fila.id).map((r) => `<span>${r.unidades} para ${escapeHtml(r.para)} · hasta ${escapeHtml(new Date(r.hasta).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }))} <button type="button" class="link-btn" data-quitar-apartada="${escapeHtml(r.id)}">Quitar</button></span>`).join('')}<small>Están fuera de las unidades de arriba hasta que se recojan o caduquen.</small></div>` : ''}
@@ -790,6 +791,16 @@ async function montarForm(d, { carta = null, producto = null, fila = null, base 
     engancharFotos()
   }))
   if (fila) engancharFotos()
+  // En qué álbum está (1745), con su página y su hueco.
+  const enAlbum = form.querySelector('[data-en-album]')
+  if (enAlbum) {
+    Promise.all([import('./tienda-albumes-sacar.js').then((m) => m.sitiosDe([fila.id])), import('./tienda-albumes-puro.js')]).then(([[s], puro]) => {
+      if (!s) return
+      enAlbum.innerHTML = `En el álbum <button type="button" class="link-btn">${escapeHtml(s.album)}</button> · ${escapeHtml(puro.textoDeLugar(s.posicion, s.rejilla).toLowerCase())}`
+      enAlbum.hidden = false
+      enAlbum.querySelector('button').onclick = () => { d.close(); document.dispatchEvent(new CustomEvent('pokedoc:tienda-album', { detail: s.album_id })) }
+    }).catch(() => {})
+  }
   // Lo que vale en Cardmarket, como en la ficha (la 900): el mínimo de SU
   // idioma y su versión, con un «poner» rápido.
   let filaPrecio = null
@@ -1075,6 +1086,7 @@ async function enBloque(accion) {
   if (!ids.length) return
   if (accion === 'precio') return abrirPrecioBloque()
   if (accion === 'etiquetas') return abrirEtiquetas()
+  if (accion === 'album') return import('./tienda-albumes.js').then((m) => m.meterEnAlbum(est.filas.filter((f) => est.marcadas.has(f.id)), { perfil, alTerminar: () => { est.marcadas.clear(); est.seleccionando = false; pintarTabla(); pintarSeleccion() } }), () => showToast('No se han podido abrir tus álbumes. Recarga la página.', 'error'))
   if (accion === 'oferta') return abrirOfertaBloque()
   if (accion === 'destacar') {
     const nuevas = est.filas.filter((f) => est.marcadas.has(f.id) && !f.destacada).length
@@ -1282,6 +1294,7 @@ export function montarStock(destino, { perfil: p }) {
           <button type="button" class="btn-secondary tds-sel-fin" data-tds="seleccionar">Hecho</button>
           <button type="button" class="btn-primary" data-bloque="vender">Vender</button>
           <button type="button" class="btn-secondary" data-bloque="precio">Poner precio</button>
+          <button type="button" class="btn-secondary" data-bloque="album">${icons.bookOpen(16)}<span>A un álbum</span></button>
           <button type="button" class="btn-secondary" data-bloque="etiquetas">${icons.receipt(16)}<span>Etiquetas</span></button>
           <button type="button" class="btn-secondary" data-bloque="oferta" hidden>Oferta</button>
           <button type="button" class="btn-secondary" data-bloque="destacar" hidden>${icons.star(16)}<span>Destacar</span></button>

@@ -23,12 +23,14 @@ export const FUNCIONES = {
   cierre: { plan: 'tienda', nombre: 'El cierre del mes', son: false },
   buscan: { plan: 'tienda', nombre: 'Lo que busca la gente y no tienes', son: false },
   novedades: { plan: 'tienda', nombre: 'Las novedades a tus seguidores', son: true },
+  // Uno lo tiene cualquiera (ALBUMES_GRATIS, js/tienda-albumes-puro.js).
+  albumes: { plan: 'puesto', nombre: 'Los álbumes sin límite', son: true },
   equipo: { plan: 'tienda_mas', nombre: 'Tu equipo', son: false },
 }
 
 export const QUE_TRAE = {
-  gratis: ['Tu stock y tu colección, sin límite', 'Tu escaparate con QR', 'Sales en /tiendas y en el Mercado', 'Ofertas, reservas y mensajes de la gente', 'Tus torneos'],
-  puesto: ['El mostrador: vender, comprar, cambiar y escanear', 'Tus ventas y la caja de hoy', 'Etiquetas con SKU, QR y código de barras'],
+  gratis: ['Tu stock y tu colección, sin límite', 'Tu escaparate con QR', 'Un álbum con tu stock, que se enseña con su QR', 'Sales en /tiendas y en el Mercado', 'Ofertas, reservas y mensajes de la gente', 'Tus torneos'],
+  puesto: ['El mostrador: vender, comprar, cambiar y escanear', 'Tus ventas y la caja de hoy', 'Álbumes sin límite', 'Etiquetas con SKU, QR y código de barras'],
   tienda: ['Las cifras: beneficio, margen, valor del stock y lo que no rota', 'Lo que busca la gente y no tienes', 'Lotes y «por poner a la venta»', 'Destacadas y ofertas con el precio tachado', 'Avisar a los que la buscan', 'Novedades a tus seguidores', 'El cierre del mes en PDF y CSV'],
   tienda_mas: ['Tu equipo: hasta 5 personas, cada una con su cuenta (muy pronto)', 'Sales primera en el Mercado y en /tiendas (muy pronto)', 'Te atendemos directamente por WhatsApp'],
 }

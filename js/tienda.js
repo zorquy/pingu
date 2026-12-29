@@ -26,6 +26,33 @@ function montarStockSiToca(v) {
   return stockMontado
 }
 
+// Las dos partes del Stock (1745): la lista y los álbumes, que entran por `import()` al abrirlos.
+function parteDelStock(cual, album = null) {
+  const albumes = cual === 'albumes'
+  $('tdAlbumes').classList.toggle('hidden', !albumes)
+  $('tdStock').classList.toggle('hidden', albumes)
+  for (const a of document.querySelectorAll('[data-stock-parte]')) a.toggleAttribute('aria-current', false)
+  document.querySelector(`[data-stock-parte="${albumes ? 'albumes' : 'lista'}"]`)?.setAttribute('aria-current', 'page')
+  if (!albumes) {
+    const u = new URL(location.href)
+    u.searchParams.delete('parte')
+    u.searchParams.delete('album')
+    return history.replaceState(history.state, '', u)
+  }
+  import('./tienda-albumes.js')
+    .then((m) => m.montarAlbumes($('tdAlbumes'), { perfil, album }))
+    .catch(() => { $('tdAlbumes').innerHTML = '<p class="subtext">No se han podido abrir tus álbumes. Recarga la página.</p>' })
+}
+for (const a of document.querySelectorAll('[data-stock-parte]')) {
+  a.addEventListener('click', (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    parteDelStock(a.dataset.stockParte)
+  })
+}
+// «Verlo», después de meter cartas desde la lista.
+document.addEventListener('pokedoc:tienda-album', (e) => parteDelStock('albumes', e.detail))
+
 // El Panel (1073; «Hoy» hasta la 1074), igual: sus cifras.
 let hoyMontado = false
 function montarHoySiToca(v) {
@@ -153,6 +180,7 @@ if (arriba) new MutationObserver(pintarSinLeer).observe(arriba, { childList: tru
 function pestana(cual) {
   const v = PESTANAS.includes(cual) ? cual : 'hoy'
   montarStockSiToca(v)
+  if (v === 'stock' && !$('tdAlbumes').classList.contains('hidden')) parteDelStock('lista')
   montarVentasSiToca(v)
   montarTorneosSiToca(v)
   montarOfertasSiToca(v)
@@ -180,6 +208,8 @@ function pestana(cual) {
   url.searchParams.delete('lotes')
   url.searchParams.delete('porponer')
   url.searchParams.delete('filtro')
+  url.searchParams.delete('parte')
+  url.searchParams.delete('album')
   history.replaceState(null, '', url)
   // Las barras de la tienda (js/tienda-marco.js) marcan la misma.
   document.dispatchEvent(new CustomEvent('pokedoc:tienda-ver', { detail: v }))
@@ -247,6 +277,7 @@ async function arrancar() {
   if (params.has('buscar')) buscarEnStock()
   else if (params.get('ver') === 'stock' && params.get('filtro')) stockFiltrado(params.get('filtro'))
   else pestana(params.get('ver'))
+  if (params.get('ver') === 'stock' && params.get('parte') === 'albumes') parteDelStock('albumes', params.get('album'))
   // Una etiqueta tuya escaneada (1253, /s/<tú>/<SKU>): esa línea del stock.
   if (params.get('sku')) {
     pestana('stock')

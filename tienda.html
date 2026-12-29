@@ -221,6 +221,12 @@
 
       <section class="td-hoja hidden" data-td-hoja="stock">
         <h2 class="sr-only">Stock</h2>
+        <!-- Las dos partes del Stock (1745): la lista y los álbumes que montas con ella. -->
+        <nav class="td-partes" aria-label="Stock">
+          <a href="/tienda?ver=stock" data-stock-parte="lista" aria-current="page"><span data-icono-parte="package"></span>Stock</a>
+          <a href="/tienda?ver=stock&amp;parte=albumes" data-stock-parte="albumes"><span data-icono-parte="bookOpen"></span>Álbumes</a>
+        </nav>
+        <div id="tdAlbumes" class="hidden"><p class="subtext">Cargando tus álbumes…</p></div>
         <div id="tdStock"><p class="subtext">Cargando tu stock…</p></div>
       </section>
 

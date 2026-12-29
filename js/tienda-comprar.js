@@ -1000,6 +1000,7 @@ async function hacerCambio() {
   }
   // Vacía y abierta para el siguiente, como Comprar y Vender.
   const conLote = lineas.some((l) => l.lote)
+  import('./tienda-albumes-sacar.js').then((m) => m.avisarSacar(das.map((l) => l.id))).catch(() => {})
   soltarFotos()
   lineas = []
   leDas?.vaciar()

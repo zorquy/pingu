@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-29", "tipo": "nuevo", "titulo": "Los álbumes de las tiendas, en tu móvil", "texto": "Las tiendas pueden ordenar su stock en álbumes. Escaneas el QR del álbum y lo hojeas con los precios al día y lo que buscas marcado. Cuando se vende una carta, su hueco se vacía solo.", "enlace": "/tiendas" },
     { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "La portada de tu álbum, la que quieras", "texto": "Al personalizar un álbum ya puedes poner de portada cualquiera de sus cartas, con su buscador. Antes solo salían las primeras.", "enlace": "/mi-coleccion?ver=carpetas" },
     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Los retos te contestan a cada intento", "texto": "En «¿Qué carta es?» lo que aciertas se pone verde al momento, con flechas hacia dónde ir. Y los seis retos caben enteros en la pantalla.", "enlace": "/carta-del-dia" },
     { "fecha": "2026-12-29", "tipo": "nuevo", "titulo": "Un Inicio hecho para ti", "texto": "Un cambio por contestar, una guía a medias, las tres cartas que te faltan o una que quieres y ha bajado: lo tuyo, arriba. Y si algo no te interesa, «Ahora no» lo quita un mes.", "enlace": "/" },

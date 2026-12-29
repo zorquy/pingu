@@ -138,6 +138,8 @@ export async function recoger(id) {
     showToast(error?.message || 'No se ha podido apuntar la venta.', 'error')
     throw error || new Error('sin ticket')
   }
+  // Si estaba en un álbum, dónde (1745).
+  import('./tienda-albumes-sacar.js').then((m) => m.avisarSacarVenta(data.ticket)).catch(() => {})
   showToast(`Recogida y vendida · ${euros(Number(data.total))}`, 'success', {
     acciones: [
       { texto: 'Deshacer', alPulsar: () => import('./tienda-vender.js').then((m) => m.deshacerVenta(data.ticket)).then(() => document.dispatchEvent(new CustomEvent('pokedoc:tienda-vendida')), () => {}) },

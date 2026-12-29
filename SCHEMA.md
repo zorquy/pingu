@@ -108572,6 +108572,23 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1745 — Los álbumes de una tienda (web)
+
+`supabase-migration-1745-albumes-de-tienda.sql`. `tienda_albumes` (nombre, rejilla, páginas, tapa, portada, visible) y `tienda_album_huecos`, con
+`stock_id` de clave: **un hueco apunta a una LÍNEA del stock**, no a una carta. Por eso ninguna función de venta se ha tocado: la línea se queda
+sin unidades y el hueco sale vacío; se deshace la venta y vuelve. Y una línea está en un solo álbum. Lo apartado sigue en su hueco («Reservada»).
+
+Funciones de la tienda: `tienda_albumes_lista`, `tienda_album_abrir`, `tienda_album_candidatas`, `tienda_album_meter` (al primer hueco libre, en una
+página nueva o en posiciones dadas; ordenar es meterlas todas en 0, 1, 2…), `tienda_album_mover` (si está ocupado, se cambian) y
+`tienda_album_sitios`. Públicas: `tienda_albumes_publicos` y `tienda_album_ver`, con lo mismo que el escaparate: ni coste, ni ocultas, ni precio si
+la tienda no los enseña; «Vendida» solo el día que se vende.
+
+El límite del plan se mira en el cliente (`permitido('albumes')`), al CREAR: si el plan baja, los que hay siguen ahí. Las cuentas compartidas con
+la app están en `js/tienda-albumes-puro.js` y la hoja con sus huecos en `js/tienda-album-hoja.js`. El QR lleva `utm_source=qr`, que ya cuentan
+las visitas. Clases con `tal-`: `tda-` es de Apartar, y `.vacio` a secas es la caja de «no hay nada» de `style.css` (descolocaba los huecos).
+
+**Pruebas**: `test-tanda-1745.mjs` (PostgreSQL) y `test-tanda-1745-pantalla.mjs` (PC y móvil).
+
 ## Tanda 1744 — La portada de un álbum, entre todas sus cartas
 
 La hoja de editar un álbum enseñaba las 40 primeras cartas para la portada (`PORTADAS_MAX` en la web, `slice(0, 40)` en la app): en un álbum

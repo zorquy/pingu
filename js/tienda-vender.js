@@ -373,6 +373,8 @@ async function vender() {
   pintarLineas()
   $('#tdvBusca').focus()
   alVender?.(data)
+  // Si alguna estaba en un álbum, dónde (1745).
+  import('./tienda-albumes-sacar.js').then((m) => m.avisarSacar(vendidas.map((l) => l.id))).catch(() => {})
   const unidades = vendidas.reduce((n, l) => n + l.vender, 0)
   const como = data.pago ? ` · ${PAGOS_VENTA.find(([v]) => v === data.pago)?.[1].toLowerCase()}` : ''
   showToast(`Vendida${unidades > 1 ? `s ${unidades}` : ''} · ${euros(data.total)}${como}`, 'success', {

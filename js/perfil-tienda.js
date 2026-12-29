@@ -222,6 +222,7 @@ function cabeceraHtml() {
       ${botones}
       ${datos ? `<dl class="pt-datos">${datos}</dl>` : ''}
     </header>
+    <div class="pt-albumes" hidden></div>
     <section class="pt-stock" aria-label="El stock de la tienda">
       <div class="pt-tuyas" role="status" hidden></div>
       <div class="pt-barra">
@@ -391,6 +392,12 @@ export async function montarPerfilTienda(destino, perfil, sesion, { previa = fal
   caja.classList.add('pt')
   caja.classList.toggle('pt-previa', previa)
   caja.innerHTML = cabeceraHtml()
+  // Sus álbumes (1745): las tapas arriba y, con `?album=` (su QR), ese abierto y el resto de la tienda a un toque.
+  import('./tienda-album-publico.js').then((m) => m.montarAlbumesPublicos({
+    caja: $('.pt-albumes'), tienda: perfil, cartas: est.cartas, previa, album: previa ? null : params.get('album'),
+    abrirCarta: async (h) => { if (!(await abrirLinea(h).catch(() => false))) showToast('Esa carta ya no está en la tienda.', 'info') },
+    alAbrir: (si) => caja.classList.toggle('pt-con-album', si),
+  })).catch(() => {})
   void pintarTorneos(perfil)
   void pintarNoticias(perfil)
   caja.addEventListener('click', (e) => {
