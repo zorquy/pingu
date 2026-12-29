@@ -589,6 +589,8 @@
   Lo que se imprime para RECORTAR (Imprimir los huecos, 1414) va a tamaño real
   en milímetros (63 × 88 una carta) y avisa de imprimir al 100 %; una foto en
   gris se hace con los píxeles (`getImageData`), no con `ctx.filter`.
+- **En las apps, igual** (tanda 1739): `AjustesDeAlbum` y `usarCambiarAlbum` (`pantallas/Album.js`), que abren la rueda de dentro y el menú
+  de mantener (o el ⋯) de la lista. Lo que se mantiene pulsado se levanta con `piezas/Levantada.js`; no se escribe otro.
 - **Un álbum se edita y se borra desde UN sitio: la hoja de
   `album-editar.js`** (tanda 1032), que abren el ⋯ de cada baldosa y
   «Editar álbum» dentro. Un campo nuevo de un álbum (nombre, tapa, portada,

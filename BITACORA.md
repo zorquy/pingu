@@ -4,6 +4,15 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (974) — PINGU-Claude (1739 — Mantener un álbum: editarlo o borrarlo sin entrar)
+
+- **Solo apps (Android e iPhone)**: en Cartas › Álbumes, mantener pulsado un álbum —o tocar su ⋯— saca Editar, Hacerlo privado / Que lo vea
+  cualquiera, Compartir (si es público) y Borrar. La web ya tenía ese ⋯, en el móvil y en el PC: no cambia.
+  `pantallas/MenuDeAlbum.js`, `piezas/Levantada.js` (nuevos; esta sale de `MenuDeCarta.js`, que ahora la usa), `pantallas/Album.js`
+  (`usarCambiarAlbum`, `AjustesDeAlbum`), `pantallas/Cartas.js`.
+- **Pendiente**: va en la 127. Propuesta enseñada a PINGU para el Occidental/Japonés de Buscar (A desplegable, B desplegable y las otras debajo, C las
+  dos a la vez): espera respuesta. Los SQL 1732, 1734 y 1738 ya están en la base.
+
 ## 2026-12-29 (973) — PINGU-Claude (1738 — Buscar, Glosario, Avisos, Logros e Inicio, con dibujo)
 
 - **Web (PC y móvil) y apps**: antes de escribir, el buscador enseña «Lo que más se busca» (cuánta gente la tiene en Quiero) y las seis energías,

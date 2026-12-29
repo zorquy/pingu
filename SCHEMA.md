@@ -108572,6 +108572,16 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1739 — Mantener un álbum (apps)
+
+PINGU: «debería estar guay que yo pudiese editar el álbum manteniéndolo. Que me salga editar, eliminar el álbum». Había que entrar, tocar la rueda,
+ir a «Más» y bajar. `piezas/Levantada.js` es lo que hacía `MenuDeCarta.js` (lo mantenido se levanta de su sitio y debajo salen sus opciones) hecho
+pieza: `usarLevantada(cerrar)`, `<Levantada proporcion foto mh>` y `<Opciones O>`. La usan las cartas y los álbumes.
+
+La hoja de editar es UNA: `AjustesDeAlbum`, que abren la rueda de dentro y «Editar» desde la lista, y carga ella las cartas para elegir portada.
+`usarCambiarAlbum(id)` guarda y borra, y escribe a la vez en `['album', id]` y en la lista `['albumes', …]`: antes la lista esperaba a volver a
+pedirse y la tapa vieja se veía un momento. Compartir solo sale si es público, porque el enlace de uno privado no abre nada.
+
 ## Tanda 1738 — Cinco pantallas con dibujo
 
 - PINGU eligió cinco de las seis zonas propuestas; Torneos se queda como está («ya sería rizar el rizo»).

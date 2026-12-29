@@ -50,13 +50,24 @@ const comoFila = (b) => ({ card_id: b.id, market: b.m || 'WEST' })
 const sinCola = (L) => { const r = [...L]; while (r.length && !r[r.length - 1]?.id) r.pop(); return r }
 export const usarAlbumes = () => { const yo = usarYo(); return useQuery({ queryKey: ['albumes', yo], enabled: Boolean(yo), queryFn: async () => { const L = lanzar(await supabase.from('user_albums').select('*').eq('user_id', yo).order('updated_at', { ascending: false })); const F = L.flatMap((x) => [...(x.cartas || []).filter((b) => b?.id).slice(0, 3), ...(x.portada ? [{ id: x.portada }] : [])].map(comoFila)); const C = F.length ? await cartasPorClaves(F) : new Map(); return L.map((x) => ({ ...x, cubierta: x.portada && C.get(llave({ id: x.portada })), tres: (x.cartas || []).filter((b) => b?.id).slice(0, 3).map((b) => C.get(llave(b))).filter(Boolean) })) } }) }
 
+// Uno de otra persona no está en la lista de «tus álbumes», y uno que aún no se ha abierto no está suelto: cambian los dos sitios.
+const usarCartasDeAlbum = (x, si = true) => { const B = x?.cartas || []; return useQuery({ queryKey: ['album-cartas', x?.id, B.map((b) => b?.id || '-').join()], placeholderData: (z) => z, enabled: Boolean(si) && B.some((b) => b?.id), queryFn: () => cartasPorClaves(B.filter((b) => b?.id).map(comoFila)) }) }
+// Editar y borrar un álbum, desde dentro o desde la lista (1739): los cambios van en fila, o el segundo pisa al primero.
+export function usarCambiarAlbum(id) {
+  const qc = useQueryClient(); const fila = useRef(Promise.resolve())
+  const poner = (cambios) => { qc.setQueryData(['album', id], (z) => z && { ...z, ...cambios }); qc.setQueriesData({ queryKey: ['albumes'] }, (L) => L?.map((z) => (z.id === id ? { ...z, ...cambios } : z))) }
+  const guardar = (cambios, dicho) => { poner(cambios); fila.current = fila.current.then(async () => { const { error } = await supabase.from('user_albums').update({ ...cambios, updated_at: new Date().toISOString() }).eq('id', id); if (error) { qc.invalidateQueries({ queryKey: ['album', id] }); vibrar('mal'); avisar('No se ha podido guardar', 'error') } else if (dicho) avisar(dicho); qc.invalidateQueries({ queryKey: ['albumes'] }) }) }
+  const borrar = (x, luego) => Alert.alert(`¿Borrar «${x.nombre}»?`, 'Tus cartas se quedan en tu colección.', [{ text: 'No', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { const { error } = await supabase.from('user_albums').delete().eq('id', id); if (error) return avisar('No se ha podido borrar', 'error'); qc.setQueriesData({ queryKey: ['albumes'] }, (L) => L?.filter((z) => z.id !== id)); vibrar('bien'); avisar('Álbum borrado'); luego?.(); qc.invalidateQueries({ queryKey: ['albumes'] }) } }])
+  return { guardar, borrar }
+}
+
 export default function Album({ route, navigation }) {
   const { id } = route.params
   const yo = usarYo(); const t = usarTema(); const a = usarAcento('Colección'); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const qc = useQueryClient()
   const q = useQuery({ queryKey: ['album', id], initialData: route.params.album, initialDataUpdatedAt: 0, queryFn: async () => lanzar(await supabase.from('user_albums').select('*').eq('id', id).maybeSingle()) })
   const x = q.data, mio = x?.user_id === yo
   const B = useMemo(() => x?.cartas || [], [x])
-  const cartas = useQuery({ queryKey: ['album-cartas', id, B.map((b) => b?.id || '-').join()], placeholderData: (z) => z, enabled: B.some((b) => b?.id), queryFn: () => cartasPorClaves(B.filter((b) => b?.id).map(comoFila)) })
+  const cartas = usarCartasDeAlbum(x)
   const { data: lineas } = usarLineas()
   const tengo = useMemo(() => new Set((lineas || []).map(claveDeLineaEnMercado)), [lineas])
   const { columnas, filas, porPagina } = rejillaDe(x?.rejilla)
@@ -68,8 +79,7 @@ export default function Album({ route, navigation }) {
   const reloj = useRef(null); const viva = useRef({})
   useEffect(() => () => clearInterval(reloj.current), [])
   const [hueco, setHueco] = useState(null); const [cogida, setCogida] = useState(null); const [ajustes, setAjustes] = useState(false); const [todas, setTodas] = useState(false)
-  const guardando = useRef(Promise.resolve())
-  const guardar = (cambios) => { const antes = qc.getQueryData(['album', id]); qc.setQueryData(['album', id], (z) => ({ ...z, ...cambios })); guardando.current = guardando.current.then(async () => { const { error } = await supabase.from('user_albums').update({ ...cambios, updated_at: new Date().toISOString() }).eq('id', id); if (error) { qc.setQueryData(['album', id], antes); vibrar('mal'); avisar('No se ha podido guardar', 'error') } else qc.invalidateQueries({ queryKey: ['albumes'] }) }) }
+  const { guardar } = usarCambiarAlbum(id)
   useLayoutEffect(() => navigation.setOptions({ title: x?.nombre || '', headerRight: () => x && mio && <BotonDeCabecera icono="settings" nombre="Ajustes del álbum" onPress={() => setAjustes(true)} /> }), [x, mio])
   const poner = (n, c) => { vibrar('bien'); const L = [...B]; while (L.length < n) L.push({}); L[n] = bolsilloDe(c); guardar({ cartas: L.slice(0, MAX_CARTAS) }) }
   const quitar = (n) => { vibrar('golpe'); guardar({ cartas: sinCola(B.map((b, k) => (k === n ? {} : b))) }) }
@@ -98,7 +108,7 @@ export default function Album({ route, navigation }) {
     {cogida != null ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 14, paddingTop: 10 }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>Toca dónde va</Texto><Boton suave texto="Quitarla" icono="trash" onPress={() => { quitar(cogida); setCogida(null) }} /><Boton texto="Listo" onPress={() => setCogida(null)} /></View>
       : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: M, paddingBottom: s.bottom + 14, paddingTop: 10 }}><View style={{ flex: 1 }}><Texto tipo="fuerte">Página {i + 1} de {paginas}</Texto><Texto tipo="chico" color="medio">Tienes {tuyas} de {llenos.length}</Texto></View><Toque accessibilityLabel={todas ? 'Volver al libro' : 'Ver todas las cartas'} vibra="toque" onPress={() => setTodas(!todas)} estilo={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={todas ? 'book' : 'layoutGrid'} tamano={22} /></Toque>{mio && HAY_HOJAS && !esDeSet(x) && <Toque accessibilityLabel="Llenar esta página con una foto" vibra="toque" onPress={() => navigation.navigate('HojaDeAlbum', { album: { id: x.id, nombre: x.nombre, rejilla: x.rejilla || '3x3' }, pagina: i })} estilo={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre="camera" tamano={22} /></Toque>}{mio && <Boton texto="Añadir" icono="plus" onPress={() => { const de = i * porPagina; let n = -1; for (let k = de; k < de + porPagina; k++) if (!B[k]?.id) { n = k; break } setHueco(n >= 0 ? n : B.length) }} />}</View>}
     <ElegirCarta abierta={hueco != null} cerrar={() => setHueco(null)} sugerir={mio && hueco != null && !esDeSet(x) ? { pagina: Array.from({ length: porPagina }, (_, k) => deB(B[Math.floor(hueco / porPagina) * porPagina + k] || {}) || null), hueco: hueco % porPagina, columnas, dentro: new Set(llenos.map((b) => b.id)) } : null} elegir={(c) => { poner(hueco, c); let n = hueco + 1; while (B[n]?.id) n++; setHueco(n) }} />
-    <Ajustes abierta={ajustes} cerrar={() => setAjustes(false)} x={x} guardar={guardar} cartaDe={(b) => cartas.data?.get(llave(b)) || [...(cartas.data?.values() || [])].find((c) => c.id === b.id)} borrar={() => Alert.alert('¿Borrar el álbum?', 'Tus cartas se quedan en tu colección.', [{ text: 'No', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { setAjustes(false); const { error } = await supabase.from('user_albums').delete().eq('id', id); if (error) return avisar('No se ha podido borrar', 'error'); qc.invalidateQueries({ queryKey: ['albumes'] }); navigation.goBack() } }])} />
+    <AjustesDeAlbum abierta={ajustes} cerrar={() => setAjustes(false)} x={x} alBorrar={() => navigation.goBack()} />
   </View></Seccion>
 }
 // Un bolsillo: su carta crece al tocarla y pasa a las demás del álbum; vacío, se llena.
@@ -123,7 +133,10 @@ export function Tapa({ x, ancho, portada, tres = [] }) {
 }
 const Tapas = ({ puesta, elegir }) => { const t = usarTema(); return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{TAPAS.map((c) => <Toque key={c.id} vibra="toque" accessibilityLabel={c.nombre} accessibilityState={{ selected: puesta === c.id }} onPress={() => elegir(c.id)} estilo={{ width: 58, height: 74, borderRadius: 12, overflow: 'hidden', borderWidth: puesta === c.id ? 3 : 0, borderColor: t.texto }}><LinearGradient colors={TAPA[c.id]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }} /></Toque>)}</View> }
 const Formas = ({ puesta, elegir }) => { const t = usarTema(); const a = usarAcento('Colección'); return <View style={{ flexDirection: 'row', gap: 10 }}>{REJILLAS.map((r) => { const si = puesta === r.id; return <Toque key={r.id} vibra="toque" onPress={() => elegir(r.id)} accessibilityState={{ selected: si }} estilo={{ flex: 1, height: 92, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 2, borderColor: si ? a.color : 'transparent', backgroundColor: t.caja }}><View style={{ gap: 3 }}>{Array.from({ length: r.filas }, (_, y) => <View key={y} style={{ flexDirection: 'row', gap: 3 }}>{Array.from({ length: r.columnas }, (_, k) => <View key={k} style={{ width: 8, height: 10, borderRadius: 2, backgroundColor: si ? a.color : t.tenue }} />)}</View>)}</View><Texto tipo="nota">{r.columnas} × {r.filas}</Texto></Toque> })}</View> }
-function Ajustes({ abierta, cerrar, x, guardar, borrar, cartaDe }) {
+// La hoja de editar: la misma con la rueda de dentro que con «Editar» desde la lista.
+export function AjustesDeAlbum({ abierta, cerrar, x, alBorrar }) {
+  const { guardar, borrar } = usarCambiarAlbum(x.id); const cartas = usarCartasDeAlbum(x, abierta)
+  const cartaDe = (b) => cartas.data?.get(llave(b)) || [...(cartas.data?.values() || [])].find((c) => c.id === b.id)
   const t = usarTema(); const a = usarAcento('Colección'); const [nombre, setNombre] = useState(x.nombre); const [ver, setVer] = useState('tapa'); const { width } = useWindowDimensions()
   useEffect(() => { if (abierta) { setNombre(x.nombre); setVer('tapa') } }, [abierta])
   const fin = () => { const n = nombre.trim().slice(0, 80); if (n && n !== x.nombre) guardar({ nombre: n }); cerrar() }
@@ -137,7 +150,7 @@ function Ajustes({ abierta, cerrar, x, guardar, borrar, cartaDe }) {
       {e.ventana === 'si' && suyas.length > 0 && <View style={{ marginHorizontal: -M }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{suyas.map(([cid, c]) => <Toque key={cid} vibra="toque" onPress={() => guardar({ portada: cid })} estilo={{ borderRadius: 8, borderWidth: 3, borderColor: x.portada === cid ? a.color : 'transparent' }}><Carta carta={c} ancho={54} /></Toque>)}</Deslizable></View>}
       <Fila3 titulo="Cierre" k="cierre" O={[['cremallera', 'Cremallera'], ['goma', 'Goma'], ['ninguno', 'Ninguno']]} /></>}
     {ver === 'dentro' && <>{!esDeSet(x) && <Formas puesta={x.rejilla} elegir={(rejilla) => guardar({ rejilla })} />}<Fila3 titulo="Color de las hojas" k="hojas" O={[['grises', 'Grises'], ['negras', 'Negras'], ['blancas', 'Blancas']]} /></>}
-    {ver === 'mas' && <><TextInput value={nombre} onChangeText={setNombre} maxLength={80} accessibilityLabel="Nombre" style={{ height: 54, borderRadius: 18, paddingHorizontal: 16, fontSize: 18, fontFamily: LETRA.tituloMedio, color: t.texto, backgroundColor: t.caja }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icono nombre="globe" tamano={23} color="medio" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Que lo vea cualquiera</Texto><Switch value={Boolean(x.is_public)} onValueChange={(v) => guardar({ is_public: v })} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" /></View><Boton suave texto="Borrar el álbum" icono="trash" onPress={borrar} /></>}
+    {ver === 'mas' && <><TextInput value={nombre} onChangeText={setNombre} maxLength={80} accessibilityLabel="Nombre" style={{ height: 54, borderRadius: 18, paddingHorizontal: 16, fontSize: 18, fontFamily: LETRA.tituloMedio, color: t.texto, backgroundColor: t.caja }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icono nombre="globe" tamano={23} color="medio" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Que lo vea cualquiera</Texto><Switch value={Boolean(x.is_public)} onValueChange={(v) => guardar({ is_public: v })} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" /></View><Boton suave texto="Borrar el álbum" icono="trash" onPress={() => borrar(x, () => { cerrar(); alBorrar?.() })} /></>}
   </View></Hoja>
 }
 // Todas las cartas del álbum de un vistazo, con buscador: solo se crean las que se ven.

@@ -1,6 +1,6 @@
 // Cartas: las expansiones como en la web (por eras, en su orden), la Pokédex, tus álbumes y los
 // productos sellados. Arriba, el catálogo con su bandera.
-import { memo, useMemo, useState } from 'react'
+import { memo, useMemo, useRef, useState } from 'react'
 import { View, useWindowDimensions } from 'react-native'
 import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
@@ -37,7 +37,8 @@ import { POKEMON_POR_DEX } from '../../../js/pokedex-especies.js'
 import { cartasPorClaves } from '../../../js/mi-coleccion/datos.js'
 import { euros } from '../../../js/cardmarket.js'
 import { SinCuenta } from './Coleccion'
-import { AlbumNuevo, Tapa, usarAlbumes } from './Album'
+import { AjustesDeAlbum, AlbumNuevo, Tapa, usarAlbumes } from './Album'
+import { MenuDeAlbum } from './MenuDeAlbum'
 
 const VISTAS = [{ id: 'sets', texto: 'Expansiones', icono: 'layers' }, { id: 'dex', texto: 'Pokédex', icono: 'compass' }, { id: 'albumes', texto: 'Álbumes', icono: 'book' }, { id: 'productos', texto: 'Productos', icono: 'package' }]
 export const CATALOGOS = [{ id: 'WEST', texto: 'Occidental', bandera: 'occ' }, { id: 'JP', texto: 'Japonés', bandera: 'ja' }]
@@ -115,18 +116,26 @@ function Pokedex() {
 // ── Álbumes ──
 function Albumes() {
   const p = usarParte('cartas'); const yo = usarYo(); const t = usarTema(); const nav = useNavigation(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 14)
-  const q = usarAlbumes(); const [nuevo, setNuevo] = useState(false)
+  const q = usarAlbumes(); const [nuevo, setNuevo] = useState(false); const [menu, setMenu] = useState(null); const [edita, setEdita] = useState(null)
   if (!yo) return <SinCuenta icono="book" titulo="Tus álbumes" texto="Entra y monta tus archivadores página a página." />
   if (q.isPending) return <Siluetas n={3} alto={190} />
   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
-  const cuantas = (x) => (x.cartas || []).filter((b) => b?.id).length
+  const cuantas = (x) => (x.cartas || []).filter((b) => b?.id).length, editado = edita && q.data?.find((z) => z.id === edita)
   return <><FlashList {...p} data={[...(q.data || []), { id: 'nuevo', nuevo: true }]} numColumns={2} keyExtractor={(x) => x.id} refreshControl={<Tirar onRefresh={q.refetch} />} contentContainerStyle={{ paddingTop: 16, paddingBottom: p.abajo, paddingLeft: M, paddingRight: M - 14 }}
     renderItem={({ item: x }) => x.nuevo
       ? <Toque accessibilityLabel="Nuevo álbum" onPress={() => setNuevo(true)} estilo={{ width: w, height: Math.round(w * 1.24), marginRight: 14, marginBottom: 20, borderRadius: 18, borderWidth: 2, borderStyle: 'dashed', borderColor: t.raya, alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icono nombre="plus" tamano={34} color="medio" /><Texto tipo="fuerte" color="medio">Nuevo álbum</Texto></Toque>
-      : <Toque accessibilityLabel={x.nombre} onPress={() => nav.navigate('Album', { id: x.id, album: x })} estilo={{ width: w, marginRight: 14, marginBottom: 20, gap: 8 }}>
-        <Tapa x={x} ancho={w} tres={x.tres} portada={x.cubierta} />
-        <View><Texto tipo="fuerte" numberOfLines={1}>{x.nombre}</Texto><Texto tipo="nota" color="medio">{cuantas(x)} {cuantas(x) === 1 ? 'carta' : 'cartas'}</Texto></View></Toque>} />
-    <AlbumNuevo abierta={nuevo} cerrar={() => setNuevo(false)} abrir={(x) => nav.navigate('Album', { id: x.id, album: x })} /></>
+      : <UnAlbum x={x} w={w} cuantas={cuantas(x)} abrir={() => nav.navigate('Album', { id: x.id, album: x })} mas={(desde) => setMenu({ x, desde })} />} />
+    <AlbumNuevo abierta={nuevo} cerrar={() => setNuevo(false)} abrir={(x) => nav.navigate('Album', { id: x.id, album: x })} />
+    {menu && <MenuDeAlbum {...menu} cerrar={() => setMenu(null)} abrir={() => nav.navigate('Album', { id: menu.x.id, album: menu.x })} editar={() => setEdita(menu.x.id)} />}
+    {editado && <AjustesDeAlbum key={edita} abierta x={editado} cerrar={() => setEdita(null)} />}</>
+}
+// Mantenerlo saca su menú; el ⋯ hace lo mismo, a la vista, para quien no sepa que se puede mantener.
+function UnAlbum({ x, w, cuantas, abrir, mas }) {
+  const ref = useRef(null); const menu = () => (ref.current?.measureInWindow ? ref.current.measureInWindow((a, b, c) => mas(c ? { x: a, y: b, w: c } : null)) : mas(null))
+  return <Toque accessibilityLabel={x.nombre} accessibilityHint="Mantén pulsado para editarlo o borrarlo" onPress={abrir} onLongPress={menu} estilo={{ width: w, marginRight: 14, marginBottom: 20, gap: 8 }}>
+    <View ref={ref} collapsable={false}><Tapa x={x} ancho={w} tres={x.tres} portada={x.cubierta} /></View>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{x.nombre}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>{x.is_public && <Icono nombre="eye" tamano={14} color="medio" />}<Texto tipo="nota" color="medio">{cuantas} {cuantas === 1 ? 'carta' : 'cartas'}</Texto></View></View>
+      <Toque accessibilityLabel={`Más opciones de ${x.nombre}`} vibra="toque" onPress={menu} hitSlop={6} estilo={{ width: 40, height: 40, marginRight: -8, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="moreHorizontal" tamano={22} color="medio" /></Toque></View></Toque>
 }
 // ── Productos ──
 const TIPOS = [['', 'Todo', 'layoutGrid'], ['etb', 'Élite', 'package'], ['caja', 'Cajas', 'caja'], ['bundle', 'Bundles', 'layers'], ['blister', 'Blísters', 'cards'], ['lata', 'Latas', 'coins'], ['mazo', 'Mazos', 'gamepad'], ['coleccion', 'Colecciones', 'gift'], ['sobre', 'Sobres', 'sparkles']]
