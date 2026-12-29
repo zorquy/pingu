@@ -1,8 +1,14 @@
-From 053923ab3caf510da832d6a438837523a9df4177 Mon Sep 17 00:00:00 2001
+From 48deb8b7d7d2a78bedc0ae8121bc022d35fc5d67 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 09:56:25 +0000
-Subject: [PATCH] x
+Subject: [PATCH] =?UTF-8?q?Apps:=20mantener=20un=20=C3=A1lbum=20saca=20Edi?=
+ =?UTF-8?q?tar=20y=20Borrar=20(1739)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
 ---
  BITACORA.md                            |  9 ++++++
  SCHEMA.md                              | 10 +++++++
