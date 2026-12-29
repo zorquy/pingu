@@ -1,0 +1,350 @@
+From e14aae4576cf9d235936e554d2586af3125074f6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 09:56:25 +0000
+Subject: [PATCH] =?UTF-8?q?Apps:=20mantener=20un=20=C3=A1lbum=20saca=20Edi?=
+ =?UTF-8?q?tar=20y=20Borrar=20(1739)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                            |  9 ++++++
+ SCHEMA.md                              | 10 +++++++
+ app-movil/src/pantallas/Album.js       | 25 +++++++++++++----
+ app-movil/src/pantallas/Cartas.js      | 25 +++++++++++------
+ app-movil/src/pantallas/MenuDeAlbum.js | 19 +++++++++++++
+ app-movil/src/pantallas/MenuDeCarta.js | 32 ++++++---------------
+ app-movil/src/piezas/Levantada.js      | 39 ++++++++++++++++++++++++++
+ normas/coleccion.md                    |  2 ++
+ 8 files changed, 123 insertions(+), 38 deletions(-)
+ create mode 100644 app-movil/src/pantallas/MenuDeAlbum.js
+ create mode 100644 app-movil/src/piezas/Levantada.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index ed9936da..364f9be0 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,15 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-29 (974) — PINGU-Claude (1739 — Mantener un álbum: editarlo o borrarlo sin entrar)
++
++- **Solo apps (Android e iPhone)**: en Cartas › Álbumes, mantener pulsado un álbum —o tocar su ⋯— saca Editar, Hacerlo privado / Que lo vea
++  cualquiera, Compartir (si es público) y Borrar. La web ya tenía ese ⋯, en el móvil y en el PC: no cambia.
++  `pantallas/MenuDeAlbum.js`, `piezas/Levantada.js` (nuevos; esta sale de `MenuDeCarta.js`, que ahora la usa), `pantallas/Album.js`
++  (`usarCambiarAlbum`, `AjustesDeAlbum`), `pantallas/Cartas.js`.
++- **Pendiente**: va en la 127. Propuesta enseñada a PINGU para el Occidental/Japonés de Buscar (A desplegable, B desplegable y las otras debajo, C las
++  dos a la vez): espera respuesta. Siguen sin ejecutar los SQL 1732, 1734 y 1738.
++
+ ## 2026-12-29 (973) — PINGU-Claude (1738 — Buscar, Glosario, Avisos, Logros e Inicio, con dibujo)
+ 
+ - **Web (PC y móvil) y apps**: antes de escribir, el buscador enseña «Lo que más se busca» (cuánta gente la tiene en Quiero) y las seis energías,
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 29d5ffc4..5940192b 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,16 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1739 — Mantener un álbum (apps)
++
++PINGU: «debería estar guay que yo pudiese editar el álbum manteniéndolo. Que me salga editar, eliminar el álbum». Había que entrar, tocar la rueda,
++ir a «Más» y bajar. `piezas/Levantada.js` es lo que hacía `MenuDeCarta.js` (lo mantenido se levanta de su sitio y debajo salen sus opciones) hecho
++pieza: `usarLevantada(cerrar)`, `<Levantada proporcion foto mh>` y `<Opciones O>`. La usan las cartas y los álbumes.
++
++La hoja de editar es UNA: `AjustesDeAlbum`, que abren la rueda de dentro y «Editar» desde la lista, y carga ella las cartas para elegir portada.
++`usarCambiarAlbum(id)` guarda y borra, y escribe a la vez en `['album', id]` y en la lista `['albumes', …]`: antes la lista esperaba a volver a
++pedirse y la tapa vieja se veía un momento. Compartir solo sale si es público, porque el enlace de uno privado no abre nada.
++
+ ## Tanda 1738 — Cinco pantallas con dibujo
+ 
+ - PINGU eligió cinco de las seis zonas propuestas; Torneos se queda como está («ya sería rizar el rizo»).
+diff --git a/app-movil/src/pantallas/Album.js b/app-movil/src/pantallas/Album.js
+index 9b999133..9437e3fc 100644
+--- a/app-movil/src/pantallas/Album.js
++++ b/app-movil/src/pantallas/Album.js
+@@ -50,13 +50,24 @@ const comoFila = (b) => ({ card_id: b.id, market: b.m || 'WEST' })
+ const sinCola = (L) => { const r = [...L]; while (r.length && !r[r.length - 1]?.id) r.pop(); return r }
+ export const usarAlbumes = () => { const yo = usarYo(); return useQuery({ queryKey: ['albumes', yo], enabled: Boolean(yo), queryFn: async () => { const L = lanzar(await supabase.from('user_albums').select('*').eq('user_id', yo).order('updated_at', { ascending: false })); const F = L.flatMap((x) => [...(x.cartas || []).filter((b) => b?.id).slice(0, 3), ...(x.portada ? [{ id: x.portada }] : [])].map(comoFila)); const C = F.length ? await cartasPorClaves(F) : new Map(); return L.map((x) => ({ ...x, cubierta: x.portada && C.get(llave({ id: x.portada })), tres: (x.cartas || []).filter((b) => b?.id).slice(0, 3).map((b) => C.get(llave(b))).filter(Boolean) })) } }) }
+ 
++// Uno de otra persona no está en la lista de «tus álbumes», y uno que aún no se ha abierto no está suelto: cambian los dos sitios.
++const usarCartasDeAlbum = (x, si = true) => { const B = x?.cartas || []; return useQuery({ queryKey: ['album-cartas', x?.id, B.map((b) => b?.id || '-').join()], placeholderData: (z) => z, enabled: Boolean(si) && B.some((b) => b?.id), queryFn: () => cartasPorClaves(B.filter((b) => b?.id).map(comoFila)) }) }
++// Editar y borrar un álbum, desde dentro o desde la lista (1739): los cambios van en fila, o el segundo pisa al primero.
++export function usarCambiarAlbum(id) {
++  const qc = useQueryClient(); const fila = useRef(Promise.resolve())
++  const poner = (cambios) => { qc.setQueryData(['album', id], (z) => z && { ...z, ...cambios }); qc.setQueriesData({ queryKey: ['albumes'] }, (L) => L?.map((z) => (z.id === id ? { ...z, ...cambios } : z))) }
++  const guardar = (cambios, dicho) => { poner(cambios); fila.current = fila.current.then(async () => { const { error } = await supabase.from('user_albums').update({ ...cambios, updated_at: new Date().toISOString() }).eq('id', id); if (error) { qc.invalidateQueries({ queryKey: ['album', id] }); vibrar('mal'); avisar('No se ha podido guardar', 'error') } else if (dicho) avisar(dicho); qc.invalidateQueries({ queryKey: ['albumes'] }) }) }
++  const borrar = (x, luego) => Alert.alert(`¿Borrar «${x.nombre}»?`, 'Tus cartas se quedan en tu colección.', [{ text: 'No', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { const { error } = await supabase.from('user_albums').delete().eq('id', id); if (error) return avisar('No se ha podido borrar', 'error'); qc.setQueriesData({ queryKey: ['albumes'] }, (L) => L?.filter((z) => z.id !== id)); vibrar('bien'); avisar('Álbum borrado'); luego?.(); qc.invalidateQueries({ queryKey: ['albumes'] }) } }])
++  return { guardar, borrar }
++}
++
+ export default function Album({ route, navigation }) {
+   const { id } = route.params
+   const yo = usarYo(); const t = usarTema(); const a = usarAcento('Colección'); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const qc = useQueryClient()
+   const q = useQuery({ queryKey: ['album', id], initialData: route.params.album, initialDataUpdatedAt: 0, queryFn: async () => lanzar(await supabase.from('user_albums').select('*').eq('id', id).maybeSingle()) })
+   const x = q.data, mio = x?.user_id === yo
+   const B = useMemo(() => x?.cartas || [], [x])
+-  const cartas = useQuery({ queryKey: ['album-cartas', id, B.map((b) => b?.id || '-').join()], placeholderData: (z) => z, enabled: B.some((b) => b?.id), queryFn: () => cartasPorClaves(B.filter((b) => b?.id).map(comoFila)) })
++  const cartas = usarCartasDeAlbum(x)
+   const { data: lineas } = usarLineas()
+   const tengo = useMemo(() => new Set((lineas || []).map(claveDeLineaEnMercado)), [lineas])
+   const { columnas, filas, porPagina } = rejillaDe(x?.rejilla)
+@@ -68,8 +79,7 @@ export default function Album({ route, navigation }) {
+   const reloj = useRef(null); const viva = useRef({})
+   useEffect(() => () => clearInterval(reloj.current), [])
+   const [hueco, setHueco] = useState(null); const [cogida, setCogida] = useState(null); const [ajustes, setAjustes] = useState(false); const [todas, setTodas] = useState(false)
+-  const guardando = useRef(Promise.resolve())
+-  const guardar = (cambios) => { const antes = qc.getQueryData(['album', id]); qc.setQueryData(['album', id], (z) => ({ ...z, ...cambios })); guardando.current = guardando.current.then(async () => { const { error } = await supabase.from('user_albums').update({ ...cambios, updated_at: new Date().toISOString() }).eq('id', id); if (error) { qc.setQueryData(['album', id], antes); vibrar('mal'); avisar('No se ha podido guardar', 'error') } else qc.invalidateQueries({ queryKey: ['albumes'] }) }) }
++  const { guardar } = usarCambiarAlbum(id)
+   useLayoutEffect(() => navigation.setOptions({ title: x?.nombre || '', headerRight: () => x && mio && <BotonDeCabecera icono="settings" nombre="Ajustes del álbum" onPress={() => setAjustes(true)} /> }), [x, mio])
+   const poner = (n, c) => { vibrar('bien'); const L = [...B]; while (L.length < n) L.push({}); L[n] = bolsilloDe(c); guardar({ cartas: L.slice(0, MAX_CARTAS) }) }
+   const quitar = (n) => { vibrar('golpe'); guardar({ cartas: sinCola(B.map((b, k) => (k === n ? {} : b))) }) }
+@@ -98,7 +108,7 @@ export default function Album({ route, navigation }) {
+     {cogida != null ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 14, paddingTop: 10 }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>Toca dónde va</Texto><Boton suave texto="Quitarla" icono="trash" onPress={() => { quitar(cogida); setCogida(null) }} /><Boton texto="Listo" onPress={() => setCogida(null)} /></View>
+       : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: M, paddingBottom: s.bottom + 14, paddingTop: 10 }}><View style={{ flex: 1 }}><Texto tipo="fuerte">Página {i + 1} de {paginas}</Texto><Texto tipo="chico" color="medio">Tienes {tuyas} de {llenos.length}</Texto></View><Toque accessibilityLabel={todas ? 'Volver al libro' : 'Ver todas las cartas'} vibra="toque" onPress={() => setTodas(!todas)} estilo={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={todas ? 'book' : 'layoutGrid'} tamano={22} /></Toque>{mio && HAY_HOJAS && !esDeSet(x) && <Toque accessibilityLabel="Llenar esta página con una foto" vibra="toque" onPress={() => navigation.navigate('HojaDeAlbum', { album: { id: x.id, nombre: x.nombre, rejilla: x.rejilla || '3x3' }, pagina: i })} estilo={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre="camera" tamano={22} /></Toque>}{mio && <Boton texto="Añadir" icono="plus" onPress={() => { const de = i * porPagina; let n = -1; for (let k = de; k < de + porPagina; k++) if (!B[k]?.id) { n = k; break } setHueco(n >= 0 ? n : B.length) }} />}</View>}
+     <ElegirCarta abierta={hueco != null} cerrar={() => setHueco(null)} sugerir={mio && hueco != null && !esDeSet(x) ? { pagina: Array.from({ length: porPagina }, (_, k) => deB(B[Math.floor(hueco / porPagina) * porPagina + k] || {}) || null), hueco: hueco % porPagina, columnas, dentro: new Set(llenos.map((b) => b.id)) } : null} elegir={(c) => { poner(hueco, c); let n = hueco + 1; while (B[n]?.id) n++; setHueco(n) }} />
+-    <Ajustes abierta={ajustes} cerrar={() => setAjustes(false)} x={x} guardar={guardar} cartaDe={(b) => cartas.data?.get(llave(b)) || [...(cartas.data?.values() || [])].find((c) => c.id === b.id)} borrar={() => Alert.alert('¿Borrar el álbum?', 'Tus cartas se quedan en tu colección.', [{ text: 'No', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { setAjustes(false); const { error } = await supabase.from('user_albums').delete().eq('id', id); if (error) return avisar('No se ha podido borrar', 'error'); qc.invalidateQueries({ queryKey: ['albumes'] }); navigation.goBack() } }])} />
++    <AjustesDeAlbum abierta={ajustes} cerrar={() => setAjustes(false)} x={x} alBorrar={() => navigation.goBack()} />
+   </View></Seccion>
+ }
+ // Un bolsillo: su carta crece al tocarla y pasa a las demás del álbum; vacío, se llena.
+@@ -123,7 +133,10 @@ export function Tapa({ x, ancho, portada, tres = [] }) {
+ }
+ const Tapas = ({ puesta, elegir }) => { const t = usarTema(); return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{TAPAS.map((c) => <Toque key={c.id} vibra="toque" accessibilityLabel={c.nombre} accessibilityState={{ selected: puesta === c.id }} onPress={() => elegir(c.id)} estilo={{ width: 58, height: 74, borderRadius: 12, overflow: 'hidden', borderWidth: puesta === c.id ? 3 : 0, borderColor: t.texto }}><LinearGradient colors={TAPA[c.id]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }} /></Toque>)}</View> }
+ const Formas = ({ puesta, elegir }) => { const t = usarTema(); const a = usarAcento('Colección'); return <View style={{ flexDirection: 'row', gap: 10 }}>{REJILLAS.map((r) => { const si = puesta === r.id; return <Toque key={r.id} vibra="toque" onPress={() => elegir(r.id)} accessibilityState={{ selected: si }} estilo={{ flex: 1, height: 92, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 2, borderColor: si ? a.color : 'transparent', backgroundColor: t.caja }}><View style={{ gap: 3 }}>{Array.from({ length: r.filas }, (_, y) => <View key={y} style={{ flexDirection: 'row', gap: 3 }}>{Array.from({ length: r.columnas }, (_, k) => <View key={k} style={{ width: 8, height: 10, borderRadius: 2, backgroundColor: si ? a.color : t.tenue }} />)}</View>)}</View><Texto tipo="nota">{r.columnas} × {r.filas}</Texto></Toque> })}</View> }
+-function Ajustes({ abierta, cerrar, x, guardar, borrar, cartaDe }) {
++// La hoja de editar: la misma con la rueda de dentro que con «Editar» desde la lista.
++export function AjustesDeAlbum({ abierta, cerrar, x, alBorrar }) {
++  const { guardar, borrar } = usarCambiarAlbum(x.id); const cartas = usarCartasDeAlbum(x, abierta)
++  const cartaDe = (b) => cartas.data?.get(llave(b)) || [...(cartas.data?.values() || [])].find((c) => c.id === b.id)
+   const t = usarTema(); const a = usarAcento('Colección'); const [nombre, setNombre] = useState(x.nombre); const [ver, setVer] = useState('tapa'); const { width } = useWindowDimensions()
+   useEffect(() => { if (abierta) { setNombre(x.nombre); setVer('tapa') } }, [abierta])
+   const fin = () => { const n = nombre.trim().slice(0, 80); if (n && n !== x.nombre) guardar({ nombre: n }); cerrar() }
+@@ -137,7 +150,7 @@ function Ajustes({ abierta, cerrar, x, guardar, borrar, cartaDe }) {
+       {e.ventana === 'si' && suyas.length > 0 && <View style={{ marginHorizontal: -M }}><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{suyas.map(([cid, c]) => <Toque key={cid} vibra="toque" onPress={() => guardar({ portada: cid })} estilo={{ borderRadius: 8, borderWidth: 3, borderColor: x.portada === cid ? a.color : 'transparent' }}><Carta carta={c} ancho={54} /></Toque>)}</Deslizable></View>}
+       <Fila3 titulo="Cierre" k="cierre" O={[['cremallera', 'Cremallera'], ['goma', 'Goma'], ['ninguno', 'Ninguno']]} /></>}
+     {ver === 'dentro' && <>{!esDeSet(x) && <Formas puesta={x.rejilla} elegir={(rejilla) => guardar({ rejilla })} />}<Fila3 titulo="Color de las hojas" k="hojas" O={[['grises', 'Grises'], ['negras', 'Negras'], ['blancas', 'Blancas']]} /></>}
+-    {ver === 'mas' && <><TextInput value={nombre} onChangeText={setNombre} maxLength={80} accessibilityLabel="Nombre" style={{ height: 54, borderRadius: 18, paddingHorizontal: 16, fontSize: 18, fontFamily: LETRA.tituloMedio, color: t.texto, backgroundColor: t.caja }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icono nombre="globe" tamano={23} color="medio" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Que lo vea cualquiera</Texto><Switch value={Boolean(x.is_public)} onValueChange={(v) => guardar({ is_public: v })} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" /></View><Boton suave texto="Borrar el álbum" icono="trash" onPress={borrar} /></>}
++    {ver === 'mas' && <><TextInput value={nombre} onChangeText={setNombre} maxLength={80} accessibilityLabel="Nombre" style={{ height: 54, borderRadius: 18, paddingHorizontal: 16, fontSize: 18, fontFamily: LETRA.tituloMedio, color: t.texto, backgroundColor: t.caja }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icono nombre="globe" tamano={23} color="medio" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Que lo vea cualquiera</Texto><Switch value={Boolean(x.is_public)} onValueChange={(v) => guardar({ is_public: v })} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" /></View><Boton suave texto="Borrar el álbum" icono="trash" onPress={() => borrar(x, () => { cerrar(); alBorrar?.() })} /></>}
+   </View></Hoja>
+ }
+ // Todas las cartas del álbum de un vistazo, con buscador: solo se crean las que se ven.
+diff --git a/app-movil/src/pantallas/Cartas.js b/app-movil/src/pantallas/Cartas.js
+index 1b73ccf3..237a57bf 100644
+--- a/app-movil/src/pantallas/Cartas.js
++++ b/app-movil/src/pantallas/Cartas.js
+@@ -1,6 +1,6 @@
+ // Cartas: las expansiones como en la web (por eras, en su orden), la Pokédex, tus álbumes y los
+ // productos sellados. Arriba, el catálogo con su bandera.
+-import { memo, useMemo, useState } from 'react'
++import { memo, useMemo, useRef, useState } from 'react'
+ import { View, useWindowDimensions } from 'react-native'
+ import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+@@ -37,7 +37,8 @@ import { POKEMON_POR_DEX } from '../../../js/pokedex-especies.js'
+ import { cartasPorClaves } from '../../../js/mi-coleccion/datos.js'
+ import { euros } from '../../../js/cardmarket.js'
+ import { SinCuenta } from './Coleccion'
+-import { AlbumNuevo, Tapa, usarAlbumes } from './Album'
++import { AjustesDeAlbum, AlbumNuevo, Tapa, usarAlbumes } from './Album'
++import { MenuDeAlbum } from './MenuDeAlbum'
+ 
+ const VISTAS = [{ id: 'sets', texto: 'Expansiones', icono: 'layers' }, { id: 'dex', texto: 'Pokédex', icono: 'compass' }, { id: 'albumes', texto: 'Álbumes', icono: 'book' }, { id: 'productos', texto: 'Productos', icono: 'package' }]
+ export const CATALOGOS = [{ id: 'WEST', texto: 'Occidental', bandera: 'occ' }, { id: 'JP', texto: 'Japonés', bandera: 'ja' }]
+@@ -115,18 +116,26 @@ function Pokedex() {
+ // ── Álbumes ──
+ function Albumes() {
+   const p = usarParte('cartas'); const yo = usarYo(); const t = usarTema(); const nav = useNavigation(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 14)
+-  const q = usarAlbumes(); const [nuevo, setNuevo] = useState(false)
++  const q = usarAlbumes(); const [nuevo, setNuevo] = useState(false); const [menu, setMenu] = useState(null); const [edita, setEdita] = useState(null)
+   if (!yo) return <SinCuenta icono="book" titulo="Tus álbumes" texto="Entra y monta tus archivadores página a página." />
+   if (q.isPending) return <Siluetas n={3} alto={190} />
+   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
+-  const cuantas = (x) => (x.cartas || []).filter((b) => b?.id).length
++  const cuantas = (x) => (x.cartas || []).filter((b) => b?.id).length, editado = edita && q.data?.find((z) => z.id === edita)
+   return <><FlashList {...p} data={[...(q.data || []), { id: 'nuevo', nuevo: true }]} numColumns={2} keyExtractor={(x) => x.id} refreshControl={<Tirar onRefresh={q.refetch} />} contentContainerStyle={{ paddingTop: 16, paddingBottom: p.abajo, paddingLeft: M, paddingRight: M - 14 }}
+     renderItem={({ item: x }) => x.nuevo
+       ? <Toque accessibilityLabel="Nuevo álbum" onPress={() => setNuevo(true)} estilo={{ width: w, height: Math.round(w * 1.24), marginRight: 14, marginBottom: 20, borderRadius: 18, borderWidth: 2, borderStyle: 'dashed', borderColor: t.raya, alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icono nombre="plus" tamano={34} color="medio" /><Texto tipo="fuerte" color="medio">Nuevo álbum</Texto></Toque>
+-      : <Toque accessibilityLabel={x.nombre} onPress={() => nav.navigate('Album', { id: x.id, album: x })} estilo={{ width: w, marginRight: 14, marginBottom: 20, gap: 8 }}>
+-        <Tapa x={x} ancho={w} tres={x.tres} portada={x.cubierta} />
+-        <View><Texto tipo="fuerte" numberOfLines={1}>{x.nombre}</Texto><Texto tipo="nota" color="medio">{cuantas(x)} {cuantas(x) === 1 ? 'carta' : 'cartas'}</Texto></View></Toque>} />
+-    <AlbumNuevo abierta={nuevo} cerrar={() => setNuevo(false)} abrir={(x) => nav.navigate('Album', { id: x.id, album: x })} /></>
++      : <UnAlbum x={x} w={w} cuantas={cuantas(x)} abrir={() => nav.navigate('Album', { id: x.id, album: x })} mas={(desde) => setMenu({ x, desde })} />} />
++    <AlbumNuevo abierta={nuevo} cerrar={() => setNuevo(false)} abrir={(x) => nav.navigate('Album', { id: x.id, album: x })} />
++    {menu && <MenuDeAlbum {...menu} cerrar={() => setMenu(null)} abrir={() => nav.navigate('Album', { id: menu.x.id, album: menu.x })} editar={() => setEdita(menu.x.id)} />}
++    {editado && <AjustesDeAlbum key={edita} abierta x={editado} cerrar={() => setEdita(null)} />}</>
++}
++// Mantenerlo saca su menú; el ⋯ hace lo mismo, a la vista, para quien no sepa que se puede mantener.
++function UnAlbum({ x, w, cuantas, abrir, mas }) {
++  const ref = useRef(null); const menu = () => (ref.current?.measureInWindow ? ref.current.measureInWindow((a, b, c) => mas(c ? { x: a, y: b, w: c } : null)) : mas(null))
++  return <Toque accessibilityLabel={x.nombre} accessibilityHint="Mantén pulsado para editarlo o borrarlo" onPress={abrir} onLongPress={menu} estilo={{ width: w, marginRight: 14, marginBottom: 20, gap: 8 }}>
++    <View ref={ref} collapsable={false}><Tapa x={x} ancho={w} tres={x.tres} portada={x.cubierta} /></View>
++    <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{x.nombre}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>{x.is_public && <Icono nombre="eye" tamano={14} color="medio" />}<Texto tipo="nota" color="medio">{cuantas} {cuantas === 1 ? 'carta' : 'cartas'}</Texto></View></View>
++      <Toque accessibilityLabel={`Más opciones de ${x.nombre}`} vibra="toque" onPress={menu} hitSlop={6} estilo={{ width: 40, height: 40, marginRight: -8, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="moreHorizontal" tamano={22} color="medio" /></Toque></View></Toque>
+ }
+ // ── Productos ──
+ const TIPOS = [['', 'Todo', 'layoutGrid'], ['etb', 'Élite', 'package'], ['caja', 'Cajas', 'caja'], ['bundle', 'Bundles', 'layers'], ['blister', 'Blísters', 'cards'], ['lata', 'Latas', 'coins'], ['mazo', 'Mazos', 'gamepad'], ['coleccion', 'Colecciones', 'gift'], ['sobre', 'Sobres', 'sparkles']]
+diff --git a/app-movil/src/pantallas/MenuDeAlbum.js b/app-movil/src/pantallas/MenuDeAlbum.js
+new file mode 100644
+index 00000000..f488425e
+--- /dev/null
++++ b/app-movil/src/pantallas/MenuDeAlbum.js
+@@ -0,0 +1,19 @@
++// Mantener pulsado un álbum, o su ⋯: editarlo, enseñarlo o borrarlo sin tener que entrar (1739). Lo mismo que el ⋯ de la
++// web (js/mi-coleccion/albumes.js); la hoja de editar y el borrado son los de dentro del álbum, no otros.
++import { Share } from 'react-native'
++import { WEB } from '../base/arranque'
++import { ALTO, Levantada, Opciones, usarLevantada } from '../piezas/Levantada'
++import { Tapa, usarCambiarAlbum } from './Album'
++
++export function MenuDeAlbum({ x, desde, abrir, editar, cerrar }) {
++  const L = usarLevantada(cerrar), { fuera } = L
++  const { guardar, borrar } = usarCambiarAlbum(x.id)
++  const O = [
++    ['edit', 'Editar', () => fuera(editar)],
++    ['eye', x.is_public ? 'Hacerlo privado' : 'Que lo vea cualquiera', () => { guardar({ is_public: !x.is_public }, x.is_public ? 'Ya solo lo ves tú' : 'Ya lo ve cualquiera'); fuera() }],
++    // El enlace de uno privado no abre nada: no se ofrece.
++    x.is_public && ['share', 'Compartir', () => fuera(() => Share.share({ message: `${x.nombre}, mi álbum en PokeDoc: ${WEB}/mi-coleccion?album=${x.id}` }).catch(() => {}))],
++    ['trash', 'Borrar', () => fuera(() => borrar(x)), 'mal'],
++  ].filter(Boolean)
++  return <Levantada L={L} desde={desde} proporcion={1 / 1.26} radio={0.055} mh={O.length * ALTO + 12} nombre={`Abrir ${x.nombre}`} alTocar={() => fuera(abrir)} foto={(W) => <Tapa x={x} ancho={W} tres={x.tres} portada={x.cubierta} />}><Opciones O={O} /></Levantada>
++}
+diff --git a/app-movil/src/pantallas/MenuDeCarta.js b/app-movil/src/pantallas/MenuDeCarta.js
+index efeabfa9..e1241ea5 100644
+--- a/app-movil/src/pantallas/MenuDeCarta.js
++++ b/app-movil/src/pantallas/MenuDeCarta.js
+@@ -1,11 +1,9 @@
+ // Mantener pulsada una carta: se levanta de la lista y sale lo que se suele hacer con ella, sin
+ // abrirla. Uno para toda la app (App.js); lo pide piezas/abrir.js.
+ import { useEffect, useState } from 'react'
+-import { Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native'
++import { ScrollView, Share, View, useWindowDimensions } from 'react-native'
+ import { LinearGradient } from 'expo-linear-gradient'
+-import Animated, { FadeIn, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+-import { abrir } from '../base/muelle'
+-import { scheduleOnRN } from 'react-native-worklets'
++import Animated, { FadeIn } from 'react-native-reanimated'
+ import { useQueryClient } from '@tanstack/react-query'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { M, usarTema } from '../base/tema'
+@@ -13,7 +11,7 @@ import { usarYo } from '../base/sesion'
+ import { avisar } from '../base/avisar'
+ import { WEB } from '../base/arranque'
+ import { Texto } from '../piezas/Texto'
+-import { Capa } from '../piezas/Capa'
++import { ALTO, Levantada, Opciones, usarLevantada } from '../piezas/Levantada'
+ import { Toque } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Carta, PROPORCION } from '../piezas/Carta'
+@@ -29,7 +27,6 @@ import { meterEnAlbum } from '../datos/meterEnAlbum'
+ import { TAPA, usarAlbumes } from './Album'
+ import { idiomaGuardado } from './Carta'
+ 
+-const ALTO = 54
+ export function MenuDeCarta({ nav }) {
+   const [x, setX] = useState(null)
+   useEffect(() => alPedirMenu(setX), [])
+@@ -42,9 +39,7 @@ function Menu({ carta, desde, elegir, nav, cerrar }) {
+   const [albumes, setAlbumes] = useState(false); const [cual, setCual] = useState(false); const versiones = usarVersiones(carta, Boolean(yo) && !carta.__variante), V = versiones.de(idiomaGuardado(market))
+   const deseo = (deseos || []).find((d) => d.card_id === carta.id)
+   const mia = (lineas || []).find((l) => l.card_id === carta.id && (l.market || 'WEST') === market && (!carta.__variante || versionPosible(l.variante, carta) === carta.__variante))
+-  const p = useSharedValue(0)
+-  useEffect(() => { p.value = abrir(1) }, [])
+-  const fuera = (luego) => { p.value = withTiming(0, { duration: 170 }, () => { scheduleOnRN(cerrar); if (luego) scheduleOnRN(luego) }) }
++  const L = usarLevantada(cerrar), { fuera } = L
+   const con = (fn) => () => { if (!yo) return fuera(() => nav.navigate('Entrar')); fn(); fuera() }
+   const abre = () => fuera(() => nav.navigate('Carta', { id: carta.id, market, carta, desde }))
+   const meter = (variante) => fuera(() => anadir({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante, cantidad: 1 }, o))
+@@ -58,23 +53,12 @@ function Menu({ carta, desde, elegir, nav, cerrar }) {
+     elegir && yo && ['checkSquare', 'Seleccionar varias', () => fuera(elegir)],
+     ['share', 'Compartir', () => fuera(() => Share.share({ message: `${nombreDeCarta(carta)} en PokeDoc: ${WEB}${rutaDeCarta(carta)}` }).catch(() => {}))],
+   ].filter(Boolean)
+-  // La carta crece en su sitio, pero nunca se sale ni deja al menú sin hueco.
+-  const o = desde || { x: width / 2 - 60, y: height / 3, w: 120 }
+-  const W = Math.min(width * 0.44, 190), H = W / PROPORCION, mw = 250, mh = O.length * ALTO + 12
+-  const X = Math.max(M, Math.min(width - M - W, o.x + o.w / 2 - W / 2)), Y = Math.max(s.top + 12, Math.min(height - s.bottom - 16 - mh - 14 - H, o.y + o.w / PROPORCION / 2 - H / 2))
+-  const mx = X + W / 2 > width / 2 ? Math.max(M, X + W - mw) : Math.min(width - M - mw, X)
+-  const foto = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(p.value, [0, 1], [o.x + o.w / 2 - W / 2, X]) }, { translateY: interpolate(p.value, [0, 1], [o.y + o.w / PROPORCION / 2 - H / 2, Y]) }, { scale: interpolate(p.value, [0, 1], [o.w / W, 1]) }] }))
+-  const velo = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value) }))
+-  const caja = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value), transform: [{ translateY: (1 - p.value) * 10 }] }))
+-  return <Capa alCerrar={() => fuera()}><View style={{ flex: 1 }}>
+-    <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: 'rgba(4,9,14,.78)' }, velo]}><Pressable accessibilityLabel="Cerrar" style={{ flex: 1 }} onPress={() => fuera()} /></Animated.View>
+-    <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: W, height: H, borderRadius: W * 0.045, boxShadow: '0 18px 40px rgba(0,0,0,.5)' }, foto]}><Toque onPress={abre} accessibilityLabel={`Abrir ${nombreDeCarta(carta)}`}><Carta carta={carta} ancho={W} calidad="high" prioridad="high" /></Toque></Animated.View>
+-    <Animated.View style={[{ position: 'absolute', left: mx, top: Y + H + 14, width: mw, borderRadius: 22, paddingVertical: 6, overflow: 'hidden', transformOrigin: 'top', backgroundColor: t.oscuro ? t.cajaAlta : t.caja }, caja]}>
++  const o = desde || { x: width / 2 - 60, y: height / 3, w: 120 }, mh = O.length * ALTO + 12
++  return <Levantada L={L} desde={desde} proporcion={PROPORCION} mh={mh} nombre={`Abrir ${nombreDeCarta(carta)}`} alTocar={abre} foto={(W) => <Carta carta={carta} ancho={W} calidad="high" prioridad="high" />}>
+       {albumes ? <ElegirAlbum carta={carta} alto={mh - 12} listo={() => fuera()} volver={() => setAlbumes(false)} />
+         : cual ? <ElegirVersion V={V} mirando={versiones.mirando} alto={mh - 12} volver={() => setCual(false)} elegir={meter} />
+-        : O.map(([icono, texto, hacer, color], i) => <Toque key={texto} hunde={0.98} vibra="toque" onPress={hacer} estilo={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, borderTopWidth: i ? 1 : 0, borderColor: t.raya }}><Icono nombre={icono} tamano={22} color={color || 'texto'} /><Texto tipo="fuerte" estilo={{ flex: 1 }}>{texto}</Texto></Toque>)}
+-    </Animated.View>
+-  </View></Capa>
++        : <Opciones O={O} />}
++  </Levantada>
+ }
+ // La lista espera a saberlas todas: si salieran dos y luego tres, se tocaría la que no era.
+ function ElegirVersion({ V, mirando, alto, volver, elegir }) {
+diff --git a/app-movil/src/piezas/Levantada.js b/app-movil/src/piezas/Levantada.js
+new file mode 100644
+index 00000000..bfa083dd
+--- /dev/null
++++ b/app-movil/src/piezas/Levantada.js
+@@ -0,0 +1,39 @@
++// Lo que se mantiene pulsado se levanta de donde está y debajo sale lo que se puede hacer con ello. Uno para las cartas
++// (pantallas/MenuDeCarta.js) y los álbumes (pantallas/MenuDeAlbum.js): se cierra tocando fuera.
++import { useEffect } from 'react'
++import { Pressable, View, useWindowDimensions } from 'react-native'
++import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
++import { scheduleOnRN } from 'react-native-worklets'
++import { useSafeAreaInsets } from 'react-native-safe-area-context'
++import { abrir } from '../base/muelle'
++import { M, usarTema } from '../base/tema'
++import { Capa } from './Capa'
++import { Icono } from './Icono'
++import { Texto } from './Texto'
++import { Toque } from './Toque'
++
++export const ALTO = 54
++// `fuera(luego)` lo cierra y, al acabar, hace lo que toque: abrir una pantalla encima del menú se veía a medias.
++export function usarLevantada(cerrar) {
++  const p = useSharedValue(0)
++  useEffect(() => { p.value = abrir(1) }, [])
++  return { p, fuera: (luego) => { p.value = withTiming(0, { duration: 170 }, () => { scheduleOnRN(cerrar); if (luego) scheduleOnRN(luego) }) } }
++}
++export const Opciones = ({ O }) => { const t = usarTema(); return O.map(([icono, texto, hacer, color], i) => <Toque key={texto} hunde={0.98} vibra="toque" onPress={hacer} estilo={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, borderTopWidth: i ? 1 : 0, borderColor: t.raya }}><Icono nombre={icono} tamano={22} color={color || 'texto'} /><Texto tipo="fuerte" color={color === 'mal' ? 'mal' : undefined} estilo={{ flex: 1 }}>{texto}</Texto></Toque>) }
++// `proporcion` es ancho entre alto; `foto(ancho)` pinta lo levantado, y `mh` es lo que mide el menú.
++export function Levantada({ L, desde, proporcion, radio = 0.045, mh, foto, nombre, alTocar, children }) {
++  const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(), { p, fuera } = L
++  // Crece en su sitio, pero nunca se sale ni deja al menú sin hueco.
++  const o = desde || { x: width / 2 - 60, y: height / 3, w: 120 }
++  const W = Math.min(width * 0.44, 190), H = W / proporcion, mw = 250
++  const X = Math.max(M, Math.min(width - M - W, o.x + o.w / 2 - W / 2)), Y = Math.max(s.top + 12, Math.min(height - s.bottom - 16 - mh - 14 - H, o.y + o.w / proporcion / 2 - H / 2))
++  const mx = X + W / 2 > width / 2 ? Math.max(M, X + W - mw) : Math.min(width - M - mw, X)
++  const sitio = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(p.value, [0, 1], [o.x + o.w / 2 - W / 2, X]) }, { translateY: interpolate(p.value, [0, 1], [o.y + o.w / proporcion / 2 - H / 2, Y]) }, { scale: interpolate(p.value, [0, 1], [o.w / W, 1]) }] }))
++  const velo = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value) }))
++  const caja = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value), transform: [{ translateY: (1 - p.value) * 10 }] }))
++  return <Capa alCerrar={() => fuera()}><View style={{ flex: 1 }}>
++    <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: 'rgba(4,9,14,.78)' }, velo]}><Pressable accessibilityLabel="Cerrar" style={{ flex: 1 }} onPress={() => fuera()} /></Animated.View>
++    <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: W, height: H, borderRadius: W * radio, boxShadow: '0 18px 40px rgba(0,0,0,.5)' }, sitio]}><Toque onPress={alTocar} accessibilityLabel={nombre}>{foto(W)}</Toque></Animated.View>
++    <Animated.View style={[{ position: 'absolute', left: mx, top: Y + H + 14, width: mw, borderRadius: 22, paddingVertical: 6, overflow: 'hidden', transformOrigin: 'top', backgroundColor: t.oscuro ? t.cajaAlta : t.caja }, caja]}>{children}</Animated.View>
++  </View></Capa>
++}
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 0e2c0aa5..3e39c6fd 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -589,6 +589,8 @@
+   Lo que se imprime para RECORTAR (Imprimir los huecos, 1414) va a tamaño real
+   en milímetros (63 × 88 una carta) y avisa de imprimir al 100 %; una foto en
+   gris se hace con los píxeles (`getImageData`), no con `ctx.filter`.
++- **En las apps, igual** (tanda 1739): `AjustesDeAlbum` y `usarCambiarAlbum` (`pantallas/Album.js`), que abren la rueda de dentro y el menú
++  de mantener (o el ⋯) de la lista. Lo que se mantiene pulsado se levanta con `piezas/Levantada.js`; no se escribe otro.
+ - **Un álbum se edita y se borra desde UN sitio: la hoja de
+   `album-editar.js`** (tanda 1032), que abren el ⋯ de cada baldosa y
+   «Editar álbum» dentro. Un campo nuevo de un álbum (nombre, tapa, portada,
+-- 
+2.43.0
+
