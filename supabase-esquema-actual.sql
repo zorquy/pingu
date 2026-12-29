@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 367 migraciones en el orden en que
+-- (rama pruebas), aplicando las 368 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -12119,6 +12119,87 @@ end;
 $$;
 
 --
+-- Name: tienda_oferta_recibida(uuid, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_oferta_recibida(p_oferta uuid, p_guardar boolean DEFAULT true) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $_$
+declare
+  v_uid uuid := auth.uid();
+  v_o tienda_ofertas%rowtype;
+  v_pedido boolean;
+  v_l record;
+  v_d user_collection%rowtype;
+  v_antes numeric;
+  v_n int := 0;
+  v_varias boolean;
+begin
+  select * into v_o from tienda_ofertas where id = p_oferta and comprador_id = v_uid for update;
+  if v_uid is null or not found then
+    raise exception 'Esa compra no es tuya.' using errcode = '42501';
+  end if;
+  if v_o.estado <> 'hecha' then
+    raise exception 'La tienda aún no ha dicho que te la ha mandado.' using errcode = '22023';
+  end if;
+  -- Dos toques seguidos, o el móvil y el ordenador a la vez: la segunda no mete nada.
+  if v_o.recibida_at is not null then
+    return jsonb_build_object('id', v_o.id, 'recibida_at', v_o.recibida_at, 'guardadas', 0);
+  end if;
+  v_pedido := v_o.cartas is not null;
+  if coalesce(p_guardar, true) then
+    for v_l in
+      select l.card_id, coalesce(l.market, 'WEST') as market, l.product_id, l.idioma, l.estado_carta, l.variante, l.gradeo, l.unidades, l.precio
+        from tienda_oferta_lineas l where v_pedido and l.oferta_id = v_o.id and not l.quitada
+      union all
+      select v_o.card_id, coalesce(v_o.market, 'WEST'), v_o.product_id, v_o.idioma, v_o.estado_carta, v_o.variante, v_o.gradeo, v_o.unidades, v_o.precio
+        where not v_pedido
+    loop
+      -- El stock de una tienda admite más que una colección (idiomas de tres letras, versiones libres): lo que no cabe, a lo de siempre.
+      v_l.idioma := case when v_l.idioma in ('es', 'en', 'fr', 'de', 'it', 'pt', 'nl', 'ja', 'ko', 'zh') then v_l.idioma when v_l.market = 'JP' then 'ja' else 'en' end;
+      if v_l.product_id is not null then
+        insert into user_products as u (user_id, product_id, idioma, cantidad, pagado)
+        values (v_uid, v_l.product_id, v_l.idioma, v_l.unidades, v_l.precio)
+        on conflict (user_id, product_id, idioma) do update
+          set cantidad = least(999, u.cantidad + excluded.cantidad), updated_at = now(),
+              pagado = case when u.pagado is null then null else round((u.pagado * u.cantidad + coalesce(excluded.pagado, u.pagado) * excluded.cantidad) / (u.cantidad + excluded.cantidad), 2) end;
+      elsif v_l.card_id is not null then
+        v_l.estado_carta := case when v_l.estado_carta in ('MT', 'NM', 'EX', 'GD', 'LP', 'PL', 'PO') then v_l.estado_carta else 'NM' end;
+        v_l.variante := case when v_l.variante ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(v_l.variante) <= 40 then v_l.variante else 'normal' end;
+        select * into v_d from user_collection
+        where user_id = v_uid and card_id = v_l.card_id and market = v_l.market and idioma = v_l.idioma
+          and estado = v_l.estado_carta and variante = v_l.variante and gradeo is not distinct from v_l.gradeo
+        order by created_at limit 1 for update;
+        if found then
+          -- Lo pagado es por copia: con dos precios, la media. Si no sabía lo que le costó la que tenía, se queda sin saber.
+          select precio_compra into v_antes from user_collection_privado where linea_id = v_d.id;
+          update user_collection set cantidad = least(999, cantidad + v_l.unidades),
+            precio_compra = case when v_antes is not null and v_l.precio is not null then round((v_antes * v_d.cantidad + v_l.precio * v_l.unidades) / (v_d.cantidad + v_l.unidades), 2) end
+          where id = v_d.id;
+        else
+          insert into user_collection (user_id, card_id, market, idioma, estado, variante, gradeo, cantidad, precio_compra)
+          values (v_uid, v_l.card_id, v_l.market, v_l.idioma, v_l.estado_carta, v_l.variante, v_l.gradeo, v_l.unidades, v_l.precio);
+        end if;
+        delete from user_wants where user_id = v_uid and card_id = v_l.card_id
+          and (idioma is null or idioma = v_l.idioma) and (variante is null or variante = v_l.variante);
+      end if;
+      v_n := v_n + v_l.unidades;
+    end loop;
+  end if;
+  update tienda_ofertas set recibida_at = now(), updated_at = now(),
+    pasos = public.tienda_oferta_con_paso(pasos, 'comprador', 'recibida', precio)
+  where id = v_o.id returning * into v_o;
+  v_varias := v_pedido or v_o.unidades > 1;
+  perform public.tienda_oferta_avisar(v_o.id, v_uid, v_o.tienda_id, 'oferta_recibida',
+    case when v_pedido then 'Pedido recibido' else 'Compra recibida' end,
+    case when v_o.envio = 'correo' then case when v_varias then 'Ya me han llegado, ¡gracias!' else 'Ya me ha llegado, ¡gracias!' end
+         when v_varias then 'Ya las tengo, ¡gracias!' else 'Ya la tengo, ¡gracias!' end);
+  return jsonb_build_object('id', v_o.id, 'recibida_at', v_o.recibida_at, 'guardadas', v_n);
+end;
+$_$;
+
+--
 -- Name: tienda_oferta_responder(uuid, text, numeric); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -18392,6 +18473,7 @@ CREATE TABLE public.tienda_ofertas (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     cartas integer,
+    recibida_at timestamp with time zone,
     CONSTRAINT tienda_ofertas_efectivo CHECK (((pago <> 'efectivo'::text) OR (envio = 'mano'::text))),
     CONSTRAINT tienda_ofertas_envio CHECK ((envio = ANY (ARRAY['mano'::text, 'correo'::text]))),
     CONSTRAINT tienda_ofertas_estado CHECK ((estado = ANY (ARRAY['abierta'::text, 'aceptada'::text, 'pagada'::text, 'hecha'::text, 'rechazada'::text, 'retirada'::text, 'caducada'::text, 'cancelada'::text]))),
@@ -29264,6 +29346,13 @@ GRANT ALL ON FUNCTION public.tienda_oferta_enviar(p_stock uuid, p_precio numeric
 
 REVOKE ALL ON FUNCTION public.tienda_oferta_paso(p_oferta uuid, p_paso text, p_seguimiento text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.tienda_oferta_paso(p_oferta uuid, p_paso text, p_seguimiento text) TO authenticated;
+
+--
+-- Name: FUNCTION tienda_oferta_recibida(p_oferta uuid, p_guardar boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tienda_oferta_recibida(p_oferta uuid, p_guardar boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.tienda_oferta_recibida(p_oferta uuid, p_guardar boolean) TO authenticated;
 
 --
 -- Name: FUNCTION tienda_oferta_responder(p_oferta uuid, p_accion text, p_precio numeric); Type: ACL; Schema: public; Owner: -

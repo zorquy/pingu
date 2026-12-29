@@ -108572,6 +108572,20 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1747 — «Me ha llegado», en una compra a una tienda
+
+`tienda_oferta_recibida(p_oferta, p_guardar default true)` (solo quien compra, solo con la compra en `hecha`): apunta
+`tienda_ofertas.recibida_at` y el paso `recibida`, avisa a la tienda con el evento `oferta_recibida` y, si `p_guardar`, mete
+cada línea no quitada en `user_collection` (o en `user_products`, si es sellado) con lo que pagó por unidad. Dos llamadas no
+la doblan. Si ya había una igual, se suman y lo pagado es la media; si de la que tenía no sabía el precio, sigue sin saberse.
+Borra de `user_wants` lo mismo que `cambio_mover`. Los idiomas, estados y versiones que el stock admite y la colección no
+caen a `en`/`ja`, `NM` y `normal`: mejor así que dejar la compra sin poder confirmar.
+
+El estado sigue en `hecha`: la venta de la tienda se apunta al mandarla (1250) y nadie más tiene que aprender un estado nuevo.
+
+`propuestaDe` reconocía los mensajes viejos de un cambio por su texto, y «Te lo he mandado» es también lo que dice un pedido
+de tienda: `ofertaTiendaDe` manda, el texto solo se mira sin ese adjunto.
+
 ## Tanda 1746 — Los álbumes de una tienda (apps)
 
 Las mismas funciones de la 1745. Las claves de React Query empiezan por `tienda-mia`, así que `releer()` tras cualquier venta también trae los álbumes.

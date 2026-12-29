@@ -106,6 +106,8 @@ export const TITULO_DE_EVENTO = {
   cambio_problema: 'Problema avisado',
 }
 export function propuestaDe(mensaje) {
+  // Una compra a una tienda dice cosas parecidas («Te lo he mandado») y no es un cambio: el texto solo vale sin su adjunto (1747).
+  if (ofertaTiendaDe(mensaje)) return null
   const texto = String(mensaje?.body || '').trim()
   const a = Array.isArray(mensaje?.adjuntos) ? mensaje.adjuntos.find((x) => x && x.tipo === 'propuesta' && x.oferta) : null
   const porTexto = EVENTOS_POR_TEXTO.find(([re]) => re.test(texto))?.[1] || null

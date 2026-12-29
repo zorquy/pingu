@@ -22,7 +22,7 @@ import { banderaHtml, lengua } from './precio-vista.js'
 import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
 import { chapaDeGradeoHtml } from './gradeo-elegir.js'
 import { hojaInyectada } from './hoja.js'
-import { NOMBRE_PAGO, puntoDeOferta, textoDePaso, totalDeOferta, margenDe } from './tiendas-puro.js'
+import { NOMBRE_PAGO, faltaRecibir, textoDeLlego, puntoDeOferta, textoDePaso, totalDeOferta, margenDe } from './tiendas-puro.js'
 import { icons } from './icons.js'
 
 const ofertas = new Map()
@@ -39,6 +39,7 @@ export const TITULO_DE_OFERTA = {
   oferta_retirada: 'Oferta retirada',
   oferta_pagada: 'Pago recibido',
   oferta_hecha: 'Venta hecha',
+  oferta_recibida: 'Compra recibida',
   oferta_cancelada: 'Venta cancelada',
   oferta_quitada: 'Falta algo del pedido',
 }
@@ -109,6 +110,8 @@ export function accionesDeOferta(o) {
       : `${boton('aceptar', `Aceptar ${escapeHtml(euros(o.precio))}`, 'btn-primary')}${boton('contra', 'Ofrecer otro')}${boton('retirar', 'Retirar')}`
   }
   if (o.estado === 'abierta') return yo === 'comprador' ? boton('retirar', n ? 'Retirar mi pedido' : 'Retirar mi oferta') : ''
+  // Entre personas se confirma y las cartas se mueven solas; en una compra a una tienda, igual (1747).
+  if (faltaRecibir(o)) return `${boton('recibida', textoDeLlego(o), 'btn-primary')}${boton('recibida-ya', 'Ya lo tenía apuntado')}`
   if (yo === 'tienda' && (o.estado === 'aceptada' || o.estado === 'pagada')) {
     return `${o.estado === 'aceptada' ? boton('pagada', 'Ya me ha pagado', 'btn-primary') : ''}${boton('hecha', o.envio === 'correo' ? (n ? 'Lo he enviado' : 'La he enviado') : n ? 'Entregado' : 'Entregada', o.estado === 'pagada' ? 'btn-primary' : 'btn-secondary')}${boton('alargar', '+7 días')}${boton('cancelar', 'Cancelar venta')}`
   }
@@ -210,11 +213,13 @@ const RPC = {
   pagada: (o) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'pagada' }],
   'hecha-ok': (o, t) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'hecha', p_seguimiento: t.querySelector('.msg-oft-mas input')?.value || null }],
   'faltan-ok': (o, t) => ['tienda_pedido_quitar', { p_oferta: o.id, p_lineas: [...t.querySelectorAll('.msg-oft-mas input:checked')].map((x) => x.value) }],
+  recibida: (o) => ['tienda_oferta_recibida', { p_oferta: o.id, p_guardar: true }],
+  'recibida-ya': (o) => ['tienda_oferta_recibida', { p_oferta: o.id, p_guardar: false }],
   alargar: (o) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'alargar' }],
   'cancelar-ok': (o) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'cancelar' }],
 }
-const HECHO = { aceptar: 'Aceptada: queda reservada 7 días.', rechazar: 'Rechazada.', retirar: 'Oferta retirada.', 'contra-ok': 'Contraoferta enviada.', pagada: 'Apuntado: ya te ha pagado.', 'hecha-ok': '¡Venta hecha!', alargar: 'Reserva alargada 7 días.', 'cancelar-ok': 'Venta cancelada: la carta vuelve a tu stock.', 'faltan-ok': 'Quitado del pedido: se lo hemos dicho.' }
-const HECHO_PEDIDO = { aceptar: 'Aceptado: queda todo reservado 7 días.', rechazar: 'Rechazado.', retirar: 'Pedido retirado.', 'contra-ok': 'Tu total, enviado.', 'cancelar-ok': 'Venta cancelada: las cartas vuelven a tu stock.' }
+const HECHO = { recibida: '¡Hecho! Ya está en tu colección.', 'recibida-ya': 'Confirmado. Tu colección se queda como estaba.', aceptar: 'Aceptada: queda reservada 7 días.', rechazar: 'Rechazada.', retirar: 'Oferta retirada.', 'contra-ok': 'Contraoferta enviada.', pagada: 'Apuntado: ya te ha pagado.', 'hecha-ok': '¡Venta hecha!', alargar: 'Reserva alargada 7 días.', 'cancelar-ok': 'Venta cancelada: la carta vuelve a tu stock.', 'faltan-ok': 'Quitado del pedido: se lo hemos dicho.' }
+const HECHO_PEDIDO = { recibida: '¡Hecho! Ya están en tu colección.', aceptar: 'Aceptado: queda todo reservado 7 días.', rechazar: 'Rechazado.', retirar: 'Pedido retirado.', 'contra-ok': 'Tu total, enviado.', 'cancelar-ok': 'Venta cancelada: las cartas vuelven a tu stock.' }
 
 // Un oyente para todo el hilo: los botones de las tarjetas. `alCambiar`
 // vuelve a pedir el hilo (el paso deja su mensaje y la tarjeta se mueve).
@@ -269,6 +274,7 @@ export function engancharOfertas(raiz, { alCambiar, miId = null }) {
       return
     }
     showToast((o.cartas && (HECHO_PEDIDO[accion] || HECHO_PEDIDO[`${accion}-ok`])) || HECHO[accion] || HECHO[`${accion}-ok`] || 'Hecho.', 'success')
+    if (accion === 'recibida' && miId) import('./exito.js').then((m) => m.exitoDeColeccion(supabase, miId)).catch(() => {})
     // Lo pagado se va a preparar, y lo entregado sin pasar por ahí se está cogiendo ahora: dónde está (1745).
     if (accion === 'pagada' || (accion.startsWith('hecha') && o.estado !== 'pagada')) {
       const suyas = o.cartas ? (o.lineas || []).filter((l) => !l.quitada).map((l) => l.stock_id) : [o.stock_id]

@@ -611,6 +611,13 @@ export const queEsLaOferta = (precio, pide) => (pide != null && Number(precio) >
 // Lo que pagas: las cartas y el envío.
 export const totalDeOferta = ({ precio, unidades = 1, envio_precio = 0 }) => Math.round((Number(precio) * (Number(unidades) || 1) + (Number(envio_precio) || 0)) * 100) / 100
 
+// Quien compra confirma que le ha llegado (1747). `recibida_at` llega desde esa migración: sin ella no hay botón.
+export const faltaRecibir = (o, soy = o?.soy) => soy === 'comprador' && o?.estado === 'hecha' && 'recibida_at' in o && !o.recibida_at
+export const textoDeLlego = (o) => {
+  const varias = Number(o.cartas) > 1 || Number(o.unidades) > 1
+  if (o.envio === 'correo') return varias ? 'Me han llegado' : 'Me ha llegado'
+  return varias ? 'Ya las tengo' : 'Ya la tengo'
+}
 export function puntoDeOferta(o, soy) {
   const mio = o.turno === soy
   switch (o.estado) {
@@ -619,7 +626,13 @@ export function puntoDeOferta(o, soy) {
       return { chapa: soy === 'tienda' ? 'Esperando respuesta' : 'Esperando a la tienda', clase: 'espera', frase: 'Si nadie contesta en 48 horas, caduca.' }
     case 'aceptada': return { chapa: 'Aceptada', clase: 'ok', frase: soy === 'tienda' ? (o.cartas ? 'Está todo reservado. Márcalo como pagado cuando te llegue el pago.' : 'Está reservada. Márcala como pagada cuando te llegue el pago.') : (o.cartas ? 'Está todo reservado para ti. Paga y la tienda te lo prepara.' : 'Está reservada para ti. Paga y la tienda te la prepara.') }
     case 'pagada': return { chapa: 'Pagada', clase: 'ok', frase: soy === 'tienda' ? (o.envio === 'correo' ? (o.cartas ? 'Mándalo y apunta el seguimiento.' : 'Mándala y apunta el seguimiento.') : (o.cartas ? 'Entrégalo cuando quedéis.' : 'Entrégala cuando quedéis.')) : (o.envio === 'correo' ? (o.cartas ? 'La tienda te lo manda.' : 'La tienda te la manda.') : (o.cartas ? 'Ya solo queda recogerlo.' : 'Ya solo queda recogerla.')) }
-    case 'hecha': return { chapa: o.envio === 'correo' ? 'Enviada' : 'Hecha', clase: 'ok', frase: o.seguimiento ? `Seguimiento: ${o.seguimiento}` : '' }
+    case 'hecha':
+      if (o.recibida_at) return { chapa: 'Recibida', clase: 'ok', frase: '' }
+      if (faltaRecibir(o, soy)) {
+        const varias = Number(o.cartas) > 1 || Number(o.unidades) > 1
+        return { chapa: o.envio === 'correo' ? 'De camino' : 'Te toca', clase: 'toca', frase: `${o.seguimiento ? `Seguimiento: ${o.seguimiento}. ` : ''}${varias ? 'Cuando las tengas, confírmalo y pasan' : 'Cuando la tengas, confírmalo y pasa'} a tu colección.` }
+      }
+      return { chapa: o.envio === 'correo' ? 'Enviada' : 'Hecha', clase: 'ok', frase: o.seguimiento ? `Seguimiento: ${o.seguimiento}` : '' }
     case 'rechazada': return { chapa: 'Rechazada', clase: 'fin', frase: '' }
     case 'retirada': return { chapa: 'Retirada', clase: 'fin', frase: '' }
     case 'cancelada': return { chapa: 'Cancelada', clase: 'fin', frase: o.cartas ? 'Las cartas volvieron a la tienda.' : 'La carta volvió a la tienda.' }
@@ -627,8 +640,8 @@ export function puntoDeOferta(o, soy) {
     default: return { chapa: o.estado || '', clase: 'fin', frase: '' }
   }
 }
-const PASO_TU = { pide: 'Pediste a su precio', ofrece: 'Ofreciste', contraoferta: 'Contraofertaste', acepta: 'Aceptaste', rechaza: 'Rechazaste', retira: 'Retiraste la oferta', pagada: 'Marcaste el pago', entregada: 'La entregaste', enviada: 'La enviaste', cancela: 'Cancelaste', quita: 'Quitaste lo que no tenías' }
-const PASO_EL = { pide: 'pidió a tu precio', ofrece: 'ofreció', contraoferta: 'contraofertó', acepta: 'aceptó', rechaza: 'rechazó', retira: 'retiró la oferta', pagada: 'recibió el pago', entregada: 'la entregó', enviada: 'la envió', cancela: 'canceló', quita: 'no tenía una' }
+const PASO_TU = { pide: 'Pediste a su precio', ofrece: 'Ofreciste', contraoferta: 'Contraofertaste', acepta: 'Aceptaste', rechaza: 'Rechazaste', retira: 'Retiraste la oferta', pagada: 'Marcaste el pago', entregada: 'La entregaste', enviada: 'La enviaste', cancela: 'Cancelaste', recibida: 'La recibiste', quita: 'Quitaste lo que no tenías' }
+const PASO_EL = { pide: 'pidió a tu precio', ofrece: 'ofreció', contraoferta: 'contraofertó', acepta: 'aceptó', rechaza: 'rechazó', retira: 'retiró la oferta', pagada: 'recibió el pago', entregada: 'la entregó', enviada: 'la envió', cancela: 'canceló', recibida: 'la recibió', quita: 'no tenía una' }
 const CON_PRECIO = new Set(['pide', 'ofrece', 'contraoferta', 'acepta', 'quita'])
 export function textoDePaso(p, { soy, nombreTienda = 'La tienda', nombreComprador = 'Quien compra', pedido = false } = {}) {
   if (p.quien === 'nadie') return p.que === 'caducada' ? 'Caducó sin respuesta' : 'Venció la reserva'

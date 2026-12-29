@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "Confirma lo que compras a una tienda", "texto": "Cuando te llegue, pulsa «Me ha llegado» en la conversación: las cartas pasan a tu colección con lo que pagaste y la tienda lo sabe al momento.", "enlace": "/mensajes" },
     { "fecha": "2026-12-29", "tipo": "nuevo", "titulo": "Los álbumes de las tiendas, en tu móvil", "texto": "Las tiendas pueden ordenar su stock en álbumes. Escaneas el QR del álbum y lo hojeas con los precios al día y lo que buscas marcado. Cuando se vende una carta, su hueco se vacía solo.", "enlace": "/tiendas" },
     { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "La portada de tu álbum, la que quieras", "texto": "Al personalizar un álbum ya puedes poner de portada cualquiera de sus cartas, con su buscador. Antes solo salían las primeras.", "enlace": "/mi-coleccion?ver=carpetas" },
     { "fecha": "2026-12-29", "tipo": "mejora", "titulo": "Los retos te contestan a cada intento", "texto": "En «¿Qué carta es?» lo que aciertas se pone verde al momento, con flechas hacia dónde ir. Y los seis retos caben enteros en la pantalla.", "enlace": "/carta-del-dia" },

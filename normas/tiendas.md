@@ -226,6 +226,10 @@
   `tienda_oferta_lineas`; `precio` es el total de todas. Quien lea una oferta mira si trae `lineas` antes de pintar «la
   carta». Aceptar reserva todas o ninguna, los precios los pone la base y una venta es un ticket. Las cuentas que ve la
   gente, en `js/tienda-pedido-puro.js` (web y apps). El «+» solo sale si `tienda_condiciones` dice `pedidos`.
+- **Una compra la cierra quien compra** (1747): `hecha` es que la tienda la ha mandado; que ha llegado lo dice `recibida_at`, con
+  `tienda_oferta_recibida`, que la mete en su colección. El botón y su texto, en `faltaRecibir` y `textoDeLlego` (`js/tiendas-puro.js`, web y apps).
+- **Un mensaje de una compra no se reconoce por su texto** (1747): «Te lo he mandado» lo dicen también los cambios entre personas. Primero
+  `ofertaTiendaDe` y, si no hay, `propuestaDe`.
 - **Poner precio a algo que espera en «Por poner» lo saca a la venta** (1731): quien escriba `tienda_stock.precio` llama también a
   `tienda_poner_a_la_venta`. Si no, la línea tiene precio y sigue oculta y sin poder cobrarse.
 - **Un sellado lleva idioma, y se elige** (1731): el `lang` del catálogo es `en` para todo lo occidental, no el de la caja. La bandera sale allí

@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-29 (983) — PINGU-Claude (1747 — «Me ha llegado», en una compra a una tienda)
+
+- **Lo que vio PINGU**: a quien le llega un pedido de una tienda no le deja confirmarlo. Eran dos cosas.
+- **Se cruzaba con los cambios**: «Te lo he mandado» (un pedido de varias cartas por correo) casa con la frase de un cambio entre personas, así que
+  Mensajes escondía la compra y mandaba a «Cambios». `propuestaDe` (`js/mensajes-puro.js`) ya no mira el texto si el mensaje es de una compra.
+- **Y el paso no existía**: después de «La he enviado», quien compra no tenía nada que pulsar. Nueva `tienda_oferta_recibida` y columna
+  `tienda_ofertas.recibida_at` (`supabase-migration-1747-compra-recibida.sql`): entra en su colección (o en su sellado) con lo que pagó, sale de «La
+  quiero» y la tienda recibe el aviso. «Ya lo tenía apuntado» confirma sin guardarla otra vez. Vale para las compras de antes.
+- Web (móvil y PC): `js/mensajes-oferta.js`, `js/tiendas-puro.js`. Android e iPhone: `app-movil/src/piezas/ComprarEnTienda.js`.
+- Sin la migración no sale el botón (la web mira si viene `recibida_at`), así que el orden de subir da igual.
+- **Pendiente**: la SQL 1747, subir la web y la 128 para las apps. La pantalla de la app no se ha visto aún en un móvil. Las pegatinas NFC pasan a la 1748.
+
 ## 2026-12-29 (982) — PINGU-Claude (App 1.0.1 (127), con las tandas 1739 a 1746)
 
 - `app-movil/app.json` (`versionCode` 127) y `app-movil/src/base/version.js` (paquete 25). El iPhone lleva el mismo número.
