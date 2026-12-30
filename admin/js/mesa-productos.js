@@ -93,6 +93,7 @@ export async function abrirMesaDeProductos({ caja, set, titulo, mercado, episodi
   const foto = (src) => (src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<span class="m-sinfoto">${icons.image(18)}</span>`)
   const cambiado = (p) => !p.nuevo && planDeGuardar([p], antes).datos.length > 0
   const visibles = () => { const t = st.texto.toLowerCase(); return st.lista.filter((p) => !t || String(p.name).toLowerCase().includes(t)) }
+  const enEuros = (v) => (typeof v === 'number' ? v.toFixed(2) : String(v)).replace('.', ',')
   const tipos = (t) => TIPOS_DE_PRODUCTO.map((x) => `<option value="${x.id}"${x.id === t ? ' selected' : ''}>${esc(x.nombre)}</option>`).join('')
 
   const cabecera = () => {
@@ -130,7 +131,7 @@ export async function abrirMesaDeProductos({ caja, set, titulo, mercado, episodi
       return `<li class="${st.abierto === p.k ? 'abierto' : ''}${p.borrar ? ' borrado' : ''}${mal.has(p.k) ? ' mal' : ''}" data-suelta="${p.k}"><button type="button" class="mp-foto" data-abrir="${p.k}" aria-label="Abrir ${esc(p.name || 'el producto')}">${foto(p.image)}</button>
         <div class="mp-n"><input data-en="name" data-k="${p.k}" value="${esc(p.name)}" aria-label="Nombre"${p.borrar ? ' disabled' : ''}><small>${[marca, p.dentro.length ? `Lleva ${plural(p.dentro.reduce((n, d) => n + d.n, 0), 'cosa', 'cosas')} dentro` : '', p.precio !== '' && p.origen !== 'mano' ? `hoy ${euros(p.precio)}` : ''].filter(Boolean).join(' · ')}</small></div>
         <select data-en="tipo" data-k="${p.k}" aria-label="Tipo de ${esc(p.name)}"${p.borrar ? ' disabled' : ''}>${tipos(p.tipo)}</select>
-        <label class="mp-pvp"><span>PVP</span><input data-en="pvp" data-k="${p.k}" inputmode="decimal" value="${esc(String(p.pvp).replace('.', ','))}" placeholder="—"${p.borrar ? ' disabled' : ''}><i>€</i></label>
+        <label class="mp-pvp"><span>PVP</span><input data-en="pvp" data-k="${p.k}" inputmode="decimal" value="${esc(enEuros(p.pvp))}" placeholder="—"${p.borrar ? ' disabled' : ''}><i>€</i></label>
         <button type="button" class="m-x" data-abrir="${p.k}" aria-label="Todos los datos de ${esc(p.name || 'el producto')}" aria-expanded="${st.abierto === p.k}">${icons.chevronRight(20)}</button></li>`
     }).join('')}</ul>${mas > 0 ? `<p class="m-nada"><button type="button" class="m-b" data-ver-mas>Ver ${Math.min(mas, 150)} más</button></p>` : ''}`
   }
@@ -151,8 +152,8 @@ export async function abrirMesaDeProductos({ caja, set, titulo, mercado, episodi
     const corregido = !p.nuevo && p.origen !== 'mano' && st.corregido[p.id]
     return `<aside class="m-panel" aria-label="${esc(p.name || 'Producto nuevo')}"><div class="m-pc"><b>${esc(p.name || 'Producto nuevo')}</b><button type="button" class="m-x" data-abrir="${p.k}" aria-label="Cerrar">${icons.x(18)}</button></div>
       <div class="m-pa"><div class="m-pf" data-suelta="${p.k}">${foto(p.image)}<label class="m-enlace">${p.image ? 'Cambiar foto' : 'Poner foto'}<input type="file" accept="image/*" data-foto-de="${p.k}" class="m-oculto"></label></div>
-      <div>${campo('fecha', 'Sale el', 'type="date"')}${p.origen === 'mano' ? campo('precio', 'Precio de hoy (€)', 'inputmode="decimal" placeholder="Sin precio"', String(p.precio).replace('.', ',')) : `<p class="mp-tcggo">${p.precio !== '' ? `Hoy <b>${euros(p.precio)}</b>` : 'Sin precio'}<small>Lo trae TCGGO cada día</small></p>`}</div></div>
-      <div class="mp-ids">${campo('image', 'Dirección de la foto', 'type="url" placeholder="https://…"', /^blob:/.test(p.image) ? '' : p.image)}${campo('cm', 'Cardmarket', 'placeholder="Número o dirección con idProduct"')}${campo('tp', 'TCGplayer', 'placeholder="Número o dirección"')}</div>
+      <div>${campo('fecha', 'Sale el', 'type="date"')}${p.origen === 'mano' ? campo('precio', 'Precio de hoy (€)', 'inputmode="decimal" placeholder="Sin precio"', enEuros(p.precio)) : `<p class="mp-tcggo">${p.precio !== '' ? `Hoy <b>${euros(p.precio)}</b>` : 'Sin precio'}<small>Lo trae TCGGO cada día</small></p>`}</div></div>
+      <div class="mp-ids"><div class="mp-par"><label>Tipo<select data-en="tipo" data-k="${p.k}">${tipos(p.tipo)}</select></label>${campo('pvp', 'PVP (€)', 'inputmode="decimal" placeholder="—"', enEuros(p.pvp))}</div>${campo('image', 'Dirección de la foto', 'type="url" placeholder="https://…"', /^blob:/.test(p.image) ? '' : p.image)}${campo('cm', 'Cardmarket', 'placeholder="Número o dirección con idProduct"')}${campo('tp', 'TCGplayer', 'placeholder="Número o dirección"')}</div>
       ${p.origen === 'mano' ? `<p class="m-pista">${p.cm ? 'Con su número de Cardmarket, el precio se busca allí cada día; si no lo encuentra, se queda el que pongas.' : 'Con su número de Cardmarket, el precio puede ponerse solo y sale el botón para comprarlo.'}</p>` : ''}
       <h4>Qué lleva dentro</h4>${p.dentro.length ? `<ul class="mp-dentro">${p.dentro.map((d, i) => `<li>${foto(d.image)}<span>${esc(d.nombre)}</span><button type="button" class="m-x" data-menos="${i}" aria-label="Uno menos de ${esc(d.nombre)}">−</button><input data-cuantos="${i}" inputmode="numeric" value="${d.n}" aria-label="Cuántos de ${esc(d.nombre)}"><button type="button" class="m-x" data-mas="${i}" aria-label="Uno más de ${esc(d.nombre)}">+</button></li>`).join('')}</ul>` : ''}${buscador('dentro', 'Añadir un sobre, una carta…')}
       <h4>Colección</h4>${p.moverA ? `<p>Pasa a <b>${esc(p.moverA.nombre)}</b>. <button type="button" class="m-enlace" data-no-mover>Dejarlo aquí</button></p>` : p.nuevo ? `<p class="m-pista">${esc(titulo)}</p>` : buscador('coleccion', 'Pasarlo a otra colección')}

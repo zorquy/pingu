@@ -49,6 +49,8 @@
 .mp-tcggo small { display: block; color: var(--text-mid); font-size: var(--t-sm); }
 .mp-ids { display: grid; gap: var(--e-sm); margin-top: var(--e-md); }
 .mp-ids label { display: block; color: var(--text-mid); font-size: var(--t-sm); }
+.mp-par { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: var(--e-sm); }
+.mesa .mp-par select { width: 100%; }
 .mp-ids input, .mesa .mp-busca input { width: 100%; color: var(--text); }
 .mp-dentro { display: grid; gap: var(--e-xs); margin: 0 0 var(--e-sm); padding: 0; list-style: none; }
 .mp-dentro li { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px 48px 40px; gap: 2px; align-items: center; }
@@ -58,7 +60,7 @@
 .mp-hallado { display: grid; gap: var(--e-xs); margin-top: var(--e-xs); }
 .mp-hallado button:hover { background: var(--ice); }
 
-@media (max-width: 1180px) {
+@media (max-width: 1500px) {
   .mesa-productos.con-panel .mp-lista li { grid-template-columns: 56px minmax(0, 1fr) 40px; }
   .mesa-productos.con-panel .mp-lista select, .mesa-productos.con-panel .mp-pvp { display: none; }
 }
