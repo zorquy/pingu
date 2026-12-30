@@ -189,7 +189,7 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
       <div class="m-tit"><h2>${esc(set.nueva ? set.en || set.name || 'Nueva colección' : rotulo())}</h2><small>${mercado === 'JP' ? 'Japonés' : 'Occidental'}${!set.nueva && set.origen === 'mano' ? ` <button type="button" class="m-mudar" data-mudar aria-expanded="${Boolean(st.mudar)}">Pasar al ${NOMBRE_CATALOGO[otroCatalogo(mercado)]}</button>` : ''}${set.fecha ? ` · ${set.fecha.slice(0, 4)}` : ''} · ${plural(vivas().length, 'carta', 'cartas')}${st.ocupado ? ` · <b>${esc(st.ocupado)}</b>` : ''}</small></div>
       <div class="m-vista" role="group" aria-label="Cómo verlas"><button type="button" data-vista="lista" aria-pressed="${st.vista === 'lista'}">${icons.listOrdered(18)}Lista</button><button type="button" data-vista="fotos" aria-pressed="${st.vista === 'fotos'}">${icons.image(18)}Fotos</button></div>
       <button type="button" class="m-b" data-pegar aria-expanded="${st.pegando}">Pegar lista</button>
-      ${set.nueva ? '' : '<button type="button" class="m-b" data-colores title="El color de cada ilustración, para «Tus colores»">Colores</button>'}
+      ${set.nueva ? '' : '<button type="button" class="m-b" data-colores title="El color de cada ilustración, para «Tus colores»">Colores</button><button type="button" class="m-b" data-productos>Productos</button>'}
       <button type="button" class="m-b" data-deshacer${n ? '' : ' disabled'} title="${n ? esc(`Deshacer: ${st.historia[n - 1][0]}`) : 'Nada que deshacer'}">${icon(DESHACER, 18)}Deshacer</button>
       <button type="button" class="m-b m-si" data-guardar${hay && !st.sinBase && !st.ocupado ? '' : ' disabled'}${fallos.length && hay ? ' aria-describedby="mFallos"' : ''}>${set.nueva ? 'Crear colección' : 'Guardar'}</button>`
   }
@@ -584,6 +584,7 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
     if (d.pasar) { const a = b.parentElement.querySelector('select').value; const v = d.pasar; return hacer(`pasar las copias a ${llamar(a)}`, () => { for (const x of st.cartas) if (sinDestino(x).includes(v) && x.v.includes(a)) x.mov[v] = a }) }
     if (d.dejar) return hacer(`dejar ${llamar(d.dejar)}`, () => { for (const x of st.cartas) if (sinDestino(x).includes(d.dejar)) encender(x, d.dejar) })
     if ('patron' in d) return void probarDireccion()
+    if ('productos' in d) return aparte(() => document.dispatchEvent(new CustomEvent('pd:productos', { detail: { set: set.id, mercado } })))
     if ('colores' in d) return aparte(async () => { const { abrirColoresDeSet } = await import('./colores-set.js'); await abrirColoresDeSet({ set: fila, mercado, cartas: st.cartas.filter((x) => x.fila).map((x) => x.fila), hoja, volver: () => hoja.cerrar() }) })
     if (d.ficha) return aparte(() => fichaDe(carta(d.ficha)))
     if (!c) return

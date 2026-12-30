@@ -119,7 +119,7 @@ export function setsViejosDe(episodio, sets, destino, candidatos = []) {
   const nombre = nombreComparable(episodio?.nombre)
   const codigo = codigoComparable(episodio?.codigo)
   return (sets || []).filter((s) => {
-    if (!s || s.id === destino || s.tcggo_id != null || s.oculto) return false
+    if (!s || s.id === destino || s.tcggo_id > 0 || s.oculto) return false
     if (candidatos.includes(s.id)) return true
     if (nombre && [s.name_en, s.name].some((n) => nombreComparable(n) === nombre)) return true
     return Boolean(codigo) && codigoComparable(s.tcg_online_code) === codigo
@@ -484,7 +484,7 @@ export async function pasada({
     if (sinCasar && sueltos.length < ESCONDER_POR_PASADA) {
       try {
         const vivos = new Set(episodios.map((e) => Number(e.id)))
-        const conId = (await pedir(`tcg_sets?select=id,name,name_en,tcggo_id&market=eq.${MERCADO}&tcggo_id=not.is.null&oculto=is.false&limit=2000`)) || []
+        const conId = (await pedir(`tcg_sets?select=id,name,name_en,tcggo_id&market=eq.${MERCADO}&tcggo_id=gt.0&oculto=is.false&limit=2000`)) || []
         for (const s of conId.filter((x) => !vivos.has(Number(x.tcggo_id)))) {
           await pedir(`tcg_sets?market=eq.${MERCADO}&id=eq.${encodeURIComponent(s.id)}`, { method: 'PATCH', body: JSON.stringify({ oculto: true }) })
           estado.escondidosAlFinal[s.id] = { fecha: ahora.toISOString(), nombre: s.name_en || s.name || s.id, por: `su tcggo_id (${s.tcggo_id}) ya no está en TCGGO` }
@@ -541,7 +541,7 @@ export async function pasoDeEras({ pedir, estado, episodios, dia, ahora, persist
   if (estado.eras.dia === dia && estado.eras.version === ERAS_VERSION) return { saltado: 'las eras ya se miraron hoy' }
   let sets
   try {
-    sets = (await pedir(`tcg_sets?select=id,name,name_en,serie_id,serie_name,serie_name_en,tcggo_id,oculto,release_date&market=eq.${MERCADO}&oculto=is.false&tcggo_id=not.is.null&limit=1000`)) || []
+    sets = (await pedir(`tcg_sets?select=id,name,name_en,serie_id,serie_name,serie_name_en,tcggo_id,oculto,release_date&market=eq.${MERCADO}&oculto=is.false&tcggo_id=gt.0&limit=1000`)) || []
   } catch (e) {
     estado.eras.ultimoError = { fecha: ahora.toISOString(), error: `nuestra base: ${String(e?.message || e).slice(0, 160)}` }
     await persistir()
@@ -596,7 +596,7 @@ export async function pasoDeGemelas({ pedir, estado, episodios, dia, ahora, pers
   if (estado.gemelas.dia === dia && estado.gemelas.version === GEMELAS_VERSION) return { saltado: 'las gemelas ya se miraron hoy' }
   let sets
   try {
-    sets = (await pedir('tcg_sets?select=id,market,name,name_en,tcggo_id,tcggo_gemelos,oculto&market=in.(WEST,JP)&oculto=is.false&tcggo_id=not.is.null&limit=1000')) || []
+    sets = (await pedir('tcg_sets?select=id,market,name,name_en,tcggo_id,tcggo_gemelos,oculto&market=in.(WEST,JP)&oculto=is.false&tcggo_id=gt.0&limit=1000')) || []
   } catch (e) {
     const m = String(e?.message || e)
     if (/tcggo_gemelos|42703/.test(m)) {

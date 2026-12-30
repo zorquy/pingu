@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1753 — Los productos, también a mano
+
+PINGU: «mira cómo se construyen los productos y hazme un panel igual que para las cartas, pero para los productos».
+
+- Un producto colgaba SOLO del número de TCGGO de su expansión (`episode_id`), y el suyo era el de TCGGO. Los hechos a mano llevan su número desde
+  2.000.000.001 y `origen = 'mano'`. Una expansión que TCGGO no tiene recibe un `tcggo_id` NEGATIVO al estrenar productos: así la web y las apps ya
+  instaladas la encuentran sin cambiar nada. El −1 es el de los especiales hechos a mano. Si TCGGO la trae después, `catalogo_productos_con_su_set` los muda.
+- Toda consulta a TCGGO por expansión pide `tcggo_id=gt.0`: el calco japonés escondía las que tenían un número que él no conoce.
+- Lo corregido a mano se guarda en `tcg_correcciones` (tabla `tcg_products`) y lo repone un disparador, como en las cartas. Lo de dentro va con
+  `__contenido`; un producto borrado deja `__borrada`, y la pasada tampoco escribe lo que llevaba dentro (rompía por la clave ajena).
+- `catalogo_guardar_productos(set, market, datos)`: todo o nada, solo admin, 500 por viaje. `catalogo_productos_mesa(ids)`: quién los tiene y qué se corrigió.
+- La dirección de una página de Cardmarket no lleva el número del producto: sale de la foto o de `idProduct=`. El panel lo dice al pegar una sin número.
+- Los especiales son 3.700: se pintan de 150 en 150.
+- Pruebas: `test-tanda-1753.mjs` (PostgreSQL y funciones), `-puro` y `-pantalla`.
+
 ## Tanda 1752 — Las Trainer Gallery, una sola vez
 
 PINGU, con una captura de Silver Tempest: «las trainer gallery están duplicadas».

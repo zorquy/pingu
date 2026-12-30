@@ -616,7 +616,7 @@ export function serieDeEpisodio(episodio, sets, episodios = null) {
   const clave = claveDeSerie(episodio)
   if (clave && Array.isArray(episodios)) {
     const porId = new Map(episodios.map((e) => [Number(e.id), e]))
-    const hermano = (sets || []).find((s) => !s.oculto && s.serie_id && s.tcggo_id != null && Number(s.tcggo_id) !== Number(episodio.id) && claveDeSerie(porId.get(Number(s.tcggo_id))) === clave)
+    const hermano = (sets || []).find((s) => !s.oculto && s.serie_id && s.tcggo_id > 0 && Number(s.tcggo_id) !== Number(episodio.id) && claveDeSerie(porId.get(Number(s.tcggo_id))) === clave)
     if (hermano) return { serie_id: hermano.serie_id, serie_name: hermano.serie_name || null, serie_name_en: hermano.serie_name_en || episodio.serie || null, por: 'hermano' }
   }
   const nombre = nombreComparable(episodio?.serie)
@@ -955,7 +955,8 @@ export function setDeEpisodioPorHuella(episodio, sets) {
   const codigo = codigoComparable(episodio?.codigo)
   const cuentas = [episodio?.cartas, episodio?.impresas].filter((n) => Number.isInteger(n) && n > 0)
   const casaCuenta = (s) => [s.card_count_total, s.card_count_official].some((n) => n != null && cuentas.includes(Number(n)))
-  const libres = (sets || []).filter((s) => s.tcggo_id == null || Number(s.tcggo_id) === episodio.id)
+  // Un número negativo es nuestro: una hecha a mano con productos (1753). Sigue libre.
+  const libres = (sets || []).filter((s) => !(s.tcggo_id > 0) || Number(s.tcggo_id) === episodio.id)
   const desempatar = (lista) => {
     let quedan = lista
     for (const filtro of [

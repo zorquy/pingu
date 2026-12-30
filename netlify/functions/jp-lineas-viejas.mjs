@@ -74,7 +74,7 @@ export async function pasada({ env = process.env, restImpl = null, ahora = new D
   if (previo.dia === hoy) return { ok: true, saltado: 'ya se miró hoy' }
 
   const viejos = await todas(rest, 'tcg_sets?market=eq.JP&oculto=is.true&select=id,name,name_en,tcg_online_code', clave)
-  const nuevos = await todas(rest, 'tcg_sets?market=eq.JP&oculto=not.is.true&tcggo_id=not.is.null&select=id,name,name_en,tcg_online_code', clave)
+  const nuevos = await todas(rest, 'tcg_sets?market=eq.JP&oculto=not.is.true&tcggo_id=gt.0&select=id,name,name_en,tcg_online_code', clave)
   const viejoPorId = new Map(viejos.map((s) => [s.id, s]))
   const lineas = await todas(rest, 'user_collection?market=eq.JP&select=id,card_id', clave)
   // Las cartas de esas líneas, a trozos de 150 ids (una URL tiene límite).

@@ -47,6 +47,27 @@ async function rest(ruta, clave, opciones = null) {
 
 export const hoyUTC = () => new Date().toISOString().slice(0, 10)
 
+// Los productos hechos a mano (1753): TCGGO no los trae, así que su precio sale
+// de aquí, por su número de Cardmarket. Si la guía no lo lleva, se queda el que
+// se puso a mano. Y lo que va dentro de otro producto, al día.
+export async function preciosDeProductosAMano(porProducto, pedir) {
+  try {
+    const mios = (await pedir('tcg_products?select=id,cardmarket_id,cm_lowest&origen=eq.mano&cardmarket_id=gt.0&order=id&limit=1000')) || []
+    const n = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null)
+    let puestos = 0
+    for (const p of mios) {
+      const e = porProducto.get(Number(p.cardmarket_id))
+      if (!e || !n(e.low)) continue
+      await pedir(`tcg_products?id=eq.${p.id}`, { method: 'PATCH', body: JSON.stringify({ cm_lowest: n(e.low), cm_avg30: n(e.avg30), cm_avg7: n(e.avg7), updated_at: new Date().toISOString() }) })
+      puestos++
+    }
+    await pedir('rpc/catalogo_contenido_al_dia', { method: 'POST', body: '{}' })
+    return puestos
+  } catch (e) {
+    return `no: ${String(e?.message || e).slice(0, 120)}`
+  }
+}
+
 export async function procesar({
   env = process.env, fetchImpl = fetch, restImpl = null, guardarImpl = null, estadoImpl = null, guardarEstadoImpl = null,
   reloj = () => Date.now(), hoy = hoyUTC(), mercado = 'WEST', guia = null,
@@ -85,6 +106,10 @@ export async function procesar({
   }
   const porProducto = new Map(entradas.map((e) => [e.idProduct, e]))
 
+  let productos
+  // Los productos, al empezar el día y una vez: son pocos y de los dos catálogos.
+  if (mercado === 'WEST' && !desde) productos = await preciosDeProductosAMano(porProducto, pedir)
+
   let escritas = 0
   let sinEntrada = 0
   let paginas = 0
@@ -100,7 +125,7 @@ export async function procesar({
     paginas++
     if (!cartas?.length) {
       await guardarEstado({ dia: hoy, desde, hecho: true, escritas: (estado?.dia === hoy ? Number(estado.escritas) || 0 : 0) + escritas })
-      return { ok: true, dia: hoy, hecho: true, escritas, sinEntrada, paginas }
+      return { ok: true, dia: hoy, hecho: true, escritas, sinEntrada, paginas, productos }
     }
     const filas = []
     for (const c of cartas) {
@@ -123,7 +148,7 @@ export async function procesar({
     await guardarEstado({ dia: hoy, desde, hecho: false, escritas: (estado?.dia === hoy ? Number(estado.escritas) || 0 : 0) + escritas })
     if (cartas.length < POR_PAGINA) {
       await guardarEstado({ dia: hoy, desde, hecho: true, escritas: (estado?.dia === hoy ? Number(estado.escritas) || 0 : 0) + escritas })
-      return { ok: true, dia: hoy, hecho: true, escritas, sinEntrada, paginas }
+      return { ok: true, dia: hoy, hecho: true, escritas, sinEntrada, paginas, productos }
     }
   }
   return { ok: true, dia: hoy, hecho: false, escritas, sinEntrada, paginas, desde, nota: 'sin tiempo: sigue en la próxima pasada' }

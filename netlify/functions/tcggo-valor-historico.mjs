@@ -128,7 +128,7 @@ export async function procesar({
 
   let sets
   try {
-    sets = (await pedir('tcg_sets?select=id,market,tcggo_id,release_date&tcggo_id=not.is.null&limit=3000')) || []
+    sets = (await pedir('tcg_sets?select=id,market,tcggo_id,release_date&tcggo_id=gt.0&limit=3000')) || []
   } catch (e) {
     return { ok: false, error: `nuestra base: ${String(e?.message || e).slice(0, 160)}` }
   }

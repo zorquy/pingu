@@ -801,7 +801,7 @@ export async function barrerHuecos({ env = process.env, restImpl = null, pedir, 
       break
     }
     const conEpisodio = new Map()
-    for (const x of sets) if (Number.isInteger(x.tcggo_id)) conEpisodio.set(x.tcggo_id, (conEpisodio.get(x.tcggo_id) || []).concat([x.id]))
+    for (const x of sets) if (x.tcggo_id > 0) conEpisodio.set(x.tcggo_id, (conEpisodio.get(x.tcggo_id) || []).concat([x.id]))
     for (const set of sets) {
       if (pendientes <= 0 || rellenadoEstaPasada) break
       if (set.oculto) continue
@@ -857,7 +857,7 @@ export async function barrerHuecos({ env = process.env, restImpl = null, pedir, 
       // apunta para que se plieguen.
       const otros = (conEpisodio.get(episodio) || []).filter((id) => id !== set.id)
       if (otros.length) {
-        if (!Number.isInteger(set.tcggo_id)) {
+        if (!(set.tcggo_id > 0)) {
           try { await pedir(`tcg_sets?market=eq.${m}&id=eq.${encodeURIComponent(set.id)}`, { method: 'PATCH', body: JSON.stringify({ tcggo_id: episodio }) }) } catch { /* se reintenta a la semana */ }
         }
         h.vistos[k] = { fecha: ahora.toISOString(), estado: 'hermano', episodio, de: otros }

@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 372 migraciones en el orden en que
+-- (rama pruebas), aplicando las 373 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -2582,6 +2582,24 @@ end;
 $$;
 
 --
+-- Name: catalogo_aplicar_correcciones_producto(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.catalogo_aplicar_correcciones_producto() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare v jsonb;
+begin
+  select jsonb_object_agg(c.columna, c.valor) into v
+    from public.tcg_correcciones c where c.tabla = 'tcg_products' and c.id = new.id::text;
+  if v ? '__borrada' then return null; end if;
+  if v is not null then new := jsonb_populate_record(new, v); end if;
+  return new;
+end;
+$$;
+
+--
 -- Name: catalogo_borrar_carta(text, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -2889,6 +2907,47 @@ end;
 $_$;
 
 --
+-- Name: catalogo_contenido_a_mano(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.catalogo_contenido_a_mano() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare v_id bigint := case when tg_op = 'DELETE' then old.product_id else new.product_id end;
+begin
+  if coalesce(current_setting('pokedoc.mesa', true), '') <> '1'
+     and exists (select 1 from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text and columna in ('__contenido', '__borrada')) then
+    return null;
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end;
+$$;
+
+--
+-- Name: catalogo_contenido_al_dia(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.catalogo_contenido_al_dia() RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare n int;
+begin
+  perform set_config('pokedoc.mesa', '1', true);
+  update public.tcg_product_contenido c set nombre = p.name, image = p.image, cm_lowest = p.cm_lowest, updated_at = now()
+    from public.tcg_products p
+   where c.contenido_tipo = 'product' and p.id = c.contenido_id
+     and (c.nombre, c.image, c.cm_lowest) is distinct from (p.name, p.image, p.cm_lowest)
+     and (exists (select 1 from public.tcg_products m where m.id = c.product_id and m.origen = 'mano')
+       or exists (select 1 from public.tcg_correcciones k where k.tabla = 'tcg_products' and k.id = c.product_id::text and k.columna = '__contenido'));
+  get diagnostics n = row_count;
+  perform set_config('pokedoc.mesa', '', true);
+  return n;
+end;
+$$;
+
+--
 -- Name: catalogo_corregir(text, text, text, jsonb, boolean); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3002,6 +3061,26 @@ begin
   return v_fila;
 end;
 $_$;
+
+--
+-- Name: catalogo_episodio_de(text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.catalogo_episodio_de(p_set text, p_market text) RETURNS bigint
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare v bigint; v_hay boolean;
+begin
+  select tcggo_id, true into v, v_hay from public.tcg_sets where id = p_set and market = p_market for update;
+  if v_hay is null then raise exception 'La colección «%» no existe.', p_set using errcode = 'P0002'; end if;
+  if v is null then
+    v := -nextval('public.tcg_sets_sin_tcggo');
+    update public.tcg_sets set tcggo_id = v where id = p_set and market = p_market;
+  end if;
+  return v;
+end;
+$$;
 
 --
 -- Name: catalogo_fundir_codigos(text, text, text); Type: FUNCTION; Schema: public; Owner: -
@@ -3210,6 +3289,162 @@ begin
   return jsonb_build_object('nuevas', v_nuevas, 'cambiadas', v_cambiadas, 'borradas', v_borradas, 'copias', v_copias);
 end;
 $$;
+
+--
+-- Name: catalogo_guardar_productos(text, text, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.catalogo_guardar_productos(p_set text, p_market text, p_datos jsonb) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $_$
+declare
+  x jsonb;
+  v_campos jsonb;
+  v_ep bigint;
+  v_id bigint;
+  v_a bigint;
+  v_fila public.tcg_products;
+  v_antes jsonb;
+  v_k text;
+  v_ids jsonb := '[]'::jsonb;
+  v_nuevos int := 0;
+  v_cambiados int := 0;
+  v_borrados int := 0;
+  v_permitidas text[] := array['name', 'tipo', 'image', 'release_date', 'pvp_eur', 'cardmarket_id', 'tcgplayer_id', 'cm_lowest'];
+begin
+  if auth.uid() is null or not public.is_admin() then
+    raise exception 'Solo el admin corrige el catálogo.' using errcode = '42501';
+  end if;
+  if p_market not in ('WEST', 'JP') then raise exception 'Mercado desconocido: %', p_market using errcode = '22023'; end if;
+  if jsonb_typeof(p_datos) <> 'array' or jsonb_array_length(p_datos) = 0 then raise exception 'No hay nada que guardar.' using errcode = '22023'; end if;
+  if jsonb_array_length(p_datos) > 500 then raise exception 'Como mucho 500 productos de una vez.' using errcode = '22023'; end if;
+  perform set_config('pokedoc.mesa', '1', true);
+
+  for x in select * from jsonb_array_elements(p_datos) loop
+    v_campos := coalesce(x->'campos', '{}'::jsonb);
+    for v_k in select jsonb_object_keys(v_campos) loop
+      if not (v_k = any(v_permitidas)) then raise exception 'La columna % no se puede poner desde aquí.', v_k using errcode = '22023'; end if;
+    end loop;
+    if v_campos ? 'name' and coalesce(trim(v_campos->>'name'), '') = '' then raise exception 'Hay un producto sin nombre.' using errcode = '22023'; end if;
+    if v_campos ? 'tipo' and not (coalesce(v_campos->>'tipo', '') in ('etb', 'caja', 'bundle', 'blister', 'lata', 'mazo', 'coleccion', 'sobre', 'otro')) then
+      raise exception 'Ese tipo de producto no existe: %', v_campos->>'tipo' using errcode = '22023';
+    end if;
+    if coalesce(v_campos->>'image', '') <> '' and v_campos->>'image' !~ '^https://' then raise exception 'La foto tiene que ser una dirección https.' using errcode = '22023'; end if;
+    if (v_campos->>'pvp_eur')::numeric < 0 or (v_campos->>'cm_lowest')::numeric < 0 then raise exception 'Un precio no puede ser negativo.' using errcode = '22023'; end if;
+
+    if coalesce((x->>'nueva')::boolean, false) then
+      if not (v_campos ? 'name') then raise exception 'Hay un producto sin nombre.' using errcode = '22023'; end if;
+      if v_ep is null then v_ep := case when coalesce(p_set, '') = '' then -1 else public.catalogo_episodio_de(p_set, p_market) end; end if;
+      v_id := nextval('public.tcg_products_a_mano');
+      v_fila := jsonb_populate_record(null::public.tcg_products, v_campos);
+      insert into public.tcg_products (id, episode_id, lang, name, tipo, image, cardmarket_id, tcgplayer_id, cm_lowest, release_date, pvp_eur, market, origen)
+      values (v_id, v_ep, case when p_market = 'JP' then 'ja' else 'en' end, left(trim(v_fila.name), 300), coalesce(v_fila.tipo, 'otro'), nullif(v_fila.image, ''),
+        v_fila.cardmarket_id, v_fila.tcgplayer_id, v_fila.cm_lowest, v_fila.release_date, v_fila.pvp_eur, p_market, 'mano');
+      v_nuevos := v_nuevos + 1;
+    else
+      v_id := (x->>'id')::bigint;
+      select * into v_fila from public.tcg_products where id = v_id and market = p_market for update;
+      if v_fila.id is null then raise exception 'El producto % ya no está: vuelve a abrir la colección.', v_id using errcode = 'P0002'; end if;
+
+      if coalesce((x->>'borrar')::boolean, false) then
+        v_a := nullif(x->>'pasa_a', '')::bigint;
+        if v_a is not null then
+          if v_a = v_id or not exists (select 1 from public.tcg_products where id = v_a and market = p_market) then
+            raise exception 'El producto al que pasa lo de la gente no existe.' using errcode = 'P0002';
+          end if;
+          update public.user_products d set cantidad = least(999, d.cantidad + o.cantidad), pagado = coalesce(d.pagado, o.pagado)
+            from public.user_products o where o.product_id = v_id and d.product_id = v_a and d.user_id = o.user_id and d.idioma = o.idioma;
+          update public.user_products o set product_id = v_a
+           where o.product_id = v_id and not exists (select 1 from public.user_products d where d.product_id = v_a and d.user_id = o.user_id and d.idioma = o.idioma);
+          foreach v_k in array array['tienda_stock', 'tienda_ventas', 'tienda_compras', 'tienda_ofertas', 'tienda_oferta_lineas'] loop
+            execute format('update public.%I set product_id = $1 where product_id = $2', v_k) using v_a, v_id;
+          end loop;
+          update public.tcg_product_contenido c set contenido_id = v_a
+           where c.contenido_tipo = 'product' and c.contenido_id = v_id and c.product_id <> v_a
+             and not exists (select 1 from public.tcg_product_contenido o where o.product_id = c.product_id and o.contenido_tipo = 'product' and o.contenido_id = v_a);
+        elsif exists (select 1 from public.user_products where product_id = v_id) or exists (select 1 from public.tienda_stock where product_id = v_id)
+           or exists (select 1 from public.tienda_ventas where product_id = v_id) or exists (select 1 from public.tienda_compras where product_id = v_id)
+           or exists (select 1 from public.tienda_ofertas where product_id = v_id) or exists (select 1 from public.tienda_oferta_lineas where product_id = v_id) then
+          raise exception '«%» lo tiene alguien: di a qué producto pasa lo suyo.', v_fila.name using errcode = '23503';
+        end if;
+        delete from public.tcg_product_contenido where contenido_tipo = 'product' and contenido_id = v_id;
+        delete from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text;
+        delete from public.tcg_products where id = v_id;
+        if v_fila.origen is distinct from 'mano' then
+          insert into public.tcg_correcciones (tabla, id, market, columna, valor, anterior, autor)
+          values ('tcg_products', v_id::text, p_market, '__borrada', 'true'::jsonb, to_jsonb(v_fila), auth.uid());
+        end if;
+        v_borrados := v_borrados + 1;
+        continue;
+      end if;
+
+      if coalesce((x->>'devolver')::boolean, false) then
+        select jsonb_object_agg(columna, anterior) into v_antes from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text and columna <> '__contenido';
+        delete from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text;
+        if v_antes is not null then
+          v_fila := jsonb_populate_record(v_fila, v_antes);
+          update public.tcg_products set name = v_fila.name, tipo = v_fila.tipo, image = v_fila.image, release_date = v_fila.release_date, pvp_eur = v_fila.pvp_eur,
+            cardmarket_id = v_fila.cardmarket_id, tcgplayer_id = v_fila.tcgplayer_id, episode_id = v_fila.episode_id where id = v_id;
+        end if;
+        v_cambiados := v_cambiados + 1;
+        continue;
+      end if;
+
+      if coalesce(x->>'mover_a', '') <> '' then
+        v_campos := v_campos || jsonb_build_object('episode_id', public.catalogo_episodio_de(x->>'mover_a', p_market));
+      end if;
+      if v_campos <> '{}'::jsonb then
+        if v_fila.origen is distinct from 'mano' then
+          -- Un precio puesto a mano se quedaria fijo para siempre.
+          if v_campos ? 'cm_lowest' then raise exception 'El precio de «%» lo trae TCGGO cada día: no se pone a mano.', v_fila.name using errcode = '22023'; end if;
+          v_antes := to_jsonb(v_fila);
+          for v_k in select jsonb_object_keys(v_campos) loop
+            insert into public.tcg_correcciones (tabla, id, market, columna, valor, anterior, autor)
+            values ('tcg_products', v_id::text, p_market, v_k, v_campos->v_k, v_antes->v_k, auth.uid())
+            on conflict (tabla, id, market, columna) do update set valor = excluded.valor, autor = excluded.autor, updated_at = now();
+          end loop;
+        end if;
+        v_fila := jsonb_populate_record(v_fila, v_campos);
+        update public.tcg_products set name = left(trim(v_fila.name), 300), tipo = v_fila.tipo, image = nullif(v_fila.image, ''), release_date = v_fila.release_date, pvp_eur = v_fila.pvp_eur,
+          cardmarket_id = v_fila.cardmarket_id, tcgplayer_id = v_fila.tcgplayer_id, cm_lowest = v_fila.cm_lowest, episode_id = v_fila.episode_id, updated_at = now()
+         where id = v_id;
+      end if;
+      v_cambiados := v_cambiados + 1;
+    end if;
+
+    if jsonb_typeof(x->'contenido') = 'array' then
+      if jsonb_array_length(x->'contenido') > 60 then raise exception 'Como mucho 60 cosas distintas dentro de un producto.' using errcode = '22023'; end if;
+      select origen into v_k from public.tcg_products where id = v_id;
+      if v_k is distinct from 'mano' then
+        insert into public.tcg_correcciones (tabla, id, market, columna, valor, autor)
+        values ('tcg_products', v_id::text, p_market, '__contenido', x->'contenido', auth.uid())
+        on conflict (tabla, id, market, columna) do update set valor = excluded.valor, autor = excluded.autor, updated_at = now();
+      end if;
+      -- Lo que no se reconozca (una carta que solo conoce TCGGO) conserva su nombre, su foto y su precio.
+      with antes as (delete from public.tcg_product_contenido where product_id = v_id returning *),
+      puestas as (
+        select distinct on (e->>'tipo', (e->>'id')::bigint) e->>'tipo' as tipo, (e->>'id')::bigint as cid, least(10000, greatest(1, coalesce((e->>'cantidad')::int, 1))) as n
+          from jsonb_array_elements(x->'contenido') e where e->>'tipo' in ('product', 'card') and (e->>'id')::bigint <> 0 and not (e->>'tipo' = 'product' and (e->>'id')::bigint = v_id))
+      select jsonb_agg(jsonb_build_object('contenido_tipo', s.tipo, 'contenido_id', s.cid, 'cantidad', s.n, 'nombre', coalesce(p.name, k.nombre, a.nombre),
+               'image', coalesce(p.image, a.image, k.foto), 'cm_lowest', coalesce(p.cm_lowest, a.cm_lowest), 'tp_market', a.tp_market))
+        into v_antes
+        from puestas s
+        left join public.tcg_products p on s.tipo = 'product' and p.id = s.cid
+        left join lateral (select coalesce(c.name_en, c.name) || ' ' || c.local_id as nombre, coalesce(c.image_tcggo, c.image_scrydex) as foto
+                             from public.tcg_cards c where s.tipo = 'card' and c.tcggo_id = s.cid and c.market = p_market limit 1) k on true
+        left join antes a on a.contenido_tipo = s.tipo and a.contenido_id = s.cid;
+      insert into public.tcg_product_contenido (product_id, contenido_tipo, contenido_id, cantidad, nombre, image, cm_lowest, tp_market)
+      select v_id, r.contenido_tipo, r.contenido_id, r.cantidad, r.nombre, r.image, r.cm_lowest, r.tp_market
+        from jsonb_to_recordset(coalesce(v_antes, '[]'::jsonb)) as r(contenido_tipo text, contenido_id bigint, cantidad int, nombre text, image text, cm_lowest numeric, tp_market numeric)
+       where r.nombre is not null;
+    end if;
+    v_ids := v_ids || to_jsonb(v_id);
+  end loop;
+  perform set_config('pokedoc.mesa', '', true);
+  return jsonb_build_object('nuevos', v_nuevos, 'cambiados', v_cambiados, 'borrados', v_borrados, 'ids', v_ids);
+end;
+$_$;
 
 --
 -- Name: catalogo_id_de_version(text); Type: FUNCTION; Schema: public; Owner: -
@@ -3463,6 +3698,52 @@ begin
         from public.tcg_repetidas_distintas d where p_market is null or d.market = p_market), '[]'::jsonb)
   ) into v;
   return v;
+end;
+$$;
+
+--
+-- Name: catalogo_productos_con_su_set(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.catalogo_productos_con_su_set() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare v_ep bigint := coalesce(new.tcggo_id, old.tcggo_id);
+begin
+  update public.tcg_correcciones set valor = to_jsonb(v_ep), market = new.market
+   where tabla = 'tcg_products' and columna = 'episode_id' and valor = to_jsonb(old.tcggo_id);
+  update public.tcg_products
+     set episode_id = v_ep, market = new.market,
+         lang = case when new.market = old.market then lang when new.market = 'JP' then 'ja' else 'en' end
+   where episode_id = old.tcggo_id and market = old.market;
+  return null;
+end;
+$$;
+
+--
+-- Name: catalogo_productos_mesa(bigint[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.catalogo_productos_mesa(p_ids bigint[]) RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if auth.uid() is null or not public.is_admin() then
+    raise exception 'Solo el admin corrige el catálogo.' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'gente', (select coalesce(jsonb_object_agg(x.product_id, x.n), '{}'::jsonb) from (
+      select t.product_id, count(distinct t.quien) as n from (
+        select product_id, user_id as quien from public.user_products where product_id = any(p_ids)
+        union all select product_id, tienda_id from public.tienda_stock where product_id = any(p_ids)
+        union all select product_id, tienda_id from public.tienda_ventas where product_id = any(p_ids)
+        union all select product_id, tienda_id from public.tienda_compras where product_id = any(p_ids)) t
+      group by t.product_id) x),
+    'corregido', (select coalesce(jsonb_object_agg(c.id, c.cols), '{}'::jsonb) from (
+      select id, jsonb_agg(columna order by columna) as cols from public.tcg_correcciones
+       where tabla = 'tcg_products' and id = any(select unnest(p_ids)::text) group by id) c));
 end;
 $$;
 
@@ -18876,7 +19157,7 @@ CREATE TABLE public.tcg_correcciones (
     anterior jsonb,
     autor uuid,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT tcg_correcciones_tabla_check CHECK ((tabla = ANY (ARRAY['tcg_sets'::text, 'tcg_cards'::text])))
+    CONSTRAINT tcg_correcciones_tabla_check CHECK ((tabla = ANY (ARRAY['tcg_sets'::text, 'tcg_cards'::text, 'tcg_products'::text])))
 );
 
 --
@@ -18954,8 +19235,20 @@ CREATE TABLE public.tcg_products (
     cm_lowest_it numeric,
     historial_at timestamp with time zone,
     market text DEFAULT 'WEST'::text NOT NULL,
-    pvp_eur numeric
+    pvp_eur numeric,
+    origen text
 );
+
+--
+-- Name: tcg_products_a_mano; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.tcg_products_a_mano
+    START WITH 2000000001
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
 
 --
 -- Name: tcg_repetidas_distintas; Type: TABLE; Schema: public; Owner: -
@@ -19096,6 +19389,17 @@ CREATE TABLE public.tcg_sets (
     logo_serie_tcggo text,
     CONSTRAINT tcg_sets_market_check CHECK ((market = ANY (ARRAY['WEST'::text, 'JP'::text, 'KO'::text, 'CN'::text, 'TW'::text, 'ID'::text, 'TH'::text])))
 );
+
+--
+-- Name: tcg_sets_sin_tcggo; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.tcg_sets_sin_tcggo
+    START WITH 2
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
 
 --
 -- Name: tcg_version_idioma; Type: TABLE; Schema: public; Owner: -
@@ -23065,16 +23369,34 @@ CREATE TRIGGER a_codigo_de_hoy BEFORE INSERT ON public.user_collection FOR EACH 
 CREATE TRIGGER a_codigo_de_hoy BEFORE INSERT ON public.user_wants FOR EACH ROW WHEN ((new.card_id ~ '^swsh(9|10|11|12)\.5tg-'::text)) EXECUTE FUNCTION public.catalogo_codigo_de_hoy();
 
 --
+-- Name: tcg_product_contenido catalogo_contenido_a_mano; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER catalogo_contenido_a_mano BEFORE INSERT OR DELETE OR UPDATE ON public.tcg_product_contenido FOR EACH ROW EXECUTE FUNCTION public.catalogo_contenido_a_mano();
+
+--
 -- Name: tcg_cards catalogo_correcciones_cards; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER catalogo_correcciones_cards BEFORE INSERT OR UPDATE ON public.tcg_cards FOR EACH ROW EXECUTE FUNCTION public.catalogo_aplicar_correcciones();
 
 --
+-- Name: tcg_products catalogo_correcciones_productos; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER catalogo_correcciones_productos BEFORE INSERT OR UPDATE ON public.tcg_products FOR EACH ROW EXECUTE FUNCTION public.catalogo_aplicar_correcciones_producto();
+
+--
 -- Name: tcg_sets catalogo_correcciones_sets; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER catalogo_correcciones_sets BEFORE INSERT OR UPDATE ON public.tcg_sets FOR EACH ROW EXECUTE FUNCTION public.catalogo_aplicar_correcciones();
+
+--
+-- Name: tcg_sets catalogo_productos_con_su_set; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER catalogo_productos_con_su_set AFTER UPDATE ON public.tcg_sets FOR EACH ROW WHEN (((old.tcggo_id < 0) AND ((new.tcggo_id IS DISTINCT FROM old.tcggo_id) OR (new.market <> old.market)))) EXECUTE FUNCTION public.catalogo_productos_con_su_set();
 
 --
 -- Name: collab_applications collab_application_aviso; Type: TRIGGER; Schema: public; Owner: -
@@ -28953,6 +29275,12 @@ GRANT ALL ON FUNCTION public.cartas_mas_buscadas(p_limite integer) TO anon;
 GRANT ALL ON FUNCTION public.cartas_mas_buscadas(p_limite integer) TO authenticated;
 
 --
+-- Name: FUNCTION catalogo_aplicar_correcciones_producto(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.catalogo_aplicar_correcciones_producto() FROM PUBLIC;
+
+--
 -- Name: FUNCTION catalogo_borrar_carta(p_id text, p_market text, p_destino text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -28983,6 +29311,19 @@ REVOKE ALL ON FUNCTION public.catalogo_conoce(p_nombres text[], p_fecha date) FR
 GRANT ALL ON FUNCTION public.catalogo_conoce(p_nombres text[], p_fecha date) TO authenticated;
 
 --
+-- Name: FUNCTION catalogo_contenido_a_mano(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.catalogo_contenido_a_mano() FROM PUBLIC;
+
+--
+-- Name: FUNCTION catalogo_contenido_al_dia(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.catalogo_contenido_al_dia() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.catalogo_contenido_al_dia() TO service_role;
+
+--
 -- Name: FUNCTION catalogo_corregir(p_tabla text, p_id text, p_market text, p_cambios jsonb, p_crear boolean); Type: ACL; Schema: public; Owner: -
 --
 
@@ -28999,6 +29340,12 @@ GRANT ALL ON FUNCTION public.catalogo_descorregir(p_tabla text, p_id text, p_mar
 GRANT ALL ON FUNCTION public.catalogo_descorregir(p_tabla text, p_id text, p_market text, p_columna text) TO service_role;
 
 --
+-- Name: FUNCTION catalogo_episodio_de(p_set text, p_market text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.catalogo_episodio_de(p_set text, p_market text) FROM PUBLIC;
+
+--
 -- Name: FUNCTION catalogo_fundir_codigos(p_de text, p_a text, p_market text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -29010,6 +29357,14 @@ REVOKE ALL ON FUNCTION public.catalogo_fundir_codigos(p_de text, p_a text, p_mar
 
 REVOKE ALL ON FUNCTION public.catalogo_guardar_mesa(p_set text, p_market text, p_datos jsonb) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.catalogo_guardar_mesa(p_set text, p_market text, p_datos jsonb) TO authenticated;
+
+--
+-- Name: FUNCTION catalogo_guardar_productos(p_set text, p_market text, p_datos jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.catalogo_guardar_productos(p_set text, p_market text, p_datos jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.catalogo_guardar_productos(p_set text, p_market text, p_datos jsonb) TO authenticated;
+GRANT ALL ON FUNCTION public.catalogo_guardar_productos(p_set text, p_market text, p_datos jsonb) TO service_role;
 
 --
 -- Name: FUNCTION catalogo_idioma_de_set(p_set text, p_market text, p_idioma text, p_hay boolean); Type: ACL; Schema: public; Owner: -
@@ -29038,6 +29393,20 @@ REVOKE ALL ON FUNCTION public.catalogo_poner_versiones(p_carta text, p_market te
 REVOKE ALL ON FUNCTION public.catalogo_posibles_repetidas(p_market text, p_limite integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.catalogo_posibles_repetidas(p_market text, p_limite integer) TO authenticated;
 GRANT ALL ON FUNCTION public.catalogo_posibles_repetidas(p_market text, p_limite integer) TO service_role;
+
+--
+-- Name: FUNCTION catalogo_productos_con_su_set(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.catalogo_productos_con_su_set() FROM PUBLIC;
+
+--
+-- Name: FUNCTION catalogo_productos_mesa(p_ids bigint[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.catalogo_productos_mesa(p_ids bigint[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.catalogo_productos_mesa(p_ids bigint[]) TO authenticated;
+GRANT ALL ON FUNCTION public.catalogo_productos_mesa(p_ids bigint[]) TO service_role;
 
 --
 -- Name: FUNCTION catalogo_quien_tiene_carta(p_id text, p_market text); Type: ACL; Schema: public; Owner: -

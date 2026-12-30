@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (990) — PINGU-Claude (1753 — /admin → Productos: meterlos a mano)
+
+- **PINGU**: «lo que no podemos hacer es añadir productos manualmente… hazme un panel igual que para las cartas, pero para los productos».
+- **/admin → Productos** (`admin/js/productos.js`): las colecciones con cuántos productos tiene cada una, y las que no tienen ninguno aparte. También se
+  busca por el nombre del producto. Desde la mesa de cartas de una colección, el botón «Productos» lleva a los suyos.
+- **La mesa** (`admin/js/mesa-productos.js`, reglas en `productos-puro.js`): añadir escribiendo el nombre (el tipo se adivina), con «los de siempre» (sobre,
+  caja, ETB…), o pegando una lista; fotos de golpe por el nombre del fichero; y en cada uno foto, fecha, PVP, precio, Cardmarket, TCGplayer, qué lleva
+  dentro y a qué colección pertenece. Todo se deshace y se guarda de una vez.
+- **Los de TCGGO también se corrigen**: lo puesto a mano manda sobre la pasada, menos el precio, que lo sigue trayendo él. «Volver a lo de TCGGO» lo quita.
+- **Borrar uno que alguien tiene** pide a qué producto pasa lo suyo.
+- **`supabase-migration-1753-productos-a-mano.sql`** (tres `true`). Las pasadas de TCGGO ya no miran los números negativos, que son los de las colecciones
+  que él no tiene (`tcggo_id=gt.0`). `cardmarket-precios` pone el precio diario a los hechos a mano con número de Cardmarket.
+- Las apps no llevan el panel; enseñan lo que se guarda, también las ya instaladas.
+- **Pendiente**: que PINGU ejecute la 1753 antes de subir.
+
 ## 2026-12-30 (989) — PINGU-Claude (1752 — Las Trainer Gallery, una sola vez)
 
 - **Lo que vio PINGU** (se lo reportaron): en Silver Tempest cada carta TG salía dos veces. Pasaba en las cuatro Trainer Gallery (Brilliant Stars, Astral

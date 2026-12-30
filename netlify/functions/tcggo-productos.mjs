@@ -177,7 +177,7 @@ export async function procesar({ env = process.env, fetchImpl = fetch, restImpl 
 
   let sets
   try {
-    sets = await pedir('tcg_sets?select=id,market,tcggo_id,release_date&tcggo_id=not.is.null&limit=2000')
+    sets = await pedir('tcg_sets?select=id,market,tcggo_id,release_date&tcggo_id=gt.0&limit=2000')
   } catch (e) {
     estado.parado = `no se han podido leer los sets: ${String(e?.message || e).slice(0, 120)}`
     await guardarEstado()

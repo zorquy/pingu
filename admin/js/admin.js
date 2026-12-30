@@ -57,6 +57,10 @@ async function checkAccess() {
   return session
 }
 
+// De la mesa de cartas de una colección a la de sus productos (1753).
+let irAProductos = null
+document.addEventListener('pd:productos', (e) => { irAProductos = e.detail; document.querySelector('[data-section="productos"]').click(); irAProductos = null })
+
 // ── Sidebar navigation ──
 function initSidebar() {
   document.querySelectorAll('.admin-nav-item').forEach((btn) => {
@@ -66,6 +70,7 @@ function initSidebar() {
       btn.classList.add('active')
       document.getElementById(`section-${btn.dataset.section}`).classList.add('active')
       if (btn.dataset.section === 'colecciones') iniciarColecciones()
+      if (btn.dataset.section === 'productos') { const ir = irAProductos; import('./productos.js').then((m) => m.iniciarProductos(ir)) }
       if (btn.dataset.section === 'tiendas') iniciarTiendas()
       if (btn.dataset.section === 'users') loadUsers()
       if (btn.dataset.section === 'correos') pintarCorreos()

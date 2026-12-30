@@ -174,7 +174,7 @@ export async function procesar({
   // algo, manda él. Los sospechosos, fuera.
   const porFila = new Set()
   try {
-    const filasWest = (await pedir('tcg_sets?select=id,tcggo_id&market=eq.WEST&tcggo_id=not.is.null&limit=2000')) || []
+    const filasWest = (await pedir('tcg_sets?select=id,tcggo_id&market=eq.WEST&tcggo_id=gt.0&limit=2000')) || []
     for (const s of filasWest) {
       const id = Number(s.tcggo_id)
       if (!Number.isInteger(id) || id <= 0 || !s.id) continue
@@ -218,7 +218,7 @@ export async function procesar({
   // carta suya que vive en otro set. Sin la consulta no se mueve nada.
   const visiblesJp = new Map()
   try {
-    const filasJp = (await pedir('tcg_sets?select=id,tcggo_id,oculto&market=eq.JP&tcggo_id=not.is.null&limit=2000')) || []
+    const filasJp = (await pedir('tcg_sets?select=id,tcggo_id,oculto&market=eq.JP&tcggo_id=gt.0&limit=2000')) || []
     for (const s of filasJp) {
       const id = Number(s.tcggo_id)
       if (!Number.isInteger(id) || id <= 0 || !s.id) continue

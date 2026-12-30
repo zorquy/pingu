@@ -1,0 +1,79 @@
+/* /admin → Productos (tanda 1753). Las piezas comunes (.mesa, .m-b, .m-panel…)
+   son las de la mesa de cartas, en mesa.css. */
+.mp-buscar { width: 100%; max-width: 460px; }
+.mp-barra { display: flex; flex-wrap: wrap; gap: var(--e-sm) var(--e-lg); margin: var(--e-lg) 0; }
+#productosLista h3 { margin: var(--e-lg) 0 var(--e-sm); font-size: var(--t-lg); }
+#productosLista button { font: inherit; color: inherit; cursor: pointer; }
+.mp-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--e-md); }
+.mp-set { display: grid; gap: 2px; justify-items: center; align-content: start; padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); text-align: center; }
+.mp-set:hover { border-color: var(--navy); }
+.mp-logo { display: grid; place-items: center; width: 100%; height: 64px; margin-bottom: var(--e-xs); color: var(--text-dim); }
+.mp-logo img { max-width: 100%; max-height: 64px; object-fit: contain; }
+.mp-set small { color: var(--text-mid); font-size: var(--t-sm); }
+.mp-set.vacia { border-style: dashed; border-color: var(--border-strong); background: none; }
+.mp-sueltos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--e-sm); }
+.mp-sueltos button, .mp-hallado button { display: flex; gap: var(--e-md); align-items: center; min-width: 0; padding: var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); text-align: left; }
+.mp-sueltos img, .mp-sueltos .m-sinfoto, .mp-hallado img, .mp-hallado .m-sinfoto, .mp-dentro img, .mp-dentro .m-sinfoto { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); object-fit: contain; }
+.mp-sueltos span:not(.m-sinfoto), .mp-hallado span:not(.m-sinfoto) { display: grid; min-width: 0; }
+.mp-sueltos small, .mp-hallado small { color: var(--text-mid); font-size: var(--t-sm); }
+
+.mp-meter { display: grid; gap: var(--e-md); padding: var(--e-lg); border-bottom: 1px solid var(--border); background: var(--ice); }
+.mp-meter form, .mp-siempre, .mp-mas { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
+.mesa .mp-meter form input { flex: 1 1 220px; max-width: 460px; }
+.mesa .mp-siempre button { display: inline-flex; gap: var(--e-xs); align-items: center; min-height: 40px; padding: 0 var(--e-md); border: 1px dashed var(--border-strong); border-radius: var(--radius-pill); background: var(--white); color: var(--navy); }
+.mesa .mp-siempre button:hover { border-style: solid; }
+.mp-mas .m-b { position: relative; background: var(--white); }
+.mp-pegar { display: grid; gap: var(--e-sm); justify-items: start; }
+.mesa .mp-pegar textarea { width: 100%; padding: var(--e-md); resize: vertical; }
+
+.mp-lista { margin: 0; padding: 0; list-style: none; }
+.mp-lista li { display: grid; grid-template-columns: 56px minmax(0, 1fr) 210px 130px 40px; gap: var(--e-md); align-items: center; padding: var(--e-sm) var(--e-lg); border-top: 1px solid var(--border); }
+.mp-lista li.abierto { background: var(--ice); }
+.mp-lista li.borrado { opacity: .6; }
+.mp-lista li.borrado input { text-decoration: line-through; }
+.mp-lista li.mal .mp-n input { border-color: var(--danger); }
+.mesa .mp-encima { outline: 3px solid var(--navy); outline-offset: -3px; border-radius: var(--radius-md); }
+.mesa .mp-foto { width: 56px; height: 56px; padding: 0; border: 0; background: none; }
+.mp-foto img, .mp-foto .m-sinfoto { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-sm); object-fit: contain; }
+.mesa .mp-n input { width: 100%; padding-inline: 12px; border-color: transparent; background: none; font-weight: 600; text-overflow: ellipsis; }
+.mesa .mp-n input:hover, .mesa .mp-n input:focus { border-color: var(--border-strong); background: var(--white); }
+.mp-n small { display: block; padding-left: 13px; color: var(--text-mid); font-size: var(--t-sm); }
+.mp-nuevo { color: var(--success); font-weight: 600; }
+.mesa .mp-lista select { width: 100%; }
+.mp-pvp { display: flex; gap: var(--e-xs); align-items: center; color: var(--text-mid); font-size: var(--t-sm); }
+.mesa .mp-pvp input { width: 100%; min-width: 0; padding-inline: var(--e-sm); color: var(--text); font-size: var(--t-md); text-align: right; }
+.mp-pvp i { font-style: normal; }
+
+.mesa-productos .m-pf img, .mesa-productos .m-pf .m-sinfoto { height: 116px; object-fit: contain; }
+.mp-tcggo { margin: 0; }
+.mp-tcggo small { display: block; color: var(--text-mid); font-size: var(--t-sm); }
+.mp-ids { display: grid; gap: var(--e-sm); margin-top: var(--e-md); }
+.mp-ids label { display: block; color: var(--text-mid); font-size: var(--t-sm); }
+.mp-ids input, .mesa .mp-busca input { width: 100%; color: var(--text); }
+.mp-dentro { display: grid; gap: var(--e-xs); margin: 0 0 var(--e-sm); padding: 0; list-style: none; }
+.mp-dentro li { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px 48px 40px; gap: 2px; align-items: center; }
+.mp-dentro li > span:not(.m-sinfoto) { padding-inline: var(--e-xs); font-size: var(--t-sm); }
+.mesa .mp-dentro input { width: 48px; padding: 0; text-align: center; }
+.mesa .mp-dentro .m-x { font-size: var(--t-lg); }
+.mp-hallado { display: grid; gap: var(--e-xs); margin-top: var(--e-xs); }
+.mp-hallado button:hover { background: var(--ice); }
+
+@media (max-width: 1180px) {
+  .mesa-productos.con-panel .mp-lista li { grid-template-columns: 56px minmax(0, 1fr) 40px; }
+  .mesa-productos.con-panel .mp-lista select, .mesa-productos.con-panel .mp-pvp { display: none; }
+}
+@media (max-width: 640px) {
+  .mp-sets { grid-template-columns: 1fr 1fr; gap: var(--e-sm); }
+  .mp-barra .m-vista button { padding: 0 var(--e-sm); }
+  .mesa .mp-meter form input { flex-basis: 150px; }
+  .mp-meter { padding: var(--e-md); }
+  .mp-lista li, .mesa-productos.con-panel .mp-lista li { grid-template-columns: 56px minmax(0, 1fr) 84px 40px; gap: var(--e-xs) var(--e-sm); padding: var(--e-md); }
+  .mp-foto { grid-row: 1 / 3; }
+  .mp-n { grid-column: 2 / 4; }
+  .mp-lista li > .m-x { grid-column: 4; grid-row: 1; }
+  .mesa-productos.con-panel .mp-lista select { display: block; }
+  .mesa-productos.con-panel .mp-pvp { display: flex; }
+  .mp-lista select { grid-column: 2; }
+  .mp-pvp { grid-column: 3 / 5; }
+  .mp-pvp > span { display: none; }
+}

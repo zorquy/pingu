@@ -48,6 +48,8 @@
   `data-asia` de TCGdex, casando el set por id, código o día y cuenta (nunca
   por nombre: los de TCGdex ahí están mal). Lo que TCGdex no tiene (DP y
   DPt japoneses) no entra.
+- **Un `tcggo_id` negativo es una expansión que TCGGO no tiene** (1753): existe para colgarle productos hechos a mano. Lo que le pregunte algo a TCGGO
+  filtra `tcggo_id=gt.0`, nunca `not.is.null`. Un producto se crea o se corrige en /admin → Productos (`catalogo_guardar_productos`), no a mano en la tabla.
 - **TCGdex puede cambiarle el código a una expansión, y entonces entra dos veces** (1752): se funden con `catalogo_fundir_codigos` en una migración, que
   deja su lápida. El código viejo que alguien pueda tener en un enlace o en la app se traduce en `codigoDeHoy`.
 - **Una versión que en Cardmarket es OTRO producto sale de TCGdex** (tanda

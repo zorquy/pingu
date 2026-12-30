@@ -89,6 +89,7 @@
   <link rel="stylesheet" href="/css/eventos.css" />
   <link rel="stylesheet" href="/admin/css/admin.css" />
   <link rel="stylesheet" href="/admin/css/mesa.css" />
+  <link rel="stylesheet" href="/admin/css/mesa-productos.css" />
 </head>
 <body>
   <div id="adminGate" class="admin-gate">
@@ -120,6 +121,7 @@
         <button class="admin-nav-item" data-section="account-deletions"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg> Bajas</button>
         <span class="admin-nav-grupo">Catálogo</span>
         <button class="admin-nav-item" data-section="colecciones"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg> Colecciones</button>
+        <button class="admin-nav-item" data-section="productos"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5"></path><path d="M12 13v8"></path></svg> Productos</button>
         <button class="admin-nav-item" data-section="cards"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="16" rx="2"></rect><path d="M8 2h12a2 2 0 0 1 2 2v12"></path></svg> Marcas legales</button>
         <button class="admin-nav-item" data-section="archetypes"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"></rect><rect x="14" y="4" width="7" height="16" rx="1"></rect></svg> Arquetipos</button>
         <span class="admin-nav-grupo">Sistema</span>
@@ -524,6 +526,16 @@
           </p>
           <button class="btn-secondary" id="btnSinCatalogar">Ver lo que falta</button>
           <div id="arquetiposSinCatalogar"></div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-productos">
+        <h1>Productos</h1>
+        <div id="productosMesa" hidden></div>
+        <div class="admin-card" id="productosCaja">
+          <p class="admin-note">Sobres, cajas, latas y mazos, por colección. Casi todos los trae TCGGO solo; aquí metes los que falten y corriges los que estén mal.</p>
+          <input type="search" enterkeyhint="search" id="productosFiltro" class="mp-buscar" placeholder="Buscar una colección o un producto" aria-label="Buscar una colección o un producto">
+          <div id="productosLista"><p class="m-nada">Cargando…</p></div>
         </div>
       </section>
 
