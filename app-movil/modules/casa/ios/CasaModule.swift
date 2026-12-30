@@ -21,7 +21,7 @@ public class CasaModule: Module {
     Function("modelo") { () -> String in
       if let s = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] { return s }
       var u = utsname(); uname(&u)
-      return withUnsafePointer(to: &u.machine) { p in p.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: u.machine)) { String(cString: $0) } }
+      return withUnsafeBytes(of: u.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
     }
     // Lo que ha pedido Siri, el centro de control o el buscador del iPhone, una vez.
     Function("loQueAbre") { () -> String in let r = Grupo.sitio.string(forKey: "abrir") ?? ""; if !r.isEmpty { Grupo.sitio.removeObject(forKey: "abrir") }; return r }

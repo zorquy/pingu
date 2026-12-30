@@ -8,7 +8,8 @@ antes de cada push (ver CLAUDE.md). Formato:
 
 - `app-movil/app.json` (`versionCode` 129) y `app-movil/src/base/version.js` (paquete 27). El iPhone lleva el mismo número. Lleva la Pokédex por
   mecánica, los cameos, el orden y los filtros que se recuerdan, la carta del reto a la vista, en qué móvil se usa y, en Android, el arreglo de atrás.
-- La web hasta la 1761 ya está subida, con las SQL 1759 y 1760 ejecutadas. Este commit solo cambia el número: sale con el próximo «sube».
+- La web hasta la 1761 ya está subida, con las SQL 1759 y 1760 ejecutadas. El número y el arreglo del iPhone salen con el próximo «sube».
+- `modules/casa/ios/CasaModule.swift`: el modelo del iPhone (1754) no compilaba (dos accesos a la vez a `u.machine`); ahora lee una copia.
 
 **Pendiente**: antes de publicarla, PINGU añade «Diagnósticos» en Seguridad de los datos de Google Play; después la pone en la prueba cerrada.
 
