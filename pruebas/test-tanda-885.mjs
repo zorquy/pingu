@@ -23,6 +23,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
+// Desde la 1748 la ficha se abre desde la mesa de cartas: su fila y «Ficha completa».
+const ficha = async (p, id) => { const f = p.locator(`.m-tabla [data-id="${id}"]`); await f.waitFor(); if (!/abierta/.test(await f.getAttribute('class') || '')) await f.locator('.m-cn').click(); await p.locator('[data-ficha]').click(); await p.waitForSelector('#catGuardar') }
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const RAIZ = process.env.PD_RAIZ || '/home/user/pingu'
@@ -161,6 +163,8 @@ async function abrir({ sesion = 'admin-1', fallos = null } = {}) {
     window.__FAKE_ERAS__ = []
     if (f) window.__RPC_ERRORES__ = f
   }, [SETS, CARTAS, sesion, fallos])
+  // La foto subida tiene que cargar: si no, la fila pasa a la de TCGGO (la 448).
+  await ctx.route(/ejemplo\.supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="6" height="8"/>' }))
   const p = await ctx.newPage()
   // Las fotos de fuera (TCGGO, el cubo) no se alcanzan desde aquí: se sirve
   // un PNG de mentira, que si no el `onerror` agota la cadena y quita el
@@ -232,25 +236,20 @@ const tabla = (p, t) => p.evaluate((n) => window.__TABLAS__[n], t)
 
   // Desde la 976 la escondida se va al bloque de «Escondidas», plegado.
   check('  …y se va a «Escondidas»', await p.locator('[data-escondidas] [data-set="s12a"]').count() === 1)
-  await p.locator('[data-plegar="__escondidas"]').click()
+  // Ya sale abierta si se ha tocado «Desplegar».
+  if (!await p.locator('[data-editar="s12a"]').isVisible()) await p.locator('[data-plegar="__escondidas"]').click()
   await p.waitForTimeout(200)
 
   // ── Las cartas ──
   await p.locator('[data-editar="s12a"]').click()
   await p.waitForTimeout(300)
   await p.locator('#colCartas').click()
-  await p.waitForTimeout(800)
-  check('la lista de cartas sale con sus dos cartas', await p.locator('.cat-carta').count() === 2, String(await p.locator('.cat-carta').count()))
-  check('  …ordenadas por número (la 2 antes que la 173)', (await p.locator('.cat-carta').first().getAttribute('data-carta')) === 'tcggo-2')
-  check('  …con la foto de TCGGO en la miniatura', (await p.locator('[data-carta="tcggo-2"] img').getAttribute('src')) === 'https://tcggo/2.png')
-  await p.locator('#catFiltro').fill('volt')
-  await p.waitForTimeout(200)
-  check('el filtro busca por el nombre inglés', await p.locator('.cat-carta').count() === 1 && (await p.locator('.cat-carta').first().getAttribute('data-carta')) === 'tcggo-1')
-  await p.locator('#catFiltro').fill('')
-  await p.waitForTimeout(200)
-
+  await p.waitForSelector('.m-tabla')
+  check('la lista de cartas sale con sus dos cartas', await p.locator('.m-tabla [data-fila]').count() === 2)
+  check('  …ordenadas por número (la 2 antes que la 173)', (await p.locator('.m-tabla [data-fila]').first().getAttribute('data-id')) === 'tcggo-2')
+  check('  …con la foto de TCGGO en la miniatura', (await p.locator('.m-tabla [data-id="tcggo-2"] .m-f img').getAttribute('src')) === 'https://tcggo/2.png')
   // Corregir una carta: tres cambios, y SOLO esos tres se mandan.
-  await p.locator('[data-editar-carta="tcggo-2"]').click()
+  await ficha(p, 'tcggo-2')
   await p.waitForTimeout(300)
   check('la ficha enseña los datos de la carta', (await p.locator('#cat_hp').inputValue()) === '160' && (await p.locator('#cat_types').inputValue()) === 'Dragon' && (await p.locator('#cat_dex_ids').inputValue()) === '149')
   await p.locator('#cat_name_es').fill('Dragonite')
@@ -266,12 +265,12 @@ const tabla = (p, t) => p.evaluate((n) => window.__TABLAS__[n], t)
   check('  …con SOLO las cuatro columnas tocadas', Object.keys(cambios).sort().join() === 'cm_id_product_propio,hp,name_es,variants', JSON.stringify(cambios))
   check('  …con el número como número y las impresiones como objeto', cambios.hp === 170 && cambios.cm_id_product_propio === 123456 && JSON.stringify(cambios.variants) === '{"holo":true}')
   check('  …sin p_crear', !deCarta[0]?.args.p_crear)
-  check('vuelve a la lista con la chapa de correcciones', /4 correcciones/.test(await p.locator('[data-carta="tcggo-2"]').innerText()), await p.locator('[data-carta="tcggo-2"]').innerText())
+  check('vuelve a la mesa, con la hoja cerrada', await p.locator('#coleccionesHoja').isHidden() && await p.locator('.m-tabla [data-id="tcggo-2"]').isVisible())
   let cartas = await tabla(p, 'tcg_cards')
   check('  …y la fila lleva lo corregido', cartas.find((c) => c.id === 'tcggo-2')?.hp === 170 && cartas.find((c) => c.id === 'tcggo-2')?.name_es === 'Dragonite')
 
   // Subir una foto: va a image_path como dirección entera.
-  await p.locator('[data-editar-carta="tcggo-2"]').click()
+  await ficha(p, 'tcggo-2')
   await p.waitForTimeout(300)
   check('la ficha marca los campos corregidos', await p.locator('#cat_hp').locator('xpath=..').evaluate((el) => el.classList.contains('cat-campo-corregida')))
   await p.locator('#catFotoFichero').setInputFiles({ name: 'carta.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') })
@@ -283,10 +282,10 @@ const tabla = (p, t) => p.evaluate((n) => window.__TABLAS__[n], t)
   llamadas = await rpcs(p, 'catalogo_corregir')
   const deFoto = llamadas[llamadas.length - 1]?.args.p_cambios || {}
   check('guardar manda SOLO image_path con la dirección entera', Object.keys(deFoto).join() === 'image_path' && deFoto.image_path === urlFoto, JSON.stringify(deFoto))
-  check('  …y la miniatura de la lista ya es esa foto', (await p.locator('[data-carta="tcggo-2"] img').getAttribute('src')) === urlFoto)
+  check('  …y la miniatura de la lista ya es esa foto', (await p.locator('.m-tabla [data-id="tcggo-2"] .m-f img').getAttribute('src')) === urlFoto)
 
   // Quitar la corrección de la foto.
-  await p.locator('[data-editar-carta="tcggo-2"]').click()
+  await ficha(p, 'tcggo-2')
   await p.waitForTimeout(300)
   check('la foto corregida tiene su «quitar»', await p.locator('[data-quitar="image_path"]').isVisible())
   await p.locator('[data-quitar="image_path"]').click()
@@ -303,52 +302,27 @@ const tabla = (p, t) => p.evaluate((n) => window.__TABLAS__[n], t)
   await p.waitForTimeout(300)
   check('guardar sin cambios no llama a nada', (await rpcs(p, 'catalogo_corregir')).length === antes)
 
-  // Nueva carta a mano.
+  // Una carta suelta, desde la mesa (el alta de verdad la mira la 1748).
   await p.locator('#catAtras').click()
   await p.waitForTimeout(300)
-  await p.locator('#catNueva').click()
-  await p.waitForTimeout(300)
-  check('la ficha nueva no ofrece borrar ni quitar', (await p.locator('#catBorrar').count()) === 0 && (await p.locator('[data-quitar]').count()) === 0)
-  await p.locator('#catGuardar').click()
-  await p.waitForTimeout(200)
-  check('sin número ni nombre no crea', (await rpcs(p, 'catalogo_corregir')).filter((l) => l.args.p_crear).length === 0)
-  await p.locator('#cat_local_id').fill('014')
-  await p.locator('#cat_name').fill('わるいカイリュー')
-  await p.locator('#cat_name_en').fill('Dark Dragonite')
-  await p.locator('#cat_hp').fill('120')
-  await p.locator('#cat_types').fill('Darkness')
-  await p.locator('#cat_dex_ids').fill('149')
-  await p.locator('#catVar_holo').check()
-  await p.locator('#catGuardar').click()
-  await p.waitForTimeout(500)
-  const creadas = (await rpcs(p, 'catalogo_corregir')).filter((l) => l.args.p_crear)
-  check('crear llama a catalogo_corregir con p_crear', creadas.length === 1, JSON.stringify(creadas))
-  check('  …con el id «mano-<set>-<número>» y el set', creadas[0]?.args.p_id === 'mano-s12a-014' && creadas[0]?.args.p_cambios.set_id === 's12a', JSON.stringify(creadas[0]?.args))
-  check('  …y sin columnas vacías (lo que no se escribió no se manda)', creadas.length === 1 && !('rarity' in creadas[0].args.p_cambios) && !('name_es' in creadas[0].args.p_cambios), JSON.stringify(creadas[0]?.args.p_cambios))
+  await p.locator('[data-nueva]').click()
+  await p.fill('#mAltaN', '014')
+  await p.fill('#mAlta', 'わるいカイリュー')
+  await p.locator('#mAlta').press('Enter')
+  await p.locator('[data-guardar]').click()
+  await p.waitForTimeout(700)
   cartas = await tabla(p, 'tcg_cards')
   const nueva = cartas.find((c) => c.id === 'mano-s12a-014')
-  check('la carta nueva está, con origen «mano»', nueva?.origen === 'mano' && nueva?.hp === 120 && nueva?.dex_ids?.[0] === 149, JSON.stringify(nueva))
-  check('  …y sale en la lista con la chapa «a mano»', /a mano/.test(await p.locator('[data-carta="mano-s12a-014"]').innerText()))
-
-  // Repetir el número no crea otra.
-  await p.locator('#catNueva').click()
-  await p.waitForTimeout(300)
-  await p.locator('#cat_local_id').fill('014')
-  await p.locator('#cat_name').fill('Otra')
-  await p.locator('#catGuardar').click()
-  await p.waitForTimeout(300)
-  check('un número repetido no crea otra carta', (await rpcs(p, 'catalogo_corregir')).filter((l) => l.args.p_crear).length === 1)
-  await p.locator('#catCancelar').click()
-  await p.waitForTimeout(200)
+  check('la carta nueva está, con «mano-<set>-<número>» y origen «mano»', nueva?.origen === 'mano' && nueva?.name === 'わるいカイリュー' && nueva?.set_id === 's12a', JSON.stringify(nueva))
 
   // Borrar la de mano (solo ella ofrece el botón).
-  await p.locator('[data-editar-carta="tcggo-2"]').click()
+  await ficha(p, 'tcggo-2')
   await p.waitForTimeout(300)
   // Desde la 934 se ofrece en todas (con lápida si es de una API).
   check('una carta de una API también ofrece borrar (934)', (await p.locator('#catBorrar').count()) === 1)
   await p.locator('#catAtras').click()
   await p.waitForTimeout(200)
-  await p.locator('[data-editar-carta="mano-s12a-014"]').click()
+  await ficha(p, 'mano-s12a-014')
   await p.waitForTimeout(300)
   check('la de mano sí', await p.locator('#catBorrar').isVisible())
   await p.locator('#catBorrar').click()
@@ -356,33 +330,9 @@ const tabla = (p, t) => p.evaluate((n) => window.__TABLAS__[n], t)
   await p.locator('#catBorrarYa').click()
   await p.waitForTimeout(500)
   check('borrar llama a catalogo_borrar_carta', (await rpcs(p, 'catalogo_borrar_carta')).length === 1)
-  check('  …y ya no está', !(await tabla(p, 'tcg_cards')).some((c) => c.id === 'mano-s12a-014') && (await p.locator('.cat-carta').count()) === 2)
+  check('  …y ya no está', !(await tabla(p, 'tcg_cards')).some((c) => c.id === 'mano-s12a-014') && (await p.locator('.m-tabla [data-fila]').count()) === 2)
 
-  // ── Nueva colección a mano ──
-  await p.locator('#catVolver').click()
-  await p.waitForTimeout(200)
-  await p.locator('[data-cerrar-hoja]').first().click()
-  await p.locator('#coleccionesNueva').click()
-  await p.waitForTimeout(300)
-  await p.locator('#colNuevoId').fill('PCG Silver')
-  await p.locator('#colNuevoNombre').fill('Silver')
-  await p.locator('#colNuevoCrear').click()
-  await p.waitForTimeout(200)
-  check('un identificador con espacios no crea', !(await rpcs(p, 'catalogo_corregir')).some((l) => l.args.p_tabla === 'tcg_sets' && l.args.p_crear))
-  await p.locator('#colNuevoId').fill('pcg-silver_ja')
-  await p.locator('#colNuevoNombre').fill('ロケット団ハーフデッキW -silver-')
-  await p.locator('#colNuevoNombreEn').fill('Silver Deck Kit')
-  await p.locator('#colNuevoFecha').fill('2004-10-15')
-  await p.locator('#colNuevoCuenta').fill('20')
-  await p.locator('#colNuevoEra').selectOption('s')
-  await p.locator('#colNuevoCrear').click()
-  await p.waitForTimeout(600)
-  const setNuevo = (await rpcs(p, 'catalogo_corregir')).find((l) => l.args.p_tabla === 'tcg_sets' && l.args.p_crear)
-  check('crear la colección llama a catalogo_corregir con p_crear', !!setNuevo, JSON.stringify(setNuevo))
-  check('  …con nombre, fecha, cuenta y era', setNuevo?.args.p_id === 'pcg-silver_ja' && setNuevo?.args.p_cambios.release_date === '2004-10-15' && setNuevo?.args.p_cambios.card_count_total === 20 && setNuevo?.args.p_cambios.serie_id === 's', JSON.stringify(setNuevo?.args))
-  check('  …y se abre su editor directamente', await p.locator('#colCartas').isVisible() && /pcg-silver_ja/.test(await p.locator('#coleccionesHoja').innerText()))
-  check('la colección nueva sale en la lista con la chapa «a mano»', /a mano/.test(await p.locator('[data-set="pcg-silver_ja"]').innerText()))
-
+  // La colección a mano se crea en la mesa desde la 1748, con su prueba.
   check('sin errores de JavaScript en todo el recorrido', !errores.length, errores.join(' | '))
   await ctx.close()
 }
@@ -402,7 +352,7 @@ console.log('\n── 5. Sin la migración, y sin ser admin ──')
   await p.waitForTimeout(300)
   await p.locator('#colCartas').click()
   await p.waitForTimeout(600)
-  await p.locator('[data-editar-carta="tcggo-2"]').click()
+  await ficha(p, 'tcggo-2')
   await p.waitForTimeout(300)
   await p.locator('#cat_hp').fill('170')
   await p.locator('#catGuardar').click()

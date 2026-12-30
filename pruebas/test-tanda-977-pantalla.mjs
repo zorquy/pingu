@@ -47,7 +47,7 @@ console.log('── 1. La función de la CDN ──')
   check('  …y un fallo no se guarda en la CDN', mal.status === 502 && mal.headers.get('cache-control') === 'no-store')
   const col = await import(`${RAIZ}/js/mi-coleccion/columnas-set.js`)
   check('la web y la función piden LAS MISMAS columnas (un solo sitio)', /COLUMNAS_CARTA_DE_SET/.test(leer('js/mi-coleccion/datos.js')) && !/\.select\('id,market,set_id,local_id,name,name_es,name_en,image_path,image_scrydex,image_tcggo,rarity,rarity_en,category,variants/.test(leer('js/mi-coleccion/datos.js')) && col.COLUMNAS_CARTA_DE_SET.includes('rarity_en'))
-  check('el editor de cartas de /admin también avisa a la web', (leer('admin/js/catalogo-cartas.js').match(/avisarALaWeb\(\)/g) || []).length >= 7 && /from '\.\/avisar-web\.js'/.test(leer('admin/js/colecciones.js')))
+  check('el editor de cartas de /admin también avisa a la web', (leer('admin/js/catalogo-cartas.js').match(/ guardado\(\)/g) || []).length >= 7 && /avisarALaWeb\(\)/.test(leer('admin/js/mesa-cartas.js')) && /from '\.\/avisar-web\.js'/.test(leer('admin/js/colecciones.js')))
 }
 
 const N = 18

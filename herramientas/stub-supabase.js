@@ -2121,6 +2121,66 @@ export const supabase = {
       }
       return { data: { cartas: cartasL.length, nuevas, ya, copias }, error: null }
     }
+    // La mesa de cartas (1748), con las reglas de la base: quitar una de TCGGO
+    // la esconde, una nuestra se borra, y si algo falla no entra nada.
+    if (['catalogo_mesa', 'catalogo_conoce', 'catalogo_guardar_mesa'].includes(nombre)) {
+      const mal = (code, message) => ({ data: null, error: { code, message } })
+      if (typeof window !== 'undefined' && window.__SIN_1748__) return mal('PGRST202', `Could not find the function public.${nombre}`)
+      const perfil = T.user_profiles.find((p) => p.id === (sesion?.user?.id || null)) || {}
+      if (!perfil.is_admin) return mal('42501', 'Solo el admin corrige el catálogo.')
+      const { varianteDeEtiqueta: idDe } = await import('/js/mi-coleccion/variantes.js')
+      const M = args.p_market
+      const plano = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+      if (nombre === 'catalogo_mesa') {
+        const ids = (T.tcg_cards || []).filter((c) => c.set_id === args.p_set && (c.market || 'WEST') === M).map((c) => c.id)
+        const por = new Map()
+        for (const l of T.user_collection || []) if (ids.includes(l.card_id)) { const k = `${l.card_id}|${l.variante || 'normal'}`; const x = por.get(k) || { card_id: l.card_id, variante: l.variante || 'normal', gente: new Set(), copias: 0 }; x.gente.add(l.user_id); x.copias += Number(l.cantidad) || 0; por.set(k, x) }
+        return { data: { copias: [...por.values()].map(({ gente, ...x }) => ({ ...x, personas: gente.size })), apuntadas: [...new Set([...(T.user_collection || []), ...(T.user_wants || [])].map((l) => l.card_id).filter((id) => ids.includes(id)))] }, error: null }
+      }
+      if (nombre === 'catalogo_conoce') {
+        const data = {}
+        for (const n of args.p_nombres || []) {
+          const todas = (T.tcg_cards || []).filter((c) => [c.name, c.name_en, c.name_es].some((x) => plano(x) && plano(x) === plano(n)))
+          const c = todas.find((x) => x.types?.length || x.trainer_type || x.category === 'Energy')
+          if (c) data[n] = { category: c.category, types: c.types || undefined, trainer_type: c.trainer_type || undefined, dex_ids: c.dex_ids || undefined, name_en: c.name_en || c.name, name_ja: todas.find((x) => x.market === 'JP' && /[ぁ-ヿ一-龯]/.test(x.name))?.name }
+        }
+        return { data, error: null }
+      }
+      const d = args.p_datos || {}
+      const foto = JSON.stringify([T.tcg_sets, T.tcg_cards, T.tcg_card_versions || [], T.user_collection, T.tcg_correcciones])
+      const cuenta = { nuevas: 0, cambiadas: 0, borradas: 0, copias: 0 }
+      const pedir = async (n, a) => { const r = await supabase.rpc(n, a); if (r.error) throw r.error; return r.data }
+      try {
+        if (d.set?.crear) { if (T.tcg_sets.some((s) => s.id === args.p_set && (s.market || 'WEST') === M)) throw { code: '23505', message: `Ya hay una colección «${args.p_set}» en este catálogo.` }; await pedir('catalogo_corregir', { p_tabla: 'tcg_sets', p_id: args.p_set, p_market: M, p_cambios: d.set.campos, p_crear: true }) }
+        else if (Object.keys(d.set?.campos || {}).length) await pedir('catalogo_corregir', { p_tabla: 'tcg_sets', p_id: args.p_set, p_market: M, p_cambios: d.set.campos })
+        T.tcg_card_versions ||= []
+        for (const x of d.cartas || []) {
+          if (x.nueva) { if (T.tcg_cards.some((c) => c.id === x.id)) throw { code: '23505', message: `Ya hay una carta con el id ${x.id}.` }; await pedir('catalogo_corregir', { p_tabla: 'tcg_cards', p_id: x.id, p_market: M, p_cambios: { ...x.campos, set_id: args.p_set }, p_crear: true }); cuenta.nuevas++ }
+          else if (x.borrar) { await pedir('catalogo_borrar_carta', { p_id: x.id, p_market: M }); cuenta.borradas++; continue }
+          else { if (x.campos) await pedir('catalogo_corregir', { p_tabla: 'tcg_cards', p_id: x.id, p_market: M, p_cambios: x.campos }); cuenta.cambiadas++ }
+          if (!x.versiones) continue
+          const quiere = x.versiones.map((v) => idDe(v.etiqueta))
+          if (!quiere.length) throw { code: '22023', message: `La carta ${x.id} se queda sin ninguna versión.` }
+          const suyas = () => T.tcg_card_versions.filter((v) => v.card_id === x.id && !v.quitada)
+          T.tcg_card_versions = T.tcg_card_versions.filter((v) => !(v.card_id === x.id && ['edicion', 'mano'].includes(v.origen) && v.tcggo_id < 0 && !quiere.includes(idDe(v.etiqueta))))
+          // La base las esconde con `quitada`; aquí, donde la RLS no existe, se van.
+          T.tcg_card_versions = T.tcg_card_versions.filter((v) => !(v.card_id === x.id && v.origen !== 'foto' && !(v.origen == null && v.etiqueta === 'Standard') && !quiere.includes(idDe(v.etiqueta))))
+          const meter = (v, origen, clase) => T.tcg_card_versions.push({ tcggo_id: Math.min(0, ...T.tcg_card_versions.map((y) => y.tcggo_id)) - 1, market: M, card_id: x.id, set_id: args.p_set, etiqueta: v.etiqueta, clase, salio_en: v.salio_en || null, origen })
+          for (const v of x.versiones) {
+            const id = idDe(v.etiqueta)
+            const clasica = ['normal', 'holo', 'reverse', 'primera', 'unlimited', 'shadowless'].includes(id)
+            if (suyas().some((y) => idDe(y.etiqueta) === id && y.origen !== 'foto' && (y.origen === 'edicion' || !['normal', 'holo'].includes(id)))) continue
+            meter(v, clasica ? 'edicion' : 'mano', clasica ? 'impresion' : v.clase || 'adicional')
+          }
+          if (!suyas().some((y) => y.origen === 'edicion')) { const y = suyas().find((z) => quiere.includes(idDe(z.etiqueta))); meter(y, 'edicion', y.clase) }
+          for (const m of x.mover || []) for (const l of T.user_collection || []) if (l.card_id === x.id && (l.variante || 'normal') === m.de) { l.variante = m.a; cuenta.copias++ }
+        }
+        return { data: cuenta, error: null }
+      } catch (e) {
+        ;[T.tcg_sets, T.tcg_cards, T.tcg_card_versions, T.user_collection, T.tcg_correcciones] = JSON.parse(foto)
+        return mal(e.code || 'XX000', e.message || String(e))
+      }
+    }
     // Las repetidas (987): la lista la CALCULA la base (se prueba contra
     // PostgreSQL de verdad); aquí la da la prueba en __FAKE_REPETIDAS__, y
     // resolver la quita de su grupo y la apunta en «hechas», como la base.

@@ -17,6 +17,8 @@ import { spawnSync } from 'node:child_process'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
+// Desde la 1748 la ficha se abre desde la mesa de cartas: su fila y «Ficha completa».
+const ficha = async (p, id) => { const f = p.locator(`.m-tabla [data-id="${id}"]`); await f.waitFor(); if (!/abierta/.test(await f.getAttribute('class') || '')) await f.locator('.m-cn').click(); await p.locator('[data-ficha]').click(); await p.waitForSelector('#catGuardar') }
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const RAIZ = process.env.PD_RAIZ || '/home/user/pingu'
@@ -184,9 +186,9 @@ console.log('\n── 4. /admin: crear, editar y borrar versiones; borrar una ca
   await p.waitForTimeout(300)
   await p.locator('#colCartas').click()
   await p.waitForTimeout(800)
-  check('cada carta de la lista ofrece «Borrar»', (await p.locator('[data-borrar-carta]').count()) === 2)
+  check('la mesa enseña sus dos cartas', (await p.locator('.m-tabla [data-fila]').count()) === 2)
 
-  await p.locator('[data-editar-carta="base1-4"]').click()
+  await ficha(p, 'base1-4')
   await p.waitForTimeout(800)
   const caja = await p.locator('#catVersiones').innerText()
   check('la ficha de la carta lista sus versiones: la metálica, «a mano»', /Metálica/.test(caja) && /a mano/.test(caja) && /Celebrations/.test(caja), caja)
@@ -247,7 +249,8 @@ console.log('\n── 4. /admin: crear, editar y borrar versiones; borrar una ca
   // Borrar la Charizard repetida (la de TCGGO), que tiene dos copias.
   await p.locator('#catAtras').click()
   await p.waitForTimeout(400)
-  await p.locator('[data-borrar-carta="base1-4b"]').click()
+  await ficha(p, 'base1-4b')
+  await p.locator('#catBorrar').click()
   await p.waitForTimeout(600)
   const aviso = await p.locator('.cat-aviso-borrar').innerText().catch(() => '')
   check('antes de borrar dice quién la tiene', /1 persona/.test(aviso) && /2 copias/.test(aviso), aviso)
@@ -264,7 +267,7 @@ console.log('\n── 4. /admin: crear, editar y borrar versiones; borrar una ca
   const lineas = await tabla('user_collection')
   check('  …las copias pasan a la otra carta', lineas.find((l) => l.id === 'c')?.card_id === 'base1-4', JSON.stringify(lineas.find((l) => l.id === 'c')))
   check('  …la carta ya no está y queda su lápida', !(await tabla('tcg_cards')).some((c) => c.id === 'base1-4b') && (await tabla('tcg_correcciones')).some((c) => c.id === 'base1-4b' && c.columna === '__borrada'))
-  check('  …y la lista vuelve con una carta', (await p.locator('.cat-carta').count()) === 1)
+  check('  …y la lista vuelve con una carta', (await p.locator('.m-tabla [data-fila]').count()) === 1)
   check('sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()
 }

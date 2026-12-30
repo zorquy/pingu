@@ -24,6 +24,8 @@ import { readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
+// Desde la 1748 la ficha se abre desde la mesa de cartas: su fila y «Ficha completa».
+const ficha = async (p, id) => { const f = p.locator(`.m-tabla [data-id="${id}"]`); await f.waitFor(); if (!/abierta/.test(await f.getAttribute('class') || '')) await f.locator('.m-cn').click(); await p.locator('[data-ficha]').click(); await p.waitForSelector('#catGuardar') }
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const RAIZ = process.env.PD_RAIZ || '/home/user/pingu'
@@ -297,7 +299,7 @@ console.log('\n── 5. La pantalla ──')
   await p.waitForTimeout(300)
   await p.locator('#colCartas').click()
   await p.waitForTimeout(800)
-  await p.locator('[data-editar-carta="base1-4"]').click()
+  await ficha(p, 'base1-4')
   await p.waitForTimeout(800)
   const lista = await p.evaluate(() => [...document.querySelectorAll('#catVersiones .cat-version')].map((li) => `${li.querySelector('strong')?.textContent}${li.querySelector('[data-foto-version]') ? '+foto' : ''}${li.querySelector('.cat-version-foto img') ? '+img' : ''}`).join(' | '))
   check('/admin lista las ediciones de la carta, cada una con su «Foto»', lista === '1.ª edición+foto+img | Shadowless+foto+img | Unlimited+foto | Unlimited (1999-2000)+foto', lista)

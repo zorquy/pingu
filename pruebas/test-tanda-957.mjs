@@ -7,7 +7,6 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
-import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const RAIZ = process.env.PD_RAIZ || '/home/user/pingu'
@@ -52,12 +51,6 @@ if (hay.status === 0) {
 check('la migración no usa tablas temporales (la 631)', !/create\s+temp/i.test(SQL))
 
 console.log('\n── 2. Lo puro ──')
-const { cartasDeLista, idDeCartaAMano } = await import(join(RAIZ, 'admin/js/lista-cartas-puro.js'))
-const l = cartasDeLista('001 · ストライク · Scyther\n002 アサナン\n\n003;チャーレム;Medicham\nTG05 | Pikachu\n003 · Otra')
-check('la lista: número, nombre y el inglés si lo hay, con varios separadores', JSON.stringify(l.cartas) === JSON.stringify([{ local_id: '001', name: 'ストライク', name_en: 'Scyther' }, { local_id: '002', name: 'アサナン' }, { local_id: '003', name: 'チャーレム', name_en: 'Medicham' }, { local_id: 'TG05', name: 'Pikachu' }]), JSON.stringify(l.cartas))
-check('  …y un número repetido es un error que se dice', l.errores.length === 1 && /003 está dos veces/.test(l.errores[0]), l.errores.join())
-check('  …igual que una línea sin número', /no empieza por un número/.test(cartasDeLista('Pikachu').errores[0] || ''))
-check('el id de una carta a mano es el de «Nueva carta»', idDeCartaAMano('pcg-silver_ja', '001') === 'mano-pcg-silver_ja-001')
 const { DECKS, filasDelDeck } = await import(join(RAIZ, 'netlify/functions/decks-jp-a-mano.mjs'))
 for (const [clave, n] of [['sll_ja', 21], ['bkz_ja', 18]]) {
   const d = DECKS.find((x) => x.clave === clave)
@@ -67,45 +60,6 @@ for (const [clave, n] of [['sll_ja', 21], ['bkz_ja', 18]]) {
 }
 check('las de V, VSTAR y EX, holo', ['sll_ja-004', 'sll_ja-005', 'sll_ja-010', 'bkz_ja-009'].every((id) => [...filasDelDeck(DECKS.find((d) => d.clave === 'sll_ja')).filas, ...filasDelDeck(DECKS.find((d) => d.clave === 'bkz_ja')).filas].find((f) => f.id === id)?.variants?.holo))
 
-console.log('\n── 3. /admin: la lista pegada al crear ──')
-{
-  const browser = await chromium.launch()
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'es-ES' })
-  await ctx.addInitScript(() => {
-    window.__FAKE_SESSION__ = 'admin-1'
-    Object.assign(window, { __FAKE_SETS__: [{ id: 'base1', name: 'Base Set', market: 'JP', serie_id: 'pcg' }], __FAKE_CARTAS__: [], __FAKE_COLECCION__: [], __FAKE_VERSIONES__: [], __FAKE_ERAS__: [] })
-  })
-  await ctx.route(/\/\.netlify\/functions\//, (r) => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }))
-  const p = await ctx.newPage()
-  const errores = []
-  p.on('pageerror', (e) => errores.push(String(e).slice(0, 180)))
-  await p.goto(`${BASE}/admin/`, { waitUntil: 'domcontentloaded' })
-  await p.waitForTimeout(1800)
-  await p.locator('[data-section="colecciones"]').click()
-  await p.waitForTimeout(500)
-  await p.locator('#coleccionesMercado').selectOption('JP').catch(() => {})
-  await p.waitForTimeout(500)
-  await p.locator('#coleccionesNueva').click()
-  await p.waitForTimeout(300)
-  await p.locator('#colNuevoId').fill('sll_ja')
-  await p.locator('#colNuevoNombre').fill('スターターセットVSTAR ルカリオ')
-  await p.locator('#colNuevoLista').fill('001 · ストライク · Scyther\n001 · アサナン · Meditite')
-  check('la lista dice lo que va a crear y lo que está mal', /1 carta · Línea 2: el número 001 está dos veces/.test(await p.locator('#colNuevoListaResumen').textContent()), await p.locator('#colNuevoListaResumen').textContent())
-  await p.locator('#colNuevoCrear').click()
-  await p.waitForTimeout(300)
-  const rpcs = () => p.evaluate(() => (window.__RPCS__ || []).filter((r) => r.nombre === 'catalogo_corregir'))
-  check('  …y con un error no crea nada', (await rpcs()).length === 0)
-  await p.locator('#colNuevoLista').fill('001 · ストライク · Scyther\n002 · アサナン · Meditite\n003 · チャーレム')
-  await p.locator('#colNuevoCrear').click()
-  await p.waitForTimeout(900)
-  const hechas = await rpcs()
-  check('crea la colección y sus tres cartas', hechas.length === 4 && hechas[0].args.p_tabla === 'tcg_sets', String(hechas.length))
-  check('  …la colección cuenta las tres', hechas[0]?.args.p_cambios.card_count_total === 3)
-  const cartas = await p.evaluate(() => window.__TABLAS__.tcg_cards.filter((c) => c.set_id === 'sll_ja').map((c) => `${c.id}|${c.local_id}|${c.name}|${c.name_en || ''}`).sort().join(','))
-  check('  …con su número, nombre e inglés', cartas === 'mano-sll_ja-001|001|ストライク|Scyther,mano-sll_ja-002|002|アサナン|Meditite,mano-sll_ja-003|003|チャーレム|', cartas)
-  check('sin errores', errores.length === 0, errores.join(' | '))
-  await browser.close()
-}
-
-console.log(fails ? `\n❌ ${fails} FALLAN` : '\n✅ TODO BIEN')
+// La lista pegada al crear, en la 1748.
+console.log(fails ? `\n${fails} FALLAN` : '\nTodo en verde')
 process.exit(fails ? 1 : 0)
