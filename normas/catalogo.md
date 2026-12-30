@@ -48,6 +48,8 @@
   `data-asia` de TCGdex, casando el set por id, código o día y cuenta (nunca
   por nombre: los de TCGdex ahí están mal). Lo que TCGdex no tiene (DP y
   DPt japoneses) no entra.
+- **TCGdex puede cambiarle el código a una expansión, y entonces entra dos veces** (1752): se funden con `catalogo_fundir_codigos` en una migración, que
+  deja su lápida. El código viejo que alguien pueda tener en un enlace o en la app se traduce en `codigoDeHoy`.
 - **Una versión que en Cardmarket es OTRO producto sale de TCGdex** (tanda
   945): las Poké Ball y Master Ball de Black Bolt, White Flare y Prismatic,
   y las Ball de Ascended Heroes, son filas `origen = 'tcgdex'` con su

@@ -41,6 +41,10 @@ export function aSlug(texto) {
     .slice(0, 60) || 'carta'
 }
 
+// TCGdex les cambió el código a las cuatro Trainer Gallery (`swsh12.5tg` → `swsh12tg`,
+// 1752): lo que lleve el viejo (un enlace, el escáner de la app) es la de hoy.
+export const codigoDeHoy = (id) => String(id ?? '').replace(/^(swsh(?:9|10|11|12))\.5tg(?=-|$)/, '$1tg')
+
 export function candidatosDeRuta(ruta) {
   const m = String(ruta ?? '').match(/^\/carta\/([^/?#]+)/)
   if (!m) return []
@@ -48,7 +52,7 @@ export function candidatosDeRuta(ruta) {
   const fuera = []
   for (const cuantos of [2, 3, 4]) {
     if (trozos.length < cuantos) break
-    fuera.push(trozos.slice(-cuantos).join('-'))
+    fuera.push(codigoDeHoy(trozos.slice(-cuantos).join('-')))
   }
   return fuera
 }

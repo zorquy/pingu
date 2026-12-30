@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (989) — PINGU-Claude (1752 — Las Trainer Gallery, una sola vez)
+
+- **Lo que vio PINGU** (se lo reportaron): en Silver Tempest cada carta TG salía dos veces. Pasaba en las cuatro Trainer Gallery (Brilliant Stars, Astral
+  Radiance, Lost Origin y Silver Tempest), 120 cartas.
+- **Por qué**: TCGdex les cambió el código. La `swsh12.5tg` de agosto pasó a llamarse `swsh12tg` en octubre, la pasada creó la nueva y la vieja se quedó.
+- **`supabase-migration-1752-trainer-gallery-repetidas.sql`**: se queda la nueva y todo lo que la gente tuviera en la vieja pasa a ella (copias, deseos,
+  álbumes, mazos, vitrina, avisos, stock, tratos, precios y días de la gráfica). La vieja deja su lápida: ninguna pasada la vuelve a crear.
+- **El código viejo sigue valiendo** en un enlace (`codigoDeHoy`, `js/carta-ruta.js`) y en lo que apunta el escáner de las apps ya instaladas (un disparador).
+- **App (129)**: el escáner llevaba las dos y con esas cartas nunca se daba por seguro. Ya no.
+- Revisado el resto del occidental: no hay más expansiones repetidas. En el japonés, las dos parejas que hay (P y J Promos) ya tenían una escondida.
+- **Pendiente**: que PINGU ejecute la 1752 (sale un `true` y un 120).
+
 ## 2026-12-30 (988) — PINGU-Claude (App 1.0.1 (128), con las tandas 1747 y 1751)
 
 - `app-movil/app.json` (`versionCode` 128) y `app-movil/src/base/version.js` (paquete 26). El iPhone lleva el mismo número. Lleva «Me ha llegado» en las

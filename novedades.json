@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "Las Trainer Gallery, sin repetir", "texto": "Las cartas TG de Brilliant Stars, Astral Radiance, Lost Origin y Silver Tempest salían dos veces. Ya sale una, con todo lo que tuvieras apuntado en ella.", "enlace": "/cartas" },
     { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "Valora a las tiendas y a la gente", "texto": "Cuando te llegue una compra o cierres un cambio, di cómo ha ido: todo bien o algo falló, qué destacas y un comentario si quieres. Las opiniones salen en cada tienda y en cada perfil.", "enlace": "/tiendas" },
     { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "Confirma lo que compras a una tienda", "texto": "Cuando te llegue, pulsa «Me ha llegado» en la conversación: las cartas pasan a tu colección con lo que pagaste y la tienda lo sabe al momento.", "enlace": "/mensajes" },
     { "fecha": "2026-12-29", "tipo": "nuevo", "titulo": "Los álbumes de las tiendas, en tu móvil", "texto": "Las tiendas pueden ordenar su stock en álbumes. Escaneas el QR del álbum y lo hojeas con los precios al día y lo que buscas marcado. Cuando se vende una carta, su hueco se vacía solo.", "enlace": "/tiendas" },

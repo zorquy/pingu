@@ -16,7 +16,7 @@ import { hojaInyectada } from './hoja.js'
 import { showToast } from './toast.js'
 import { esDelTCG, nombreDeCarta } from './catalogo-series.js'
 import { COLUMNAS_FICHA, nucleoDeCarta } from './carta-nucleo.js'
-import { candidatosDeRuta, mercadoDeRuta, elegirCartaDeRuta, rutaDeCarta } from './carta-ruta.js'
+import { candidatosDeRuta, codigoDeHoy, mercadoDeRuta, elegirCartaDeRuta, rutaDeCarta } from './carta-ruta.js'
 import { legalidadDeCarta } from './carta-legalidad.js'
 import { pintarMercado } from './carta-mercado.js'
 import { apuntarVisto } from './vistos.js'
@@ -31,8 +31,8 @@ export function cartaDeDireccion(url) {
     const ids = candidatosDeRuta(ruta)
     return ids.length ? { ids, mercado: mercadoDeRuta(u.search) } : null
   }
-  if (ruta === '/carta' && u.searchParams.get('id')) return { ids: [u.searchParams.get('id')], mercado: mercadoDeRuta(u.search) }
-  if (ruta === '/cartas' && u.searchParams.get('carta')) return { ids: [u.searchParams.get('carta')], mercado: mercadoDeRuta(u.search) }
+  if (ruta === '/carta' && u.searchParams.get('id')) return { ids: [codigoDeHoy(u.searchParams.get('id'))], mercado: mercadoDeRuta(u.search) }
+  if (ruta === '/cartas' && u.searchParams.get('carta')) return { ids: [codigoDeHoy(u.searchParams.get('carta'))], mercado: mercadoDeRuta(u.search) }
   return null
 }
 

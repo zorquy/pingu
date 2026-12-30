@@ -3,12 +3,13 @@
 // nombre y el idioma desempatan cuando el mismo dibujo salió en varias expansiones o en japonés.
 // Puro: se prueba sin cámara (herramientas/escaner en `pruebas`).
 import { entenderLineas, formasDeNumero, parecido } from '../../../js/mi-coleccion/escaner-leer.js'
+import { codigoDeHoy } from '../../../js/carta-ruta.js'
 import { idiomaDeTexto, sumarIdioma } from './idioma-de-texto.js'
 
 // Una fila de cartas.tsv, con la forma de una fila de tcg_cards.
 export function cartaDeFila(fila) {
   const [id, market, set_id, local_id, name, name_es, name_en, total, codigo, setNombre] = String(fila).split('\t')
-  return { id, market, set_id, local_id, name, name_es: name_es || null, name_en: name_en || null, tcg_sets: { name: setNombre, card_count_official: Number(total) || null, tcg_online_code: codigo || null } }
+  return { id: codigoDeHoy(id), market, set_id: codigoDeHoy(set_id), local_id, name, name_es: name_es || null, name_en: name_en || null, tcg_sets: { name: setNombre, card_count_official: Number(total) || null, tcg_online_code: codigo || null } }
 }
 
 // Lo que se necesita para darla por buena, medido con las fotos de prueba.
@@ -16,6 +17,9 @@ export const SEPARA = 0.06
 // Todo se parece a algo: con 0,5, un libro rojo era una energía Fuego. Con 0,75 pasan todas las cartas de la prueba
 // (480 fotos difíciles) y se cuela el 0,8 % de lo que no lo es (1.060 imágenes); con 0,5 se colaba el 75 % (1716).
 export const PARECE = 0.75
+// Las Trainer Gallery van dos veces en la lista del móvil, con el código de antes y el de hoy (1752): la misma carta
+// con el mismo parecido, y nunca se daba por segura. Se queda la primera, que es la que más se parece.
+const sinRepetir = (L) => { const y = new Set(); return L.filter(({ c }) => { const k = `${c.market}|${c.id}`; return !y.has(k) && y.add(k) }) }
 // Lo que hay delante no es una carta de Pokémon, o no se ve: ni se añade ni se propone.
 export const noEsCarta = (j) => !j.carta || (j.fuerza < PARECE && !j.casa)
 
@@ -32,7 +36,7 @@ export function mirador({ codigos = [], promos = [], idioma = '' } = {}) {
     // Lo que da el dibujo. `true` si es otra carta que antes.
     visto(x) {
       const otra = x.serie !== e.serie; if (otra) e = nueva(x.serie)
-      if (x.hay) { if (!e.vistas) e.desde = Date.now(); e.vistas = x.vistas ?? e.vistas + 1; e.V = x.parecidas.map((p) => ({ c: p.carta || cartaDeFila(p.fila), s: p.parecido })) }
+      if (x.hay) { if (!e.vistas) e.desde = Date.now(); e.vistas = x.vistas ?? e.vistas + 1; e.V = sinRepetir(x.parecidas.map((p) => ({ c: p.carta || cartaDeFila(p.fila), s: p.parecido }))) }
       return otra
     },
     // Lo que pone. Llega tarde: si ya hay otra carta en el marco, no es de esta.

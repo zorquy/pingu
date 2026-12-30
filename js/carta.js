@@ -17,7 +17,7 @@ import {
   rutaDeColeccion,
   COLUMNAS_FICHA,
 } from './carta-nucleo.js'
-import { mercadoDeRuta, elegirCartaDeRuta } from './carta-ruta.js'
+import { codigoDeHoy, mercadoDeRuta, elegirCartaDeRuta } from './carta-ruta.js'
 import { apuntarVisto } from './vistos.js'
 
 let mercado = 'WEST'
@@ -29,7 +29,7 @@ const $ = (id) => document.getElementById(id)
 async function cargar() {
   const candidatos = candidatosDeRuta(location.pathname)
   const sueltoEnQuery = new URLSearchParams(location.search).get('id')
-  const buscar = sueltoEnQuery ? [sueltoEnQuery] : candidatos
+  const buscar = sueltoEnQuery ? [codigoDeHoy(sueltoEnQuery)] : candidatos
   if (!buscar.length) return fallo()
 
   const { data, error } = await supabase

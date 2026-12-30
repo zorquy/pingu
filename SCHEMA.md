@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1752 — Las Trainer Gallery, una sola vez
+
+PINGU, con una captura de Silver Tempest: «las trainer gallery están duplicadas».
+
+- `swsh9/10/11/12.5tg` (importadas en agosto) y `swsh9/10/11/12tg` (octubre) son la misma expansión con el código que TCGdex usaba antes y el de ahora.
+  `COLECCIONES_JUNTAS` las plegaba en una sola, así que en la estantería no se veía, pero dentro salían las 60 cartas.
+- `catalogo_fundir_codigos(de, a, market)`: funde una expansión en otra cuando sus cartas se llaman igual detrás del código. Si a una le falta la pareja, no
+  toca nada. Solo la ejecuta una migración (sin permiso para nadie de la API). Mueve lo de la gente y de las tiendas, junta la gráfica por días, tira las
+  versiones que ya están y deja `__borrada` en `tcg_correcciones` para las cartas Y para la expansión: el disparador de la 885 no la deja entrar.
+- La vieja no tenía `variants`, así que todo lo apuntado iba como «Normal»; estas cartas solo existen en Holo y las copias pasan a Holo.
+- La letra de regulación se coge de la vieja (F en las 120): la nueva la traía mezclada (D, E y F).
+- `a_codigo_de_hoy` (en `user_collection`, `user_wants` y `tienda_stock`): el escáner de las apps instaladas lleva las dos en su lista y podría apuntar la vieja.
+- `escaner-decidir.js`: `cartaDeFila` traduce el código y `sinRepetir` deja una. Con dos iguales, la diferencia con la segunda era 0 y nunca era segura.
+- Prueba: `test-tanda-1752.mjs` (PostgreSQL con el esquema de hoy).
+
 ## Tanda 1751 — Las valoraciones en las apps
 
 Solo apps (Android y iPhone, el mismo código); la web, en la 1750. Sin SQL propia: usa las funciones de la 1750.
