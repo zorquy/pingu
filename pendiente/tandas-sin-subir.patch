@@ -1,7 +1,7 @@
 From 2609fab68eb79843fac7ba447caa30a89b35e924 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 11:28:47 +0000
-Subject: [PATCH 1/4] =?UTF-8?q?1754:=20/admin=20=E2=86=92=20La=20app,=20qu?=
+Subject: [PATCH 1/5] =?UTF-8?q?1754:=20/admin=20=E2=86=92=20La=20app,=20qu?=
  =?UTF-8?q?i=C3=A9n=20la=20usa=20y=20en=20qu=C3=A9=20m=C3=B3vil?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1030,7 +1030,7 @@ index 00000000..9850468d
 From 65f60808d348cf26d6f8d935c21d077e848bd3c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 13:46:00 +0000
-Subject: [PATCH 2/4] =?UTF-8?q?1755:=20Android,=20el=20atr=C3=A1s=20ya=20n?=
+Subject: [PATCH 2/5] =?UTF-8?q?1755:=20Android,=20el=20atr=C3=A1s=20ya=20n?=
  =?UTF-8?q?o=20manda=20al=20escritorio=20(en=20curso)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1098,7 +1098,7 @@ index 98994c4e..5e30fb3c 100644
 From 08270a942d1a2a55d57934af084d84c2aae0dc89 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 14:13:32 +0000
-Subject: [PATCH 3/4] =?UTF-8?q?1756:=20el=20orden=20y=20los=20filtros=20se?=
+Subject: [PATCH 3/5] =?UTF-8?q?1756:=20el=20orden=20y=20los=20filtros=20se?=
  =?UTF-8?q?=20recuerdan=20de=20una=20expansi=C3=B3n=20a=20otra=20(web=20y?=
  =?UTF-8?q?=20app)?=
 MIME-Version: 1.0
@@ -1961,7 +1961,7 @@ index aef2f7a4..bd825918 100644
 From 8297cb5623dd2e44a9f969b7fe51aa8b1460fdd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 19:24:24 +0000
-Subject: [PATCH 4/4] 1757: el valor de las colecciones lo guarda la propia
+Subject: [PATCH 4/5] 1757: el valor de las colecciones lo guarda la propia
  base cada noche
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -2286,6 +2286,280 @@ index 00000000..68abb195
 +select exists (select 1 from public.user_collection_value where dia = current_date) as hoy_guardado,
 +       exists (select 1 from cron.job where jobname = 'pokedoc-valor-coleccion' and active) as cada_noche,
 +       (select not (valor ? 'ultimoError') from public.scrydex_estado where clave = 'valor_coleccion') as sin_fallos;
+-- 
+2.43.0
+
+
+From 8c6e4d6d5c1c7406ed1649929d889399e427feb5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 20:22:17 +0000
+Subject: [PATCH 5/5] =?UTF-8?q?1758:=20=C2=BFQu=C3=A9=20carta=20es=3F,=20l?=
+ =?UTF-8?q?a=20carta=20sigue=20a=20la=20vista=20al=20buscar?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                      |  8 ++++
+ SCHEMA.md                        |  9 ++++
+ app-movil/src/pantallas/Retos.js | 20 ++++++--
+ carta-del-dia.html               |  4 ++
+ css/carta-del-dia.css            | 81 ++++++++++++++++++++++++++++++++
+ js/carta-del-dia-juego.js        | 15 ++++++
+ novedades.json                   |  1 +
+ 7 files changed, 134 insertions(+), 4 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 0e01d55d..fb1aab79 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-30 (995) — PINGU-Claude (1758 — ¿Qué carta es?: la carta sigue a la vista al buscar)
++
++- **Un tester**: al escribir en «¿Qué carta es?» la carta desaparece y hay que adivinar de memoria. En la web pasaba igual (la ventana la tapa).
++- **Qué**: la carta borrosa se queda en pequeño encima de los resultados, con lo que vale acertar y lo que ya sabes de ella. Tocándola, crece.
++- **Ficheros**: `carta-del-dia.html`, `js/carta-del-dia-juego.js`, `css/carta-del-dia.css`; app: `src/pantallas/Retos.js`.
++- **Pruebas**: `test-tanda-1758.mjs` (móvil, PC y partida libre); la app, mirada en su versión de ordenador.
++- **Pendiente**: sin subir. Web con el próximo «sube», sin SQL; Android y iPhone, en la 129. Mecánicas y cameos: propuesta hecha, falta la lista de cameos y que PINGU confirme lo de la Pokédex.
++
+ ## 2026-12-30 (994) — PINGU-Claude (1757 — El valor de las colecciones se guarda solo)
+ 
+ - **Un tester**: desde el 2 de diciembre la gráfica del valor hacía una recta. Cierto: no se guardaba el de NADIE desde el 3.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index a153c323..30990635 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,15 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1758 — ¿Qué carta es?: la carta sigue a la vista al buscar
++
++El buscador del reto tapaba la carta: en la web es un diálogo a pantalla completa (móvil) o encima
++(PC), y en la app los resultados ocupaban su sitio. `#cdMirar`, dentro de `#nvElegir` y fuera de la
++lista que se desplaza, repite la foto que manda el servidor en ese intento (`foto`, ya borrosa: no
++enseña nada nuevo), lo que vale acertar y las pistas abiertas (`loQueSeSabe`, sin las cerradas). En
++la app, lo mismo encima de `Posibles`; `textoDelDato` dice cada dato en los dos sitios. Tocar la foto
++la agranda, con tope por alto (`34dvh`) para que siempre queden resultados debajo.
++
+ ## Tanda 1757 — El valor de las colecciones se guarda solo
+ 
+ - `valor_coleccion_guardar()` (pg_cron, `21 4 * * *`) llama a `coleccion_foto_diaria()` y apunta en `scrydex_estado` (`valor_coleccion`): colecciones, milisegundos y, si falla, `ultimoError`. También cuando la corta el tiempo (`query_canceled` no entra en `others`).
+diff --git a/app-movil/src/pantallas/Retos.js b/app-movil/src/pantallas/Retos.js
+index 46bb6ee0..73145e1f 100644
+--- a/app-movil/src/pantallas/Retos.js
++++ b/app-movil/src/pantallas/Retos.js
+@@ -279,22 +279,25 @@ export function Reaccion({ r, clave }) {
+ // Un intento: la carta que dijiste y sus cuatro puntos (nombre, era, tipo y rareza).
+ const PUNTO = { si: '#4ade80', casi: '#fbbf24', no: '#ffffff40' }
+ const Ranura = ({ it, carta, toca, ancho, mirada, alTocar }) => <Toque disabled={!it} onPress={alTocar} accessibilityLabel={it ? `Tu intento: ${carta ? nombreDeCarta(carta) : ''}` : 'Intento sin gastar'} estilo={{ alignItems: 'center', gap: 5, paddingVertical: 2 }}><View style={{ width: ancho, height: ancho / PROPORCION, borderRadius: 5, borderWidth: toca || mirada ? 2 : 1, borderColor: toca || mirada ? '#fff' : it ? 'transparent' : '#ffffff40', backgroundColor: it ? 'transparent' : '#ffffff14' }}>{carta && <Animated.View entering={FadeIn.duration(220)}><Carta carta={carta} ancho={ancho} /></Animated.View>}</View><View style={{ flexDirection: 'row', gap: 3, height: 7 }}>{it && ['nombre', 'era', 'tipo', 'rareza'].map((k) => <View key={k} style={{ width: 7, height: 7, borderRadius: 3.5, backgroundColor: PUNTO[it.det[k].estado] }} />)}</View></Toque>
++// Lo que dice un dato ya abierto: acertado (el de tu carta) o contado por su pista.
++const valorDelDato = (d, carta) => (d.estado === 'bien' ? { era: carta?.tcg_sets?.serie_id, tipo: carta?.types?.[0], rareza: carta }[d.k] : d.valor)
++const textoDelDato = (d, carta, eras) => { const v = valorDelDato(d, carta); return String((d.k === 'era' ? eras[String(v).toLowerCase()] || carta?.tcg_sets?.serie_name || v : d.k === 'tipo' ? tipoEs(v) : d.k === 'rareza' ? rarezaDeCarta(v || {}) : v) ?? '') }
+ function Dato({ d, carta, ancho, espera, eras }) {
+   const g = useSharedValue(1)
+   const bien = d.estado === 'bien'
+   useEffect(() => { if (bien) g.value = withDelay(espera, latido(1.05)) }, [bien])
+   const st = useAnimatedStyle(() => ({ transform: [{ scale: g.value }] }))
+-  const v = bien ? { era: carta?.tcg_sets?.serie_id, tipo: carta?.types?.[0], rareza: carta }[d.k] : d.valor
++  const v = valorDelDato(d, carta)
+   const abierta = d.estado !== 'cerrada'
+   const dibujo = !abierta ? <Icono nombre={d.flecha ? (/nueva|rara/.test(d.flecha) ? 'arrowUp' : 'arrowDown') : 'lock'} tamano={15} color={d.flecha ? '#fde68a' : '#ffffff80'} /> : d.k === 'tipo' ? <Energia tipo={v} tamano={17} /> : d.k === 'rareza' ? <Rareza valor={rarezaDeCarta(v || {})} tamano={15} /> : null
+-  const texto = !abierta ? (d.flecha ? FLECHA[d.flecha] : `Al fallar ${d.al}`) : d.k === 'era' ? eras[String(v).toLowerCase()] || carta?.tcg_sets?.serie_name || v : d.k === 'tipo' ? tipoEs(v) : d.k === 'rareza' ? rarezaDeCarta(v || {}) : v
++  const texto = !abierta ? (d.flecha ? FLECHA[d.flecha] : `Al fallar ${d.al}`) : textoDelDato(d, carta, eras)
+   return <Animated.View style={[{ width: ancho, height: 56, borderRadius: 16, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: bien ? VERDE : abierta ? '#ffffff30' : d.flecha ? 'rgba(180,83,9,.55)' : 'rgba(6,12,20,.28)' }, st]}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{bien && <Icono nombre="check" tamano={13} color="#fff" />}<Texto tipo="nota" color={abierta ? '#ffffffd9' : '#ffffff99'}>{PISTA[d.k]}</Texto></View><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: ancho - 14 }}>{dibujo}<Texto tipo={abierta ? 'fuerte' : 'chico'} color={abierta ? '#fff' : d.flecha ? '#fde68a' : '#ffffff99'} numberOfLines={1} estilo={{ flexShrink: 1 }}>{String(texto ?? '')}</Texto></View></Animated.View>
+ }
+ const usarNombresDeEra = () => useQuery({ queryKey: ['eras-nombres'], staleTime: Infinity, queryFn: async () => Object.fromEntries((lanzar(await supabase.from('tcg_eras').select('id,nombre').eq('market', 'WEST')) || []).map((e) => [String(e.id).toLowerCase(), e.nombre])) }).data || {}
+ const usarCartas = (ids) => useQuery({ queryKey: ['cartas-reto', ids.join()], enabled: ids.length > 0, placeholderData: (y) => y, queryFn: async () => Object.fromEntries((lanzar(await supabase.from('tcg_cards').select(COLUMNAS).eq('market', 'WEST').in('id', ids)) || []).map((c) => [c.id, c])) }).data || {}
+ function CartaDia({ E, pub, mandar, conXP }) {
+   const { width } = useWindowDimensions()
+-  const [b, setB] = useState(''); const [set, setSet] = useState(null); const [elegir, setElegir] = useState(false)
++  const [b, setB] = useState(''); const [set, setSet] = useState(null); const [elegir, setElegir] = useState(false); const [grande, setGrande] = useState(false)
+   const dichas = useRef({}), eras = usarNombresDeEra()
+   const dice = async (c) => { dichas.current[c.id] = c; setB(''); setSet(null); await mandar({ carta: c.id }, 0) }
+   const C = { ...usarCartas(E.intentos.map((x) => x.id)), ...dichas.current }, n = E.intentos.length
+@@ -308,7 +311,16 @@ function CartaDia({ E, pub, mandar, conXP }) {
+   return <View style={{ flex: 1 }}>
+     <View style={{ flexDirection: 'row', alignItems: 'center', paddingBottom: 10 }}><View style={{ flex: 1 }}><CampoDeBuscar valor={b} alCambiar={setB} pista={set ? `En ${nombreSet(set)}` : '¿Qué carta es?'} /></View><Toque vibra="toque" accessibilityLabel={set ? `Quitar ${nombreSet(set)}` : 'Elegir su expansión'} onPress={() => (set ? setSet(null) : setElegir(true))} estilo={{ width: 48, height: 48, marginRight: 16, marginLeft: -6, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: set ? '#fff' : '#ffffff26' }}><Icono nombre={set ? 'x' : 'layers'} tamano={21} color={set ? '#10202c' : '#fff'} /></Toque></View>
+     <ElegirSet abierta={elegir} cerrar={() => setElegir(false)} elegir={(s) => { setSet(s); setElegir(false) }} />
+-    {b.trim().length > 1 || set ? <Posibles b={b} set={set} dice={dice} /> : <>
++    {b.trim().length > 1 || set ? <>
++      {/* 1758: la carta y lo que ya sabes de ella siguen a la vista mientras buscas; tocándola, crece. */}
++      <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12 }}>
++        <Toque vibra="toque" accessibilityLabel={grande ? 'Ver la carta más pequeña' : 'Ver la carta más grande'} onPress={() => setGrande(!grande)}><FotoReto src={E.foto || pub.foto} ancho={grande ? Math.min(180, width * 0.45) : 84} /></Toque>
++        <View style={{ flex: 1, gap: 8 }}>
++          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{conXP && <Icono nombre="zap" tamano={16} color="#fde047" />}<Texto tipo="fuerte" color="#fff">{conXP ? `Ahora vale ${xpSiAciertasCarta(n)} XP` : `Intento ${n + 1} de 6`}</Texto></View>
++          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{D.filter((d) => d.estado !== 'cerrada').map((d) => <View key={d.k} style={{ minHeight: 28, paddingHorizontal: 11, borderRadius: 14, justifyContent: 'center', backgroundColor: d.estado === 'bien' ? VERDE : '#ffffff30' }}><Texto tipo="nota" color="#fff" numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{(d.k === 'inicial' ? 'Empieza por ' : '') + textoDelDato(d, C[E.intentos[d.de]?.id], eras)}</Texto></View>)}</View>
++        </View>
++      </View>
++      <Posibles b={b} set={set} dice={dice} /></> : <>
+       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12 }}>{Array.from({ length: 6 }, (_, i) => <Ranura key={i} it={E.intentos[i]} carta={C[E.intentos[i]?.id]} toca={i === n} mirada={mira === i} alTocar={() => setMira(i)} ancho={ran} />)}</View>
+       <Hueco>{({ w, h }) => { const a = Math.min(w * 0.7, (h - 10) * PROPORCION); return <View><FotoReto src={E.foto || pub.foto} ancho={a} /><View style={{ position: 'absolute', alignSelf: 'center', bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: 'rgba(6,12,20,.78)' }}>{conXP && <Icono nombre="zap" tamano={15} color="#fde047" />}<Texto tipo="chico" color="#fff" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{conXP ? `Ahora vale ${xpSiAciertasCarta(n)} XP` : `Intento ${n + 1} de 6`}</Texto></View></View> }}</Hueco>
+       <Reaccion clave={`${n}${mira ?? ''}`} r={n ? reaccionDeCarta(ult.det, quien ? nombreDeCarta(quien) : 'la que has dicho') : reaccionDeCarta()} />
+diff --git a/carta-del-dia.html b/carta-del-dia.html
+index 27a8abf8..41d878c4 100644
+--- a/carta-del-dia.html
++++ b/carta-del-dia.html
+@@ -251,6 +251,10 @@
+           <label>Expansión <select id="nvSet"><option value="">Todas</option></select></label>
+         </div>
+       </div>
++      <div class="cd-mirar" id="cdMirar">
++        <button type="button" class="cd-mirar-foto" id="cdMirarFoto" aria-label="Ver la carta más grande" aria-expanded="false"><img id="cdMirarImg" alt="La carta de hoy, borrosa" /></button>
++        <div class="cd-mirar-texto"><b id="cdMirarBote"></b><p id="cdMirarPistas"></p></div>
++      </div>
+       <div class="nv-resultados" id="nvResultados" aria-live="polite"></div>
+     </dialog>
+   </main>
+diff --git a/css/carta-del-dia.css b/css/carta-del-dia.css
+index 9f74c61d..b4fe8bcd 100644
+--- a/css/carta-del-dia.css
++++ b/css/carta-del-dia.css
+@@ -77,6 +77,87 @@
+   }
+ }
+ 
++/* La carta, en pequeño, dentro del buscador (1758): el diálogo tapa la grande y
++   había que adivinar de memoria. No se desplaza con los resultados. */
++.cd-mirar {
++  display: flex;
++  flex: none;
++  align-items: center;
++  gap: var(--e-md);
++  padding: 0 var(--e-lg) var(--e-md);
++}
++
++.cd-mirar-foto {
++  flex: none;
++  width: 84px;
++  padding: 0;
++  overflow: hidden;
++  border: 0;
++  border-radius: var(--radius-sm);
++  background: var(--bg);
++  cursor: zoom-in;
++  aspect-ratio: 245 / 342;
++  transition: width 0.2s ease;
++}
++
++.cd-mirar-foto:focus-visible {
++  outline: 2px solid var(--navy);
++  outline-offset: 2px;
++}
++
++.cd-mirar.grande .cd-mirar-foto {
++  width: min(200px, 46vw, 34dvh);
++  cursor: zoom-out;
++}
++
++.cd-mirar-foto img {
++  display: block;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++  transform: scale(1.08);
++  user-select: none;
++  -webkit-user-drag: none;
++  -webkit-touch-callout: none;
++}
++
++.cd-mirar-texto {
++  display: grid;
++  gap: var(--e-sm);
++  min-width: 0;
++}
++
++.cd-mirar-texto p {
++  display: flex;
++  flex-wrap: wrap;
++  gap: var(--e-xs);
++  margin: 0;
++}
++
++.cd-mirar-texto p:empty {
++  display: none;
++}
++
++.cd-mirar-texto span {
++  padding: var(--e-xs) var(--e-sm);
++  border-radius: var(--radius-pill);
++  background: var(--bg);
++  color: var(--text);
++  font-size: var(--t-xs);
++  font-weight: 600;
++}
++
++.cd-mirar-texto span.bien {
++  background: #17805a;
++  color: var(--blanco-fijo);
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .cd-mirar-foto {
++    transition: none;
++  }
++}
++
+ /* Lo que vale acertar ahora, encima de la carta. */
+ .cd-bote {
+   position: absolute;
+diff --git a/js/carta-del-dia-juego.js b/js/carta-del-dia-juego.js
+index 6e78774d..bc478deb 100644
+--- a/js/carta-del-dia-juego.js
++++ b/js/carta-del-dia-juego.js
+@@ -119,6 +119,10 @@ function pintarFoto() {
+   const bote = $('cdBote')
+   bote.classList.toggle('hidden', terminado() || Boolean(libre))
+   bote.innerHTML = `${icons.zap(14)} ${sesion ? 'Ahora vale' : 'Con cuenta, ahora vale'} <b>+${xpSiAciertasCarta(n)} XP</b>`
++  // Y en pequeño dentro del buscador, que tapa la grande (1758).
++  if (foto && $('cdMirarImg').getAttribute('src') !== foto) $('cdMirarImg').src = foto
++  $('cdMirar').classList.toggle('hidden', !foto || terminado())
++  $('cdMirarBote').textContent = libre ? `Intento ${n + 1} de ${INTENTOS}` : `${sesion ? 'Ahora vale' : 'Con cuenta, ahora vale'} ${xpSiAciertasCarta(n)} XP`
+   $('cdGastados').innerHTML = Array.from({ length: INTENTOS }, (_, i) => `<i${i < n ? ' class="gastado"' : ''}></i>`).join('')
+ }
+ 
+@@ -147,6 +151,12 @@ function pintarPistas() {
+     const dibujo = bien ? icons.checkCircle(14) : !cerrada ? '' : d.flecha ? (/nueva|rara/.test(d.flecha) ? giro(14) : icons.arrowDown(14)) : icons.lock(14)
+     return `<li class="cd-pista${clase}"><span>${(icons[icono] || icons.lightbulb)(14)}${escapeHtml(rotulo)}</span><b title="${escapeHtml(texto)}">${dibujo}<i>${escapeHtml(texto)}</i></b></li>`
+   }).join('')
++  // Lo que ya sabes, también al buscar (1758): solo lo abierto.
++  $('cdMirarPistas').innerHTML = datos.filter((d) => d.estado !== 'cerrada').map((d) => {
++    const bien = d.estado === 'bien'
++    const texto = bien ? estado.intentos[d.de].valores?.[d.k] || 'Acertado' : valorDePista(d.k, d.valor)
++    return `<span${bien ? ' class="bien"' : ''}>${d.k === 'inicial' ? 'Empieza por ' : ''}${escapeHtml(texto)}</span>`
++  }).join('')
+   enVerde = verdes
+ }
+ 
+@@ -510,6 +520,11 @@ async function init() {
+     mirando = Number(b.dataset.intento)
+     pintarRanuras()
+   })
++  $('cdMirarFoto').addEventListener('click', () => {
++    const grande = $('cdMirar').classList.toggle('grande')
++    $('cdMirarFoto').setAttribute('aria-expanded', String(grande))
++    $('cdMirarFoto').setAttribute('aria-label', grande ? 'Ver la carta más pequeña' : 'Ver la carta más grande')
++  })
+   $('cdAdivinar').addEventListener('click', () => {
+     $('nvElegir').showModal()
+     $('nvBuscar').focus()
+diff --git a/novedades.json b/novedades.json
+index 92634034..9c4005a5 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-30", "tipo": "mejora", "titulo": "La carta, a la vista mientras buscas", "texto": "En «¿Qué carta es?», al buscar ya no desaparece la carta: se queda en pequeño arriba, con lo que ya sabes de ella. Si la tocas, se ve más grande.", "enlace": "/carta-del-dia" },
+     { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "El valor de tu colección, cada día", "texto": "Desde el 3 de diciembre no se guardaba el valor diario y la gráfica salía como una recta. Ya se vuelve a guardar cada noche.", "enlace": "/mi-coleccion" },
+     { "fecha": "2026-12-30", "tipo": "mejora", "titulo": "Tu orden y tus filtros, en todas", "texto": "Ordena una expansión por precio o filtra por rareza y la siguiente se abre igual. El orden que elijas también se recuerda en tus cartas, la Pokédex, el buscador, el mercado y las guías.", "enlace": "/cartas" },
+     { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "Las Trainer Gallery, sin repetir", "texto": "Las cartas TG de Brilliant Stars, Astral Radiance, Lost Origin y Silver Tempest salían dos veces. Ya sale una, con todo lo que tuvieras apuntado en ella.", "enlace": "/cartas" },
 -- 
 2.43.0
 
