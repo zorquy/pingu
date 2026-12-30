@@ -8,7 +8,14 @@ const BASE = process.env.PD_BASE || 'http://localhost:8892'
 let fails = 0
 const check = (l, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 300) : ''}`) }
 
-globalThis.window = globalThis.window || { location: { href: '' } }
+globalThis.window = globalThis.window || { location: { href: '' }, addEventListener() {} }
+// Las piezas de valorar (1750) traen js/app.js, que al cargarse mira la página: aquí, una vacía.
+const vacio = () => new Proxy(function () {}, { get: (_, k) => (k === 'length' ? 0 : k === Symbol.iterator ? function* () {} : k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : vacio()), set: () => true, apply: () => null })
+globalThis.document = new Proxy({}, { get: (_, k) => (k === 'querySelectorAll' ? () => [] : /^(querySelector|getElementById)$/.test(k) ? () => null : k === 'readyState' ? 'loading' : k === 'cookie' ? '' : vacio()), set: () => true })
+for (const k of ['localStorage', 'sessionStorage']) globalThis[k] = { getItem: () => null, setItem() {}, removeItem() {} }
+globalThis.MutationObserver ||= class { observe() {} disconnect() {} }
+globalThis.matchMedia ||= () => ({ matches: false, addEventListener() {} })
+window.matchMedia ||= globalThis.matchMedia
 const g = await import(`${REPO}/admin/js/guia-estilo.js`)
 const css = readFileSync(`${REPO}/css/style.css`, 'utf8')
 const tokens = g.tokensDeHoja(css)

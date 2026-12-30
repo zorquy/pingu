@@ -1,8 +1,9 @@
 From 4b913025f115b752f4e4918a7ff2a7b6afedc94d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 08:59:37 +0000
-Subject: [PATCH] =?UTF-8?q?1749=20=E2=80=94=20Pasar=20una=20colecci=C3=B3n?=
- =?UTF-8?q?=20hecha=20a=20mano=20de=20un=20cat=C3=A1logo=20al=20otro?=
+Subject: [PATCH 1/2] =?UTF-8?q?1749=20=E2=80=94=20Pasar=20una=20colecci?=
+ =?UTF-8?q?=C3=B3n=20hecha=20a=20mano=20de=20un=20cat=C3=A1logo=20al=20otr?=
+ =?UTF-8?q?o?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -673,6 +674,2711 @@ index 00000000..1999181c
 +
 +-- Lo que tiene que salir: un `true`.
 +select to_regprocedure('public.catalogo_cambiar_de_catalogo(text, text, text, text)') is not null as funcion;
+-- 
+2.43.0
+
+
+From cc453786feff793ab6a19dc7fe79a7763a0024e0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 09:36:41 +0000
+Subject: [PATCH 2/2] Tanda 1750: valorar a las tiendas y a las personas (web y
+ /admin)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                               |  17 +
+ SCHEMA.md                                 |  16 +
+ admin/js/admin.js                         |  28 +
+ admin/js/guia-estilo.js                   |  12 +
+ css/cambios-hechos.css                    |  17 +-
+ css/perfil-tienda.css                     |   4 +
+ css/perfil.css                            |  13 +-
+ css/tiendas.css                           |   6 +
+ css/valoraciones.css                      |  66 +++
+ js/avisos-prefs.js                        |   2 +
+ js/cambio-propuesta.js                    |   7 +-
+ js/cambios-hechos.js                      |  40 +-
+ js/mensajes-oferta.js                     |  26 +-
+ js/mis-datos.js                           |   2 +-
+ js/notifications.js                       |   3 +
+ js/perfil-tienda.js                       |  18 +-
+ js/perfil-tratos.js                       |  35 +-
+ js/perfil-trueque.js                      |   4 +
+ js/schema-check.js                        |   1 +
+ js/tienda-hoy.js                          |   9 +-
+ js/tiendas-agenda.js                      |  15 +-
+ js/tiendas-puro.js                        |   2 +
+ js/valoraciones-puro.js                   |  72 +++
+ js/valoraciones.js                        | 223 +++++++
+ netlify/functions/avisos-recordatorio.mjs |  17 +-
+ normas/coleccion.md                       |   3 +
+ normas/tiendas.md                         |   2 +
+ novedades.json                            |   1 +
+ supabase-esquema-actual.sql               | 678 ++++++++++++++++++++--
+ supabase-migration-1750-valoraciones.sql  | 626 ++++++++++++++++++++
+ tiendas.html                              |   2 +-
+ 31 files changed, 1881 insertions(+), 86 deletions(-)
+ create mode 100644 css/valoraciones.css
+ create mode 100644 js/valoraciones-puro.js
+ create mode 100644 js/valoraciones.js
+ create mode 100644 supabase-migration-1750-valoraciones.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 2a8bf3fa..656762d8 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-30 (986) — PINGU-Claude (1750 — Valorar a las tiendas y a las personas)
++
++- **Lo que pidió PINGU**: quien compraba a una tienda no podía valorarla, y entre personas solo se decía «bien» o «mal». Aprobó la propuesta: la misma
++  valoración para las dos, con caritas, motivos y comentario.
++- **Una hoja para todo** (`js/valoraciones.js`, `js/valoraciones-puro.js`, `css/valoraciones.css`): «Todo bien» o «Algo falló», los motivos y «Cuéntalo si
++  quieres». La pregunta sigue en `valorarHtml` (`js/cambios-hechos.js`), que la abre.
++- **A una tienda**: al confirmar que ha llegado, en su conversación. Sale al momento con tu nombre; se cambia durante 30 días. A los 14 días sin llegar,
++  «No me ha llegado». La nota, en su página, en /tiendas y en su Panel, con menos de tres «Nueva».
++- **A una persona**: valoran los dos y ninguna se ve hasta que estén las dos, o a los 14 días. Sin nombre. En la hoja de la carita del perfil.
++- Quien la recibe contesta una vez y puede reportarla; se quita en /admin → Reportes. Un recordatorio a los 3 días, uno solo.
++- **De paso, un fallo**: reportar a una PERSONA (1674) no se guardaba nunca, porque la base no admitía ese tipo. Lo arregla la 1750.
++- Ficheros: los tres de arriba, `cambios-hechos.js/css`, `mensajes-oferta.js`, `perfil-tratos.js`, `perfil-trueque.js`, `perfil-tienda.js/css`,
++  `tiendas-agenda.js`, `tiendas.css`, `tienda-hoy.js`, `tiendas-puro.js`, `cambio-propuesta.js`, los de avisos, `admin.js`, `guia-estilo.js`,
++  `avisos-recordatorio.mjs` y `supabase-migration-1750-valoraciones.sql`.
++- Pruebas: `test-tanda-1750.mjs` (base) y `-pantalla`. Ya fallaban antes de esta tanda, sin tener que ver: 335, 352 y 798.
++- **Pendiente**: ejecutar la 1750 y subir (con la 1749, ya ejecutada). Las apps van en la 1751.
++
+ ## 2026-12-30 (985) — PINGU-Claude (1749 — Pasar una colección hecha a mano de un catálogo al otro)
+ 
+ - **Lo que pasó**: PINGU creó los dos mazos de Giratina vs Dialga en el catálogo occidental y son japoneses. No había forma de moverlos.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 23d24314..4e6f5d8e 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,22 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1750 — Valorar a las tiendas y a las personas
++
++**Por qué una tabla nueva** (`valoraciones`) y no más columnas en `trade_confirmations`: entre personas nadie debe ver lo del otro hasta haber valorado,
++y la RLS esconde filas, no columnas. Una fila por quien valora y trato; la leen quien la escribió y la moderación, y todo lo demás pasa por funciones.
++
++- `valoraciones_estado(ids)`: por oferta o confirmación, qué puedo hacer y qué dije (`a_quien`, `puede`, `el_otro_ya`, `hasta`, `en_mano`, `sin_llegar`,
++  `nombre`, `mia`). La web no decide plazos: los pregunta.
++- `valorar(...)`: entre personas, la fila se destapa (`visible_at`) cuando están las dos y entonces se copia a `trade_confirmations`, de donde siguen
++  saliendo la carita y los logros. A una tienda, al momento.
++- `valoraciones_de(user)`: la lista. `quien` solo viene en las tiendas; entre personas es null y va `tipo` (cambio, venta o compra).
++- `valoraciones_al_dia()`: cada hora desde `avisos-recordatorio.mjs`, de 10 a 21 h. Recuerda a los 3 días (una vez) y destapa a los 14.
++- `cambio_valorar` sigue para las apps de antes de la 128: guarda en la tabla nueva y su nota queda como `texto_privado`, que no se enseña nunca.
++- Las valoraciones de antes se copian como `antigua`, sin sus notas: quien las escribió no sabía que se iban a leer.
++- `tienda_oferta_no_llega`: a los 14 días de mandarla. Avisa a la tienda y deja valorar sin haber confirmado.
++- Avisos `valoracion` (te han valorado, contestado o quitado una) y `valorar` (te toca).
++
+ ## Tanda 1749 — Pasar una colección hecha a mano de un catálogo al otro
+ 
+ `catalogo_cambiar_de_catalogo(p_set, p_market, p_destino, p_serie)` (solo admin, solo WEST ↔ JP, solo `origen = 'mano'`). El orden importa:
+diff --git a/admin/js/admin.js b/admin/js/admin.js
+index c5036be0..c458289a 100644
+--- a/admin/js/admin.js
++++ b/admin/js/admin.js
+@@ -700,6 +700,7 @@ const REPORT_TYPE_LABELS = {
+   trade_offer: `${icons.triangleAlert(14)} Trato`,
+   forum_post: `${icons.messageSquare(14)} Mensaje del foro`,
+   user: `${icons.user(14)} Persona`,
++  valoracion: `${icons.star(14)} Valoración`,
+ }
+ 
+ function snippet(text, len = 90) {
+@@ -729,6 +730,22 @@ async function loadContentPreviews(reports) {
+     ;(data || []).forEach((p) => { previews[p.id] = { text: p.display_name || p.username || 'Usuario', url: profileUrl(p) } })
+   }
+ 
++  // Una valoración a una tienda o a una persona (1750), con quién la escribió.
++  if (idsByType.valoracion?.length > 0) {
++    const { data: vs } = await supabase.from('valoraciones').select('id, de, para, valor, texto, respuesta, oculta_at').in('id', idsByType.valoracion)
++    const gente = [...new Set((vs || []).flatMap((v) => [v.de, v.para]))]
++    const { data: perfiles } = gente.length > 0 ? await supabase.from('user_profiles').select('id, display_name, username, tipo').in('id', gente) : { data: [] }
++    const de = (id) => (perfiles || []).find((p) => p.id === id)
++    const nombre = (id) => de(id)?.display_name || de(id)?.username || 'Usuario'
++    ;(vs || []).forEach((v) => {
++      previews[v.id] = {
++        text: `${nombre(v.de)} sobre ${nombre(v.para)} · ${v.valor === 'bien' ? 'Todo bien' : 'Algo falló'}: ${snippet(v.texto, 300)}${v.respuesta ? ` — Le contestó: ${snippet(v.respuesta, 160)}` : ''}`,
++        url: de(v.para) ? `${profileUrl(de(v.para))}?opiniones=1` : null,
++        quitable: !v.oculta_at,
++      }
++    })
++  }
++
+   if (idsByType.guide_comment?.length > 0) {
+     const { data: comments } = await supabase.from('guide_comments').select('id, body, guide_id').in('id', idsByType.guide_comment)
+     const guideIds = [...new Set((comments || []).map((c) => c.guide_id))]
+@@ -995,6 +1012,7 @@ async function loadReports() {
+             <td>${new Date(r.created_at).toLocaleDateString('es-ES')}</td>
+             <td class="admin-row-actions">
+               ${r.content_type === 'trade_offer' && preview?.enRevision ? `<button data-trato-resolver="${r.content_id}" title="Lo vuelve a dejar cerrar y marca revisados sus reportes">Quitar la revisión</button>` : ''}
++              ${r.content_type === 'valoracion' && preview?.quitable ? `<button data-valoracion-quitar="${r.content_id}" title="Deja de verse y de contar, y se le dice a quien la escribió">Quitar la opinión</button>` : ''}
+               <button data-report-reviewed="${r.id}">Marcar revisado</button>
+               <button data-report-dismiss="${r.id}">Descartar</button>
+             </td>
+@@ -1019,6 +1037,16 @@ async function loadReports() {
+       loadReports()
+     })
+   )
++  // Quitar una opinión (1750): dos toques, que se le avisa a quien la escribió.
++  container.querySelectorAll('[data-valoracion-quitar]').forEach((btn) =>
++    btn.addEventListener('click', async () => {
++      if (!btn.dataset.seguro) { btn.dataset.seguro = '1'; btn.textContent = '¿Seguro? Quitarla'; return }
++      const { error } = await supabase.rpc('valoracion_ocultar', { p_id: btn.dataset.valoracionQuitar })
++      if (error) return showToast('No se ha podido: ' + error.message)
++      showToast('Opinión quitada. Se lo hemos dicho a quien la escribió.', 'success')
++      loadReports()
++    })
++  )
+   container.querySelectorAll('[data-report-dismiss]').forEach((btn) =>
+     btn.addEventListener('click', async () => {
+       await supabase.from('content_reports').update({ status: 'dismissed' }).eq('id', btn.dataset.reportDismiss)
+diff --git a/admin/js/guia-estilo.js b/admin/js/guia-estilo.js
+index e89ceb94..339185ff 100644
+--- a/admin/js/guia-estilo.js
++++ b/admin/js/guia-estilo.js
+@@ -15,6 +15,9 @@ import { banderaHtml } from '../../js/precio-vista.js'
+ import { atributosDeRango } from '../../js/rangos.js'
+ import { vacioHtml } from '../../js/vacio.js'
+ import { franjaHtml, filaHtml } from '../../js/lo-nuevo.js'
++import { valorarHtml, valoradoHtml } from '../../js/cambios-hechos.js'
++import { notaHtml, pastillaHtml, opinionesHtml } from '../../js/valoraciones.js'
++import { notaDe, yaValorado } from '../../js/valoraciones-puro.js'
+ import { chapaTipoHtml, TIPOS_DE_TORNEO } from '../../js/chapa-tipo.js'
+ import { showToast } from '../../js/toast.js'
+ import { datoHtml, barrasDeNivel } from '../../js/datos-icono.js'
+@@ -61,6 +64,7 @@ export const APARTADOS = [
+   { id: 'vacio', titulo: 'Una pantalla vacía', donde: 'js/vacio.js, `vacioHtml` (1325)' },
+   { id: 'avisos', titulo: 'Avisos y pop-ups', donde: 'js/toast.js, `showToast`; `.modal-overlay` en components.css' },
+   { id: 'lo-nuevo', titulo: 'Lo nuevo desde tu última visita', donde: 'js/lo-nuevo.js (1510): la ponen solos los avisos que se leen al llegar; una página la coloca con `data-lo-nuevo-sitio` y señala con `data-ancla`' },
++  { id: 'valorar', titulo: 'Valorar y las opiniones', donde: 'js/cambios-hechos.js, `valorarHtml` + `engancharValorar` (la pregunta); js/valoraciones.js, `notaHtml`, `pastillaHtml` y `opinionesHtml`; los motivos, en js/valoraciones-puro.js (1750)' },
+   { id: 'iconos', titulo: 'Iconos', donde: 'js/icons.js: nunca un emoji suelto' },
+ ]
+ 
+@@ -136,6 +140,13 @@ const nombresHtml = () => `<div class="gde-fila-libre">${[
+ // El escenario de Jugar (1404): el molde y sus fichas. Oscuro en los dos temas.
+ const juegoHtml = (tokens) => `<div class="panel-juego gde-juego"><small>RONDA 2 · MESA 3</small><b>Tú <span>VS</span> marina</b></div>${coloresHtml(tokens)}`
+ 
++const valorarDemo = () => {
++  const guardada = { a_quien: 'persona', puede: true, mia: { valor: 'bien', visible: false } }
++  const nota = notaDe({ total: 46, bien: 45 })
++  return `<link rel="stylesheet" href="/css/cambios-hechos.css"><link rel="stylesheet" href="/css/valoraciones.css"><div class="gde-marco">${valorarHtml('demo', 'Kanto Cards', { que: 'oferta' })}${valoradoHtml('demo2', 'Misty', guardada, yaValorado(guardada, 'Misty'))}</div>
++    <p>${notaHtml(nota)} ${notaHtml(notaDe())} ${pastillaHtml(nota)} ${pastillaHtml(notaDe())}</p>
++    <div class="gde-marco">${opinionesHtml({ total: 1, motivos: { rapido: 31, protegida: 28 }, lista: [{ id: 'd', valor: 'bien', motivos: ['rapido'], texto: 'Llegó en dos días.', cuando: new Date().toISOString(), quien: { username: 'brock', nombre: 'Brock' }, respuesta: '¡Gracias!' }] }, { nombre: 'Kanto Cards' })}</div>`
++}
+ const vacioDemo = () => `<div class="gde-marco">${vacioHtml({ titulo: 'Aún no hay nada aquí', texto: 'Qué irá aquí, en una frase.', salidas: [{ texto: 'La salida buena', href: '#gde-vacio' }, { texto: 'Otra', href: '#gde-vacio' }] })}</div>`
+ 
+ const avisosHtml = () => `<div class="gde-fila-libre">
+@@ -176,6 +187,7 @@ export function guiaHtml(tokens) {
+     vacio: vacioDemo(),
+     avisos: avisosHtml(),
+     'lo-nuevo': loNuevoHtml(),
++    valorar: valorarDemo(),
+     iconos: iconosHtml(),
+   }
+   const indice = APARTADOS.map((a) => `<a href="#gde-${a.id}">${escapeHtml(a.titulo)}</a>`).join('')
+diff --git a/css/cambios-hechos.css b/css/cambios-hechos.css
+index 4ea7ca09..bf509166 100644
+--- a/css/cambios-hechos.css
++++ b/css/cambios-hechos.css
+@@ -1,11 +1,16 @@
+ /* Los cambios hechos (tanda 1105): «¿Qué tal fue?» en el trato de «En curso»
+    y en «Tus últimos cambios» (el sello del perfil se fue a la tarjeta de cambios, 1270). La mete js/cambios-hechos.js. */
+-.cv-valorar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-sm); padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--success-bg); }
+-.cv-pregunta { font-size: var(--t-sm); font-weight: 700; }
+-.cv-botones { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
+-.cv-botones .btn-secondary { min-height: 36px; padding: 0 var(--e-md); background: var(--white); }
+-@media (pointer: coarse) { .cv-botones .btn-secondary { min-height: 44px; } }
+-.cv-error { flex-basis: 100%; color: var(--danger); font-size: var(--t-xs); }
++.cv-valorar { display: grid; gap: var(--e-sm); padding-top: var(--e-md); border-top: 1px solid var(--border); }
++.cv-pregunta { font-family: var(--font-display); font-size: var(--t-md); font-weight: 700; }
++.cv-botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm); max-width: 420px; }
++.cv-botones button { display: flex; align-items: center; justify-content: center; gap: var(--e-sm); min-height: 48px; padding: 0 var(--e-sm); border: 2px solid transparent; border-radius: var(--radius-lg); background: var(--ice); color: var(--text); font: inherit; font-size: var(--t-sm); font-weight: 700; cursor: pointer; }
++.cv-botones button:hover { border-color: var(--border); }
++.cv-hecho { display: flex; align-items: center; gap: var(--e-sm); }
++.cv-hecho-t { display: grid; flex: 1 1 auto; min-width: 0; line-height: 1.3; }
++.cv-hecho-t b { font-size: var(--t-sm); }
++.cv-hecho .link-btn { flex: none; font-size: var(--t-sm); }
++.cv-hecho-t small { color: var(--text-mid); font-size: var(--t-xs); }
++@media (pointer: coarse) { .cv-hecho .link-btn { min-height: 44px; } }
+ 
+ /* LA REPUTACIÓN (1224): el color del rótulo y del sello va por nivel; «De
+    fiar» en verde y «Muy de fiar» en el dorado de Colección. */
+diff --git a/css/perfil-tienda.css b/css/perfil-tienda.css
+index fc53dd0d..61c8614a 100644
+--- a/css/perfil-tienda.css
++++ b/css/perfil-tienda.css
+@@ -636,3 +636,7 @@
+ /* Con un álbum abierto (1745, su QR), la tienda en una línea y lo demás a un toque: se ha venido a hojearlo. */
+ .pt-albumes { scroll-margin-top: calc(var(--nav-alto, 68px) + var(--e-lg)); }
+ .pt-con-album .pt-portada, .pt-con-album .pt-cifras, .pt-con-album .pt-datos, .pt-con-album .pt-stock { display: none; }
++
++/* La nota de la tienda (1750, js/valoraciones.js): su sitio está desde el principio, para que no baje lo demás al llegar. */
++.pt-nota { display: block; min-height: 52px; margin-top: var(--e-xs); }
++.pt-previa .pt-nota { display: none; }
+diff --git a/css/perfil.css b/css/perfil.css
+index 3b17c6c8..09b45b64 100644
+--- a/css/perfil.css
++++ b/css/perfil.css
+@@ -2981,14 +2981,6 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
+ /* ── 1567: la carita de los tratos y su hoja ──
+    De verde a rojo según el tanto por ciento de tratos que fueron bien. */
+ .carita { flex: none; }
+-.carita circle:not(.ojo) { fill: var(--text-dim); }
+-.carita .ojo { fill: #0b1219; }
+-.carita .boca { fill: none; stroke: #0b1219; stroke-width: 2.4; stroke-linecap: round; }
+-.carita[data-carita='excelente'] circle:not(.ojo) { fill: #16a34a; }
+-.carita[data-carita='muybien'] circle:not(.ojo) { fill: #4ade80; }
+-.carita[data-carita='bien'] circle:not(.ojo) { fill: #facc15; }
+-.carita[data-carita='regular'] circle:not(.ojo) { fill: #fb923c; }
+-.carita[data-carita='mal'] circle:not(.ojo) { fill: #ef4444; }
+ .pt-rep-boton > svg:last-child:not(.carita) { margin-left: auto; color: var(--text-mid); }
+ .pt-hoja-cab { padding: var(--e-lg) var(--e-lg) var(--e-md); border-bottom: 1px solid var(--border); }
+ .pt-hoja-quien { display: flex; align-items: center; gap: var(--e-md); margin-right: 52px; }
+@@ -3016,6 +3008,11 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
+ .pt-hoja-dicho { font-size: var(--t-xs); font-weight: 700; color: var(--success); }
+ .pt-hoja-dicho[data-dicho='problema'] { color: var(--danger); }
+ .pt-hoja-fila .cv-valorar { flex-basis: 100%; }
++.pt-hoja-fila .cv-hecho { padding: 0 0 0 40px; border: 0; }
++.pt-hoja-fila .cv-hecho .carita { display: none; }
++.pt-hoja-fila .btn-secondary { min-height: 40px; }
++.pt-hoja:focus-visible { outline: none; }
++.pt-hoja-dicen { display: grid; gap: var(--e-sm); margin: var(--e-md) 0; }
+ /* 1569: en el móvil «Nuevo en los cambios» se metía debajo de «Tus cambios»
+    (la 1233 lo cazaba): el texto parte en su caja en vez de salirse. */
+ .pt-rep-t { grid-template-columns: minmax(0, 1fr); }
+diff --git a/css/tiendas.css b/css/tiendas.css
+index 2a3b42df..bbe23712 100644
+--- a/css/tiendas.css
++++ b/css/tiendas.css
+@@ -112,3 +112,9 @@
+ @media (prefers-reduced-motion: reduce) {
+   .tag-mandos { transition: none; }
+ }
++
++/* La nota (1750), a la altura del logo y a la derecha: sin empujar el nombre. */
++/* El nombre le deja sitio (si es largo, se corta antes de llegar a ella). */
++.tag-nota { position: absolute; top: calc(120px + var(--e-sm)); right: var(--e-lg); }
++.tag-tarjeta .tag-nombre-enlace { margin-right: 84px; }
++.tag-nota .vl-pastilla { height: 24px; }
+diff --git a/css/valoraciones.css b/css/valoraciones.css
+new file mode 100644
+index 00000000..2a9bd4cc
+--- /dev/null
++++ b/css/valoraciones.css
+@@ -0,0 +1,66 @@
++/* VALORAR Y LAS OPINIONES (1750, js/valoraciones.js): la hoja (centrada en el PC, desde abajo en el móvil), los motivos, la
++   lista de lo que dicen y la nota de una tienda. La pregunta de dos caritas vive en css/cambios-hechos.css. */
++.vl-hoja[open] { position: fixed; inset: 0; width: min(540px, calc(100vw - var(--e-xl) * 2)); max-height: calc(100dvh - var(--e-xl) * 2); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); color: var(--text); display: flex; flex-direction: column; }
++.vl-hoja::backdrop { background: rgb(0 0 0 / 55%); }
++html:has(.vl-hoja[open]) { overflow: hidden; }
++.vl-cuerpo { display: grid; align-content: start; gap: var(--e-lg); overflow-y: auto; padding: var(--e-xl); overscroll-behavior: contain; }
++.vl-hoja h2 { margin: 0; font-size: var(--t-xl); }
++.vl-form h2 { margin-right: 48px; }
++.vl-cerrar { position: absolute; top: var(--e-md); right: var(--e-md); z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ice); color: var(--text); cursor: pointer; }
++.vl-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm); }
++.vl-dos button { display: flex; align-items: center; justify-content: center; gap: var(--e-sm); min-height: 64px; border: 2px solid transparent; border-radius: var(--radius-lg); background: var(--ice); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
++.vl-dos button[aria-pressed='true'] { border-color: var(--success); }
++.vl-dos button[data-vl-valor='problema'][aria-pressed='true'] { border-color: var(--danger); }
++.vl-chips { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
++.vl-chips:empty { display: none; }
++.vl-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 var(--e-md); border: 0; border-radius: var(--radius-pill); background: var(--ice); color: var(--text); font: inherit; font-size: var(--t-sm); font-weight: 600; }
++.vl-chip > svg { color: var(--text-mid); }
++.vl-chip small { color: var(--text-mid); font-weight: 600; }
++button.vl-chip { min-height: 44px; cursor: pointer; }
++button.vl-chip[aria-pressed='true'] { background: var(--success-solid); color: var(--blanco-fijo); }
++.vl-form[data-valor='problema'] button.vl-chip[aria-pressed='true'] { background: var(--danger-solid); }
++button.vl-chip[aria-pressed='true'] > svg { color: inherit; }
++.vl-hoja textarea, .pt-hoja .vl-op-form textarea { width: 100%; padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); color: var(--text); font: inherit; font-size: 1rem; resize: vertical; }
++.vl-donde { margin: 0; color: var(--text-mid); font-size: var(--t-sm); }
++.vl-error { margin: 0; color: var(--danger); font-size: var(--t-sm); }
++.vl-error:empty { display: none; }
++.vl-form [type='submit'] { justify-content: center; min-height: 48px; }
++
++.vl-cab { display: flex; align-items: center; gap: var(--e-md); margin-right: 48px; }
++.vl-cab p { margin: 2px 0 0; color: var(--text-mid); }
++.vl-vacio { margin: 0; color: var(--text-mid); }
++.vl-ops { display: grid; margin: 0; padding: 0; list-style: none; }
++.vl-op { display: grid; gap: var(--e-sm); padding: var(--e-md) 0; border-top: 1px solid var(--border); }
++.vl-op-cab { display: flex; align-items: center; gap: var(--e-sm); }
++.vl-op-ico { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--ice); color: var(--text-mid); }
++.vl-op-quien { display: grid; flex: 1 1 auto; min-width: 0; line-height: 1.3; }
++.vl-op-quien b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.vl-op-quien small { color: var(--text-mid); font-size: var(--t-xs); }
++.vl-op-mas { display: grid; place-items: center; width: 44px; height: 44px; margin-block: -4px; border: 0; background: none; color: var(--text-dim); cursor: pointer; }
++.vl-op-mas:hover { color: var(--text); }
++.vl-op p { margin: 0; overflow-wrap: anywhere; }
++.vl-op-motivos { color: var(--text-mid); font-size: var(--t-xs); }
++.vl-op-resp { display: grid; gap: 2px; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-lg); background: var(--ice); font-size: var(--t-sm); }
++.vl-op-resp b { color: var(--text-mid); font-size: var(--t-xs); }
++.vl-op-contestar { justify-self: start; }
++.vl-op-form { display: grid; justify-items: start; gap: var(--e-sm); }
++.vl-op-form label { width: 100%; }
++.vl-mas { justify-self: center; }
++
++/* La nota de una tienda: en su página y en su panel, y la pastilla de la lista. */
++.vl-nota { display: inline-flex; align-items: center; gap: var(--e-sm); min-height: 52px; padding: 6px var(--e-md) 6px 9px; border: 0; border-radius: var(--radius-pill); background: var(--success-bg); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
++.vl-nota span { display: grid; line-height: 1.25; }
++.vl-nota b { font-family: var(--font-display); font-size: var(--t-md); }
++.vl-nota small { color: var(--text-mid); font-size: var(--t-xs); }
++.vl-nota-nueva { padding-left: var(--e-md); background: var(--ice); }
++.vl-pastilla { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 28px; padding: 0 10px 0 5px; border-radius: var(--radius-pill); background: var(--success-bg); color: var(--text); font-size: var(--t-xs); font-weight: 700; }
++.vl-pastilla-nueva { padding: 0 10px; background: var(--ice); color: var(--text-mid); }
++
++@media (max-width: 599px) {
++  .vl-hoja[open] { width: 100vw; max-width: none; max-height: 92dvh; margin: auto 0 0; border: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
++  .vl-cuerpo { padding: var(--e-lg) var(--e-lg) calc(var(--e-lg) + var(--seguro-abajo, 0px)); }
++}
++@media (prefers-reduced-motion: no-preference) {
++  .vl-hoja[open] { animation: vl-sube 0.24s var(--ease); }
++  @keyframes vl-sube { from { opacity: 0; transform: translateY(16px); } }
++}
+diff --git a/js/avisos-prefs.js b/js/avisos-prefs.js
+index ed0264d9..70bc612f 100644
+--- a/js/avisos-prefs.js
++++ b/js/avisos-prefs.js
+@@ -21,6 +21,7 @@ export const GRUPOS_CAMPANITA = [
+   { id: 'tiendas', titulo: 'Cuando una tienda tiene una carta que buscas', tipos: ['tienda_la_tiene'] },
+   { id: 'tiendas-seguidas', titulo: 'Novedades de las tiendas que sigues', tipos: ['tienda_novedad'] },
+   { id: 'compras', titulo: 'Tus compras a tiendas: ofertas, respuestas y envíos', tipos: ['tienda_oferta', 'tienda_fotos'] },
++  { id: 'valoraciones', titulo: 'Valoraciones: lo que dicen de ti, y cuando te toca valorar', tipos: ['valoracion', 'valorar'] },
+   { id: 'evento', titulo: 'La víspera de un evento al que vas: quién lleva lo que buscas', tipos: ['evento_vispera'] },
+   { id: 'lunes', titulo: 'El resumen de tu semana, los lunes', tipos: ['resumen_lunes'] },
+   { id: 'equipo', titulo: 'Novedades y avisos del equipo de PokeDoc', tipos: ['aviso_equipo'] },
+@@ -103,6 +104,7 @@ export const SECCIONES_AVISOS = [
+     { id: 'tiendas', titulo: 'Cuando una tienda tiene una carta que buscas', tipos: ['tienda_la_tiene'] },
+     { id: 'tiendas-seguidas', titulo: 'Novedades de las tiendas que sigues', tipos: ['tienda_novedad'] },
+     { id: 'compras', titulo: 'Tus compras a tiendas: ofertas, respuestas y envíos', tipos: ['tienda_oferta', 'tienda_fotos'] },
++    { id: 'valoraciones', titulo: 'Valoraciones: lo que dicen de ti, y cuando te toca valorar', tipos: ['valoracion', 'valorar'] },
+     { id: 'evento', titulo: 'La víspera de un evento al que vas: quién lleva lo que buscas', tipos: ['evento_vispera'] },
+   ] },
+   { id: 'pokedoc', titulo: 'De PokeDoc', filas: [
+diff --git a/js/cambio-propuesta.js b/js/cambio-propuesta.js
+index 81f399df..4cce18a8 100644
+--- a/js/cambio-propuesta.js
++++ b/js/cambio-propuesta.js
+@@ -1858,10 +1858,13 @@ export async function pintarMisCambios(caja, { sesion, tarjetas = false } = {})
+   if (!ofertas.length) { caja.innerHTML = tarjetas ? sinTratosHtml() : ''; caja.hidden = !tarjetas; caja.dataset.vivas = '0'; return }
+   // «¿Qué tal fue?» en los hechos que no has valorado (1105): la valoración
+   // vive en su cambio hecho (`trade_confirmations`, 795).
+-  const confs = await confirmacionesPorId(ofertas.filter((o) => o.estado === 'hecha' && o.confirmacion).map((o) => o.confirmacion))
++  const idsHechas = ofertas.filter((o) => o.estado === 'hecha' && o.confirmacion).map((o) => o.confirmacion)
++  // Lo que has dicho tú vive en `valoraciones` (1750) y no se ve en su fila hasta que valoran los dos.
++  const [confs, dichas] = await Promise.all([confirmacionesPorId(idsHechas), idsHechas.length ? import('./valoraciones.js').then((m) => m.estadoDeValoraciones(idsHechas)).catch(() => null) : null])
+   for (const o of ofertas) {
+     const c = confs.get(o.confirmacion)
+-    o.porValorar = Boolean(c && c.hecho_a_at && c.hecho_b_at && !miValoracion(c, yo))
++    const e = dichas?.[o.confirmacion]
++    o.porValorar = Boolean(c && c.hecho_a_at && c.hecho_b_at && (e ? e.puede && !e.mia : !miValoracion(c, yo)))
+   }
+   estado.ofertas = ofertas
+   estado.todas = ofertas
+diff --git a/js/cambios-hechos.js b/js/cambios-hechos.js
+index fce92d68..627f2184 100644
+--- a/js/cambios-hechos.js
++++ b/js/cambios-hechos.js
+@@ -149,13 +149,22 @@ export async function confirmacionesPorId(ids) {
+ export const miValoracion = (fila, yo) => (fila?.user_a === yo ? fila?.valoracion_a : fila?.valoracion_b) || null
+ export const elOtroDe = (fila, yo) => (fila?.user_a === yo ? fila?.user_b : fila?.user_a)
+ 
+-// «¿Qué tal fue?» con sus dos botones. Lo engancha `engancharValorar`.
+-export const valorarHtml = (id, nombre = '') => `<div class="cv-valorar" data-cv-conf="${escapeHtml(id)}">
+-    <span class="cv-pregunta">¿Qué tal fue${nombre ? ` con ${escapeHtml(nombre)}` : ''}?</span>
+-    <span class="cv-botones"><button type="button" class="btn-secondary" data-cv="bien">Todo bien</button><button type="button" class="btn-secondary" data-cv="problema">Hubo un problema</button></span>
++// «¿Qué tal con…?» con sus dos caritas (1750): `que` es 'trato' (entre personas) u 'oferta' (una compra a una tienda). Al tocar
++// una se abre la hoja con los motivos (js/valoraciones.js), que se baja entonces.
++export const valorarHtml = (id, nombre = '', { que = 'trato' } = {}) => `<div class="cv-valorar" data-cv-conf="${escapeHtml(id)}" data-cv-que="${que}" data-cv-nombre="${escapeHtml(nombre)}">
++    <span class="cv-pregunta">¿Qué tal${nombre ? ` con ${escapeHtml(nombre)}` : ' fue'}?</span>
++    <span class="cv-botones"><button type="button" data-cv="bien">${caritaSvg('excelente', 26)}<span>Todo bien</span></button><button type="button" data-cv="problema">${caritaSvg('mal', 26)}<span>Algo falló</span></button></span>
+   </div>`
+ 
+-// Un oyente por caja. Cambia ya y, si la base dice que no, vuelve (896).
++// Lo que se ve cuando ya está valorado. `e`: su estado (`valoraciones_estado`); `dicho`: [título, frase] de `yaValorado`.
++export function valoradoHtml(id, nombre, e, dicho, { que = 'trato' } = {}) {
++  if (!dicho) return ''
++  return `<div class="cv-valorar cv-hecho" data-cv-conf="${escapeHtml(id)}" data-cv-que="${que}" data-cv-nombre="${escapeHtml(nombre)}">
++    ${caritaSvg(e.mia.valor === 'bien' ? 'excelente' : 'mal', 30)}<span class="cv-hecho-t"><b>${escapeHtml(dicho[0])}</b>${dicho[1] ? `<small>${escapeHtml(dicho[1])}</small>` : ''}</span>
++    ${e.puede ? '<button type="button" class="link-btn" data-cv="cambiar">Cambiar</button>' : ''}</div>`
++}
++
++// Un oyente por caja: abre la hoja y, al enviar, deja dicho lo que has dicho.
+ export function engancharValorar(caja, alAcabar = null) {
+   if (!caja) return
+   hojaInyectada('css/cambios-hechos.css')
+@@ -165,17 +174,14 @@ export function engancharValorar(caja, alAcabar = null) {
+     const b = ev.target.closest('[data-cv]')
+     const bloque = b?.closest('[data-cv-conf]')
+     if (!bloque) return
+-    const valor = b.dataset.cv
+-    const nota = valor === 'problema' ? window.prompt('Cuéntale a la moderación qué pasó (no lo verá nadie más):', '') : null
+-    if (valor === 'problema' && nota === null) return
+-    const antes = bloque.innerHTML
+-    bloque.innerHTML = `<span class="cv-pregunta">${valor === 'bien' ? 'Dijiste que fue bien. ¡Gracias!' : 'Lo verá la moderación.'}</span>`
++    const { cvConf: id, cvQue: que = 'trato', cvNombre: nombre = '' } = bloque.dataset
+     try {
+-      await valorarCambio(bloque.dataset.cvConf, valor, nota)
+-      alAcabar?.()
+-    } catch (err) {
+-      bloque.innerHTML = `${antes}<span class="cv-error" role="alert">${escapeHtml(err.message)}</span>`
+-    }
++      const [{ abrirValorar }, { yaValorado }] = await Promise.all([import('./valoraciones.js'), import('./valoraciones-puro.js')])
++      await abrirValorar({ que, id, nombre, valor: b.dataset.cv === 'cambiar' ? null : b.dataset.cv, alAcabar: (e) => {
++        if (bloque.isConnected && e?.mia) bloque.outerHTML = valoradoHtml(id, nombre, e, yaValorado(e, nombre), { que })
++        alAcabar?.(id, e)
++      } })
++    } catch { import('./toast.js').then((m) => m.showToast('No se ha podido abrir. Prueba otra vez.', 'error')).catch(() => {}) }
+   })
+ }
+ 
+@@ -210,5 +216,7 @@ const BOCAS = {
+   mal: 'M12 25c3-4.2 9-4.2 12 0',
+   nuevo: 'M12.5 22h11',
+ }
++// Con su color dentro (1750): sale también donde no llega perfil.css (Mensajes, las tiendas).
++export const COLOR_DE_CARITA = { excelente: '#16a34a', muybien: '#4ade80', bien: '#facc15', regular: '#fb923c', mal: '#ef4444', nuevo: '#8394a0' }
+ export const caritaSvg = (clave, tam = 36) =>
+-  `<svg class="carita" data-carita="${clave}" width="${tam}" height="${tam}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17"/><circle class="ojo" cx="12.5" cy="14" r="2.2"/><circle class="ojo" cx="23.5" cy="14" r="2.2"/><path class="boca" d="${BOCAS[clave] || BOCAS.nuevo}"/></svg>`
++  `<svg class="carita" data-carita="${clave}" width="${tam}" height="${tam}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="${COLOR_DE_CARITA[clave] || COLOR_DE_CARITA.nuevo}"/><circle class="ojo" cx="12.5" cy="14" r="2.2" fill="#0b1219"/><circle class="ojo" cx="23.5" cy="14" r="2.2" fill="#0b1219"/><path class="boca" fill="none" stroke="#0b1219" stroke-width="2.4" stroke-linecap="round" d="${BOCAS[clave] || BOCAS.nuevo}"/></svg>`
+diff --git a/js/mensajes-oferta.js b/js/mensajes-oferta.js
+index 134e6ff2..739b65ec 100644
+--- a/js/mensajes-oferta.js
++++ b/js/mensajes-oferta.js
+@@ -23,6 +23,8 @@ import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
+ import { chapaDeGradeoHtml } from './gradeo-elegir.js'
+ import { hojaInyectada } from './hoja.js'
+ import { NOMBRE_PAGO, faltaRecibir, textoDeLlego, puntoDeOferta, textoDePaso, totalDeOferta, margenDe } from './tiendas-puro.js'
++import { valorarHtml, valoradoHtml, engancharValorar } from './cambios-hechos.js'
++import { puedeNoLlega, seValora, textoDeNoLlego, yaValorado } from './valoraciones-puro.js'
+ import { icons } from './icons.js'
+ 
+ const ofertas = new Map()
+@@ -42,6 +44,7 @@ export const TITULO_DE_OFERTA = {
+   oferta_recibida: 'Compra recibida',
+   oferta_cancelada: 'Venta cancelada',
+   oferta_quitada: 'Falta algo del pedido',
++  oferta_no_llega: 'No ha llegado',
+ }
+ 
+ // Lo que lleva cada oferta: ella misma o, en un pedido (1693), sus líneas.
+@@ -49,9 +52,16 @@ export const piezasDe = (o) => (Array.isArray(o.lineas) ? o.lineas : [o])
+ 
+ export async function cargarOfertas(ids) {
+   hojaInyectada('css/mensajes-oferta.css')
++  hojaInyectada('css/cambios-hechos.css')
+   const unicos = [...new Set(ids)]
+   const leidas = await Promise.all(unicos.map((id) => supabase.rpc('tienda_oferta_ver', { p_oferta: id }).then((r) => (r.error ? null : r.data), () => null)))
+   unicos.forEach((id, i) => (leidas[i] ? ofertas.set(id, leidas[i]) : ofertas.delete(id)))
++  // Las que ya puedes valorar (1750): qué has dicho y si aún se puede cambiar. Sin la migración, nada.
++  const porValorar = leidas.filter((o) => o && seValora(o))
++  if (porValorar.length) {
++    const est = await import('./valoraciones.js').then((m) => m.estadoDeValoraciones(porValorar.map((o) => o.id))).catch(() => null)
++    for (const o of porValorar) o.valoracion = est?.[o.id] || null
++  }
+   // La foto y el nombre, del catálogo (no del adjunto, que lo escribe quien manda).
+   const vivas = leidas.filter(Boolean).flatMap(piezasDe)
+   for (const market of ['WEST', 'JP']) {
+@@ -111,7 +121,7 @@ export function accionesDeOferta(o) {
+   }
+   if (o.estado === 'abierta') return yo === 'comprador' ? boton('retirar', n ? 'Retirar mi pedido' : 'Retirar mi oferta') : ''
+   // Entre personas se confirma y las cartas se mueven solas; en una compra a una tienda, igual (1747).
+-  if (faltaRecibir(o)) return `${boton('recibida', textoDeLlego(o), 'btn-primary')}${boton('recibida-ya', 'Ya lo tenía apuntado')}`
++  if (faltaRecibir(o)) return `${boton('recibida', textoDeLlego(o), 'btn-primary')}${boton('recibida-ya', 'Ya lo tenía apuntado')}${puedeNoLlega(o) ? boton('no-llega', textoDeNoLlego(o)) : ''}`
+   if (yo === 'tienda' && (o.estado === 'aceptada' || o.estado === 'pagada')) {
+     return `${o.estado === 'aceptada' ? boton('pagada', 'Ya me ha pagado', 'btn-primary') : ''}${boton('hecha', o.envio === 'correo' ? (n ? 'Lo he enviado' : 'La he enviado') : n ? 'Entregado' : 'Entregada', o.estado === 'pagada' ? 'btn-primary' : 'btn-secondary')}${boton('alargar', '+7 días')}${boton('cancelar', 'Cancelar venta')}`
+   }
+@@ -127,6 +137,15 @@ function cobroHtml(o) {
+   return `<p class="msg-oft-cobro">Págale <b>${escapeHtml(total)}</b> por ${escapeHtml(NOMBRE_PAGO[o.pago])}: <span class="msg-oft-dato">${escapeHtml(o.cobro)}</span> <button type="button" class="link-btn" data-oferta-copiar="${escapeHtml(o.cobro)}">Copiar</button></p>`
+ }
+ 
++// «¿Qué tal con Kanto Cards?» cuando ya la tienes (1750), o lo que dijiste.
++function valoracionHtml(o) {
++  const e = o.valoracion
++  if (!e) return ''
++  const nombre = o.tienda?.nombre || 'la tienda'
++  if (e.mia) return valoradoHtml(o.id, nombre, e, yaValorado(e, nombre), { que: 'oferta' })
++  return e.puede ? valorarHtml(o.id, nombre, { que: 'oferta' }) : ''
++}
++
+ function tarjetaHtml(o) {
+   const c = o.card_id ? cartas.get(o.card_id) : null
+   const p = o.product_id ? productos.get(String(o.product_id)) : null
+@@ -158,6 +177,7 @@ function tarjetaHtml(o) {
+     <div class="msg-oft-acciones">${accionesDeOferta(o)}</div>
+     <div class="msg-oft-mas" hidden></div>
+     <p class="msg-oft-error" role="alert"></p>
++    ${valoracionHtml(o)}
+   </div>`
+ }
+ 
+@@ -215,15 +235,17 @@ const RPC = {
+   'faltan-ok': (o, t) => ['tienda_pedido_quitar', { p_oferta: o.id, p_lineas: [...t.querySelectorAll('.msg-oft-mas input:checked')].map((x) => x.value) }],
+   recibida: (o) => ['tienda_oferta_recibida', { p_oferta: o.id, p_guardar: true }],
+   'recibida-ya': (o) => ['tienda_oferta_recibida', { p_oferta: o.id, p_guardar: false }],
++  'no-llega': (o) => ['tienda_oferta_no_llega', { p_oferta: o.id }],
+   alargar: (o) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'alargar' }],
+   'cancelar-ok': (o) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'cancelar' }],
+ }
+-const HECHO = { recibida: '¡Hecho! Ya está en tu colección.', 'recibida-ya': 'Confirmado. Tu colección se queda como estaba.', aceptar: 'Aceptada: queda reservada 7 días.', rechazar: 'Rechazada.', retirar: 'Oferta retirada.', 'contra-ok': 'Contraoferta enviada.', pagada: 'Apuntado: ya te ha pagado.', 'hecha-ok': '¡Venta hecha!', alargar: 'Reserva alargada 7 días.', 'cancelar-ok': 'Venta cancelada: la carta vuelve a tu stock.', 'faltan-ok': 'Quitado del pedido: se lo hemos dicho.' }
++const HECHO = { 'no-llega': 'Se lo hemos dicho a la tienda. Ya puedes valorarla.', recibida: '¡Hecho! Ya está en tu colección.', 'recibida-ya': 'Confirmado. Tu colección se queda como estaba.', aceptar: 'Aceptada: queda reservada 7 días.', rechazar: 'Rechazada.', retirar: 'Oferta retirada.', 'contra-ok': 'Contraoferta enviada.', pagada: 'Apuntado: ya te ha pagado.', 'hecha-ok': '¡Venta hecha!', alargar: 'Reserva alargada 7 días.', 'cancelar-ok': 'Venta cancelada: la carta vuelve a tu stock.', 'faltan-ok': 'Quitado del pedido: se lo hemos dicho.' }
+ const HECHO_PEDIDO = { recibida: '¡Hecho! Ya están en tu colección.', aceptar: 'Aceptado: queda todo reservado 7 días.', rechazar: 'Rechazado.', retirar: 'Pedido retirado.', 'contra-ok': 'Tu total, enviado.', 'cancelar-ok': 'Venta cancelada: las cartas vuelven a tu stock.' }
+ 
+ // Un oyente para todo el hilo: los botones de las tarjetas. `alCambiar`
+ // vuelve a pedir el hilo (el paso deja su mensaje y la tarjeta se mueve).
+ export function engancharOfertas(raiz, { alCambiar, miId = null }) {
++  engancharValorar(raiz)
+   raiz.addEventListener('click', async (e) => {
+     const subir = e.target.closest('[data-fotos-subir]')
+     const ver = e.target.closest('[data-fotos-ver]')
+diff --git a/js/mis-datos.js b/js/mis-datos.js
+index cc8fcd10..ab62a2ee 100644
+--- a/js/mis-datos.js
++++ b/js/mis-datos.js
+@@ -23,7 +23,7 @@ export const TABLAS_MIAS = [
+   ['trade_confirmations', 'user_a'], ['trade_confirmations', 'user_b'],
+   ['tournament_registrations', 'user_id'], ['tournament_decklists', 'user_id'],
+   ['retos_partidas', 'user_id'], ['daily_challenge_results', 'user_id'], ['course_attempts', 'user_id'],
+-  ['evento_asistentes', 'user_id'], ['user_notifications', 'recipient_id'], ['content_reports', 'reporter_id'],
++  ['evento_asistentes', 'user_id'], ['user_notifications', 'recipient_id'], ['content_reports', 'reporter_id'], ['valoraciones', 'de'],
+   ['account_deletion_requests', 'user_id'],
+ ]
+ 
+diff --git a/js/notifications.js b/js/notifications.js
+index 5db910af..32f90ef9 100644
+--- a/js/notifications.js
++++ b/js/notifications.js
+@@ -52,6 +52,9 @@ export const NOTIFICATION_TYPES = {
+   tienda_oferta: 'Tus compras a tiendas: ofertas, respuestas y envíos',
+   // «Pedir fotos» (1251): te las piden, o ya están.
+   tienda_fotos: 'Tus compras a tiendas: ofertas, respuestas y envíos',
++  // Te han valorado o te han contestado (1750), y el recordatorio de los tres días.
++  valoracion: 'Valoraciones: lo que dicen de ti, y cuando te toca valorar',
++  valorar: 'Valoraciones: lo que dicen de ti, y cuando te toca valorar',
+   // El lunes de PokeDoc (794): lo manda netlify/functions/lunes.mjs.
+   resumen_lunes: 'El resumen de tu semana, los lunes',
+   // Lo que el equipo manda a todo el mundo desde /admin → Avisos (1120).
+diff --git a/js/perfil-tienda.js b/js/perfil-tienda.js
+index 5e33519e..6e482515 100644
+--- a/js/perfil-tienda.js
++++ b/js/perfil-tienda.js
+@@ -188,6 +188,21 @@ function pintar() {
+ // logo, el nombre, lo que tiene en el escaparate y quién le sigue, y los
+ // botones; debajo, sus datos como chapas con su icono. En el móvil, en poco
+ // alto (1040).
++// LA NOTA de la tienda (1750): lo que dicen quienes ya le han comprado. Al tocarla, sus opiniones; un aviso de valoraciones
++// trae aquí con ellas abiertas (`?opiniones=1`). Sin la migración, nada.
++async function pintarNota(perfil, sesion, abierta) {
++  const m = await import('./valoraciones.js').catch(() => null)
++  const notas = await m?.notasDeTiendas([perfil.id]).catch(() => null)
++  const caja = $('.pt-nota')
++  if (!notas || !caja) return
++  hojaInyectada('css/valoraciones.css')
++  const { notaDe } = await import('./valoraciones-puro.js')
++  caja.innerHTML = m.notaHtml(notas.get(perfil.id) || notaDe())
++  const abrir = () => m.abrirOpiniones({ userId: perfil.id, nombre: perfil.display_name || perfil.username || 'la tienda', propia: sesion?.user?.id === perfil.id })
++  caja.querySelector('button').addEventListener('click', abrir)
++  if (abierta) void abrir()
++}
++
+ function cabeceraHtml() {
+   const p = est.perfil
+   const t = est.tienda || {}
+@@ -213,7 +228,7 @@ function cabeceraHtml() {
+     <header class="pt-cab${portada ? ' pt-cab-portada' : ''}">
+       <div class="pt-quien">
+         <span class="pt-logo" style="${p.avatar_url ? avatarStyle(p) : ''}">${p.avatar_url ? '' : escapeHtml(getInitial(nombre))}</span>
+-        <span class="pt-quien-texto"><span class="pt-chapa">Tienda</span><h1${ATRIBUTOS_DE_TIENDA}>${escapeHtml(nombre)}</h1><small>@${escapeHtml(p.username || '')}${t.ciudad ? ` · ${escapeHtml(t.ciudad)}` : ''}</small></span>
++        <span class="pt-quien-texto"><span class="pt-chapa">Tienda</span><h1${ATRIBUTOS_DE_TIENDA}>${escapeHtml(nombre)}</h1><small>@${escapeHtml(p.username || '')}${t.ciudad ? ` · ${escapeHtml(t.ciudad)}` : ''}</small><span class="pt-nota"></span></span>
+       </div>
+       <dl class="pt-cifras">
+         <div><dt>En el escaparate</dt><dd data-pt-en-escaparate>—</dd></div>
+@@ -400,6 +415,7 @@ export async function montarPerfilTienda(destino, perfil, sesion, { previa = fal
+   })).catch(() => {})
+   void pintarTorneos(perfil)
+   void pintarNoticias(perfil)
++  if (!previa) void pintarNota(perfil, sesion, params.has('opiniones'))
+   caja.addEventListener('click', (e) => {
+     const deNoticia = e.target.closest('[data-pt-noticia-carta]')
+     if (deNoticia && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) {
+diff --git a/js/perfil-tratos.js b/js/perfil-tratos.js
+index 76239daa..296d2398 100644
+--- a/js/perfil-tratos.js
++++ b/js/perfil-tratos.js
+@@ -7,7 +7,7 @@
+ import { supabase } from './supabase.js'
+ import { escapeHtml } from './html.js'
+ import { hojaInyectada } from './hoja.js'
+-import { reputacionDe, caritaDe, caritaSvg, nivelDe, NOMBRE_DE_NIVEL, ultimosHechos, miValoracion, elOtroDe, valorarHtml, engancharValorar } from './cambios-hechos.js'
++import { valoradoHtml, reputacionDe, caritaDe, caritaSvg, nivelDe, NOMBRE_DE_NIVEL, ultimosHechos, miValoracion, elOtroDe, engancharValorar } from './cambios-hechos.js'
+ 
+ const mesYAnio = (iso) => new Date(iso).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
+ const n = (v) => (Number(v) || 0).toLocaleString('es-ES')
+@@ -30,7 +30,9 @@ export async function abrirTratos({ userId, propia = false, nombre = '' } = {})
+   hoja ??= crearHoja()
+   hoja.innerHTML = '<div class="pt-hoja-cab"><div class="skeleton" style="height: 90px;"></div></div>'
+   if (!hoja.open) hoja.showModal()
+-  const r = await reputacionDe(userId).catch(() => null)
++  const { pedirOpiniones, opinionesHtml, engancharOpiniones, estadoDeValoraciones } = await import('./valoraciones.js')
++  hojaInyectada('css/valoraciones.css')
++  const [r, dicen] = await Promise.all([reputacionDe(userId).catch(() => null), pedirOpiniones(userId).catch(() => null)])
+   const cara = caritaDe(r)
+   const hechos = Number(r?.hechos) || 0
+   const nivel = nivelDe(r)
+@@ -48,23 +50,42 @@ export async function abrirTratos({ userId, propia = false, nombre = '' } = {})
+       ${porTipo}
+     </div>
+     <div class="pt-hoja-lista" data-pt-lista>${propia ? '<div class="skeleton" style="height: 60px;"></div>' : `<p class="pt-hoja-nota">Con quién cambia ${escapeHtml(nombre || 'esta persona')} no se enseña: solo cómo le han ido.</p>`}</div>`
++  // Lo que dicen de esta persona (1750), sin el nombre de quien lo dice.
++  const cuerpo = hoja.querySelector('[data-pt-lista]')
++  const opiniones = dicen?.lista?.length ? `<section class="pt-hoja-dicen"><h3 class="pt-hoja-sub">${propia ? 'Lo que dicen de ti' : 'Lo que dicen'}</h3>${opinionesHtml(dicen, { nombre, propia })}</section>` : ''
++  if (opiniones) {
++    cuerpo.insertAdjacentHTML(propia ? 'beforeend' : 'afterbegin', opiniones)
++    engancharOpiniones(cuerpo.querySelector('.pt-hoja-dicen'), { userId, nombre, propia })
++  }
+   if (!propia) return
+-  const lista = hoja.querySelector('[data-pt-lista]')
++  cuerpo.querySelector(':scope > .skeleton').outerHTML = '<div data-pt-mios><div class="skeleton" style="height: 60px;"></div></div>'
++  const lista = cuerpo.querySelector('[data-pt-mios]')
+   const filas = (await ultimosHechos(userId, 50).catch(() => null)) || []
+   if (!filas.length) {
+     lista.innerHTML = '<p class="pt-hoja-nota">Cuando cierres un trato con alguien, saldrá aquí.</p>'
+     return
+   }
+   const ids = [...new Set(filas.map((f) => elOtroDe(f, userId)))]
+-  const { data } = await supabase.from('user_profiles').select('id,username,display_name').in('id', ids)
++  const [{ data }, estado, { yaValorado }] = await Promise.all([
++    supabase.from('user_profiles').select('id,username,display_name').in('id', ids), estadoDeValoraciones(filas.map((f) => f.id)).catch(() => null), import('./valoraciones-puro.js'),
++  ])
+   const gente = new Map((data || []).map((p) => [p.id, p]))
+   const fecha = (f) => new Date(f.hecho_b_at > f.hecho_a_at ? f.hecho_b_at : f.hecho_a_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+   lista.innerHTML = `<h3 class="pt-hoja-sub">Tus tratos</h3><ul class="pt-hoja-filas">${filas.map((f) => {
+     const p = gente.get(elOtroDe(f, userId))
+     const quien = p?.display_name || p?.username || 'Alguien'
+-    const dicho = miValoracion(f, userId)
++    const e = estado?.[f.id]
++    const dicho = e ? e.mia?.valor || null : miValoracion(f, userId)
++    // Guardada y sin ver todavía: se dice cuándo sale y se puede cambiar. Sin valorar, un botón (con la pregunta entera
++    // en cada fila, cinco tratos eran cinco pantallas).
++    const guardada = e?.mia && !e.mia.visible ? valoradoHtml(f.id, quien, e, yaValorado(e, quien)) : ''
++    const valorar = e && !e.puede ? '' : `<span class="cv-corto" data-cv-conf="${escapeHtml(f.id)}" data-cv-nombre="${escapeHtml(quien)}"><button type="button" class="btn-secondary" data-cv="cambiar">Valorar</button></span>`
+     const clave = dicho === 'bien' ? 'excelente' : dicho === 'problema' ? 'mal' : 'nuevo'
+-    return `<li class="pt-hoja-fila">${caritaSvg(clave, 32)}<span class="pt-hoja-t"><b>Con ${p?.username ? `<a href="/usuario/${encodeURIComponent(p.username)}">${escapeHtml(quien)}</a>` : escapeHtml(quien)}</b><small>${escapeHtml(fecha(f))}</small></span>${dicho ? `<span class="pt-hoja-dicho" data-dicho="${dicho}">${dicho === 'bien' ? 'Fue bien' : 'Algo fue mal'}</span>` : valorarHtml(f.id, quien)}</li>`
++    return `<li class="pt-hoja-fila">${caritaSvg(clave, 32)}<span class="pt-hoja-t"><b>Con ${p?.username ? `<a href="/usuario/${encodeURIComponent(p.username)}">${escapeHtml(quien)}</a>` : escapeHtml(quien)}</b><small>${escapeHtml(fecha(f))}</small></span>${guardada || (dicho ? `<span class="pt-hoja-dicho" data-dicho="${dicho}">${dicho === 'bien' ? 'Todo bien' : 'Algo falló'}</span>` : valorar)}</li>`
+   }).join('')}</ul>`
+-  engancharValorar(lista)
++  // Al valorar, la cara de la fila pasa a ser la que has puesto.
++  engancharValorar(lista, (id, e) => {
++    const cara = lista.querySelector(`[data-cv-conf="${CSS.escape(id)}"]`)?.closest('.pt-hoja-fila')?.querySelector(':scope > .carita')
++    if (cara && e?.mia) cara.outerHTML = caritaSvg(e.mia.valor === 'bien' ? 'excelente' : 'mal', 32)
++  })
+ }
+diff --git a/js/perfil-trueque.js b/js/perfil-trueque.js
+index 7d2ac4ff..71153ece 100644
+--- a/js/perfil-trueque.js
++++ b/js/perfil-trueque.js
+@@ -127,6 +127,10 @@ export async function montarTrueque(caja, { persona, sesion = null, propia = fal
+       import('./cambio-propuesta.js').then((m) => m.abrirPropuesta({ sesion, otro: persona })).catch(() => {})
+     }
+   })
++  // Un aviso de valoraciones (1750) trae aquí con la hoja abierta; también al perfil público de uno mismo.
++  if (new URLSearchParams(location.search).has('opiniones')) {
++    import('./perfil-tratos.js').then((m) => m.abrirTratos({ userId: persona.id, propia: propia || sesion?.user?.id === persona.id, nombre: persona.display_name || persona.username || '' })).catch(() => {})
++  }
+   pintar()
+   if (adelanto) return
+   estado.rep = await reputacionDe(persona.id).catch(() => null)
+diff --git a/js/schema-check.js b/js/schema-check.js
+index 10f2a3ec..e602910d 100644
+--- a/js/schema-check.js
++++ b/js/schema-check.js
+@@ -83,6 +83,7 @@ export const REQUISITOS = [
+   { tabla: 'match_log_torneos', columna: 'puesto', fichero: 'supabase-migration-1070-torneos-mazo-y-puesto.sql', rompe: 'Un torneo apuntado no se puede hacer con un mazo guardado ni guardar tu puesto (la imagen sale sin él).' },
+   { tabla: 'match_log_ajustes', columna: 'user_deck_id', fichero: 'supabase-migration-1070-torneos-mazo-y-puesto.sql', rompe: 'No se puede elegir un mazo predeterminado en Mis partidas ni en Mis mazos.' },
+   // Tanda 1446: torneos en persona.
++  { tabla: 'valoraciones', columna: 'visible_at', fichero: 'supabase-migration-1750-valoraciones.sql', rompe: 'No se puede valorar a las tiendas ni decir qué falló en un trato.' },
+   { tabla: 'tournaments', columna: 'modalidad', fichero: 'supabase-migration-1446-torneos-en-persona.sql', rompe: 'No se pueden crear torneos en persona (los online funcionan igual).' },
+   { tabla: 'tournament_registrations', columna: 'entrada_at', fichero: 'supabase-migration-1446-torneos-en-persona.sql', rompe: 'La puerta de un torneo en persona no puede dar entrada.' },
+ ]
+diff --git a/js/tienda-hoy.js b/js/tienda-hoy.js
+index 893b11b4..89a478cd 100644
+--- a/js/tienda-hoy.js
++++ b/js/tienda-hoy.js
+@@ -117,7 +117,14 @@ async function pintarPendientes() {
+   ].join('')
+   // La caja de hoy (1256): siempre a mano, al final; la abre el Mostrador sin navegar.
+   const cajaHoy = $('.tdh-caja-hoy')
+-  if (cajaHoy) cajaHoy.innerHTML = `<a class="tdh-aviso" href="/tienda?caja=1" data-ver="caja">${icons.receipt(14)}<span>Caja de hoy</span>${icons.chevronRight(14)}</a>`
++  if (cajaHoy) cajaHoy.innerHTML = `<a class="tdh-aviso" href="/tienda?caja=1" data-ver="caja">${icons.receipt(14)}<span>Caja de hoy</span>${icons.chevronRight(14)}</a><span class="tdh-nota"></span>`
++  // Lo que dicen quienes le han comprado (1750), a un toque: ahí se contesta.
++  const v = await import('./valoraciones.js').catch(() => null)
++  const nota = (await v?.notasDeTiendas([yo]).catch(() => null))?.get(yo)
++  const sitio = $('.tdh-nota')
++  if (!nota || !sitio) return
++  sitio.innerHTML = `<button type="button" class="tdh-aviso">${nota.nueva ? icons.star(14) : (await import('./cambios-hechos.js')).caritaSvg(nota.clave, 22)}<span>${escapeHtml(nota.nueva ? (nota.total === 1 ? '1 opinión' : `${nota.total} opiniones`) : `${nota.texto} · ${nota.pct} %`)}</span>${icons.chevronRight(14)}</button>`
++  sitio.firstElementChild.addEventListener('click', () => v.abrirOpiniones({ userId: yo, nombre: 'tu tienda', propia: true }))
+ }
+ 
+ function pintar(d, ultimas) {
+diff --git a/js/tiendas-agenda.js b/js/tiendas-agenda.js
+index 0d84e1b8..8b27cd24 100644
+--- a/js/tiendas-agenda.js
++++ b/js/tiendas-agenda.js
+@@ -10,6 +10,7 @@ import { nombreDeCarta } from './catalogo-series.js'
+ import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
+ import { enlaceDeTienda } from './en-tiendas.js'
+ import { chapaDeEstado, filtrarTiendas } from './tiendas-puro.js'
++import { hojaInyectada } from './hoja.js'
+ 
+ const TODAS = 100
+ const A_LA_VISTA = 12
+@@ -21,6 +22,8 @@ const est = {
+   texto: '', ciudad: '', filtro: { lista: false, local: false, online: false, abiertas: false },
+   tiendas: [], total: 0, pedido: 0, vistas: A_LA_VISTA, ciudadesPuestas: false,
+   cartas: new Map(), productos: new Map(), sesion: null, recien: [], recienMas: false,
++  // La nota de cada una (1750), una función que da su pastilla; null sin la migración: entonces no se dice nada.
++  notas: null,
+ }
+ 
+ function cartaDeEscaparateHtml(d, t) {
+@@ -60,6 +63,7 @@ export function tarjetaDeAgendaHtml(t, { sesion = null, ahora = new Date() } = {
+     <span class="tag-logo"${logo ? ` style="background-image:url('${logo}')"` : ''} aria-hidden="true">${logo ? '' : escapeHtml(nombre.slice(0, 1).toUpperCase())}</span>
+     <div class="tag-dentro">
+       <a class="tag-nombre-enlace" href="${escapeHtml(enlace)}"><strong class="tag-nombre"${ATRIBUTOS_DE_TIENDA}>${escapeHtml(nombre)}</strong><span class="sr-only"> · ${tipo}${estado ? ` · ${escapeHtml(estado.texto)}` : ''}</span></a>
++      <span class="tag-nota">${est.notas?.(t.user_id) || ''}</span>
+       <p class="tag-datos">${datos}</p>
+       <div class="tag-cartas">${escaparate.map((d) => cartaDeEscaparateHtml(d, t)).join('')}${HUECO.repeat(4 - escaparate.length)}</div>
+       <div class="tag-botones"><a class="btn-primary" href="${escapeHtml(enlace)}">Ver escaparate</a>${escribir}</div>
+@@ -97,6 +101,13 @@ async function completar(filas) {
+   }
+ }
+ 
++// Se bajan al pedir la lista (no antes: son ocho módulos más en una página que se abre sin cuenta).
++async function pedirNotas(ids) {
++  const [m, { notaDe }] = await Promise.all([import('./valoraciones.js'), import('./valoraciones-puro.js')])
++  const notas = await m.notasDeTiendas(ids)
++  return notas && ((id) => m.pastillaHtml(notas.get(id) || notaDe()))
++}
++
+ async function pedir({ mas = false } = {}) {
+   const n = ++est.pedido
+   const { data, error } = await supabase.rpc('tiendas_agenda', {
+@@ -126,8 +137,9 @@ async function pedir({ mas = false } = {}) {
+   }
+   // «Abiertas ahora» solo si alguna tiene un horario que se entiende.
+   $('tiendasAgenda').querySelector('[data-tag-filtro="abiertas"]').hidden = !est.tiendas.some((t) => chapaDeEstado(t))
+-  await completar(est.tiendas.flatMap((t) => t.destacadas || []))
++  const [, notas] = await Promise.all([completar(est.tiendas.flatMap((t) => t.destacadas || [])), pedirNotas(est.tiendas.map((t) => t.user_id).filter(Boolean)).catch(() => null)])
+   if (n !== est.pedido) return
++  est.notas = notas
+   pintar()
+ }
+ 
+@@ -189,6 +201,7 @@ function ponerChips() {
+ 
+ export async function montarAgenda() {
+   if (!$('tiendasAgenda')) return
++  hojaInyectada('css/valoraciones.css')
+   const lupa = $('tiendasAgenda').querySelector('.tag-lupa')
+   if (lupa) lupa.innerHTML = icons.search(18)
+   const { data } = await supabase.auth.getSession().catch(() => ({ data: null }))
+diff --git a/js/tiendas-puro.js b/js/tiendas-puro.js
+index 020f39c0..55286280 100644
+--- a/js/tiendas-puro.js
++++ b/js/tiendas-puro.js
+@@ -628,6 +628,8 @@ export function puntoDeOferta(o, soy) {
+     case 'pagada': return { chapa: 'Pagada', clase: 'ok', frase: soy === 'tienda' ? (o.envio === 'correo' ? (o.cartas ? 'Mándalo y apunta el seguimiento.' : 'Mándala y apunta el seguimiento.') : (o.cartas ? 'Entrégalo cuando quedéis.' : 'Entrégala cuando quedéis.')) : (o.envio === 'correo' ? (o.cartas ? 'La tienda te lo manda.' : 'La tienda te la manda.') : (o.cartas ? 'Ya solo queda recogerlo.' : 'Ya solo queda recogerla.')) }
+     case 'hecha':
+       if (o.recibida_at) return { chapa: 'Recibida', clase: 'ok', frase: '' }
++      // A los 14 días sin llegar, quien compra lo dice (1750); si luego llega, se confirma igual.
++      if (o.no_llega_at) return { chapa: 'No ha llegado', clase: 'toca', frase: `${o.seguimiento ? `Seguimiento: ${o.seguimiento}. ` : ''}${soy === 'tienda' ? 'Dice que no le ha llegado. Míralo y contéstale por aquí.' : 'Se lo hemos dicho a la tienda. Si al final te llega, confírmalo.'}` }
+       if (faltaRecibir(o, soy)) {
+         const varias = Number(o.cartas) > 1 || Number(o.unidades) > 1
+         return { chapa: o.envio === 'correo' ? 'De camino' : 'Te toca', clase: 'toca', frase: `${o.seguimiento ? `Seguimiento: ${o.seguimiento}. ` : ''}${varias ? 'Cuando las tengas, confírmalo y pasan' : 'Cuando la tengas, confírmalo y pasa'} a tu colección.` }
+diff --git a/js/valoraciones-puro.js b/js/valoraciones-puro.js
+new file mode 100644
+index 00000000..8f3ff3d3
+--- /dev/null
++++ b/js/valoraciones-puro.js
+@@ -0,0 +1,72 @@
++// VALORAR A UNA TIENDA O A UNA PERSONA (1750), la parte que comparten la web y la app: los motivos, la nota, las frases y
++// cuándo se puede. Sin tocar la página ni la red. Los motivos son los mismos que admite `valorar` en la base: uno que no
++// esté allí se pierde en silencio.
++import { caritaDe } from './cambios-hechos.js'
++
++// clave → [icono de js/icons.js, texto]
++export const MOTIVOS = {
++  rapido: ['zap', 'Envío rápido'],
++  protegida: ['shield', 'Bien protegida'],
++  como_decia: ['check', 'Tal como decía'],
++  trato: ['messageSquare', 'Buen trato'],
++  puntual: ['clock', 'Puntual'],
++  tardo: ['clock', 'Tardó mucho'],
++  mal_protegida: ['package', 'Mal protegida'],
++  no_era: ['x', 'No era como decía'],
++  faltaba: ['triangleAlert', 'Faltaba algo'],
++  no_llego: ['package', 'No ha llegado'],
++  no_vino: ['clock', 'No vino'],
++  mal_trato: ['messageSquare', 'Mal trato'],
++}
++
++// En mano no se pregunta por el envío: no lo hubo.
++export function motivosPara(valor, { enMano = false, sinLlegar = false } = {}) {
++  if (valor === 'bien') return enMano ? ['puntual', 'como_decia', 'trato'] : ['rapido', 'protegida', 'como_decia', 'trato']
++  if (sinLlegar) return ['no_llego', 'mal_trato']
++  return enMano ? ['no_vino', 'no_era', 'faltaba', 'mal_trato'] : ['tardo', 'mal_protegida', 'no_era', 'faltaba', 'mal_trato']
++}
++
++export const MAX_TEXTO = 300
++const miles = (n) => (Number(n) || 0).toLocaleString('es-ES', { useGrouping: 'always' })
++
++// Hasta tres compras valoradas no hay nota: con una sola mala sería un 0 % que no dice nada de la tienda.
++export const HACEN_FALTA = 3
++export function notaDe({ total = 0, bien = 0 } = {}) {
++  const n = Number(total) || 0
++  if (n < HACEN_FALTA) return { nueva: true, clave: 'nuevo', texto: 'Nueva', pct: null, total: n }
++  const c = caritaDe({ hechos: n, bien: Number(bien) || 0, problemas: n - (Number(bien) || 0) })
++  return { nueva: false, ...c, total: n }
++}
++export const comprasValoradas = (n) => (Number(n) === 1 ? '1 compra valorada' : n ? `${miles(n)} compras valoradas` : 'Aún sin valoraciones')
++export const cuantosBien = (nota, tienda) => {
++  const que = tienda ? (nota.total === 1 ? 'compra' : 'compras') : nota.total === 1 ? 'trato valorado' : 'tratos valorados'
++  return nota.pct == null ? `${miles(nota.total)} ${que}` : `El ${nota.pct} % de ${miles(nota.total)} ${que} ${nota.total === 1 ? 'fue' : 'fueron'} bien`
++}
++
++export const TIPO_DE_TRATO = { cambio: ['arrowLeftRight', 'Un cambio'], venta: ['coins', 'Una venta'], compra: ['store', 'Una compra'] }
++
++// Dónde sale lo que vas a escribir, antes de enviarlo.
++export const dondeSale = (aQuien, nombre) => (aQuien === 'tienda' ? 'Sale en su tienda con tu nombre.' : `Sale en el perfil de ${nombre || 'esa persona'} sin tu nombre.`)
++
++// Lo que se dice cuando ya está: [título, frase]. `e`: lo de `valoraciones_estado`.
++export function yaValorado(e, nombre) {
++  if (!e?.mia) return null
++  if (e.a_quien === 'tienda') return e.mia.visible ? ['Tu opinión está en su tienda', e.puede ? 'Puedes cambiarla durante 30 días' : ''] : ['Hemos quitado tu opinión', '']
++  if (e.mia.visible) return ['Ya lo has valorado', '']
++  return ['Tu opinión está guardada', `Sale cuando ${nombre || e.nombre || 'la otra persona'} también valore, o en 14 días`]
++}
++
++// «No me ha llegado»: a los 14 días de mandarla (o de decir que te la dio).
++export const DIAS_SIN_LLEGAR = 14
++export function mandadaAt(o) {
++  const paso = (o?.pasos || []).filter((x) => (x.que === 'enviada' || x.que === 'entregada') && x.at).map((x) => x.at).sort().at(-1)
++  return paso || o?.updated_at || null
++}
++export function puedeNoLlega(o, ahora = Date.now()) {
++  if (o?.soy !== 'comprador' || o.estado !== 'hecha' || o.recibida_at || !('no_llega_at' in o) || o.no_llega_at) return false
++  const t = new Date(mandadaAt(o) || NaN).getTime()
++  return Number.isFinite(t) && ahora - t >= DIAS_SIN_LLEGAR * 864e5
++}
++export const textoDeNoLlego = (o) => (o?.envio === 'correo' ? 'No me ha llegado' : 'Aún no la tengo')
++// Una compra se valora cuando ya se tiene, o cuando se ha dicho que no llega.
++export const seValora = (o) => o?.soy === 'comprador' && o.estado === 'hecha' && Boolean(o.recibida_at || o.no_llega_at)
+diff --git a/js/valoraciones.js b/js/valoraciones.js
+new file mode 100644
+index 00000000..88d2e954
+--- /dev/null
++++ b/js/valoraciones.js
+@@ -0,0 +1,223 @@
++// VALORAR Y LAS OPINIONES (1750, PINGU: «elegir si todo va bien o algo falló y luego… envío rápido, bien protegido… un
++// comentario… lo mismo que has puesto para las tiendas, pero también para los usuarios»). Aquí van la hoja para valorar y la
++// lista de lo que dicen de alguien; la pregunta de dos caritas la pone `valorarHtml` (js/cambios-hechos.js), que abre esta.
++// Todo pasa por supabase-migration-1750-valoraciones.sql: sin ella, `estadoDeValoraciones` da null y no se pinta nada.
++import { supabase } from './supabase.js'
++import { escapeHtml } from './html.js'
++import { icons } from './icons.js'
++import { hojaInyectada } from './hoja.js'
++import { haceCuanto, avatarHtml } from './foro-comun.js'
++import { caritaSvg } from './cambios-hechos.js'
++import { MOTIVOS, MAX_TEXTO, TIPO_DE_TRATO, motivosPara, notaDe, comprasValoradas, cuantosBien, dondeSale } from './valoraciones-puro.js'
++
++export const FICHERO_VALORACIONES = 'supabase-migration-1750-valoraciones.sql'
++const ponerEstilos = () => { hojaInyectada('css/valoraciones.css'); return hojaInyectada('css/cambios-hechos.css') }
++const deLaBase = (e) => String(e?.message || 'No se ha podido.').replace(/^.*?ERROR:\s*/, '')
++
++// { [id]: { a_quien, puede, el_otro_ya, hasta, en_mano, nombre, mia } } o null si no se puede preguntar.
++export async function estadoDeValoraciones(ids) {
++  const unicos = [...new Set((ids || []).filter(Boolean))]
++  if (!unicos.length) return {}
++  const { data, error } = await supabase.rpc('valoraciones_estado', { p_ids: unicos })
++  return error ? null : data || {}
++}
++
++// La cifra de una tienda, para su cabecera y su panel; null si no se sabe.
++export async function notasDeTiendas(ids) {
++  if (!ids?.length) return new Map()
++  const { data, error } = await supabase.rpc('valoraciones_notas', { p_ids: ids })
++  return error ? null : new Map((data || []).map((f) => [f.id, notaDe(f)]))
++}
++
++function nuevaHoja(clase, titulo) {
++  const d = document.createElement('dialog')
++  d.className = `vl-hoja ${clase}`
++  d.setAttribute('aria-label', titulo)
++  document.body.append(d)
++  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-vl-cerrar]')) d.close() })
++  d.addEventListener('close', () => d.remove())
++  return d
++}
++
++const chipHtml = (clave, { boton = false, puesta = false, n = null } = {}) => {
++  const [icono, texto] = MOTIVOS[clave] || []
++  if (!texto) return ''
++  const dentro = `${icons[icono](16)}<span>${escapeHtml(texto)}</span>${n == null ? '' : `<small>${n}</small>`}`
++  return boton ? `<button type="button" class="vl-chip" data-vl-motivo="${clave}" aria-pressed="${puesta}">${dentro}</button>` : `<span class="vl-chip">${dentro}</span>`
++}
++
++// La hoja para valorar. `que`: 'trato' (entre personas) u 'oferta' (una compra a una tienda). Se abre con lo que ya habías
++// dicho, si lo estás cambiando. Devuelve por `alAcabar` el estado nuevo.
++export async function abrirValorar({ que = 'trato', id, nombre = '', valor = null, alAcabar = null }) {
++  await ponerEstilos()
++  const antes = document.activeElement
++  const d = nuevaHoja('vl-form', `¿Qué tal con ${nombre}?`)
++  const e = { valor, motivos: new Set(), texto: '', estado: null, enviando: false }
++  const aQuien = que === 'oferta' ? 'tienda' : 'persona'
++  const pintarMotivos = () => {
++    const sinLlegar = Boolean(e.estado?.sin_llegar)
++    d.querySelector('.vl-chips').innerHTML = e.valor ? motivosPara(e.valor, { enMano: Boolean(e.estado?.en_mano), sinLlegar }).map((c) => chipHtml(c, { boton: true, puesta: e.motivos.has(c) })).join('') : ''
++    d.dataset.valor = e.valor || ''
++    for (const b of d.querySelectorAll('[data-vl-valor]')) b.setAttribute('aria-pressed', String(b.dataset.vlValor === e.valor))
++    d.querySelector('textarea').placeholder = e.valor === 'problema' ? 'Cuenta qué pasó, si quieres' : 'Cuéntalo si quieres'
++    d.querySelector('[type="submit"]').disabled = !e.valor
++  }
++  d.innerHTML = `<form class="vl-cuerpo">
++    <button type="button" class="vl-cerrar" data-vl-cerrar aria-label="Cerrar">${icons.x(20)}</button>
++    <h2>¿Qué tal con ${escapeHtml(nombre || 'esta persona')}?</h2>
++    <div class="vl-dos" role="group" aria-label="Cómo fue">
++      <button type="button" data-vl-valor="bien">${caritaSvg('excelente', 30)}<span>Todo bien</span></button>
++      <button type="button" data-vl-valor="problema">${caritaSvg('mal', 30)}<span>Algo falló</span></button>
++    </div>
++    <div class="vl-chips" role="group" aria-label="Qué destacas"></div>
++    <label class="vl-texto"><span class="sr-only">Tu comentario</span><textarea rows="3" maxlength="${MAX_TEXTO}"></textarea></label>
++    <p class="vl-donde">${escapeHtml(dondeSale(aQuien, nombre))}</p>
++    <p class="vl-error" role="alert"></p>
++    <button type="submit" class="btn-primary">Enviar</button>
++  </form>`
++  pintarMotivos()
++  d.showModal()
++  d.querySelector(e.valor ? `[data-vl-valor="${e.valor}"]` : '[data-vl-valor]')?.focus({ preventScroll: true })
++  d.addEventListener('close', () => antes?.focus?.({ preventScroll: true }))
++  d.addEventListener('click', (ev) => {
++    const v = ev.target.closest('[data-vl-valor]')
++    if (v && v.dataset.vlValor !== e.valor) { e.valor = v.dataset.vlValor; e.motivos.clear(); return pintarMotivos() }
++    const m = ev.target.closest('[data-vl-motivo]')
++    if (m) {
++      const c = m.dataset.vlMotivo
++      e.motivos.has(c) ? e.motivos.delete(c) : e.motivos.add(c)
++      m.setAttribute('aria-pressed', String(e.motivos.has(c)))
++    }
++  })
++  d.addEventListener('submit', async (ev) => {
++    ev.preventDefault()
++    if (!e.valor || e.enviando) return
++    e.enviando = true
++    const b = d.querySelector('[type="submit"]')
++    const error = d.querySelector('.vl-error')
++    b.disabled = true
++    error.textContent = ''
++    const { data, error: mal } = await supabase.rpc('valorar', {
++      ...(que === 'oferta' ? { p_oferta: id } : { p_trato: id }), p_valor: e.valor, p_motivos: [...e.motivos], p_texto: d.querySelector('textarea').value.trim() || null,
++    })
++    e.enviando = false
++    if (mal) { b.disabled = false; error.textContent = deLaBase(mal); return }
++    d.close()
++    alAcabar?.(data)
++  })
++  // Si fue en mano, lo que ya habías dicho: llega un momento después y no espera la hoja.
++  e.estado = (await estadoDeValoraciones([id]))?.[id] || null
++  if (!d.isConnected || !e.estado) return
++  if (e.estado.mia && !e.motivos.size && !d.querySelector('textarea').value) {
++    e.valor = valor && valor !== e.estado.mia.valor ? valor : e.estado.mia.valor
++    if (e.valor === e.estado.mia.valor) e.motivos = new Set(e.estado.mia.motivos)
++    d.querySelector('textarea').value = e.estado.mia.texto || ''
++  }
++  pintarMotivos()
++}
++
++// ── Lo que dicen de una tienda o de una persona ──
++function filaHtml(v, { nombre }) {
++  const deTienda = Boolean(v.quien)
++  const [icono, tipo] = TIPO_DE_TRATO[v.tipo] || TIPO_DE_TRATO.cambio
++  const cara = deTienda ? avatarHtml({ username: v.quien.username, display_name: v.quien.nombre, avatar_url: v.quien.avatar_url }, 38) : `<span class="vl-op-ico">${icons[icono](18)}</span>`
++  const motivos = (v.motivos || []).map((m) => MOTIVOS[m]?.[1]).filter(Boolean).join(' · ')
++  return `<li class="vl-op" data-vl-op="${escapeHtml(v.id)}">
++    <div class="vl-op-cab">${cara}<span class="vl-op-quien"><b>${escapeHtml(deTienda ? v.quien.nombre : tipo)}</b><small>${escapeHtml(haceCuanto(v.cuando))}</small></span>
++      ${v.mia ? '' : `<button type="button" class="vl-op-mas" data-vl-reportar title="Reportar" aria-label="Reportar esta opinión">${icons.flag(15)}</button>`}
++      ${caritaSvg(v.valor === 'bien' ? 'excelente' : 'mal', 28)}<span class="sr-only">${v.valor === 'bien' ? 'Todo bien' : 'Algo falló'}</span></div>
++    ${v.texto ? `<p class="vl-op-texto">${escapeHtml(v.texto)}</p>` : ''}
++    ${motivos ? `<p class="vl-op-motivos">${escapeHtml(motivos)}</p>` : ''}
++    ${v.respuesta ? `<div class="vl-op-resp"><b>${escapeHtml(v.para_mi ? 'Tu respuesta' : nombre || 'Respuesta')}</b><p>${escapeHtml(v.respuesta)}</p></div>` : ''}
++    ${v.puedo_contestar ? '<button type="button" class="btn-secondary vl-op-contestar" data-vl-contestar>Contestar</button>' : ''}
++  </li>`
++}
++
++const CUANTAS = 20
++export async function pedirOpiniones(userId, desde = 0) {
++  const { data, error } = await supabase.rpc('valoraciones_de', { p_user: userId, p_desde: desde, p_cuantas: CUANTAS })
++  return error ? null : data
++}
++
++// Los motivos contados y las opiniones, para meterlos en una hoja. `datos`: lo de `valoraciones_de`.
++export function opinionesHtml(datos, { nombre = '', propia = false } = {}) {
++  const lista = (datos?.lista || []).map((v) => ({ ...v, para_mi: propia }))
++  const motivos = Object.entries(datos?.motivos || {}).filter(([k]) => MOTIVOS[k]).sort((a, b) => b[1] - a[1])
++  return `${motivos.length ? `<div class="vl-chips vl-cuentas">${motivos.map(([k, n]) => chipHtml(k, { n })).join('')}</div>` : ''}
++    <ul class="vl-ops">${lista.map((v) => filaHtml(v, { nombre })).join('')}</ul>
++    ${lista.length < Number(datos?.total || 0) ? '<button type="button" class="btn-secondary vl-mas" data-vl-mas>Ver más</button>' : ''}`
++}
++
++// Contestar, reportar y «Ver más» de una caja con `opinionesHtml`. Una vez por caja.
++export function engancharOpiniones(caja, { userId, nombre = '', propia = false }) {
++  if (!caja || caja.dataset.vlEnganchada) return
++  caja.dataset.vlEnganchada = '1'
++  caja.addEventListener('click', async (e) => {
++    const fila = e.target.closest('[data-vl-op]')
++    if (e.target.closest('[data-vl-mas]')) {
++      const b = e.target.closest('[data-vl-mas]')
++      b.disabled = true
++      const lista = caja.querySelector('.vl-ops')
++      const datos = await pedirOpiniones(userId, lista.children.length)
++      if (!datos) { b.disabled = false; return }
++      lista.insertAdjacentHTML('beforeend', datos.lista.map((v) => filaHtml({ ...v, para_mi: propia }, { nombre })).join(''))
++      if (!datos.lista.length || lista.children.length >= datos.total) b.remove()
++      else b.disabled = false
++      return
++    }
++    if (!fila) return
++    if (e.target.closest('[data-vl-reportar]')) {
++      const { data } = await supabase.auth.getSession()
++      const yo = data?.session?.user?.id
++      if (!yo) { location.href = `/auth.html?volver=${encodeURIComponent(location.pathname + location.search)}`; return }
++      const { abrirMasDePersona } = await import('./persona-mas.js')
++      return void abrirMasDePersona({ yo, persona: { id: userId, display_name: 'esta opinión' }, boton: e.target.closest('button'), compartir: false, reporte: ['valoracion', fila.dataset.vlOp] })
++    }
++    const contestar = e.target.closest('[data-vl-contestar]')
++    if (contestar) {
++      contestar.outerHTML = `<form class="vl-op-form"><label><span class="sr-only">Tu respuesta</span><textarea rows="2" maxlength="${MAX_TEXTO}" placeholder="Tu respuesta. Se ve debajo de la opinión."></textarea></label><p class="vl-error" role="alert"></p><button type="submit" class="btn-primary">Contestar</button></form>`
++      fila.querySelector('textarea').focus()
++    }
++  })
++  caja.addEventListener('submit', async (e) => {
++    const f = e.target.closest('.vl-op-form')
++    if (!f) return
++    e.preventDefault()
++    const texto = f.querySelector('textarea').value.trim()
++    const mal = f.querySelector('.vl-error')
++    if (!texto) { mal.textContent = 'Escribe tu respuesta.'; return }
++    const b = f.querySelector('button')
++    b.disabled = true
++    const { error } = await supabase.rpc('valoracion_responder', { p_id: f.closest('[data-vl-op]').dataset.vlOp, p_texto: texto })
++    if (error) { b.disabled = false; mal.textContent = deLaBase(error); return }
++    f.outerHTML = `<div class="vl-op-resp"><b>Tu respuesta</b><p>${escapeHtml(texto)}</p></div>`
++  })
++}
++
++// La hoja de una tienda, desde su nota (la de una persona es la de sus tratos, js/perfil-tratos.js).
++export async function abrirOpiniones({ userId, nombre = '', propia = false }) {
++  await ponerEstilos()
++  const antes = document.activeElement
++  const d = nuevaHoja('vl-opiniones', `Opiniones de ${nombre}`)
++  d.addEventListener('close', () => antes?.focus?.({ preventScroll: true }))
++  const cerrar = `<button type="button" class="vl-cerrar" data-vl-cerrar aria-label="Cerrar">${icons.x(20)}</button>`
++  d.innerHTML = `${cerrar}<div class="vl-cuerpo"><div class="skeleton" style="height:72px"></div><div class="skeleton" style="height:160px"></div></div>`
++  d.showModal()
++  const datos = await pedirOpiniones(userId)
++  if (!d.isConnected) return
++  const nota = notaDe(datos || {})
++  const vacio = !datos ? 'No se han podido cargar. Prueba otra vez en un momento.' : !datos.total ? (propia ? 'Cuando alguien te compre y confirme que le ha llegado, podrá valorarte. Lo que diga sale aquí.' : 'Aún nadie ha valorado sus compras aquí.') : ''
++  d.innerHTML = `${cerrar}<div class="vl-cuerpo">
++    <header class="vl-cab">${caritaSvg(nota.clave, 60)}<span><h2>${escapeHtml(datos?.total ? nota.texto : 'Opiniones')}</h2>${datos?.total ? `<p>${escapeHtml(nota.nueva ? `${comprasValoradas(nota.total)}. La nota sale a partir de tres.` : cuantosBien(nota, true))}</p>` : ''}</span></header>
++    ${vacio ? `<p class="vl-vacio">${escapeHtml(vacio)}</p>` : opinionesHtml(datos, { nombre, propia })}
++  </div>`
++  engancharOpiniones(d, { userId, nombre, propia })
++}
++
++// La nota de una tienda, en su página y en su panel.
++export const notaHtml = (nota) => `<button type="button" class="vl-nota${nota.nueva ? ' vl-nota-nueva' : ''}" data-vl-opiniones>${nota.nueva ? icons.store(22) : caritaSvg(nota.clave, 34)}<span><b>${escapeHtml(nota.nueva ? 'Nueva' : `${nota.texto} · ${nota.pct} %`)}</b><small>${escapeHtml(comprasValoradas(nota.total))}</small></span></button>`
++
++// La pastilla de la lista de tiendas.
++export const pastillaHtml = (nota) => (nota.nueva
++  ? '<span class="vl-pastilla vl-pastilla-nueva">Nueva</span>'
++  : `<span class="vl-pastilla" title="${escapeHtml(`${nota.texto}: ${comprasValoradas(nota.total)}`)}">${caritaSvg(nota.clave, 18)}<span class="sr-only">${escapeHtml(nota.texto)}, </span>${nota.pct} %</span>`)
+diff --git a/netlify/functions/avisos-recordatorio.mjs b/netlify/functions/avisos-recordatorio.mjs
+index b3beb239..2c6fdd14 100644
+--- a/netlify/functions/avisos-recordatorio.mjs
++++ b/netlify/functions/avisos-recordatorio.mjs
+@@ -67,6 +67,18 @@ export async function procesar({ env = process.env, fetchImpl = fetch, ahora = n
+       return String(e?.message || e).slice(0, 160)
+     }
+   }
++  // Las valoraciones (1750): el recordatorio de los tres días y lo que se destapa a los catorce.
++  const lasValoraciones = async () => {
++    try {
++      const r = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/valoraciones_al_dia`, { method: 'POST', headers: cabeceras, body: '{}' })
++      const t = await r.text()
++      if (!r.ok) return /PGRST202|Could not find/.test(t) ? 'falta ejecutar supabase-migration-1750-valoraciones.sql' : `Supabase ${r.status}: ${t.slice(0, 160)}`
++      const v = Number(JSON.parse(t))
++      return Number.isFinite(v) ? v : 0
++    } catch (e) {
++      return String(e?.message || e).slice(0, 160)
++    }
++  }
+   // Los que te hacen volver (1706): con algo tuyo y uno al día. La base elige a quién le toca a esta hora, de cincuenta en cincuenta; se
+   // para cuando no queda nadie o a los quince segundos, y lo que falte sale en la pasada siguiente.
+   const losDeVolver = async () => {
+@@ -104,9 +116,10 @@ export async function procesar({ env = process.env, fetchImpl = fetch, ahora = n
+     const vispera = await laVispera()
+     const planes = await losPlanes()
+     const parados = await losParados()
++    const valoraciones = await lasValoraciones()
+     const volver = await losDeVolver()
+-    await apuntar({ hecho: true, avisadas, vispera, planes, parados, volver })
+-    return { ok: true, avisadas, vispera, planes, parados, volver }
++    await apuntar({ hecho: true, avisadas, vispera, planes, parados, valoraciones, volver })
++    return { ok: true, avisadas, vispera, planes, parados, valoraciones, volver }
+   } catch (e) {
+     const error = String(e?.message || e)
+     await apuntar({ ultimoError: { error, fecha: ahora.toISOString() } })
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 5b806f33..c21ca307 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -214,6 +214,9 @@
+   suelta. La franja de la primera vez sale a quien no tiene ningún trato hecho
+   (`tocaPrimeraVez`) hasta «Entendido». Y las tarjetas de «En curso» miden lo
+   mismo: las cartas van en abanico (tres y «+N»), nunca en fila que crece.
++- **Valorar es una sola cosa, a una persona o a una tienda** (tanda 1750): la pregunta con `valorarHtml` + `engancharValorar`, los motivos en
++  `js/valoraciones-puro.js` (y en la base, que rechaza los que no conoce) y el estado con `valoraciones_estado`. Entre personas no se enseña lo que
++  ha dicho el otro hasta que valoran los dos, ni con QUIÉN fue el trato: solo «Un cambio», «Una venta» o «Una compra».
+ - **Cómo le han ido los tratos a alguien se dice con UNA carita** (tanda 1567,
+   `caritaDe` + `caritaSvg` en `js/cambios-hechos.js`): Excelente ≥98 %, Muy
+   bien ≥95, Bien ≥85, Regular ≥70, Mal; sin tratos, «Nuevo» en gris; sin
+diff --git a/normas/tiendas.md b/normas/tiendas.md
+index ebfb055b..a653b68e 100644
+--- a/normas/tiendas.md
++++ b/normas/tiendas.md
+@@ -236,6 +236,8 @@
+   donde salga el sellado (escaparate, pedido, oferta).
+ - **Lo que vale un sellado sale de `valor_de_sellado(producto, idioma)`** (1732) en la base y de `precioDeProductoEnIdioma` en el cliente: nunca
+   un `coalesce(cm_lowest_es, …)` suelto, que da el precio de España a una caja inglesa.
++- **La nota de una tienda sale de compras hechas en PokeDoc** (1750), nunca de una venta del mostrador. Se pinta con `notaHtml` o `pastillaHtml`
++  (`js/valoraciones.js`), con menos de tres pone «Nueva», y la tienda contesta y reporta pero no borra.
+ - **Un hueco de un álbum de tienda es una línea del stock** (1745): nadie lo «vacía» al vender, se vacía porque la línea se queda sin unidades. Una
+   forma nueva de vender no tiene que tocar los álbumes, pero sí llamar a `avisarSacar` (`js/tienda-albumes-sacar.js`) con las líneas que se van,
+   para que la tienda sepa de qué página cogerlas. Al partir una línea en dos, el hueco se queda con la de siempre.
+diff --git a/novedades.json b/novedades.json
+index a0e344ad..e80d0691 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "Valora a las tiendas y a la gente", "texto": "Cuando te llegue una compra o cierres un cambio, di cómo ha ido: todo bien o algo falló, qué destacas y un comentario si quieres. Las opiniones salen en cada tienda y en cada perfil.", "enlace": "/tiendas" },
+     { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "Confirma lo que compras a una tienda", "texto": "Cuando te llegue, pulsa «Me ha llegado» en la conversación: las cartas pasan a tu colección con lo que pagaste y la tienda lo sabe al momento.", "enlace": "/mensajes" },
+     { "fecha": "2026-12-29", "tipo": "nuevo", "titulo": "Los álbumes de las tiendas, en tu móvil", "texto": "Las tiendas pueden ordenar su stock en álbumes. Escaneas el QR del álbum y lo hojeas con los precios al día y lo que buscas marcado. Cuando se vende una carta, su hueco se vacía solo.", "enlace": "/tiendas" },
+     { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "La portada de tu álbum, la que quieras", "texto": "Al personalizar un álbum ya puedes poner de portada cualquiera de sus cartas, con su buscador. Antes solo salían las primeras.", "enlace": "/mi-coleccion?ver=carpetas" },
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index 1f2c4642..d4fdebd2 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 370 migraciones en el orden en que
++-- (rama pruebas), aplicando las 371 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -1985,6 +1985,7 @@ CREATE TABLE public.trade_confirmations (
+     nota_a text,
+     nota_b text,
+     created_at timestamp with time zone DEFAULT now() NOT NULL,
++    valorar_recordado_at timestamp with time zone,
+     CONSTRAINT trade_confirmations_check CHECK ((user_a < user_b)),
+     CONSTRAINT trade_confirmations_nota_a_check CHECK ((char_length(nota_a) <= 500)),
+     CONSTRAINT trade_confirmations_nota_b_check CHECK ((char_length(nota_b) <= 500)),
+@@ -2372,19 +2373,14 @@ CREATE FUNCTION public.cambio_valorar(p_id uuid, p_valor text, p_nota text DEFAU
+     LANGUAGE plpgsql SECURITY DEFINER
+     SET search_path TO 'public'
+     AS $$
+-declare
+-  yo uuid := auth.uid();
+-  fila public.trade_confirmations;
+-begin
+-  if p_valor not in ('bien', 'problema') then raise exception 'La valoración es «bien» o «problema».'; end if;
+-  select * into fila from public.trade_confirmations where id = p_id;
+-  if fila.id is null or yo not in (fila.user_a, fila.user_b) then raise exception 'Ese cambio no es tuyo.'; end if;
+-  if fila.hecho_a_at is null or fila.hecho_b_at is null then raise exception 'Primero tenéis que marcarlo los dos como hecho.'; end if;
+-  if yo = fila.user_a then
+-    update public.trade_confirmations set valoracion_a = p_valor, nota_a = left(p_nota, 500) where id = p_id;
+-  else
+-    update public.trade_confirmations set valoracion_b = p_valor, nota_b = left(p_nota, 500) where id = p_id;
++begin
++  if exists (
++    select 1 from valoraciones v where v.confirmacion_id = p_id and not v.antigua and v.visible_at <= now()
++       and auth.uid() in (v.de, v.para)
++  ) then
++    return;
+   end if;
++  perform public.valorar(p_trato => p_id, p_valor => p_valor, p_privado => p_nota);
+ end
+ $$;
+ 
+@@ -2396,11 +2392,7 @@ CREATE FUNCTION public.cambios_de(p_user uuid) RETURNS TABLE(hechos bigint, bien
+     LANGUAGE sql STABLE SECURITY DEFINER
+     SET search_path TO 'public'
+     AS $$
+-  select
+-    count(*) filter (where hecho_a_at is not null and hecho_b_at is not null),
+-    count(*) filter (where (user_a = p_user and valoracion_b = 'bien') or (user_b = p_user and valoracion_a = 'bien'))
+-  from public.trade_confirmations
+-  where p_user in (user_a, user_b)
++  select r.hechos, r.bien from public.reputacion_de(p_user) r
+ $$;
+ 
+ --
+@@ -7333,6 +7325,17 @@ CREATE FUNCTION public.nivel_de_xp(p_xp integer) RETURNS text
+   end;
+ $$;
+ 
++--
++-- Name: nombre_de_persona(uuid); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.nombre_de_persona(p_user uuid) RETURNS text
++    LANGUAGE sql STABLE SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++  select coalesce((select coalesce(nullif(p.display_name, ''), p.username) from user_profiles p where p.id = p_user), 'Alguien')
++$$;
++
+ --
+ -- Name: on_collab_application(); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -9212,31 +9215,17 @@ CREATE FUNCTION public.reputacion_de(p_user uuid) RETURNS TABLE(hechos bigint, b
+     SET search_path TO 'public'
+     AS $$
+   with mias as (
+-    select
+-      c.id,
+-      greatest(c.hecho_a_at, c.hecho_b_at) as cuando,
+-      -- Lo que dijo EL OTRO de este trato.
+-      case when c.user_a = p_user then c.valoracion_b else c.valoracion_a end as suya
++    select c.id, greatest(c.hecho_a_at, c.hecho_b_at) as cuando,
++      -- Lo que dijo EL OTRO de este trato, si ya se ve.
++      (select v.valor from public.valoraciones v
++        where v.confirmacion_id = c.id and v.para = p_user and v.visible_at <= now() and v.oculta_at is null limit 1) as suya
+     from public.trade_confirmations c
+     where p_user in (c.user_a, c.user_b)
+       and c.hecho_a_at is not null
+       and c.hecho_b_at is not null
+   ),
+   con_tipo as (
+-    select
+-      m.cuando,
+-      m.suya,
+-      (
+-        select case
+-          when bool_or(i.quien = p_user) and bool_or(i.quien <> p_user) then 'cambio'
+-          when bool_or(i.quien = p_user) then 'venta'
+-          when bool_or(i.quien <> p_user) then 'compra'
+-        end
+-        from public.trade_offers o
+-        join public.trade_offer_items i on i.oferta = o.id
+-        where o.confirmacion = m.id
+-      ) as tipo
+-    from mias m
++    select m.cuando, m.suya, public.tipo_de_trato(m.id, p_user) as tipo from mias m
+   )
+   select
+     count(*),
+@@ -12398,6 +12387,48 @@ begin
+ end;
+ $$;
+ 
++--
++-- Name: tienda_oferta_mandada_at(jsonb, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.tienda_oferta_mandada_at(p_pasos jsonb, p_si_no timestamp with time zone) RETURNS timestamp with time zone
++    LANGUAGE sql STABLE
++    SET search_path TO 'public'
++    AS $$
++  select coalesce((select max((x ->> 'at')::timestamptz) from jsonb_array_elements(coalesce(p_pasos, '[]'::jsonb)) x where x ->> 'que' in ('enviada', 'entregada')), p_si_no)
++$$;
++
++--
++-- Name: tienda_oferta_no_llega(uuid); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.tienda_oferta_no_llega(p_oferta uuid) RETURNS jsonb
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare
++  v_uid uuid := auth.uid();
++  v_o tienda_ofertas%rowtype;
++begin
++  select * into v_o from tienda_ofertas where id = p_oferta and comprador_id = v_uid for update;
++  if v_uid is null or not found then
++    raise exception 'Esa compra no es tuya.' using errcode = '42501';
++  end if;
++  if v_o.estado <> 'hecha' or v_o.recibida_at is not null then
++    raise exception 'Esa compra no está pendiente de llegar.' using errcode = '22023';
++  end if;
++  if tienda_oferta_mandada_at(v_o.pasos, v_o.updated_at) > now() - interval '14 days' then
++    raise exception 'Espera a que pasen 14 días desde que la mandó.' using errcode = '22023';
++  end if;
++  if v_o.no_llega_at is null then
++    update tienda_ofertas set no_llega_at = now() where id = v_o.id returning * into v_o;
++    perform public.tienda_oferta_avisar(v_o.id, v_uid, v_o.tienda_id, 'oferta_no_llega', 'Una compra no ha llegado',
++      case when v_o.envio = 'correo' then 'Han pasado más de 14 días y no me ha llegado. ¿Puedes mirarlo?' else 'Han pasado más de 14 días y todavía no la tengo. ¿Puedes mirarlo?' end);
++  end if;
++  return jsonb_build_object('id', v_o.id, 'no_llega_at', v_o.no_llega_at);
++end;
++$$;
++
+ --
+ -- Name: tienda_oferta_paso(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -14486,6 +14517,24 @@ exception when others then
+   return null;
+ end $$;
+ 
++--
++-- Name: tipo_de_trato(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.tipo_de_trato(p_trato uuid, p_user uuid) RETURNS text
++    LANGUAGE sql STABLE SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++  select case
++      when bool_or(i.quien = p_user) and bool_or(i.quien <> p_user) then 'cambio'
++      when bool_or(i.quien = p_user) then 'venta'
++      when bool_or(i.quien <> p_user) then 'compra'
++    end
++    from public.trade_offers o
++    join public.trade_offer_items i on i.oferta = o.id
++   where o.confirmacion = p_trato
++$$;
++
+ --
+ -- Name: torneo_ciclo(uuid); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -16371,6 +16420,344 @@ CREATE FUNCTION public.valor_gradeado(p_gradeo text, p_cm jsonb, p_ebay jsonb) R
+   );
+ $_$;
+ 
++--
++-- Name: valoracion_ocultar(uuid, boolean); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.valoracion_ocultar(p_id uuid, p_ocultar boolean DEFAULT true) RETURNS void
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare
++  v_v valoraciones%rowtype;
++begin
++  if not is_admin() then
++    raise exception 'Solo el equipo.' using errcode = '42501';
++  end if;
++  select * into v_v from valoraciones where id = p_id for update;
++  if not found then
++    raise exception 'Esa opinión ya no está.' using errcode = '22023';
++  end if;
++  update valoraciones set oculta_at = case when p_ocultar then coalesce(oculta_at, now()) end where id = p_id;
++  update content_reports set status = 'reviewed' where content_type = 'valoracion' and content_id = p_id and status = 'pending';
++  if p_ocultar and v_v.oculta_at is null then
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (v_v.de, 'valoracion', 'Hemos quitado tu opinión sobre ' || nombre_de_persona(v_v.para),
++      'La hemos revisado y no cumple las normas. Si crees que es un error, escríbenos a info@pokedoc.es.', '/terminos.html');
++  end if;
++end;
++$$;
++
++--
++-- Name: valoracion_responder(uuid, text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.valoracion_responder(p_id uuid, p_texto text) RETURNS void
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare
++  v_texto text := nullif(left(btrim(coalesce(p_texto, '')), 300), '');
++  v_v valoraciones%rowtype;
++begin
++  if v_texto is null then
++    raise exception 'Escribe tu respuesta.' using errcode = '22023';
++  end if;
++  select * into v_v from valoraciones where id = p_id and para = auth.uid() and visible_at <= now() and oculta_at is null for update;
++  if not found then
++    raise exception 'Esa opinión no es para ti.' using errcode = '42501';
++  end if;
++  if v_v.respuesta is not null then
++    raise exception 'Ya le habías contestado.' using errcode = '22023';
++  end if;
++  update valoraciones set respuesta = v_texto, respuesta_at = now() where id = p_id;
++  if not hay_bloqueo(v_v.de, v_v.para) then
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (v_v.de, 'valoracion', nombre_de_persona(v_v.para) || ' ha contestado a tu opinión', v_texto, valoraciones_enlace(v_v.para));
++  end if;
++end;
++$$;
++
++--
++-- Name: valoraciones_al_dia(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.valoraciones_al_dia() RETURNS integer
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare
++  r record;
++  n integer := 0;
++begin
++  -- De 10 a 21 de Madrid: un aviso de madrugada no lo lee nadie.
++  if extract(hour from (now() at time zone 'Europe/Madrid')) not between 10 and 21 then return 0; end if;
++  for r in
++    select o.id, o.comprador_id, o.tienda_id from tienda_ofertas o
++     where o.recibida_at < now() - interval '3 days' and o.valorar_recordado_at is null
++       and not exists (select 1 from valoraciones v where v.oferta_id = o.id)
++     order by o.recibida_at limit 200 for update skip locked
++  loop
++    update tienda_ofertas set valorar_recordado_at = now() where id = r.id;
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (r.comprador_id, 'valorar', '¿Qué tal tu compra en ' || nombre_de_persona(r.tienda_id) || '?', 'Valórala en un momento: ayuda a quien venga detrás.',
++      '/mensajes.html?c=' || cambio_conversacion(r.comprador_id, r.tienda_id));
++    n := n + 1;
++  end loop;
++  for r in
++    select c.id, x.yo, x.otro, exists (select 1 from valoraciones v where v.confirmacion_id = c.id) as el_otro_ya
++      from trade_confirmations c, lateral (values (c.user_a, c.user_b), (c.user_b, c.user_a)) x(yo, otro)
++     where greatest(c.hecho_a_at, c.hecho_b_at) < now() - interval '3 days' and c.hecho_a_at is not null and c.hecho_b_at is not null
++       and c.valorar_recordado_at is null
++     order by c.created_at, c.id limit 400
++  loop
++    update trade_confirmations set valorar_recordado_at = now() where id = r.id;
++    -- Ni a quien ya ha valorado, ni a quien ya no puede porque lo del otro se ve.
++    if exists (select 1 from valoraciones v where v.confirmacion_id = r.id and (v.de = r.yo or (v.visible_at <= now() and not v.antigua))) or hay_bloqueo(r.yo, r.otro) then continue; end if;
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (r.yo, 'valorar', '¿Qué tal tu trato con ' || nombre_de_persona(r.otro) || '?',
++      case when r.el_otro_ya then 'Ya ha valorado. Cuando valores tú, veréis lo que habéis dicho.' else 'Valóralo en un momento: ayuda a quien venga detrás.' end,
++      valoraciones_enlace(r.yo));
++    n := n + 1;
++  end loop;
++  for r in
++    select v.id, v.de, v.para from valoraciones v
++     where v.avisada_at is null and v.visible_at <= now() and v.oculta_at is null
++     order by v.visible_at limit 200 for update skip locked
++  loop
++    update valoraciones set avisada_at = now() where id = r.id;
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (r.para, 'valoracion', 'Tienes una valoración nueva', 'Ya puedes ver qué tal fue uno de tus tratos.', valoraciones_enlace(r.para));
++    n := n + 1;
++  end loop;
++  return n;
++end;
++$$;
++
++--
++-- Name: valoraciones_de(uuid, integer, integer); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.valoraciones_de(p_user uuid, p_desde integer DEFAULT 0, p_cuantas integer DEFAULT 20) RETURNS jsonb
++    LANGUAGE sql STABLE SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++  with quien as (
++    select p.id, p.tipo = 'tienda' as tienda from user_profiles p
++    where p.id = p_user and p.borrado_at is null and (p.tipo is distinct from 'tienda' or tienda_publica(p.id))
++  ),
++  suyas as (
++    select v.* from valoraciones v join quien q on q.id = v.para
++    where v.visible_at <= now() and v.oculta_at is null
++      and case when q.tienda then v.oferta_id is not null else v.confirmacion_id is not null end
++  ),
++  pagina as (
++    -- Primero lo escrito: una lista de caritas sin nada que leer no ayuda.
++    select s.* from suyas s order by (s.texto is not null) desc, s.created_at desc, s.id
++    offset greatest(coalesce(p_desde, 0), 0) limit least(greatest(coalesce(p_cuantas, 20), 1), 50)
++  )
++  select case when not exists (select 1 from quien) then null else jsonb_build_object(
++    'tienda', (select tienda from quien),
++    'total', (select count(*) from suyas),
++    'bien', (select count(*) from suyas where valor = 'bien'),
++    'motivos', (select coalesce(jsonb_object_agg(x.m, x.n), '{}'::jsonb) from (select m, count(*) as n from suyas, unnest(motivos) m group by m) x),
++    'lista', (select coalesce(jsonb_agg(jsonb_build_object(
++        'id', s.id, 'valor', s.valor, 'motivos', to_jsonb(s.motivos), 'texto', s.texto, 'cuando', s.created_at,
++        'respuesta', s.respuesta, 'respuesta_at', s.respuesta_at,
++        'mia', coalesce(s.de = auth.uid(), false),
++        'puedo_contestar', coalesce(s.para = auth.uid(), false) and s.respuesta is null,
++        'tipo', case when s.confirmacion_id is not null then coalesce(tipo_de_trato(s.confirmacion_id, p_user), 'cambio') end,
++        'quien', case when s.oferta_id is not null then (select jsonb_build_object('id', p.id, 'username', p.username, 'nombre', coalesce(nullif(p.display_name, ''), p.username), 'avatar_url', p.avatar_url) from user_profiles p where p.id = s.de) end
++      ) order by (s.texto is not null) desc, s.created_at desc, s.id), '[]'::jsonb) from pagina s)
++  ) end
++$$;
++
++--
++-- Name: valoraciones_enlace(uuid); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.valoraciones_enlace(p_user uuid) RETURNS text
++    LANGUAGE sql STABLE SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++  select case when p.tipo = 'tienda' then '/tiendas/' else '/usuario/' end || p.username || '?opiniones=1' from user_profiles p where p.id = p_user
++$$;
++
++--
++-- Name: valoraciones_estado(uuid[]); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.valoraciones_estado(p_ids uuid[]) RETURNS jsonb
++    LANGUAGE sql STABLE SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++  with compras as (
++    select o.id, v.id as v_id, v.valor, v.motivos, v.texto, v.visible_at, v.created_at, v.oculta_at,
++           (o.estado = 'hecha' and (o.recibida_at is not null or o.no_llega_at is not null)) as toca,
++           case when v.id is not null then v.created_at + interval '30 days' end as hasta, o.envio = 'mano' as en_mano, o.no_llega_at is not null and o.recibida_at is null as sin_llegar, o.tienda_id as otro
++      from tienda_ofertas o
++      left join valoraciones v on v.oferta_id = o.id and v.de = auth.uid()
++     where o.comprador_id = auth.uid() and o.id = any (p_ids)
++  ),
++  tratos as (
++    select c.id, v.id as v_id, v.valor, v.motivos, v.texto, v.visible_at, v.created_at, v.oculta_at, v.antigua,
++           (c.hecho_a_at is not null and c.hecho_b_at is not null) as toca,
++           s.id is not null as el_otro_ya,
++           -- Lo que dijo el otro ya se ve: valorar ahora seria contestarle.
++           coalesce(s.visible_at <= now() and not s.antigua, false) as tarde,
++           coalesce((select t.envio = 'mano' from trade_offers t where t.confirmacion = c.id limit 1), false) as en_mano,
++           case when c.user_a = auth.uid() then c.user_b else c.user_a end as otro
++      from trade_confirmations c
++      left join valoraciones v on v.confirmacion_id = c.id and v.de = auth.uid()
++      left join valoraciones s on s.confirmacion_id = c.id and s.para = auth.uid()
++     where auth.uid() in (c.user_a, c.user_b) and c.id = any (p_ids)
++  ),
++  todo as (
++    select id, 'tienda' as a_quien, v_id, valor, motivos, texto, visible_at, oculta_at, hasta, false as el_otro_ya, en_mano, sin_llegar, otro,
++           toca and (v_id is null or (hasta > now() and oculta_at is null)) as puede
++      from compras
++    union all
++    select id, 'persona', v_id, valor, motivos, texto, visible_at, oculta_at, case when v_id is not null then visible_at end, el_otro_ya, en_mano, false, otro,
++           toca and not tarde and (v_id is null or antigua or visible_at > now())
++      from tratos
++  )
++  select coalesce(jsonb_object_agg(t.id, jsonb_build_object(
++    'a_quien', t.a_quien, 'puede', t.puede, 'el_otro_ya', t.el_otro_ya, 'hasta', t.hasta, 'en_mano', t.en_mano, 'sin_llegar', t.sin_llegar, 'nombre', nombre_de_persona(t.otro),
++    'mia', case when t.v_id is not null then jsonb_build_object('id', t.v_id, 'valor', t.valor, 'motivos', to_jsonb(t.motivos), 'texto', t.texto, 'visible', t.visible_at <= now() and t.oculta_at is null) end
++  )), '{}'::jsonb) from todo t
++$$;
++
++--
++-- Name: valoraciones_notas(uuid[]); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.valoraciones_notas(p_ids uuid[]) RETURNS TABLE(id uuid, total bigint, bien bigint)
++    LANGUAGE sql STABLE SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++  select v.para, count(*), count(*) filter (where v.valor = 'bien')
++    from valoraciones v
++   where v.para = any (p_ids[1:300]) and v.oferta_id is not null and v.visible_at <= now() and v.oculta_at is null and tienda_publica(v.para)
++   group by v.para
++$$;
++
++--
++-- Name: valoraciones_sin_su_autor(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.valoraciones_sin_su_autor() RETURNS trigger
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++begin
++  if new.borrado_at is not null and old.borrado_at is null then
++    update valoraciones set texto = null, texto_privado = null where de = new.id;
++    update valoraciones set respuesta = null, respuesta_at = null where para = new.id;
++  end if;
++  return new;
++end;
++$$;
++
++--
++-- Name: valorar(uuid, uuid, text, text[], text, text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.valorar(p_oferta uuid DEFAULT NULL::uuid, p_trato uuid DEFAULT NULL::uuid, p_valor text DEFAULT NULL::text, p_motivos text[] DEFAULT '{}'::text[], p_texto text DEFAULT NULL::text, p_privado text DEFAULT NULL::text) RETURNS jsonb
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare
++  v_uid uuid := auth.uid();
++  v_o tienda_ofertas%rowtype;
++  v_c trade_confirmations%rowtype;
++  v_mia valoraciones%rowtype;
++  v_suya valoraciones%rowtype;
++  v_para uuid;
++  v_buenos text[] := array['rapido', 'protegida', 'como_decia', 'trato', 'puntual'];
++  v_malos text[] := array['tardo', 'mal_protegida', 'no_era', 'faltaba', 'no_llego', 'no_vino', 'mal_trato'];
++  v_motivos text[];
++  v_texto text := nullif(left(btrim(coalesce(p_texto, '')), 300), '');
++  v_nueva boolean;
++begin
++  if v_uid is null then
++    raise exception 'Hace falta entrar.' using errcode = '42501';
++  end if;
++  if p_valor is null or p_valor not in ('bien', 'problema') or num_nonnulls(p_oferta, p_trato) <> 1 then
++    raise exception 'Elige si fue bien o si algo falló.' using errcode = '22023';
++  end if;
++  -- Solo motivos que existen y que pegan con lo que se ha elegido, sin repetir.
++  select coalesce(array_agg(distinct m), '{}') into v_motivos from unnest(coalesce(p_motivos, '{}')) m
++   where m = any (case when p_valor = 'bien' then v_buenos else v_malos end);
++
++  if p_oferta is not null then
++    select * into v_o from tienda_ofertas where id = p_oferta and comprador_id = v_uid for update;
++    if not found then
++      raise exception 'Esa compra no es tuya.' using errcode = '42501';
++    end if;
++    if v_o.estado <> 'hecha' or (v_o.recibida_at is null and v_o.no_llega_at is null) then
++      raise exception 'Podrás valorarla cuando confirmes que te ha llegado.' using errcode = '22023';
++    end if;
++    v_para := v_o.tienda_id;
++    select * into v_mia from valoraciones where oferta_id = p_oferta and de = v_uid;
++    if v_mia.id is not null and (v_mia.oculta_at is not null or v_mia.created_at < now() - interval '30 days') then
++      raise exception 'Esa opinión ya no se puede cambiar.' using errcode = '22023';
++    end if;
++  else
++    select * into v_c from trade_confirmations where id = p_trato and v_uid in (user_a, user_b) for update;
++    if not found then
++      raise exception 'Ese trato no es tuyo.' using errcode = '42501';
++    end if;
++    if v_c.hecho_a_at is null or v_c.hecho_b_at is null then
++      raise exception 'Primero tenéis que marcarlo los dos como hecho.' using errcode = '22023';
++    end if;
++    v_para := case when v_uid = v_c.user_a then v_c.user_b else v_c.user_a end;
++    select * into v_mia from valoraciones where confirmacion_id = p_trato and de = v_uid;
++    select * into v_suya from valoraciones where confirmacion_id = p_trato and de = v_para;
++    -- Lo del otro ya se ve: contestarle con una valoración es lo que se quiere evitar.
++    if v_suya.id is not null and not v_suya.antigua and v_suya.visible_at <= now() then
++      raise exception 'Ya no se puede: lo que ha dicho la otra persona ya se ve.' using errcode = '22023';
++    end if;
++    if v_mia.id is not null and not v_mia.antigua and v_mia.visible_at <= now() then
++      raise exception 'Esa valoración ya no se puede cambiar.' using errcode = '22023';
++    end if;
++  end if;
++
++  v_nueva := v_mia.id is null;
++  if v_nueva then
++    insert into valoraciones (de, para, oferta_id, confirmacion_id, valor, motivos, texto, texto_privado, visible_at)
++    values (v_uid, v_para, p_oferta, p_trato, p_valor, v_motivos, v_texto, left(p_privado, 500),
++            -- La primera de un trato espera a la otra, y como mucho 14 dias.
++            case when p_trato is null or v_suya.id is not null then now() else now() + interval '14 days' end)
++    returning * into v_mia;
++  else
++    update valoraciones set valor = p_valor, motivos = v_motivos, texto = v_texto, texto_privado = left(p_privado, 500), updated_at = now()
++     where id = v_mia.id returning * into v_mia;
++  end if;
++
++  if p_oferta is not null then
++    if v_nueva then
++      update valoraciones set avisada_at = now() where id = v_mia.id;
++      insert into user_notifications (recipient_id, type, title, body, link)
++      values (v_para, 'valoracion',
++        nombre_de_persona(v_uid) || case when p_valor = 'bien' then ' ha valorado su compra: todo bien' else ' ha valorado su compra: algo falló' end,
++        coalesce(v_texto, 'Mira lo que dice. Puedes contestarle.'), valoraciones_enlace(v_para));
++    end if;
++  elsif v_suya.id is not null and v_nueva then
++    -- Ya estan las dos: se ven a la vez y se avisa a quien estaba esperando.
++    update valoraciones set visible_at = least(visible_at, now()), avisada_at = coalesce(avisada_at, now()) where confirmacion_id = p_trato;
++    update trade_confirmations set
++      valoracion_a = case when v_uid = user_a then p_valor else v_suya.valor end,
++      valoracion_b = case when v_uid = user_b then p_valor else v_suya.valor end
++     where id = p_trato;
++    if not hay_bloqueo(v_uid, v_para) then
++      insert into user_notifications (recipient_id, type, title, body, link)
++      values (v_para, 'valoracion', nombre_de_persona(v_uid) || ' también ha valorado vuestro trato', 'Ya puedes ver lo que ha dicho de ti.', valoraciones_enlace(v_para));
++    end if;
++  end if;
++  return valoraciones_estado(array[coalesce(p_oferta, p_trato)]) -> (coalesce(p_oferta, p_trato))::text;
++end;
++$$;
++
+ --
+ -- Name: vitales_comparar(integer, boolean); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -18849,6 +19236,8 @@ CREATE TABLE public.tienda_ofertas (
+     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+     cartas integer,
+     recibida_at timestamp with time zone,
++    no_llega_at timestamp with time zone,
++    valorar_recordado_at timestamp with time zone,
+     CONSTRAINT tienda_ofertas_efectivo CHECK (((pago <> 'efectivo'::text) OR (envio = 'mano'::text))),
+     CONSTRAINT tienda_ofertas_envio CHECK ((envio = ANY (ARRAY['mano'::text, 'correo'::text]))),
+     CONSTRAINT tienda_ofertas_estado CHECK ((estado = ANY (ARRAY['abierta'::text, 'aceptada'::text, 'pagada'::text, 'hecha'::text, 'rechazada'::text, 'retirada'::text, 'caducada'::text, 'cancelada'::text]))),
+@@ -19766,6 +20155,35 @@ CREATE TABLE public.user_wants (
+     CONSTRAINT user_wants_variante CHECK (((variante IS NULL) OR ((variante ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text) AND (length(variante) <= 40))))
+ );
+ 
++--
++-- Name: valoraciones; Type: TABLE; Schema: public; Owner: -
++--
++
++CREATE TABLE public.valoraciones (
++    id uuid DEFAULT gen_random_uuid() NOT NULL,
++    de uuid NOT NULL,
++    para uuid NOT NULL,
++    oferta_id uuid,
++    confirmacion_id uuid,
++    valor text NOT NULL,
++    motivos text[] DEFAULT '{}'::text[] NOT NULL,
++    texto text,
++    texto_privado text,
++    respuesta text,
++    respuesta_at timestamp with time zone,
++    visible_at timestamp with time zone DEFAULT now() NOT NULL,
++    avisada_at timestamp with time zone,
++    oculta_at timestamp with time zone,
++    antigua boolean DEFAULT false NOT NULL,
++    created_at timestamp with time zone DEFAULT now() NOT NULL,
++    updated_at timestamp with time zone DEFAULT now() NOT NULL,
++    CONSTRAINT valoraciones_check CHECK ((num_nonnulls(oferta_id, confirmacion_id) = 1)),
++    CONSTRAINT valoraciones_check1 CHECK ((de <> para)),
++    CONSTRAINT valoraciones_respuesta_check CHECK ((char_length(respuesta) <= 300)),
++    CONSTRAINT valoraciones_texto_check CHECK ((char_length(texto) <= 300)),
++    CONSTRAINT valoraciones_valor_check CHECK ((valor = ANY (ARRAY['bien'::text, 'problema'::text])))
++);
++
+ --
+ -- Name: xp_diario; Type: TABLE; Schema: public; Owner: -
+ --
+@@ -19951,7 +20369,7 @@ ALTER TABLE ONLY public.collection_folders
+ --
+ 
+ ALTER TABLE public.content_reports
+-    ADD CONSTRAINT content_reports_content_type_check CHECK ((content_type = ANY (ARRAY['guide'::text, 'profile_comment'::text, 'guide_comment'::text, 'profile_review'::text, 'private_message'::text, 'forum_post'::text, 'trade_offer'::text]))) NOT VALID;
++    ADD CONSTRAINT content_reports_content_type_check CHECK ((content_type = ANY (ARRAY['guide'::text, 'profile_comment'::text, 'guide_comment'::text, 'profile_review'::text, 'private_message'::text, 'forum_post'::text, 'trade_offer'::text, 'user'::text, 'valoracion'::text]))) NOT VALID;
+ 
+ --
+ -- Name: content_reports content_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+@@ -21255,6 +21673,13 @@ ALTER TABLE ONLY public.user_want_lists
+ ALTER TABLE ONLY public.user_wants
+     ADD CONSTRAINT user_wants_pkey PRIMARY KEY (id);
+ 
++--
++-- Name: valoraciones valoraciones_pkey; Type: CONSTRAINT; Schema: public; Owner: -
++--
++
++ALTER TABLE ONLY public.valoraciones
++    ADD CONSTRAINT valoraciones_pkey PRIMARY KEY (id);
++
+ --
+ -- Name: xp_diario xp_diario_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+ --
+@@ -22445,6 +22870,42 @@ CREATE INDEX user_wants_carta_idx ON public.user_wants USING btree (card_id);
+ 
+ CREATE UNIQUE INDEX user_wants_unico ON public.user_wants USING btree (user_id, card_id, COALESCE(idioma, '*'::text), COALESCE(variante, '*'::text));
+ 
++--
++-- Name: valoraciones_oferta_idx; Type: INDEX; Schema: public; Owner: -
++--
++
++CREATE INDEX valoraciones_oferta_idx ON public.valoraciones USING btree (oferta_id);
++
++--
++-- Name: valoraciones_oferta_una; Type: INDEX; Schema: public; Owner: -
++--
++
++CREATE UNIQUE INDEX valoraciones_oferta_una ON public.valoraciones USING btree (de, oferta_id) WHERE (oferta_id IS NOT NULL);
++
++--
++-- Name: valoraciones_para_idx; Type: INDEX; Schema: public; Owner: -
++--
++
++CREATE INDEX valoraciones_para_idx ON public.valoraciones USING btree (para, visible_at DESC);
++
++--
++-- Name: valoraciones_por_avisar_idx; Type: INDEX; Schema: public; Owner: -
++--
++
++CREATE INDEX valoraciones_por_avisar_idx ON public.valoraciones USING btree (visible_at) WHERE (avisada_at IS NULL);
++
++--
++-- Name: valoraciones_trato_idx; Type: INDEX; Schema: public; Owner: -
++--
++
++CREATE INDEX valoraciones_trato_idx ON public.valoraciones USING btree (confirmacion_id);
++
++--
++-- Name: valoraciones_trato_una; Type: INDEX; Schema: public; Owner: -
++--
++
++CREATE UNIQUE INDEX valoraciones_trato_una ON public.valoraciones USING btree (de, confirmacion_id) WHERE (confirmacion_id IS NOT NULL);
++
+ --
+ -- Name: xp_mes_por_mes; Type: INDEX; Schema: public; Owner: -
+ --
+@@ -22949,6 +23410,12 @@ CREATE TRIGGER trg_torneos_repetir AFTER UPDATE OF status ON public.tournaments
+ 
+ CREATE TRIGGER trg_torneos_solo_admin_marca_oficial BEFORE INSERT OR UPDATE ON public.tournaments FOR EACH ROW EXECUTE FUNCTION public.torneos_solo_admin_marca_oficial();
+ 
++--
++-- Name: user_profiles trg_valoraciones_sin_su_autor; Type: TRIGGER; Schema: public; Owner: -
++--
++
++CREATE TRIGGER trg_valoraciones_sin_su_autor AFTER UPDATE OF borrado_at ON public.user_profiles FOR EACH ROW EXECUTE FUNCTION public.valoraciones_sin_su_autor();
++
+ --
+ -- Name: guide_helpful trg_xp_autor_por_agradecimiento; Type: TRIGGER; Schema: public; Owner: -
+ --
+@@ -24770,6 +25237,34 @@ ALTER TABLE ONLY public.user_want_lists
+ ALTER TABLE ONLY public.user_wants
+     ADD CONSTRAINT user_wants_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ 
++--
++-- Name: valoraciones valoraciones_confirmacion_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
++--
++
++ALTER TABLE ONLY public.valoraciones
++    ADD CONSTRAINT valoraciones_confirmacion_id_fkey FOREIGN KEY (confirmacion_id) REFERENCES public.trade_confirmations(id) ON DELETE CASCADE;
++
++--
++-- Name: valoraciones valoraciones_de_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
++--
++
++ALTER TABLE ONLY public.valoraciones
++    ADD CONSTRAINT valoraciones_de_fkey FOREIGN KEY (de) REFERENCES auth.users(id) ON DELETE CASCADE;
++
++--
++-- Name: valoraciones valoraciones_oferta_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
++--
++
++ALTER TABLE ONLY public.valoraciones
++    ADD CONSTRAINT valoraciones_oferta_id_fkey FOREIGN KEY (oferta_id) REFERENCES public.tienda_ofertas(id) ON DELETE CASCADE;
++
++--
++-- Name: valoraciones valoraciones_para_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
++--
++
++ALTER TABLE ONLY public.valoraciones
++    ADD CONSTRAINT valoraciones_para_fkey FOREIGN KEY (para) REFERENCES auth.users(id) ON DELETE CASCADE;
++
+ --
+ -- Name: xp_mes xp_mes_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+ --
+@@ -27782,6 +28277,18 @@ CREATE POLICY user_wants_editar ON public.user_wants FOR UPDATE USING ((auth.uid
+ 
+ CREATE POLICY user_wants_ver ON public.user_wants FOR SELECT USING (true);
+ 
++--
++-- Name: valoraciones; Type: ROW SECURITY; Schema: public; Owner: -
++--
++
++ALTER TABLE public.valoraciones ENABLE ROW LEVEL SECURITY;
++
++--
++-- Name: valoraciones valoraciones_las_mias; Type: POLICY; Schema: public; Owner: -
++--
++
++CREATE POLICY valoraciones_las_mias ON public.valoraciones FOR SELECT TO authenticated USING (((de = auth.uid()) OR public.is_admin()));
++
+ --
+ -- Name: xp_diario; Type: ROW SECURITY; Schema: public; Owner: -
+ --
+@@ -28247,6 +28754,7 @@ GRANT ALL ON FUNCTION public.cambio_toque(p_oferta uuid) TO authenticated;
+ -- Name: FUNCTION cambio_valorar(p_id uuid, p_valor text, p_nota text); Type: ACL; Schema: public; Owner: -
+ --
+ 
++REVOKE ALL ON FUNCTION public.cambio_valorar(p_id uuid, p_valor text, p_nota text) FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.cambio_valorar(p_id uuid, p_valor text, p_nota text) TO authenticated;
+ 
+ --
+@@ -28982,6 +29490,12 @@ REVOKE ALL ON FUNCTION public.moderacion_al_dia() FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.moderacion_al_dia() TO authenticated;
+ GRANT ALL ON FUNCTION public.moderacion_al_dia() TO service_role;
+ 
++--
++-- Name: FUNCTION nombre_de_persona(p_user uuid); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.nombre_de_persona(p_user uuid) FROM PUBLIC;
++
+ --
+ -- Name: FUNCTION on_collab_application(); Type: ACL; Schema: public; Owner: -
+ --
+@@ -29749,6 +30263,19 @@ REVOKE ALL ON FUNCTION public.tienda_oferta_con_paso(p_pasos jsonb, p_quien text
+ REVOKE ALL ON FUNCTION public.tienda_oferta_enviar(p_stock uuid, p_precio numeric, p_envio text, p_pago text, p_unidades integer) FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.tienda_oferta_enviar(p_stock uuid, p_precio numeric, p_envio text, p_pago text, p_unidades integer) TO authenticated;
+ 
++--
++-- Name: FUNCTION tienda_oferta_mandada_at(p_pasos jsonb, p_si_no timestamp with time zone); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.tienda_oferta_mandada_at(p_pasos jsonb, p_si_no timestamp with time zone) FROM PUBLIC;
++
++--
++-- Name: FUNCTION tienda_oferta_no_llega(p_oferta uuid); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.tienda_oferta_no_llega(p_oferta uuid) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.tienda_oferta_no_llega(p_oferta uuid) TO authenticated;
++
+ --
+ -- Name: FUNCTION tienda_oferta_paso(p_oferta uuid, p_paso text, p_seguimiento text); Type: ACL; Schema: public; Owner: -
+ --
+@@ -30057,6 +30584,12 @@ REVOKE ALL ON FUNCTION public.timbre_ya(p_que text) FROM PUBLIC;
+ 
+ REVOKE ALL ON FUNCTION public.timbre_ya_push() FROM PUBLIC;
+ 
++--
++-- Name: FUNCTION tipo_de_trato(p_trato uuid, p_user uuid); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.tipo_de_trato(p_trato uuid, p_user uuid) FROM PUBLIC;
++
+ --
+ -- Name: FUNCTION torneo_ciclo(p_torneo uuid); Type: ACL; Schema: public; Owner: -
+ --
+@@ -30313,6 +30846,69 @@ REVOKE ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text)
+ GRANT ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) TO authenticated;
+ GRANT ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) TO service_role;
+ 
++--
++-- Name: FUNCTION valoracion_ocultar(p_id uuid, p_ocultar boolean); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.valoracion_ocultar(p_id uuid, p_ocultar boolean) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.valoracion_ocultar(p_id uuid, p_ocultar boolean) TO authenticated;
++
++--
++-- Name: FUNCTION valoracion_responder(p_id uuid, p_texto text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.valoracion_responder(p_id uuid, p_texto text) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.valoracion_responder(p_id uuid, p_texto text) TO authenticated;
++
++--
++-- Name: FUNCTION valoraciones_al_dia(); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.valoraciones_al_dia() FROM PUBLIC;
++GRANT ALL ON FUNCTION public.valoraciones_al_dia() TO service_role;
++
++--
++-- Name: FUNCTION valoraciones_de(p_user uuid, p_desde integer, p_cuantas integer); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.valoraciones_de(p_user uuid, p_desde integer, p_cuantas integer) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.valoraciones_de(p_user uuid, p_desde integer, p_cuantas integer) TO anon;
++GRANT ALL ON FUNCTION public.valoraciones_de(p_user uuid, p_desde integer, p_cuantas integer) TO authenticated;
++
++--
++-- Name: FUNCTION valoraciones_enlace(p_user uuid); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.valoraciones_enlace(p_user uuid) FROM PUBLIC;
++
++--
++-- Name: FUNCTION valoraciones_estado(p_ids uuid[]); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.valoraciones_estado(p_ids uuid[]) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.valoraciones_estado(p_ids uuid[]) TO authenticated;
++
++--
++-- Name: FUNCTION valoraciones_notas(p_ids uuid[]); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.valoraciones_notas(p_ids uuid[]) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.valoraciones_notas(p_ids uuid[]) TO anon;
++GRANT ALL ON FUNCTION public.valoraciones_notas(p_ids uuid[]) TO authenticated;
++
++--
++-- Name: FUNCTION valoraciones_sin_su_autor(); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.valoraciones_sin_su_autor() FROM PUBLIC;
++
++--
++-- Name: FUNCTION valorar(p_oferta uuid, p_trato uuid, p_valor text, p_motivos text[], p_texto text, p_privado text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.valorar(p_oferta uuid, p_trato uuid, p_valor text, p_motivos text[], p_texto text, p_privado text) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.valorar(p_oferta uuid, p_trato uuid, p_valor text, p_motivos text[], p_texto text, p_privado text) TO authenticated;
++
+ --
+ -- Name: FUNCTION vitales_comparar(p_dias integer, p_movil boolean); Type: ACL; Schema: public; Owner: -
+ --
+@@ -31033,6 +31629,12 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.user_want_lists TO authenticat
+ GRANT SELECT ON TABLE public.user_wants TO anon;
+ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.user_wants TO authenticated;
+ 
++--
++-- Name: TABLE valoraciones; Type: ACL; Schema: public; Owner: -
++--
++
++GRANT SELECT ON TABLE public.valoraciones TO authenticated;
++
+ --
+ -- PostgreSQL database dump complete
+ --
+diff --git a/supabase-migration-1750-valoraciones.sql b/supabase-migration-1750-valoraciones.sql
+new file mode 100644
+index 00000000..eacafc3c
+--- /dev/null
++++ b/supabase-migration-1750-valoraciones.sql
+@@ -0,0 +1,626 @@
++-- 1750: valorar a las tiendas y a las personas, con lo mismo.
++--
++-- Hasta ahora solo se podia decir bien o mal de un trato entre personas, sin
++-- motivo, y a una tienda no se la podia valorar. Desde aqui, las dos: todo
++-- bien o algo fallo, los motivos y un comentario.
++--
++--   · A una tienda la valora quien le compro, cuando ha confirmado que le ha
++--     llegado (o si a los 14 dias dice que no le ha llegado). Se ve al
++--     momento, con su nombre, y se puede cambiar durante 30 dias.
++--   · Entre personas se valoran las dos. No se ve nada hasta que han valorado
++--     las dos o pasan 14 dias: asi nadie pone una mala para vengarse de la
++--     que le han puesto. Y sale sin nombre.
++--
++-- Va en una tabla suya y no en trade_confirmations porque esa fila la leen
++-- entera los dos: lo que dijo el otro se veria antes de tiempo.
++--
++-- Las valoraciones de antes siguen contando. Sus notas no se publican: quien
++-- las escribio no sabia que se iban a ver.
++--
++-- De paso: reportar a una persona no entraba en la lista de tipos, asi que el
++-- boton de la web y de la app fallaba.
++--
++-- Se puede ejecutar dos veces.
++
++create table if not exists public.valoraciones (
++  id uuid primary key default gen_random_uuid(),
++  de uuid not null references auth.users(id) on delete cascade,
++  para uuid not null references auth.users(id) on delete cascade,
++  oferta_id uuid references public.tienda_ofertas(id) on delete cascade,
++  confirmacion_id uuid references public.trade_confirmations(id) on delete cascade,
++  valor text not null check (valor in ('bien', 'problema')),
++  motivos text[] not null default '{}',
++  texto text check (char_length(texto) <= 300),
++  -- Lo que se escribio en una version vieja de la app, donde ponia que solo lo veia el equipo.
++  texto_privado text,
++  respuesta text check (char_length(respuesta) <= 300),
++  respuesta_at timestamptz,
++  visible_at timestamptz not null default now(),
++  avisada_at timestamptz,
++  oculta_at timestamptz,
++  antigua boolean not null default false,
++  created_at timestamptz not null default now(),
++  updated_at timestamptz not null default now(),
++  check (num_nonnulls(oferta_id, confirmacion_id) = 1),
++  check (de <> para)
++);
++
++create unique index if not exists valoraciones_oferta_una on public.valoraciones (de, oferta_id) where oferta_id is not null;
++
++create unique index if not exists valoraciones_trato_una on public.valoraciones (de, confirmacion_id) where confirmacion_id is not null;
++
++create index if not exists valoraciones_para_idx on public.valoraciones (para, visible_at desc);
++
++create index if not exists valoraciones_oferta_idx on public.valoraciones (oferta_id);
++
++create index if not exists valoraciones_trato_idx on public.valoraciones (confirmacion_id);
++
++create index if not exists valoraciones_por_avisar_idx on public.valoraciones (visible_at) where avisada_at is null;
++
++alter table public.valoraciones enable row level security;
++
++-- Cada uno lee las que ha puesto el. Lo que le han puesto a alguien sale por
++-- valoraciones_de, que decide que se ve y cuando.
++drop policy if exists valoraciones_las_mias on public.valoraciones;
++
++create policy valoraciones_las_mias on public.valoraciones for select to authenticated using (de = auth.uid() or public.is_admin());
++
++revoke all on public.valoraciones from anon, authenticated;
++
++grant select on public.valoraciones to authenticated;
++
++alter table public.tienda_ofertas add column if not exists no_llega_at timestamptz;
++
++alter table public.tienda_ofertas add column if not exists valorar_recordado_at timestamptz;
++
++alter table public.trade_confirmations add column if not exists valorar_recordado_at timestamptz;
++
++-- Lo cerrado antes de hoy no recibe el recordatorio: serian avisos de golpe a
++-- todo el mundo por tratos de hace semanas. Se puede valorar igual.
++update public.trade_confirmations set valorar_recordado_at = created_at where valorar_recordado_at is null and created_at < timestamptz '2026-12-30 00:00:00+01';
++
++update public.tienda_ofertas set valorar_recordado_at = updated_at where valorar_recordado_at is null and estado = 'hecha' and updated_at < timestamptz '2026-12-25 00:00:00+01';
++
++-- Las de antes, sin sus notas.
++insert into public.valoraciones (de, para, confirmacion_id, valor, visible_at, avisada_at, antigua, created_at, updated_at)
++select x.de, x.para, x.id, x.valor, x.cuando, x.cuando, true, x.cuando, x.cuando
++from (
++  select c.user_a as de, c.user_b as para, c.id, c.valoracion_a as valor, coalesce(greatest(c.hecho_a_at, c.hecho_b_at), c.created_at) as cuando from public.trade_confirmations c
++  union all
++  select c.user_b, c.user_a, c.id, c.valoracion_b, coalesce(greatest(c.hecho_a_at, c.hecho_b_at), c.created_at) from public.trade_confirmations c
++) x
++where x.valor is not null
++on conflict do nothing;
++
++-- Cuando mando la tienda la compra (o la dio en mano).
++create or replace function public.tienda_oferta_mandada_at(p_pasos jsonb, p_si_no timestamptz)
++returns timestamptz
++language sql
++stable
++set search_path to 'public'
++as $$
++  select coalesce((select max((x ->> 'at')::timestamptz) from jsonb_array_elements(coalesce(p_pasos, '[]'::jsonb)) x where x ->> 'que' in ('enviada', 'entregada')), p_si_no)
++$$;
++
++revoke all on function public.tienda_oferta_mandada_at(jsonb, timestamptz) from public, anon, authenticated;
++
++-- El nombre con el que sale alguien.
++create or replace function public.nombre_de_persona(p_user uuid)
++returns text
++language sql
++stable
++security definer
++set search_path to 'public'
++as $$
++  select coalesce((select coalesce(nullif(p.display_name, ''), p.username) from user_profiles p where p.id = p_user), 'Alguien')
++$$;
++
++revoke all on function public.nombre_de_persona(uuid) from public, anon, authenticated;
++
++-- Que puede hacer quien pregunta con cada compra o trato: su valoracion, si la
++-- puede poner o cambiar y hasta cuando.
++create or replace function public.valoraciones_estado(p_ids uuid[])
++returns jsonb
++language sql
++stable
++security definer
++set search_path to 'public'
++as $$
++  with compras as (
++    select o.id, v.id as v_id, v.valor, v.motivos, v.texto, v.visible_at, v.created_at, v.oculta_at,
++           (o.estado = 'hecha' and (o.recibida_at is not null or o.no_llega_at is not null)) as toca,
++           case when v.id is not null then v.created_at + interval '30 days' end as hasta, o.envio = 'mano' as en_mano, o.no_llega_at is not null and o.recibida_at is null as sin_llegar, o.tienda_id as otro
++      from tienda_ofertas o
++      left join valoraciones v on v.oferta_id = o.id and v.de = auth.uid()
++     where o.comprador_id = auth.uid() and o.id = any (p_ids)
++  ),
++  tratos as (
++    select c.id, v.id as v_id, v.valor, v.motivos, v.texto, v.visible_at, v.created_at, v.oculta_at, v.antigua,
++           (c.hecho_a_at is not null and c.hecho_b_at is not null) as toca,
++           s.id is not null as el_otro_ya,
++           -- Lo que dijo el otro ya se ve: valorar ahora seria contestarle.
++           coalesce(s.visible_at <= now() and not s.antigua, false) as tarde,
++           coalesce((select t.envio = 'mano' from trade_offers t where t.confirmacion = c.id limit 1), false) as en_mano,
++           case when c.user_a = auth.uid() then c.user_b else c.user_a end as otro
++      from trade_confirmations c
++      left join valoraciones v on v.confirmacion_id = c.id and v.de = auth.uid()
++      left join valoraciones s on s.confirmacion_id = c.id and s.para = auth.uid()
++     where auth.uid() in (c.user_a, c.user_b) and c.id = any (p_ids)
++  ),
++  todo as (
++    select id, 'tienda' as a_quien, v_id, valor, motivos, texto, visible_at, oculta_at, hasta, false as el_otro_ya, en_mano, sin_llegar, otro,
++           toca and (v_id is null or (hasta > now() and oculta_at is null)) as puede
++      from compras
++    union all
++    select id, 'persona', v_id, valor, motivos, texto, visible_at, oculta_at, case when v_id is not null then visible_at end, el_otro_ya, en_mano, false, otro,
++           toca and not tarde and (v_id is null or antigua or visible_at > now())
++      from tratos
++  )
++  select coalesce(jsonb_object_agg(t.id, jsonb_build_object(
++    'a_quien', t.a_quien, 'puede', t.puede, 'el_otro_ya', t.el_otro_ya, 'hasta', t.hasta, 'en_mano', t.en_mano, 'sin_llegar', t.sin_llegar, 'nombre', nombre_de_persona(t.otro),
++    'mia', case when t.v_id is not null then jsonb_build_object('id', t.v_id, 'valor', t.valor, 'motivos', to_jsonb(t.motivos), 'texto', t.texto, 'visible', t.visible_at <= now() and t.oculta_at is null) end
++  )), '{}'::jsonb) from todo t
++$$;
++
++revoke all on function public.valoraciones_estado(uuid[]) from public, anon;
++
++grant execute on function public.valoraciones_estado(uuid[]) to authenticated;
++
++-- A donde lleva un aviso de valoraciones: la pagina de quien las recibe, con la hoja abierta.
++create or replace function public.valoraciones_enlace(p_user uuid)
++returns text
++language sql
++stable
++security definer
++set search_path to 'public'
++as $$
++  select case when p.tipo = 'tienda' then '/tiendas/' else '/usuario/' end || p.username || '?opiniones=1' from user_profiles p where p.id = p_user
++$$;
++
++revoke all on function public.valoraciones_enlace(uuid) from public, anon, authenticated;
++
++-- Poner o cambiar una valoracion. Una compra a una tienda o un trato entre
++-- personas: uno de los dos identificadores.
++create or replace function public.valorar(p_oferta uuid default null, p_trato uuid default null, p_valor text default null, p_motivos text[] default '{}', p_texto text default null, p_privado text default null)
++returns jsonb
++language plpgsql
++security definer
++set search_path to 'public'
++as $$
++declare
++  v_uid uuid := auth.uid();
++  v_o tienda_ofertas%rowtype;
++  v_c trade_confirmations%rowtype;
++  v_mia valoraciones%rowtype;
++  v_suya valoraciones%rowtype;
++  v_para uuid;
++  v_buenos text[] := array['rapido', 'protegida', 'como_decia', 'trato', 'puntual'];
++  v_malos text[] := array['tardo', 'mal_protegida', 'no_era', 'faltaba', 'no_llego', 'no_vino', 'mal_trato'];
++  v_motivos text[];
++  v_texto text := nullif(left(btrim(coalesce(p_texto, '')), 300), '');
++  v_nueva boolean;
++begin
++  if v_uid is null then
++    raise exception 'Hace falta entrar.' using errcode = '42501';
++  end if;
++  if p_valor is null or p_valor not in ('bien', 'problema') or num_nonnulls(p_oferta, p_trato) <> 1 then
++    raise exception 'Elige si fue bien o si algo falló.' using errcode = '22023';
++  end if;
++  -- Solo motivos que existen y que pegan con lo que se ha elegido, sin repetir.
++  select coalesce(array_agg(distinct m), '{}') into v_motivos from unnest(coalesce(p_motivos, '{}')) m
++   where m = any (case when p_valor = 'bien' then v_buenos else v_malos end);
++
++  if p_oferta is not null then
++    select * into v_o from tienda_ofertas where id = p_oferta and comprador_id = v_uid for update;
++    if not found then
++      raise exception 'Esa compra no es tuya.' using errcode = '42501';
++    end if;
++    if v_o.estado <> 'hecha' or (v_o.recibida_at is null and v_o.no_llega_at is null) then
++      raise exception 'Podrás valorarla cuando confirmes que te ha llegado.' using errcode = '22023';
++    end if;
++    v_para := v_o.tienda_id;
++    select * into v_mia from valoraciones where oferta_id = p_oferta and de = v_uid;
++    if v_mia.id is not null and (v_mia.oculta_at is not null or v_mia.created_at < now() - interval '30 days') then
++      raise exception 'Esa opinión ya no se puede cambiar.' using errcode = '22023';
++    end if;
++  else
++    select * into v_c from trade_confirmations where id = p_trato and v_uid in (user_a, user_b) for update;
++    if not found then
++      raise exception 'Ese trato no es tuyo.' using errcode = '42501';
++    end if;
++    if v_c.hecho_a_at is null or v_c.hecho_b_at is null then
++      raise exception 'Primero tenéis que marcarlo los dos como hecho.' using errcode = '22023';
++    end if;
++    v_para := case when v_uid = v_c.user_a then v_c.user_b else v_c.user_a end;
++    select * into v_mia from valoraciones where confirmacion_id = p_trato and de = v_uid;
++    select * into v_suya from valoraciones where confirmacion_id = p_trato and de = v_para;
++    -- Lo del otro ya se ve: contestarle con una valoración es lo que se quiere evitar.
++    if v_suya.id is not null and not v_suya.antigua and v_suya.visible_at <= now() then
++      raise exception 'Ya no se puede: lo que ha dicho la otra persona ya se ve.' using errcode = '22023';
++    end if;
++    if v_mia.id is not null and not v_mia.antigua and v_mia.visible_at <= now() then
++      raise exception 'Esa valoración ya no se puede cambiar.' using errcode = '22023';
++    end if;
++  end if;
++
++  v_nueva := v_mia.id is null;
++  if v_nueva then
++    insert into valoraciones (de, para, oferta_id, confirmacion_id, valor, motivos, texto, texto_privado, visible_at)
++    values (v_uid, v_para, p_oferta, p_trato, p_valor, v_motivos, v_texto, left(p_privado, 500),
++            -- La primera de un trato espera a la otra, y como mucho 14 dias.
++            case when p_trato is null or v_suya.id is not null then now() else now() + interval '14 days' end)
++    returning * into v_mia;
++  else
++    update valoraciones set valor = p_valor, motivos = v_motivos, texto = v_texto, texto_privado = left(p_privado, 500), updated_at = now()
++     where id = v_mia.id returning * into v_mia;
++  end if;
++
++  if p_oferta is not null then
++    if v_nueva then
++      update valoraciones set avisada_at = now() where id = v_mia.id;
++      insert into user_notifications (recipient_id, type, title, body, link)
++      values (v_para, 'valoracion',
++        nombre_de_persona(v_uid) || case when p_valor = 'bien' then ' ha valorado su compra: todo bien' else ' ha valorado su compra: algo falló' end,
++        coalesce(v_texto, 'Mira lo que dice. Puedes contestarle.'), valoraciones_enlace(v_para));
++    end if;
++  elsif v_suya.id is not null and v_nueva then
++    -- Ya estan las dos: se ven a la vez y se avisa a quien estaba esperando.
++    update valoraciones set visible_at = least(visible_at, now()), avisada_at = coalesce(avisada_at, now()) where confirmacion_id = p_trato;
++    update trade_confirmations set
++      valoracion_a = case when v_uid = user_a then p_valor else v_suya.valor end,
++      valoracion_b = case when v_uid = user_b then p_valor else v_suya.valor end
++     where id = p_trato;
++    if not hay_bloqueo(v_uid, v_para) then
++      insert into user_notifications (recipient_id, type, title, body, link)
++      values (v_para, 'valoracion', nombre_de_persona(v_uid) || ' también ha valorado vuestro trato', 'Ya puedes ver lo que ha dicho de ti.', valoraciones_enlace(v_para));
++    end if;
++  end if;
++  return valoraciones_estado(array[coalesce(p_oferta, p_trato)]) -> (coalesce(p_oferta, p_trato))::text;
++end;
++$$;
++
++revoke all on function public.valorar(uuid, uuid, text, text[], text, text) from public, anon;
++
++grant execute on function public.valorar(uuid, uuid, text, text[], text, text) to authenticated;
++
++-- La de siempre, para las apps que aun no se han actualizado: hace lo mismo,
++-- sin motivos. Su nota se guarda aparte, porque alli ponia que solo la veia el
++-- equipo. Si ya no toca, no dice nada: esa pantalla no sabria explicarlo.
++create or replace function public.cambio_valorar(p_id uuid, p_valor text, p_nota text default null)
++returns void
++language plpgsql
++security definer
++set search_path to 'public'
++as $$
++begin
++  if exists (
++    select 1 from valoraciones v where v.confirmacion_id = p_id and not v.antigua and v.visible_at <= now()
++       and auth.uid() in (v.de, v.para)
++  ) then
++    return;
++  end if;
++  perform public.valorar(p_trato => p_id, p_valor => p_valor, p_privado => p_nota);
++end
++$$;
++
++revoke all on function public.cambio_valorar(uuid, text, text) from public, anon;
++
++grant execute on function public.cambio_valorar(uuid, text, text) to authenticated;
++
++-- Que fue un trato para una persona: cambio, venta o compra.
++create or replace function public.tipo_de_trato(p_trato uuid, p_user uuid)
++returns text
++language sql
++stable
++security definer
++set search_path to 'public'
++as $$
++  select case
++      when bool_or(i.quien = p_user) and bool_or(i.quien <> p_user) then 'cambio'
++      when bool_or(i.quien = p_user) then 'venta'
++      when bool_or(i.quien <> p_user) then 'compra'
++    end
++    from public.trade_offers o
++    join public.trade_offer_items i on i.oferta = o.id
++   where o.confirmacion = p_trato
++$$;
++
++revoke all on function public.tipo_de_trato(uuid, uuid) from public, anon, authenticated;
++
++-- La reputacion cuenta solo lo que ya se ve.
++create or replace function public.reputacion_de(p_user uuid)
++returns table(hechos bigint, bien bigint, problemas bigint, cambios bigint, ventas bigint, compras bigint, primero timestamp with time zone, ultimo timestamp with time zone)
++language sql
++stable
++security definer
++set search_path to 'public'
++as $$
++  with mias as (
++    select c.id, greatest(c.hecho_a_at, c.hecho_b_at) as cuando,
++      -- Lo que dijo EL OTRO de este trato, si ya se ve.
++      (select v.valor from public.valoraciones v
++        where v.confirmacion_id = c.id and v.para = p_user and v.visible_at <= now() and v.oculta_at is null limit 1) as suya
++    from public.trade_confirmations c
++    where p_user in (c.user_a, c.user_b)
++      and c.hecho_a_at is not null
++      and c.hecho_b_at is not null
++  ),
++  con_tipo as (
++    select m.cuando, m.suya, public.tipo_de_trato(m.id, p_user) as tipo from mias m
++  )
++  select
++    count(*),
++    count(*) filter (where suya = 'bien'),
++    count(*) filter (where suya = 'problema'),
++    count(*) filter (where coalesce(tipo, 'cambio') = 'cambio'),
++    count(*) filter (where tipo = 'venta'),
++    count(*) filter (where tipo = 'compra'),
++    min(cuando),
++    max(cuando)
++  from con_tipo
++$$;
++
++create or replace function public.cambios_de(p_user uuid)
++returns table(hechos bigint, bien bigint)
++language sql
++stable
++security definer
++set search_path to 'public'
++as $$
++  select r.hechos, r.bien from public.reputacion_de(p_user) r
++$$;
++
++-- Lo que le han dicho a una tienda o a una persona. A una tienda, con el
++-- nombre de quien opina; a una persona, solo que tipo de trato fue.
++create or replace function public.valoraciones_de(p_user uuid, p_desde int default 0, p_cuantas int default 20)
++returns jsonb
++language sql
++stable
++security definer
++set search_path to 'public'
++as $$
++  with quien as (
++    select p.id, p.tipo = 'tienda' as tienda from user_profiles p
++    where p.id = p_user and p.borrado_at is null and (p.tipo is distinct from 'tienda' or tienda_publica(p.id))
++  ),
++  suyas as (
++    select v.* from valoraciones v join quien q on q.id = v.para
++    where v.visible_at <= now() and v.oculta_at is null
++      and case when q.tienda then v.oferta_id is not null else v.confirmacion_id is not null end
++  ),
++  pagina as (
++    -- Primero lo escrito: una lista de caritas sin nada que leer no ayuda.
++    select s.* from suyas s order by (s.texto is not null) desc, s.created_at desc, s.id
++    offset greatest(coalesce(p_desde, 0), 0) limit least(greatest(coalesce(p_cuantas, 20), 1), 50)
++  )
++  select case when not exists (select 1 from quien) then null else jsonb_build_object(
++    'tienda', (select tienda from quien),
++    'total', (select count(*) from suyas),
++    'bien', (select count(*) from suyas where valor = 'bien'),
++    'motivos', (select coalesce(jsonb_object_agg(x.m, x.n), '{}'::jsonb) from (select m, count(*) as n from suyas, unnest(motivos) m group by m) x),
++    'lista', (select coalesce(jsonb_agg(jsonb_build_object(
++        'id', s.id, 'valor', s.valor, 'motivos', to_jsonb(s.motivos), 'texto', s.texto, 'cuando', s.created_at,
++        'respuesta', s.respuesta, 'respuesta_at', s.respuesta_at,
++        'mia', coalesce(s.de = auth.uid(), false),
++        'puedo_contestar', coalesce(s.para = auth.uid(), false) and s.respuesta is null,
++        'tipo', case when s.confirmacion_id is not null then coalesce(tipo_de_trato(s.confirmacion_id, p_user), 'cambio') end,
++        'quien', case when s.oferta_id is not null then (select jsonb_build_object('id', p.id, 'username', p.username, 'nombre', coalesce(nullif(p.display_name, ''), p.username), 'avatar_url', p.avatar_url) from user_profiles p where p.id = s.de) end
++      ) order by (s.texto is not null) desc, s.created_at desc, s.id), '[]'::jsonb) from pagina s)
++  ) end
++$$;
++
++revoke all on function public.valoraciones_de(uuid, int, int) from public;
++
++grant execute on function public.valoraciones_de(uuid, int, int) to anon, authenticated;
++
++-- Solo las cifras de varias tiendas, para la lista.
++create or replace function public.valoraciones_notas(p_ids uuid[])
++returns table(id uuid, total bigint, bien bigint)
++language sql
++stable
++security definer
++set search_path to 'public'
++as $$
++  select v.para, count(*), count(*) filter (where v.valor = 'bien')
++    from valoraciones v
++   where v.para = any (p_ids[1:300]) and v.oferta_id is not null and v.visible_at <= now() and v.oculta_at is null and tienda_publica(v.para)
++   group by v.para
++$$;
++
++revoke all on function public.valoraciones_notas(uuid[]) from public;
++
++grant execute on function public.valoraciones_notas(uuid[]) to anon, authenticated;
++
++-- Contestar, una vez. La respuesta se ve debajo.
++create or replace function public.valoracion_responder(p_id uuid, p_texto text)
++returns void
++language plpgsql
++security definer
++set search_path to 'public'
++as $$
++declare
++  v_texto text := nullif(left(btrim(coalesce(p_texto, '')), 300), '');
++  v_v valoraciones%rowtype;
++begin
++  if v_texto is null then
++    raise exception 'Escribe tu respuesta.' using errcode = '22023';
++  end if;
++  select * into v_v from valoraciones where id = p_id and para = auth.uid() and visible_at <= now() and oculta_at is null for update;
++  if not found then
++    raise exception 'Esa opinión no es para ti.' using errcode = '42501';
++  end if;
++  if v_v.respuesta is not null then
++    raise exception 'Ya le habías contestado.' using errcode = '22023';
++  end if;
++  update valoraciones set respuesta = v_texto, respuesta_at = now() where id = p_id;
++  if not hay_bloqueo(v_v.de, v_v.para) then
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (v_v.de, 'valoracion', nombre_de_persona(v_v.para) || ' ha contestado a tu opinión', v_texto, valoraciones_enlace(v_v.para));
++  end if;
++end;
++$$;
++
++revoke all on function public.valoracion_responder(uuid, text) from public, anon;
++
++grant execute on function public.valoracion_responder(uuid, text) to authenticated;
++
++-- El equipo quita una opinion (o la devuelve) y se le dice a quien la escribio.
++create or replace function public.valoracion_ocultar(p_id uuid, p_ocultar boolean default true)
++returns void
++language plpgsql
++security definer
++set search_path to 'public'
++as $$
++declare
++  v_v valoraciones%rowtype;
++begin
++  if not is_admin() then
++    raise exception 'Solo el equipo.' using errcode = '42501';
++  end if;
++  select * into v_v from valoraciones where id = p_id for update;
++  if not found then
++    raise exception 'Esa opinión ya no está.' using errcode = '22023';
++  end if;
++  update valoraciones set oculta_at = case when p_ocultar then coalesce(oculta_at, now()) end where id = p_id;
++  update content_reports set status = 'reviewed' where content_type = 'valoracion' and content_id = p_id and status = 'pending';
++  if p_ocultar and v_v.oculta_at is null then
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (v_v.de, 'valoracion', 'Hemos quitado tu opinión sobre ' || nombre_de_persona(v_v.para),
++      'La hemos revisado y no cumple las normas. Si crees que es un error, escríbenos a info@pokedoc.es.', '/terminos.html');
++  end if;
++end;
++$$;
++
++revoke all on function public.valoracion_ocultar(uuid, boolean) from public, anon;
++
++grant execute on function public.valoracion_ocultar(uuid, boolean) to authenticated;
++
++-- A los 14 dias de mandarla sin confirmar: se le dice a la tienda y ya se
++-- puede valorar. Si luego llega, se confirma igual.
++create or replace function public.tienda_oferta_no_llega(p_oferta uuid)
++returns jsonb
++language plpgsql
++security definer
++set search_path to 'public'
++as $$
++declare
++  v_uid uuid := auth.uid();
++  v_o tienda_ofertas%rowtype;
++begin
++  select * into v_o from tienda_ofertas where id = p_oferta and comprador_id = v_uid for update;
++  if v_uid is null or not found then
++    raise exception 'Esa compra no es tuya.' using errcode = '42501';
++  end if;
++  if v_o.estado <> 'hecha' or v_o.recibida_at is not null then
++    raise exception 'Esa compra no está pendiente de llegar.' using errcode = '22023';
++  end if;
++  if tienda_oferta_mandada_at(v_o.pasos, v_o.updated_at) > now() - interval '14 days' then
++    raise exception 'Espera a que pasen 14 días desde que la mandó.' using errcode = '22023';
++  end if;
++  if v_o.no_llega_at is null then
++    update tienda_ofertas set no_llega_at = now() where id = v_o.id returning * into v_o;
++    perform public.tienda_oferta_avisar(v_o.id, v_uid, v_o.tienda_id, 'oferta_no_llega', 'Una compra no ha llegado',
++      case when v_o.envio = 'correo' then 'Han pasado más de 14 días y no me ha llegado. ¿Puedes mirarlo?' else 'Han pasado más de 14 días y todavía no la tengo. ¿Puedes mirarlo?' end);
++  end if;
++  return jsonb_build_object('id', v_o.id, 'no_llega_at', v_o.no_llega_at);
++end;
++$$;
++
++revoke all on function public.tienda_oferta_no_llega(uuid) from public, anon;
++
++grant execute on function public.tienda_oferta_no_llega(uuid) to authenticated;
++
++-- La pasada de cada hora: el recordatorio (uno, a los tres dias) y avisar de
++-- lo que se destapa a los 14 dias porque la otra persona no ha valorado.
++create or replace function public.valoraciones_al_dia()
++returns integer
++language plpgsql
++security definer
++set search_path to 'public'
++as $$
++declare
++  r record;
++  n integer := 0;
++begin
++  -- De 10 a 21 de Madrid: un aviso de madrugada no lo lee nadie.
++  if extract(hour from (now() at time zone 'Europe/Madrid')) not between 10 and 21 then return 0; end if;
++  for r in
++    select o.id, o.comprador_id, o.tienda_id from tienda_ofertas o
++     where o.recibida_at < now() - interval '3 days' and o.valorar_recordado_at is null
++       and not exists (select 1 from valoraciones v where v.oferta_id = o.id)
++     order by o.recibida_at limit 200 for update skip locked
++  loop
++    update tienda_ofertas set valorar_recordado_at = now() where id = r.id;
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (r.comprador_id, 'valorar', '¿Qué tal tu compra en ' || nombre_de_persona(r.tienda_id) || '?', 'Valórala en un momento: ayuda a quien venga detrás.',
++      '/mensajes.html?c=' || cambio_conversacion(r.comprador_id, r.tienda_id));
++    n := n + 1;
++  end loop;
++  for r in
++    select c.id, x.yo, x.otro, exists (select 1 from valoraciones v where v.confirmacion_id = c.id) as el_otro_ya
++      from trade_confirmations c, lateral (values (c.user_a, c.user_b), (c.user_b, c.user_a)) x(yo, otro)
++     where greatest(c.hecho_a_at, c.hecho_b_at) < now() - interval '3 days' and c.hecho_a_at is not null and c.hecho_b_at is not null
++       and c.valorar_recordado_at is null
++     order by c.created_at, c.id limit 400
++  loop
++    update trade_confirmations set valorar_recordado_at = now() where id = r.id;
++    -- Ni a quien ya ha valorado, ni a quien ya no puede porque lo del otro se ve.
++    if exists (select 1 from valoraciones v where v.confirmacion_id = r.id and (v.de = r.yo or (v.visible_at <= now() and not v.antigua))) or hay_bloqueo(r.yo, r.otro) then continue; end if;
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (r.yo, 'valorar', '¿Qué tal tu trato con ' || nombre_de_persona(r.otro) || '?',
++      case when r.el_otro_ya then 'Ya ha valorado. Cuando valores tú, veréis lo que habéis dicho.' else 'Valóralo en un momento: ayuda a quien venga detrás.' end,
++      valoraciones_enlace(r.yo));
++    n := n + 1;
++  end loop;
++  for r in
++    select v.id, v.de, v.para from valoraciones v
++     where v.avisada_at is null and v.visible_at <= now() and v.oculta_at is null
++     order by v.visible_at limit 200 for update skip locked
++  loop
++    update valoraciones set avisada_at = now() where id = r.id;
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (r.para, 'valoracion', 'Tienes una valoración nueva', 'Ya puedes ver qué tal fue uno de tus tratos.', valoraciones_enlace(r.para));
++    n := n + 1;
++  end loop;
++  return n;
++end;
++$$;
++
++revoke all on function public.valoraciones_al_dia() from public, anon, authenticated;
++
++grant execute on function public.valoraciones_al_dia() to service_role;
++
++-- Quien borra su cuenta se lleva lo que escribio; la carita se queda, sin nombre.
++create or replace function public.valoraciones_sin_su_autor()
++returns trigger
++language plpgsql
++security definer
++set search_path to 'public'
++as $$
++begin
++  if new.borrado_at is not null and old.borrado_at is null then
++    update valoraciones set texto = null, texto_privado = null where de = new.id;
++    update valoraciones set respuesta = null, respuesta_at = null where para = new.id;
++  end if;
++  return new;
++end;
++$$;
++
++revoke all on function public.valoraciones_sin_su_autor() from public, anon, authenticated;
++
++drop trigger if exists trg_valoraciones_sin_su_autor on public.user_profiles;
++
++create trigger trg_valoraciones_sin_su_autor after update of borrado_at on public.user_profiles for each row execute function public.valoraciones_sin_su_autor();
++
++-- Reportar una valoracion, y a una persona (que no estaba en la lista).
++alter table public.content_reports drop constraint if exists content_reports_content_type_check;
++
++alter table public.content_reports add constraint content_reports_content_type_check
++  check (content_type in ('guide', 'profile_comment', 'guide_comment', 'profile_review', 'private_message', 'forum_post', 'trade_offer', 'user', 'valoracion')) not valid;
++
++notify pgrst, 'reload schema';
++
++-- Tienen que salir tres true.
++select to_regclass('public.valoraciones') is not null as tabla,
++  to_regprocedure('public.valorar(uuid, uuid, text, text[], text, text)') is not null as valorar,
++  (select count(*) from public.trade_confirmations where valoracion_a is not null) + (select count(*) from public.trade_confirmations where valoracion_b is not null) <= (select count(*) from public.valoraciones where confirmacion_id is not null) as las_de_antes;
+diff --git a/tiendas.html b/tiendas.html
+index caf04c79..2846069d 100644
+--- a/tiendas.html
++++ b/tiendas.html
+@@ -74,10 +74,10 @@
+   <link rel="modulepreload" href="/js/mi-coleccion/columnas-set.js" />
+   <link rel="modulepreload" href="/js/en-tiendas.js" />
+   <link rel="modulepreload" href="/js/tiendas-puro.js" />
++  <link rel="modulepreload" href="/js/hoja.js" />
+   <link rel="modulepreload" href="/js/moneda.js" />
+   <link rel="modulepreload" href="/js/carta-ruta.js" />
+   <link rel="modulepreload" href="/js/estado-chapa.js" />
+-  <link rel="modulepreload" href="/js/hoja.js" />
+   <link rel="modulepreload" href="/js/mi-coleccion/variantes.js" />
+   <link rel="modulepreload" href="/js/precio-vista.js" />
+   <link rel="modulepreload" href="/js/gradeo-elegir.js" />
 -- 
 2.43.0
 

@@ -2475,6 +2475,23 @@ export const supabase = {
       const cuando = hechas.map((f) => [f.hecho_a_at, f.hecho_b_at].sort().at(-1)).sort()
       return { data: [{ hechos: hechas.length, bien: hechas.filter((f) => suya(f) === 'bien').length, problemas: hechas.filter((f) => suya(f) === 'problema').length, cambios: hechas.filter((f) => tipo(f) === 'cambio').length, ventas: hechas.filter((f) => tipo(f) === 'venta').length, compras: hechas.filter((f) => tipo(f) === 'compra').length, primero: cuando[0] || null, ultimo: cuando.at(-1) || null }], error: null }
     }
+    // Las valoraciones (1750): entre personas, lo justo para valorar y ver lo dicho (aquí se ven al momento; quién espera a
+    // quién lo prueba test-tanda-1750.mjs contra Postgres).
+    if (!(window.__RPC_RESPUESTAS__ || {})[nombre] && (nombre === 'valoraciones_estado' || (nombre === 'valorar' && args.p_trato))) {
+      const filas = (T.trade_confirmations ||= [])
+      const yo = sesion?.user?.id || null
+      const estado = (f) => {
+        const soyA = yo === f.user_a
+        const v = soyA ? f.valoracion_a : f.valoracion_b
+        const otro = (window.__FAKE_PERFILES__ || T.user_profiles || []).find((x) => x.id === (soyA ? f.user_b : f.user_a))
+        return { a_quien: 'persona', puede: Boolean(f.hecho_a_at && f.hecho_b_at) && !(f.valoracion_a && f.valoracion_b), el_otro_ya: Boolean(soyA ? f.valoracion_b : f.valoracion_a), hasta: null, en_mano: false, sin_llegar: false, nombre: otro?.display_name || 'Alguien', mia: v ? { id: `v-${f.id}`, valor: v, motivos: [], texto: null, visible: Boolean(f.valoracion_a && f.valoracion_b) } : null }
+      }
+      if (nombre === 'valoraciones_estado') return { data: Object.fromEntries(filas.filter((f) => (args.p_ids || []).includes(f.id) && [f.user_a, f.user_b].includes(yo)).map((f) => [f.id, estado(f)])), error: null }
+      const f = filas.find((x) => x.id === args.p_trato)
+      if (!f || ![f.user_a, f.user_b].includes(yo)) return { data: null, error: { code: 'P0001', message: 'Ese cambio no es tuyo.' } }
+      f[yo === f.user_a ? 'valoracion_a' : 'valoracion_b'] = args.p_valor
+      return { data: estado(f), error: null }
+    }
     if (nombre === 'cambios_de' || nombre === 'cambio_valorar') {
       const filas = (T.trade_confirmations ||= [])
       if (nombre === 'cambios_de') {

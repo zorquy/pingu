@@ -47,10 +47,10 @@ for (const movil of [true, false]) {
   await page.waitForTimeout(1500)
   const h = await page.evaluate(() => {
     const d = document.querySelector('dialog.pt-hoja')
-    return { abierta: !!d?.open, titulo: d?.querySelector('h2')?.textContent, filas: d?.querySelectorAll('.pt-hoja-fila').length, valorar: !!d?.querySelector('.cv-valorar'), fueBien: /Fue bien/.test(d?.innerText || ''), pct: /100 % fueron bien/.test(d?.innerText || ''), abajo: d ? Math.round(innerHeight - d.getBoundingClientRect().bottom) : null }
+    return { abierta: !!d?.open, titulo: d?.querySelector('h2')?.textContent, filas: d?.querySelectorAll('.pt-hoja-fila').length, valorar: !!d?.querySelector('[data-cv-conf="c2"] button'), fueBien: /Todo bien/.test(d?.innerText || ''), pct: /100 % fueron bien/.test(d?.innerText || ''), abajo: d ? Math.round(innerHeight - d.getBoundingClientRect().bottom) : null }
   })
   check('tocarla abre la hoja: carita grande, el %, y tus tratos', h.abierta && h.titulo === 'Excelente' && h.pct && h.filas === 2, JSON.stringify(h))
-  check('  …cada uno con cómo fue o «¿Qué tal fue?»', h.fueBien && h.valorar, JSON.stringify(h))
+  check('  …cada uno con cómo fue o «Valorar»', h.fueBien && h.valorar, JSON.stringify(h))
   if (movil) check('  …desde abajo en el móvil', h.abajo === 0, h.abajo)
   if (movil) await page.screenshot({ path: `${SALIDA}/1567-hoja.png` })
   await page.keyboard.press('Escape')
