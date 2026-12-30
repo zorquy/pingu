@@ -1,7 +1,7 @@
 From d247a3bd93c9545030dcadc6776b448f7a42d77b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:12:23 +0000
-Subject: [PATCH 1/2] App 1.0.1 (129)
+Subject: [PATCH 1/3] App 1.0.1 (129)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -63,7 +63,7 @@ index 6e470902..f3bf2847 100644
 From 4d6d54e047c21ea26f76777fbec6e231be56d89c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:33:37 +0000
-Subject: [PATCH 2/2] 129: el modelo del iPhone, que no compilaba
+Subject: [PATCH 2/3] 129: el modelo del iPhone, que no compilaba
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99,6 +99,38 @@ index 72144b5b..c1f3c5be 100644
      }
      // Lo que ha pedido Siri, el centro de control o el buscador del iPhone, una vez.
      Function("loQueAbre") { () -> String in let r = Grupo.sitio.string(forKey: "abrir") ?? ""; if !r.isEmpty { Grupo.sitio.removeObject(forKey: "abrir") }; return r }
+-- 
+2.43.0
+
+
+From 7428b38525aa65119367338db98029d281a76fcc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 23:04:15 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
+ =?UTF-8?q?os,=20en=20espera?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 7f6beafd..4698fa29 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -11,7 +11,7 @@ antes de cada push (ver CLAUDE.md). Formato:
+ - La web hasta la 1761 ya está subida, con las SQL 1759 y 1760 ejecutadas. El número y el arreglo del iPhone salen con el próximo «sube».
+ - `modules/casa/ios/CasaModule.swift`: el modelo del iPhone (1754) no compilaba (dos accesos a la vez a `u.machine`); ahora lee una copia.
+ 
+-**Pendiente**: antes de publicarla, PINGU añade «Diagnósticos» en Seguridad de los datos de Google Play; después la pone en la prueba cerrada.
++**Pendiente**: antes de publicarla, PINGU añade «Diagnósticos» en Seguridad de los datos de Google Play; después la pone en la prueba cerrada. Cobros (mensualidad de tiendas y pagos en PokeDoc): propuesta aprobada en general y EN ESPERA, artifact «Cobrar en PokeDoc» de PINGU; se retoma cuando las dos apps estén publicadas y haya hablado con su gestor. No empezar antes.
+ 
+ ## 2026-12-30 (998) — PINGU-Claude (1761 — Arreglo: tocar un cameo desde la ficha de una carta)
+ 
 -- 
 2.43.0
 
