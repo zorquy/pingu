@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (988) — PINGU-Claude (App 1.0.1 (128), con las tandas 1747 y 1751)
+
+- `app-movil/app.json` (`versionCode` 128) y `app-movil/src/base/version.js` (paquete 26). El iPhone lleva el mismo número. Lleva «Me ha llegado» en las
+  compras a tiendas y las valoraciones.
+- La web de la 1749 a la 1751 ya está subida, con la SQL 1750 ejecutada. Este commit solo cambia el número: sale con el próximo «sube».
+
+**Pendiente**: que PINGU ponga la 128 en la prueba cerrada de Google Play.
+
 ## 2026-12-30 (987) — PINGU-Claude (1751 — Valorar a las tiendas y a las personas, en las apps)
 
 - **Lo mismo que la 1750, en Android y iPhone** (sale en la 128). Los motivos y los textos salen de `js/valoraciones-puro.js`, que comparten.
