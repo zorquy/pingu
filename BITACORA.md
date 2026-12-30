@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (999) — PINGU-Claude (App 1.0.1 (129): 1752, 1754, 1755, 1756, 1758, 1759 y 1760 en las apps)
+
+- `app-movil/app.json` (`versionCode` 129) y `app-movil/src/base/version.js` (paquete 27). El iPhone lleva el mismo número. Lleva la Pokédex por
+  mecánica, los cameos, el orden y los filtros que se recuerdan, la carta del reto a la vista, en qué móvil se usa y, en Android, el arreglo de atrás.
+- La web hasta la 1761 ya está subida, con las SQL 1759 y 1760 ejecutadas. Este commit solo cambia el número: sale con el próximo «sube».
+
+**Pendiente**: antes de publicarla, PINGU añade «Diagnósticos» en Seguridad de los datos de Google Play; después la pone en la prueba cerrada.
+
 ## 2026-12-30 (998) — PINGU-Claude (1761 — Arreglo: tocar un cameo desde la ficha de una carta)
 
 - **Qué**: en /carta y en el pop-up de toda la web, tocar un Pokémon de «También salen» llevaba a `/cartas?ver=pokedex`, que no existe (la Pokédex solo está en Mi colección) y dejaba en la lista de expansiones. Ahora va a `/mi-coleccion`. Visto mirando la 1760 en producción.
