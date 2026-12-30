@@ -1,0 +1,61 @@
+From d247a3bd93c9545030dcadc6776b448f7a42d77b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:12:23 +0000
+Subject: [PATCH] App 1.0.1 (129)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                   | 8 ++++++++
+ app-movil/app.json            | 2 +-
+ app-movil/src/base/version.js | 2 +-
+ 3 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index f8733bac..5fee515c 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-30 (999) — PINGU-Claude (App 1.0.1 (129): 1752, 1754, 1755, 1756, 1758, 1759 y 1760 en las apps)
++
++- `app-movil/app.json` (`versionCode` 129) y `app-movil/src/base/version.js` (paquete 27). El iPhone lleva el mismo número. Lleva la Pokédex por
++  mecánica, los cameos, el orden y los filtros que se recuerdan, la carta del reto a la vista, en qué móvil se usa y, en Android, el arreglo de atrás.
++- La web hasta la 1761 ya está subida, con las SQL 1759 y 1760 ejecutadas. Este commit solo cambia el número: sale con el próximo «sube».
++
++**Pendiente**: antes de publicarla, PINGU añade «Diagnósticos» en Seguridad de los datos de Google Play; después la pone en la prueba cerrada.
++
+ ## 2026-12-30 (998) — PINGU-Claude (1761 — Arreglo: tocar un cameo desde la ficha de una carta)
+ 
+ - **Qué**: en /carta y en el pop-up de toda la web, tocar un Pokémon de «También salen» llevaba a `/cartas?ver=pokedex`, que no existe (la Pokédex solo está en Mi colección) y dejaba en la lista de expansiones. Ahora va a `/mi-coleccion`. Visto mirando la 1760 en producción.
+diff --git a/app-movil/app.json b/app-movil/app.json
+index 5e30fb3c..c94f0b8a 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -17,7 +17,7 @@
+       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
+       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
+       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 128, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": false,
++    "android": { "package": "es.pokedoc.app", "versionCode": 129, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": false,
+       "intentFilters": [{ "action": "VIEW", "autoVerify": true, "category": ["DEFAULT", "BROWSABLE"], "data": [
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/carta/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/guia/" },
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index 6e470902..f3bf2847 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,7 +1,7 @@
+ // El número de esta app (y `ultima` de app-version.json, en la web, al publicarla). Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 26
++export const PAQUETE = 27
+ // El número de las tiendas (`versionCode` de app.json): lo que enseña /admin → La app. Suben a la vez.
+ export const NUMERO = PAQUETE + 102
+ export const VERSION = '1.0.1'
+-- 
+2.43.0
+
