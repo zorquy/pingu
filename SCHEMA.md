@@ -108572,6 +108572,11 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1755 — Android: atrás mandaba al escritorio
+
+- `predictiveBackGestureEnabled` va a `false`. Con `true`, Android 13+ ya no llama a `onBackPressed`, y React Native 0.88 solo registra su relevo
+  si el móvil es Android 16 o más (`isAtLeastTargetSdk36` mira también la versión del móvil). En 13, 14 y 15 el sistema hacía lo suyo: escritorio.
+
 ## Tanda 1754 — Quién usa la app
 
 PINGU: «quiero saber quiénes se la han descargado y… ¿en qué móviles?». Play Console no lo dice por persona.

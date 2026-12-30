@@ -4,6 +4,13 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (992) — PINGU-Claude (1755 — Android: atrás mandaba al escritorio) · EN CURSO
+
+- **PINGU** (con un vídeo de un tester): en «Cambio con…», el gesto de atrás saca de la app en vez de volver.
+- **Causa**: `predictiveBackGestureEnabled: true` en `app-movil/app.json` hace que Android 13+ entregue el atrás por la vía nueva, y React Native solo se engancha a ella en Android 16 (`ReactActivity.onCreate`, `isAtLeastTargetSdk36`). En 13, 14 y 15 no lo recoge nadie. Ahora va a `false`.
+- **Ficheros**: `app-movil/app.json`.
+- **Pendiente**: confirmarlo en el emulador (Android 14) contra la 128; sale en la 129. Aparte, propuesta de a dónde vuelve atrás entre pestañas. Solo Android; ni la web ni el iPhone cambian.
+
 ## 2026-12-30 (991) — PINGU-Claude (1754 — /admin → La app: quién la usa y en qué móvil)
 
 - **PINGU**: «no puedo ver qué usuarios están participando en el test… quiénes se la han descargado… ¿y en qué móviles?». Propuesta aprobada: guardar el modelo sí, la lista de testers no.
