@@ -1,7 +1,7 @@
 From 2609fab68eb79843fac7ba447caa30a89b35e924 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 11:28:47 +0000
-Subject: [PATCH 1/5] =?UTF-8?q?1754:=20/admin=20=E2=86=92=20La=20app,=20qu?=
+Subject: [PATCH 1/6] =?UTF-8?q?1754:=20/admin=20=E2=86=92=20La=20app,=20qu?=
  =?UTF-8?q?i=C3=A9n=20la=20usa=20y=20en=20qu=C3=A9=20m=C3=B3vil?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1030,7 +1030,7 @@ index 00000000..9850468d
 From 65f60808d348cf26d6f8d935c21d077e848bd3c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 13:46:00 +0000
-Subject: [PATCH 2/5] =?UTF-8?q?1755:=20Android,=20el=20atr=C3=A1s=20ya=20n?=
+Subject: [PATCH 2/6] =?UTF-8?q?1755:=20Android,=20el=20atr=C3=A1s=20ya=20n?=
  =?UTF-8?q?o=20manda=20al=20escritorio=20(en=20curso)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1098,7 +1098,7 @@ index 98994c4e..5e30fb3c 100644
 From 08270a942d1a2a55d57934af084d84c2aae0dc89 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 14:13:32 +0000
-Subject: [PATCH 3/5] =?UTF-8?q?1756:=20el=20orden=20y=20los=20filtros=20se?=
+Subject: [PATCH 3/6] =?UTF-8?q?1756:=20el=20orden=20y=20los=20filtros=20se?=
  =?UTF-8?q?=20recuerdan=20de=20una=20expansi=C3=B3n=20a=20otra=20(web=20y?=
  =?UTF-8?q?=20app)?=
 MIME-Version: 1.0
@@ -1961,7 +1961,7 @@ index aef2f7a4..bd825918 100644
 From 8297cb5623dd2e44a9f969b7fe51aa8b1460fdd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 19:24:24 +0000
-Subject: [PATCH 4/5] 1757: el valor de las colecciones lo guarda la propia
+Subject: [PATCH 4/6] 1757: el valor de las colecciones lo guarda la propia
  base cada noche
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -2293,7 +2293,7 @@ index 00000000..68abb195
 From 8c6e4d6d5c1c7406ed1649929d889399e427feb5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 20:22:17 +0000
-Subject: [PATCH 5/5] =?UTF-8?q?1758:=20=C2=BFQu=C3=A9=20carta=20es=3F,=20l?=
+Subject: [PATCH 5/6] =?UTF-8?q?1758:=20=C2=BFQu=C3=A9=20carta=20es=3F,=20l?=
  =?UTF-8?q?a=20carta=20sigue=20a=20la=20vista=20al=20buscar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2560,6 +2560,1115 @@ index 92634034..9c4005a5 100644
      { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "El valor de tu colección, cada día", "texto": "Desde el 3 de diciembre no se guardaba el valor diario y la gráfica salía como una recta. Ya se vuelve a guardar cada noche.", "enlace": "/mi-coleccion" },
      { "fecha": "2026-12-30", "tipo": "mejora", "titulo": "Tu orden y tus filtros, en todas", "texto": "Ordena una expansión por precio o filtra por rareza y la siguiente se abre igual. El orden que elijas también se recuerda en tus cartas, la Pokédex, el buscador, el mercado y las guías.", "enlace": "/cartas" },
      { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "Las Trainer Gallery, sin repetir", "texto": "Las cartas TG de Brilliant Stars, Astral Radiance, Lost Origin y Silver Tempest salían dos veces. Ya sale una, con todo lo que tuvieras apuntado en ella.", "enlace": "/cartas" },
+-- 
+2.43.0
+
+
+From f81e051c70f42054d71c8c2fb83e5741b321fd62 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 20:58:31 +0000
+Subject: [PATCH 6/6] =?UTF-8?q?1759:=20la=20Pok=C3=A9dex,=20tambi=C3=A9n?=
+ =?UTF-8?q?=20por=20mec=C3=A1nica?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                           |   7 +
+ SCHEMA.md                             |  17 ++
+ app-movil/src/enlaces.js              |   3 +
+ app-movil/src/pantallas/Cartas.js     |  36 ++++-
+ app-movil/src/pantallas/Vistas.js     |  22 ++-
+ cartas.html                           |   7 +
+ css/mc-pokedex.css                    |  27 ++++
+ js/mecanicas.js                       |  74 +++++++++
+ js/mi-coleccion.js                    |   9 +-
+ js/mi-coleccion/datos.js              |  18 +++
+ js/mi-coleccion/pokedex-ui.js         |  81 +++++++++-
+ js/mi-coleccion/pokedex.js            |  52 ++++--
+ mi-coleccion.html                     |   5 +
+ normas/catalogo.md                    |   3 +
+ novedades.json                        |   1 +
+ supabase-esquema-actual.sql           | 218 ++++++++++++++++++--------
+ supabase-migration-1759-mecanicas.sql |  61 +++++++
+ 17 files changed, 544 insertions(+), 97 deletions(-)
+ create mode 100644 js/mecanicas.js
+ create mode 100644 supabase-migration-1759-mecanicas.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index fb1aab79..05376484 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,13 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-30 (996) — PINGU-Claude (1759 — La Pokédex, también por mecánica)
++
++- **Qué**: arriba de la Pokédex, «Por región | Por mecánica». Por mecánica salen ex, V, VMAX, GX, TAG TEAM… por épocas, con cuántas llevas; tocas una y ves todas sus cartas. Dentro de un Pokémon, una fila «Todas · Mega ex · ex · VMAX…» solo con las que tiene.
++- **Ficheros**: `js/mecanicas.js` (nuevo, lo comparten web y app), `supabase-migration-1759-mecanicas.sql`, `js/mi-coleccion.js`, `js/mi-coleccion/{datos,pokedex,pokedex-ui}.js`, `mi-coleccion.html`, `cartas.html`, `css/mc-pokedex.css`; app: `Cartas.js`, `Vistas.js`, `enlaces.js`.
++- **Pruebas**: `test-tanda-1759.mjs` (la base y el JS dicen lo mismo de 49.543 cartas de verdad) y `test-tanda-1759-pantalla.mjs` (móvil y PC); la app, mirada en su versión de ordenador.
++- **Pendiente**: ejecutar la SQL 1759 ANTES de subir. Web con el próximo «sube»; Android y iPhone, en la 129.
++
+ ## 2026-12-30 (995) — PINGU-Claude (1758 — ¿Qué carta es?: la carta sigue a la vista al buscar)
+ 
+ - **Un tester**: al escribir en «¿Qué carta es?» la carta desaparece y hay que adivinar de memoria. En la web pasaba igual (la ventana la tapa).
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 30990635..7992c87b 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,23 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1759 — La Pokédex, también por mecánica
++
++**La regla.** Ninguna fuente dice la mecánica de una carta (la columna `suffix` está vacía en más de la
++mitad), así que sale del nombre, con el día en que salió el set para los tres «ex» distintos: el de
++Rubí y Zafiro (antes de 2009), el EX de XY (hasta 2019) y el de Escarlata y Púrpura. Está escrita dos
++veces: `js/mecanicas.js` (tus cartas, web y app) y `tcg_mecanicas_de` (los totales). `test-tanda-1759`
++las compara carta a carta con el catálogo entero de los dos mercados. Una carta puede ser de dos (un
++Charizard ★ δ). En japonés los TAG TEAM no llevan «&»: se ven por tener más de un Pokémon.
++
++**La base.** `mecanicas_resumen(p_market)` da los totales y `cartas_de_mecanica(id, p_market)`, las cartas;
++devuelve `setof tcg_cards`, así que se le pide `select`, orden y tramos de mil (la ex pasa de 800).
++
++**La web.** `?ver=pokedex&por=mecanica` y `&mec=vmax`. `ctx.especieAbierta` guarda el número de un Pokémon o
++el id de una mecánica, y `pintarEspecie` sirve para los dos. Se pintan de 150 en 150, con un vigía que
++pide las siguientes al acercarse al final. La elegida dentro de un Pokémon se recuerda como los demás
++filtros (1756) y solo se aplica si ese Pokémon la tiene. En la app, `Especie` recibe `dex` o `mec`.
++
+ ## Tanda 1758 — ¿Qué carta es?: la carta sigue a la vista al buscar
+ 
+ El buscador del reto tapaba la carta: en la web es un diálogo a pantalla completa (móvil) o encima
+diff --git a/app-movil/src/enlaces.js b/app-movil/src/enlaces.js
+index 4d72d297..29ba6287 100644
+--- a/app-movil/src/enlaces.js
++++ b/app-movil/src/enlaces.js
+@@ -31,6 +31,9 @@ function deMiColeccion(q, ancla) {
+   if (ver === 'carpetas' && q.get('album')) return ['Album', { id: q.get('album') }]
+   if (ver === 'album' && q.get('set')) return ['Expansion', { id: q.get('set') }]
+   if (APARTE[ver]) return [APARTE[ver]]
++  // Un Pokémon o una mecánica de la Pokédex (1759).
++  const dex = Number(q.get('dex')), mec = q.get('mec')
++  if (ver === 'pokedex' && (mec || (dex >= 1 && dex <= 1025))) return ['Especie', mec ? { mec } : { dex }]
+   return ['album', 'carpetas', 'pokedex', 'productos', 'cartas'].includes(ver) ? ['Colección', { parte: { id: 'cartas', en: Date.now() } }] : null
+ }
+ export function pantallaDe(url, tienda = esTienda) {
+diff --git a/app-movil/src/pantallas/Cartas.js b/app-movil/src/pantallas/Cartas.js
+index d0cbf29d..4ca5b97e 100644
+--- a/app-movil/src/pantallas/Cartas.js
++++ b/app-movil/src/pantallas/Cartas.js
+@@ -1,7 +1,7 @@
+ // Cartas: las expansiones como en la web (por eras, en su orden), la Pokédex, tus álbumes y los
+ // productos sellados. Arriba, el catálogo con su bandera.
+ import { memo, useMemo, useRef, useState } from 'react'
+-import { View, useWindowDimensions } from 'react-native'
++import { ScrollView, View, useWindowDimensions } from 'react-native'
+ import { FlashList } from '../piezas/Lista'
+ import { Image } from 'expo-image'
+ import { LinearGradient } from 'expo-linear-gradient'
+@@ -35,7 +35,8 @@ import { usarRecordado } from '../base/recordado'
+ import { idsDeColeccion } from '../../../js/catalogo-series.js'
+ import { GENERACIONES } from '../../../js/mi-coleccion/pokedex.js'
+ import { POKEMON_POR_DEX } from '../../../js/pokedex-especies.js'
+-import { cartasPorClaves } from '../../../js/mi-coleccion/datos.js'
++import { cartasPorClaves, mecanicasResumen } from '../../../js/mi-coleccion/datos.js'
++import { MECANICAS, cuentaDeMecanicas, mecanicasPorEra } from '../../../js/mecanicas.js'
+ import { euros } from '../../../js/cardmarket.js'
+ import { SinCuenta } from './Coleccion'
+ import { AjustesDeAlbum, AlbumNuevo, Tapa, usarAlbumes } from './Album'
+@@ -92,8 +93,35 @@ export const CuadroDeSet = memo(function CuadroDeSet({ s, n, ancho, abrir, fecha
+     {n > 0 && <View style={{ position: 'absolute', left: 14, right: 14, bottom: 12, height: 5, borderRadius: 3, backgroundColor: t.cajaAlta }}><View style={{ width: `${pct}%`, height: 5, borderRadius: 3, backgroundColor: pct >= 100 ? '#eab308' : t.bien }} /></View>}
+   </Toque>
+ })
+-// ── Pokédex ──
++// ── Pokédex: por región o por mecánica (1759) ──
+ function Pokedex() {
++  const [modo, setModo] = useState('region')
++  const Modo = <Trio estilo={{ marginHorizontal: M, marginTop: 10 }} opciones={[['region', 'Por región'], ['mecanica', 'Por mecánica']]} elegida={modo} alElegir={setModo} />
++  return modo === 'mecanica' ? <Mecanicas arriba={Modo} /> : <PorRegion arriba={Modo} />
++}
++function Mecanicas({ arriba }) {
++  const p = usarParte('cartas'); const yo = usarYo(); const { data: lineas } = usarLineas(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12)
++  const [mercado, setMercado] = useState('WEST')
++  const total = useQuery({ queryKey: ['mecanicas-total', mercado], staleTime: 864e5, queryFn: () => mecanicasResumen(mercado) })
++  const mias = useQuery({ queryKey: ['mecanicas-mias', yo, lineas?.length], enabled: Boolean(lineas?.length), queryFn: async () => [...new Map([...(await cartasPorClaves(lineas)).values()].map((c) => [`${c.id}|${c.market}`, c])).values()] })
++  const llevo = useMemo(() => new Map(cuentaDeMecanicas((mias.data || []).filter((c) => (c.market || 'WEST') === mercado)).map((x) => [x.id, x.n])), [mias.data, mercado])
++  const T = total.data, eras = mecanicasPorEra(T ? MECANICAS.filter((m) => T.get(m.id) || llevo.get(m.id)) : MECANICAS)
++  return <ScrollView {...p} refreshControl={<Tirar onRefresh={total.refetch} />} contentContainerStyle={{ paddingBottom: p.abajo }}>{arriba}
++    <View style={{ flexDirection: 'row', paddingHorizontal: M, paddingTop: 10 }}><Desplegable titulo="Catálogo" neutra opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} /></View>
++    {eras.map((e) => <View key={e.era}><Texto tipo="titulo" estilo={{ paddingHorizontal: M, paddingTop: 20, paddingBottom: 12 }}>{e.era}</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{e.mecanicas.map((m) => <CuadroDeMecanica key={m.id} m={m} n={llevo.get(m.id) || 0} total={T?.get(m.id)} tuya={Boolean(yo)} ancho={w} mercado={mercado} />)}</View></View>)}
++  </ScrollView>
++}
++function CuadroDeMecanica({ m, n, total, tuya, ancho, mercado }) {
++  const t = usarTema(); const nav = useNavigation(); const pie = total == null ? '' : tuya ? `${num(n)} de ${num(total)}` : `${num(total)} cartas`
++  return <Toque accessibilityLabel={`${m.nombre}${pie ? `, ${pie}` : ''}`} onPress={() => nav.navigate('Especie', { mec: m.id, market: mercado })} estilo={{ width: ancho, height: 132, borderRadius: 22, overflow: 'hidden', backgroundColor: t.caja }}>
++    <LinearGradient colors={[`${m.color}88`, `${m.color}18`]} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
++    <Image source={`${m.foto}/low.webp`} style={{ position: 'absolute', right: -8, top: 14, width: 92, height: 128, borderRadius: 6, transform: [{ rotate: '8deg' }] }} contentFit="cover" cachePolicy="memory-disk" />
++    <Texto tipo="titulo" estilo={{ position: 'absolute', left: 14, top: 12, width: ancho - 92, fontSize: m.nombre.length > 6 ? 15 : 19 }}>{m.nombre}</Texto>
++    <Texto tipo="nota" estilo={{ position: 'absolute', left: 14, bottom: tuya ? 26 : 14 }}>{pie}</Texto>
++    {tuya && <View style={{ position: 'absolute', left: 14, bottom: 14, width: 72, height: 5, borderRadius: 3, backgroundColor: t.cajaAlta }}><View style={{ width: `${n && total ? Math.max(5, (n / total) * 100) : 0}%`, height: 5, borderRadius: 3, backgroundColor: t.bien }} /></View>}
++  </Toque>
++}
++function PorRegion({ arriba }) {
+   const p = usarParte('cartas'); const t = usarTema(); const a = usarAcento(); const nav = useNavigation(); const { width } = useWindowDimensions(); const yo = usarYo()
+   const [region, setRegion] = useState(0); const [elegir, setElegir] = useState(false); const [ver, setVer] = useState('todos')
+   const { data: lineas } = usarLineas()
+@@ -105,7 +133,7 @@ function Pokedex() {
+   const w = anchoDe(width, 4, 8)
+   const tengo = Array.from({ length: hasta - G.desde + 1 }, (_, i) => G.desde + i).filter((d) => M2.has(d)).length
+   return <FlashList {...p} key={`${region}${ver}`} data={L} numColumns={4} keyExtractor={(d) => String(d)} contentContainerStyle={{ paddingBottom: p.abajo, paddingLeft: M, paddingRight: M - 8 }}
+-    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 8), paddingBottom: 12 }}>
++    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 8), paddingBottom: 12 }}>{arriba}
+       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: M, paddingVertical: 10 }}>
+         <Toque vibra="toque" accessibilityLabel={`Región: ${G.region}`} onPress={() => setElegir(true)} estilo={{ height: 46, paddingLeft: 8, paddingRight: 12, borderRadius: 23, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: t.caja }}><Iniciales region={G.region} ancho={54} /><Texto tipo="chico" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{G.region}</Texto><Icono nombre="chevronDown" tamano={15} color="medio" /></Toque>
+         <Trio estilo={{ flex: 1 }} opciones={[['todos', 'Todos'], ['tengo', 'Tengo'], ['faltan', 'Faltan']]} elegida={ver} alElegir={setVer} /></View>
+diff --git a/app-movil/src/pantallas/Vistas.js b/app-movil/src/pantallas/Vistas.js
+index b7fc1326..b840e0c3 100644
+--- a/app-movil/src/pantallas/Vistas.js
++++ b/app-movil/src/pantallas/Vistas.js
+@@ -23,6 +23,7 @@ import { Pokemon } from '../piezas/Pokemon'
+ import { PestanasArriba } from '../piezas/PestanasArriba'
+ import { FiltrosDeCartas, cuantosPuestos, filtrar } from '../piezas/FiltrosDeCartas'
+ import { Trio } from '../piezas/Trio'
++import { Deslizable } from '../piezas/Deslizable'
+ import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
+ import { Boton, Fallo, Ficha, Siluetas, Vacio, nombreDe } from '../piezas/base'
+ import { anchoDe, num } from '../piezas/bloques'
+@@ -37,6 +38,7 @@ import { nombreSet, usarAnadir, usarCuantas, usarDeseos, usarLineas, usarMejores
+ import { precioRealDe } from '../datos/precio'
+ import { usarFiltros, usarRecordado } from '../base/recordado'
+ import * as D from '../../../js/mi-coleccion/datos.js'
++import { cuentaDeMecanicas, mecanicaPorId, mecanicasDe } from '../../../js/mecanicas.js'
+ import { frenteAFrente } from '../../../js/mi-coleccion/frente-a-frente.js'
+ import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
+ import { balanceDeCompra } from '../../../js/mi-coleccion/balance.js'
+@@ -140,21 +142,25 @@ export function Ilustrador({ route, navigation }) {
+   return <Seccion value="Colección"><Vecinas L={L}><FlashList data={L} numColumns={3} keyExtractor={(c) => D.claveDeCarta(c.id, c.market)} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }} ListHeaderComponent={L.length ? <Progreso n={n} total={L.length} /> : null} ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={5} alto={140} /> : <Vacio icono="palette" titulo="Sin cartas" />} renderItem={({ item: c }) => <View style={{ paddingRight: 10, paddingBottom: 12 }}><CartaConPrecio carta={c} ancho={w} n={mias.get(D.claveDeCarta(c.id, c.market))} apagada={!mias.get(D.claveDeCarta(c.id, c.market))} /></View>} /></Vecinas></Seccion>
+ }
+ const Progreso = ({ n, total }) => { const t = usarTema(); const a = usarAcento('Colección'); return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 16, paddingRight: 10 }}><Texto tipo="titulo">{n}</Texto><View style={{ flex: 1, height: 9, borderRadius: 5, backgroundColor: t.caja }}><View style={{ width: `${(n / Math.max(1, total)) * 100}%`, height: 9, borderRadius: 5, backgroundColor: a.color }} /></View><Texto tipo="chico" color="medio">{total}</Texto></View> }
+-// ── Un Pokémon: todas sus cartas ──
++// ── Un Pokémon (`dex`) o una mecánica (`mec`, 1759): todas sus cartas ──
+ const ORDEN_ESPECIE = [{ id: 'nuevas', texto: 'Las más nuevas', icono: 'clock' }, { id: 'viejas', texto: 'Las primeras', icono: 'sprout' }, { id: 'caras', texto: 'Las más caras', icono: 'trendingUp' }]
++// La que se filtra dentro de un Pokémon pasa al siguiente que la tenga, mientras la app siga abierta.
++let mecPuesta = ''
+ export function Especie({ route, navigation }) {
+-  const { dex } = route.params; const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const mias = usarCuantas(); const nombre = POKEMON_POR_DEX[dex - 1]
+-  const [mercado, setMercado] = useState('WEST'); const [hoja, setHoja] = useState(false); titulo(navigation, '')
+-  const q = useQuery({ queryKey: ['especie', dex, mercado], staleTime: 864e5, queryFn: () => D.cartasDeEspecie(dex, 500, mercado) })
+-  const P = useQuery({ queryKey: ['precios-especie', dex, mercado, q.data?.length], enabled: Boolean(q.data?.length), queryFn: () => D.preciosGuardados(q.data.map((c) => c.id)) }).data
++  const { dex, mec: idMec, market } = route.params; const M0 = mecanicaPorId(idMec); const [quiere, setQuiere] = useState(mecPuesta); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const mias = usarCuantas(); const nombre = M0 ? M0.nombre : POKEMON_POR_DEX[dex - 1]
++  const [mercado, setMercado] = useState(market || 'WEST'); const [hoja, setHoja] = useState(false); titulo(navigation, '')
++  const q = useQuery({ queryKey: ['especie', dex || idMec, mercado], staleTime: 864e5, queryFn: () => (M0 ? D.cartasDeMecanica(idMec, mercado) : D.cartasDeEspecie(dex, 500, mercado)) })
++  const P = useQuery({ queryKey: ['precios-especie', dex || idMec, mercado, q.data?.length], enabled: Boolean(q.data?.length), queryFn: () => D.preciosGuardados(q.data.map((c) => c.id)) }).data
+   const { sets } = usarSets(mercado); const dia = useMemo(() => new Map(sets.map((s) => [s.id, s.release_date || ''])), [sets])
+   const tengo = (c) => mias.get(D.claveDeCarta(c.id, c.market)) || 0
+-  const T = q.data || [], n = T.filter(tengo).length
++  const T = q.data || [], suyas = useMemo(() => (M0 ? [] : cuentaDeMecanicas(q.data)), [q.data]), mec = suyas.some((x) => x.id === quiere) ? quiere : ''
++  const setMec = (x) => { mecPuesta = x; setQuiere(x) }
+   const precios = useMemo(() => new Map(P ? T.map((c) => [c.id, precioRealDe(P, c) || 0]) : []), [P, q.data])
+   const [f, setF] = usarFiltros('especie', 'nuevas', T, precios), ver = f.ver || 'todas', setVer = (v) => setF((x) => ({ ...x, ver: v }))
+-  const L = useMemo(() => { const x = filtrar(T, { ...f, ver }, tengo, precios); return f.orden === 'nuevas' ? x.sort((a, b) => String(dia.get(b.set_id) || '').localeCompare(String(dia.get(a.set_id) || ''))) : x }, [q.data, ver, f, precios, dia, mias])
++  const TM = useMemo(() => (mec ? T.filter((c) => mecanicasDe(c).includes(mec)) : T), [q.data, mec]), n = TM.filter(tengo).length
++  const L = useMemo(() => { const x = filtrar(TM, { ...f, ver }, tengo, precios); return f.orden === 'nuevas' ? x.sort((a, b) => String(dia.get(b.set_id) || '').localeCompare(String(dia.get(a.set_id) || ''))) : x }, [TM, ver, f, precios, dia, mias])
+   return <Seccion value="Colección"><Vecinas L={L}><FlashList data={L} numColumns={3} keyExtractor={(c) => c.id} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }}
+-    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}><View style={{ alignItems: 'center' }}><Pokemon dex={dex} tamano={190} /><Texto tipo="grande">{nombre}</Texto><Texto color="medio">N.º {dex}</Texto></View><View style={{ paddingHorizontal: M, paddingTop: 14, marginRight: -10 }}><Progreso n={n} total={T.length} /></View><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: 14, marginTop: 4 }}><Desplegable titulo="Catálogo" neutra soloIcono opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} /><Trio estilo={{ flex: 1 }} opciones={[['todas', 'Todas'], ['tengo', 'Tengo'], ['faltan', 'Faltan']]} elegida={ver} alElegir={setVer} /><Toque accessibilityLabel="Filtros" vibra="toque" onPress={() => setHoja(true)} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: cuantosPuestos(f) ? '#e4b44a' : t.caja }}><Icono nombre="sliders" tamano={20} color={cuantosPuestos(f) ? '#1a1204' : 'texto'} /></Toque></View><FiltrosDeCartas abierta={hoja} cerrar={() => setHoja(false)} cartas={T} f={f} poner={setF} precios={precios} cuantas={L.length} /></View>}
++    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}><View style={{ alignItems: 'center' }}>{M0 ? <Image source={`${M0.foto}/high.webp`} style={{ width: 118, height: 165, borderRadius: 7, marginBottom: 12, transform: [{ rotate: '-4deg' }] }} contentFit="cover" cachePolicy="memory-disk" /> : <Pokemon dex={dex} tamano={190} />}<Texto tipo="grande">{nombre}</Texto><Texto color="medio">{M0 ? M0.era : `N.º ${dex}`}</Texto></View><View style={{ paddingHorizontal: M, paddingTop: 14, marginRight: -10 }}><Progreso n={n} total={TM.length} /></View>{suyas.length > 0 && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M, paddingBottom: 12 }}><Ficha texto="Todas" puesta={!mec} onPress={() => setMec('')} />{suyas.map((x) => <Ficha key={x.id} texto={x.nombre} n={x.n} puesta={mec === x.id} onPress={() => setMec(x.id)} />)}</Deslizable>}<View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: 14, marginTop: 4 }}><Desplegable titulo="Catálogo" neutra soloIcono opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} /><Trio estilo={{ flex: 1 }} opciones={[['todas', 'Todas'], ['tengo', 'Tengo'], ['faltan', 'Faltan']]} elegida={ver} alElegir={setVer} /><Toque accessibilityLabel="Filtros" vibra="toque" onPress={() => setHoja(true)} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: cuantosPuestos(f) ? '#e4b44a' : t.caja }}><Icono nombre="sliders" tamano={20} color={cuantosPuestos(f) ? '#1a1204' : 'texto'} /></Toque></View><FiltrosDeCartas abierta={hoja} cerrar={() => setHoja(false)} cartas={T} f={f} poner={setF} precios={precios} cuantas={L.length} /></View>}
+     ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={4} alto={140} /> : <Vacio icono="cards" titulo="Ninguna así" />} renderItem={({ item: c }) => <View style={{ paddingRight: 10, paddingBottom: 14 }}><CartaConPrecio carta={c} ancho={w} n={tengo(c)} apagada={!tengo(c)} /></View>} /></Vecinas></Seccion>
+ }
+ // ── Modo evento: lo que buscas y lo que das, a mano, con lo que vas gastando ──
+diff --git a/cartas.html b/cartas.html
+index ad47e2bb..b1a2018c 100644
+--- a/cartas.html
++++ b/cartas.html
+@@ -1676,6 +1676,11 @@
+       </dialog>
+ 
+       <section id="mcPanelPokedex" class="hidden" role="tabpanel" aria-label="Pokédex">
++        <!-- Por Pokémon o por mecánica: ex, VMAX, GX… (1759). -->
++        <div class="seg pdx-modo" id="mcPdxModo" role="group" aria-label="Cómo ver la Pokédex">
++          <button type="button" class="seg-btn" data-pdx-por="region" aria-pressed="true">Por región</button>
++          <button type="button" class="seg-btn" data-pdx-por="mecanica" aria-pressed="false">Por mecánica</button>
++        </div>
+         <!-- El título con la región y el anillo (748, la C3 de su maqueta). -->
+         <div id="mcPdxEncabezado"></div>
+         <!-- UNA FILA, COMO DEX (1370): buscar, el catálogo, la región que se
+@@ -2028,7 +2033,9 @@
+                     <button type="button" data-ventana-op="si" aria-pressed="false">Con carta de portada</button>
+                     <button type="button" data-ventana-op="no" aria-pressed="false">Sin ventana</button>
+                   </div>
++                  <input type="search" class="mc-albe-portada-buscar hidden" id="mcAlbEditPortadaBuscar" placeholder="Busca la carta de portada" aria-label="Busca la carta de portada" autocomplete="off" />
+                   <div class="mc-albe-portadas" id="mcAlbEditPortadas" role="group" aria-label="Carta de portada"></div>
++                  <button type="button" class="btn btn-secondary mc-albe-portada-todas hidden" id="mcAlbEditPortadaTodas" aria-controls="mcAlbEditPortadas"></button>
+                 </div>
+                 <div class="mc-albe-estilo" id="mcAlbEditHojasBloque">
+                   <h3 class="mc-dlg-rotulo">Hojas</h3>
+diff --git a/css/mc-pokedex.css b/css/mc-pokedex.css
+index 5c4792a6..ce86c3a7 100644
+--- a/css/mc-pokedex.css
++++ b/css/mc-pokedex.css
+@@ -501,3 +501,30 @@
+ /* Cinco y cuatro: así cabe debajo del botón sin taparlo. */
+ .pdx-region-pop #mcPdxRegionLista .pdx-regiones { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+ .pdx-region-pop #mcPdxRegionLista .pdx-iniciales { max-width: 92px; }
++
++/* ── 1759: por mecánica (SCHEMA 1759) ── */
++.pdx-modo { display: flex; width: fit-content; margin-bottom: var(--e-md); }
++.pdx-modo.hidden { display: none; }
++.pdx-modo .seg-btn { flex: 1 1 0; justify-content: center; white-space: nowrap; }
++/* Por mecánica no hay región ni Pokémon que buscar: de la fila queda el catálogo. */
++.pdx-solo-catalogo :is(.mc-buscador, #mcPdxRegionAbrir, #mcPdxBotones) { display: none; }
++.pdx-mec-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 184px), 1fr)); gap: var(--e-md); }
++.pdx-mec { position: relative; height: 132px; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: linear-gradient(225deg, color-mix(in srgb, var(--mec) 52%, var(--white)), color-mix(in srgb, var(--mec) 10%, var(--white))); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
++.pdx-mec img { position: absolute; top: 16px; right: -8px; width: 92px; height: auto; aspect-ratio: 245 / 337; border-radius: 6px; transform: rotate(8deg); transition: transform 0.2s; }
++.pdx-mec:hover img { transform: rotate(5deg) translateY(-4px); }
++.pdx-mec strong { position: absolute; top: 12px; left: 14px; max-width: calc(100% - 92px); font-family: var(--font-display); font-size: var(--t-lg); line-height: 1.15; }
++.pdx-mec small { position: absolute; bottom: 26px; left: 14px; font-size: var(--t-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
++.pdx-mec-barra { position: absolute; bottom: 14px; left: 14px; width: 72px; height: 5px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--text) 16%, transparent); }
++.pdx-mec-barra i { display: block; width: var(--ancho); height: 100%; background: var(--success); }
++.pdx-cabecera > div { flex: 1; min-width: 0; }
++.pdx-mec-foto img { display: block; width: 72px; height: auto; border-radius: 5px; transform: rotate(-4deg); }
++.pdx-mecs { display: flex; gap: var(--e-sm); margin-bottom: var(--e-md); padding-block: var(--e-xs); overflow-x: auto; scrollbar-width: none; }
++.pdx-mecs .chip-filtro { flex: none; }
++.pdx-mecs small { font-variant-numeric: tabular-nums; opacity: 0.7; }
++.pdx-mas { display: block; margin: var(--e-lg) auto 0; }
++@media (max-width: 600px) {
++  .pdx-modo { width: 100%; }
++  .pdx-mec-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++  .pdx-mec strong { font-size: var(--t-md); }
++}
++@media (prefers-reduced-motion: reduce) { .pdx-mec img { transition: none; } }
+diff --git a/js/mecanicas.js b/js/mecanicas.js
+new file mode 100644
+index 00000000..9a7a514e
+--- /dev/null
++++ b/js/mecanicas.js
+@@ -0,0 +1,74 @@
++// Las mecánicas de las cartas (ex, VMAX, GX…), de la más nueva a la más antigua (1759).
++// Salen del NOMBRE inglés de la carta, así que un set nuevo entra solo. La base cuenta las del
++// catálogo con las mismas reglas (`tcg_mecanicas_de`, en la migración 1759): si cambia una,
++// cambia la otra. Lo comprueba test-tanda-1759.mjs con las cartas de verdad.
++// Sin dependencias: lo usan la web y las apps.
++
++export const MECANICAS = [
++  { id: 'mega-ex', nombre: 'Mega ex', era: 'Escarlata y Púrpura', color: '#e4572e', foto: 'https://assets.tcgdex.net/en/me/me02/125' },
++  { id: 'ex', nombre: 'ex', era: 'Escarlata y Púrpura', color: '#7c5cff', foto: 'https://assets.tcgdex.net/en/sv/sv08.5/161' },
++  { id: 'v', nombre: 'V', era: 'Espada y Escudo', color: '#d9364f', foto: 'https://assets.tcgdex.net/en/swsh/swsh9/154' },
++  { id: 'vmax', nombre: 'VMAX', era: 'Espada y Escudo', color: '#b6308f', foto: 'https://assets.tcgdex.net/en/swsh/swsh7/215' },
++  { id: 'vstar', nombre: 'VSTAR', era: 'Espada y Escudo', color: '#d59a24', foto: 'https://assets.tcgdex.net/en/swsh/swsh9/174' },
++  { id: 'radiante', nombre: 'Radiante', era: 'Espada y Escudo', color: '#2b9dbb', foto: 'https://assets.tcgdex.net/en/swsh/swsh10.5/011' },
++  { id: 'v-union', nombre: 'V-UNIÓN', era: 'Espada y Escudo', color: '#4b7bec', foto: 'https://assets.tcgdex.net/en/swsh/swshp/SWSH155' },
++  { id: 'gx', nombre: 'GX', era: 'Sol y Luna', color: '#2f74d0', foto: 'https://assets.tcgdex.net/en/sm/sm3/150' },
++  { id: 'tag-team', nombre: 'TAG TEAM', era: 'Sol y Luna', color: '#e08a1e', foto: 'https://assets.tcgdex.net/en/sm/sm9/165' },
++  { id: 'ex-xy', nombre: 'EX', era: 'XY y Blanco y Negro', color: '#3a7d57', foto: 'https://assets.tcgdex.net/en/xy/xy6/104' },
++  { id: 'mega-ex-xy', nombre: 'Mega EX', era: 'XY y Blanco y Negro', color: '#8a3ffc', foto: 'https://assets.tcgdex.net/en/xy/xy6/105' },
++  { id: 'turbo', nombre: 'TURBO', era: 'XY y Blanco y Negro', color: '#c79a16', foto: 'https://assets.tcgdex.net/en/xy/xy9/41' },
++  { id: 'leyenda', nombre: 'LEYENDA', era: 'Las clásicas', color: '#b8860b', foto: 'https://assets.tcgdex.net/en/hgss/hgss1/113' },
++  { id: 'nivel-x', nombre: 'Nivel X', era: 'Las clásicas', color: '#5a7184', foto: 'https://assets.tcgdex.net/en/pl/pl4/98' },
++  { id: 'ex-2003', nombre: 'ex clásico', era: 'Las clásicas', color: '#4a69bd', foto: 'https://assets.tcgdex.net/en/ex/ex6/112' },
++  { id: 'estrella', nombre: 'Estrella', era: 'Las clásicas', color: '#e1b12c', foto: 'https://assets.tcgdex.net/en/pop/pop5/17' },
++  { id: 'delta', nombre: 'Delta', era: 'Las clásicas', color: '#1f8a8a', foto: 'https://assets.tcgdex.net/en/ex/ex14/4' },
++  { id: 'shining', nombre: 'Shining', era: 'Las clásicas', color: '#d35400', foto: 'https://assets.tcgdex.net/en/neo/neo4/107' },
++]
++
++const POR_ID = new Map(MECANICAS.map((m) => [m.id, m]))
++export const mecanicaPorId = (id) => POR_ID.get(id) || null
++
++const NO_ES_POKEMON = /^(Trainer|Entrenador|Energy|Energía)$/
++
++// Una carta puede ser de dos a la vez: «Charizard ★ δ» es Estrella y es Delta.
++export function mecanicasDe(carta) {
++  // Las metidas a mano llevan su tipo detrás: «Charizard ex — Fuego».
++  const n = String(carta?.name_en || carta?.name || '').split(' — ')[0]
++  if (!n || NO_ES_POKEMON.test(carta?.category || '')) return []
++  const dia = String(carta?.tcg_sets?.release_date || '')
++  const r = []
++  if (/GX$/.test(n)) r.push(n.includes('&') || (carta.dex_ids || []).length > 1 ? 'tag-team' : 'gx')
++  else if (/V-UNION/.test(n)) r.push('v-union')
++  else if (/ VMAX$/.test(n)) r.push('vmax')
++  else if (/ VSTAR$/.test(n)) r.push('vstar')
++  else if (/ V$/.test(n) && !/^Unown/.test(n)) r.push('v')
++  else if (/^Radiant /.test(n)) r.push('radiante')
++  else if (/ BREAK$/.test(n)) r.push('turbo')
++  else if (/LEGEND$/.test(n)) r.push('leyenda')
++  else if (/LV\.? ?X$/i.test(n)) r.push('nivel-x')
++  else if (/^Shining /.test(n)) r.push('shining')
++  else if (/[- ]EX$/.test(n)) r.push(/^M ?[A-Z]/.test(n) ? 'mega-ex-xy' : 'ex-xy')
++  // La «ex» minúscula es de dos épocas: la de 2003 y la de ahora. Las separa el día de su set
++  // (o la δ, en las reimpresiones de hoy). Entre medias, la de XY mal escrita.
++  else if (/ ex( δ| Delta Species)*$/.test(n)) {
++    if (/δ|Delta/.test(n) || (dia && dia < '2009')) r.push('ex-2003')
++    else if (dia && dia < '2019') r.push(/^(M ?[A-Z]|Mega )/.test(n) ? 'mega-ex-xy' : 'ex-xy')
++    else r.push(/^Mega /.test(n) ? 'mega-ex' : 'ex')
++  }
++  if (/★|☆/.test(n) || (/ Star$/.test(n) && !/Prism Star$/.test(n))) r.push('estrella')
++  if (/δ|Delta Species/.test(n)) r.push('delta')
++  return r
++}
++
++// Cuántas hay de cada una en una lista, en el orden de siempre: para los filtros de un Pokémon.
++export function cuentaDeMecanicas(cartas) {
++  const m = new Map()
++  for (const c of cartas || []) for (const id of mecanicasDe(c)) m.set(id, (m.get(id) || 0) + 1)
++  return MECANICAS.filter((x) => m.has(x.id)).map((x) => ({ ...x, n: m.get(x.id) }))
++}
++
++export function mecanicasPorEra(lista = MECANICAS) {
++  const eras = []
++  for (const m of lista) (eras.at(-1)?.era === m.era ? eras.at(-1) : (eras.push({ era: m.era, mecanicas: [] }), eras.at(-1))).mecanicas.push(m)
++  return eras
++}
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index 43da8bcb..171a8ad5 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -136,9 +136,10 @@ function aplicarDireccion() {
+     else if (!set && album.set) volverALaEstanteria({ push: false })
+   }
+   if (ver === 'pokedex') {
+-    const dex = Number(p.get('dex')) || null
++    // Abierta puede haber una especie (su número) o una mecánica («vmax», 1759).
++    const dex = p.get('mec') || Number(p.get('dex')) || null
+     if (dex && especieAbierta !== dex) void pintarEspecie(dex, { push: false })
+-    else if (!dex && especieAbierta != null) {
++    else if (!dex) {
+       especieAbierta = null
+       pintarPokedex()
+     }
+@@ -157,7 +158,7 @@ function subirNivel() {
+   }
+   if (pestania === 'pokedex' && especieAbierta != null) {
+     especieAbierta = null
+-    irA({ dex: null })
++    irA({ dex: null, mec: null })
+     pintarPokedex()
+     return true
+   }
+@@ -3882,7 +3883,7 @@ function cambiarPestania(nueva, { push = true } = {}) {
+   else url.searchParams.set('ver', nueva)
+   if (nueva !== 'carpetas') url.searchParams.delete('album')
+   if (nueva !== 'album') url.searchParams.delete('set')
+-  if (nueva !== 'pokedex') url.searchParams.delete('dex')
++  if (nueva !== 'pokedex') for (const k of ['dex', 'mec', 'por']) url.searchParams.delete(k)
+   if (nueva !== 'anadidas') url.searchParams.delete('sin')
+   history.replaceState(null, '', url)
+   // La campanita mira si algún aviso apuntaba a esta vista (1262).
+diff --git a/js/mi-coleccion/datos.js b/js/mi-coleccion/datos.js
+index f747a25a..a4b48c48 100644
+--- a/js/mi-coleccion/datos.js
++++ b/js/mi-coleccion/datos.js
+@@ -687,6 +687,24 @@ export async function cartasDeEspecie(dex, limite = 300, mercado = 'WEST') {
+   return (data || []).filter(deSetVisible)
+ }
+ 
++// Las mecánicas (1759): cuántas hay de cada una y las cartas de una. Van de mil en mil (la ex
++// pasa de ochocientas) y traen lo mismo que las de un Pokémon.
++export async function mecanicasResumen(mercado = 'WEST') {
++  const { data, error } = await supabase.rpc('mecanicas_resumen', { p_market: mercado })
++  if (error) throw traducir(error)
++  return new Map((data || []).map((f) => [f.mecanica, Number(f.cartas)]))
++}
++
++export async function cartasDeMecanica(id, mercado = 'WEST') {
++  const todas = []
++  for (let desde = 0; ; desde += 1000) {
++    const { data, error } = await supabase.rpc('cartas_de_mecanica', { p_mecanica: id, p_market: mercado }).select(COLUMNAS_CARTA).order('id').range(desde, desde + 999)
++    if (error) throw traducir(error)
++    todas.push(...(data || []))
++    if ((data || []).length < 1000) return todas.filter(deSetVisible)
++  }
++}
++
+ export async function valorHistorico(userId, dias = 730) {
+   const desde = new Date(Date.now() - dias * 86400000).toISOString().slice(0, 10)
+   const { data, error } = await supabase
+diff --git a/js/mi-coleccion/pokedex-ui.js b/js/mi-coleccion/pokedex-ui.js
+index 52ffee77..5aa5d149 100644
+--- a/js/mi-coleccion/pokedex-ui.js
++++ b/js/mi-coleccion/pokedex-ui.js
+@@ -11,6 +11,7 @@ import { hojaInyectada } from '../hoja.js'
+ import { meterEnLaHoja } from './hoja-filtros.js'
+ import { mitadTocada, montarFilaDeFiltros } from './fila-filtros.js'
+ import { ponerHtml } from '../pintar-sin-tirar.js'
++import { cuentaDeMecanicas, mecanicaPorId, mecanicasDe } from '../mecanicas.js'
+ 
+ const $ = (id) => document.getElementById(id)
+ 
+@@ -44,8 +45,9 @@ export async function abrirPokedex() {
+       return
+     }
+   }
+-  const pedida = Number(ctx.params.get('dex'))
+-  if (!ctx.especieAbierta && pedida >= 1 && pedida <= 1025) ctx.especieAbierta = pedida
++  const pedida = Number(ctx.params.get('dex')), mec = ctx.params.get('mec')
++  if (!ctx.especieAbierta && mecanicaPorId(mec)) ctx.especieAbierta = mec
++  else if (!ctx.especieAbierta && pedida >= 1 && pedida <= 1025) ctx.especieAbierta = pedida
+   if (ctx.especieAbierta) return pintarEspecie(ctx.especieAbierta)
+   pintarPokedex()
+ }
+@@ -57,9 +59,30 @@ let pdxMostrar = 'todos'
+ let pdxOrden = ordenGuardado('pokedex', 'dex', ['dex', 'cerca', 'mas', 'az'])
+ const pdxTipos = new Set()
+ 
++// Por región o por mecánica (1759): va en la dirección, así que atrás y un enlace lo respetan.
++const porMecanica = () => new URLSearchParams(location.search).get('por') === 'mecanica'
++const totalesMec = new Map()
++async function pintarMecanicas(caja) {
++  const m = ctx.mercado
++  const pinta = () => ponerHtml(caja, ctx.pokedex.mecanicasHtml({ totales: totalesMec.get(m), mias: new Map(cuentaDeMecanicas(cartasMias()).map((x) => [x.id, x.n])), tuya: Boolean(ctx.sesion || !ctx.esMia) }))
++  pinta()
++  if (totalesMec.has(m)) return
++  totalesMec.set(m, await datos.mecanicasResumen(m).catch(() => null))
++  if (!totalesMec.get(m)) totalesMec.delete(m)
++  else if (m === ctx.mercado && ctx.especieAbierta == null && porMecanica()) pinta()
++}
++// Cada carta tuya una vez, tengas las copias que tengas.
++const cartasMias = () => [...new Set(ctx.lineas.map((l) => l.card_id))].map((id) => ctx.cartas.get(id)).filter(Boolean)
++
+ export function pintarPokedex() {
+   const caja = $('mcPokedexPanel')
+   $('mcPdxMandos').classList.remove('hidden')
++  $('mcPdxModo').classList.remove('hidden')
++  const mec = porMecanica()
++  for (const b of $('mcPdxModo').children) b.setAttribute('aria-pressed', String((b.dataset.pdxPor === 'mecanica') === mec))
++  $('mcPdxMandos').classList.toggle('pdx-solo-catalogo', mec)
++  $('mcPdxEncabezado')?.classList.toggle('hidden', mec)
++  if (mec) return void pintarMecanicas(caja)
+   const mio = ctx.pokedex.loMioPorEspecie(ctx.lineas, ctx.cartas)
+   const tipos = ctx.pokedex.tiposPorEspecie(ctx.lineas, ctx.cartas)
+   // Sin tu colección no hay «los que tengo»: Mostrar no sale y no filtra.
+@@ -110,6 +133,12 @@ export function pintarPokedex() {
+ }
+ 
+ let cartasDeLaEspecie = []
++// La mecánica que se filtra dentro de un Pokémon (1759), y cuántas cartas van pintadas: una
++// mecánica pasa de ochocientas y pintarlas todas de golpe atasca un móvil.
++let mecEspecie = ''
++const TANDA = 150
++let tope = TANDA
++let vigia = null
+ const filtrosEspecie = filtrosCatalogoVacios()
+ let textoEspecie = ''
+ let { orden: ordenEspecie, sentido: sentidoEspecie } = ordenYSentido('especie', 'salida', ORDENES_LISTA.map((o) => o.id))
+@@ -136,6 +165,7 @@ function pintarEspecieFiltrada() {
+     const laTengo = ctx.album.split ? versionesDe(c).some((v) => tengoVersion(c, v.id) > 0) : tuyas.has(c.id)
+     if (ctx.pdxSoloFaltan && (ctx.album.split ? versionesDe(c).every((v) => tengoVersion(c, v.id) > 0) : tuyas.has(c.id))) return false
+     if (soloTengo && !laTengo) return false
++    if (mecEspecie && !mecanicasDe(c).includes(mecEspecie)) return false
+     if (!pasaFiltrosDeCarta(c, filtrosEspecie, ctx.AYUDAS)) return false
+     if (!texto) return true
+     return normalizeSearch(`${nombresDeCartaParaBuscar(c)} ${c.local_id || ''} ${c.illustrator || ''} ${nombreDeSet(c.tcg_sets)}`).includes(texto)
+@@ -152,9 +182,14 @@ function pintarEspecieFiltrada() {
+       return rotuloDeOrden(ordenEspecie, sentidoEspecie)
+     },
+   }).actualizar())
++  const mecanica = mecanicaPorId(ctx.especieAbierta)
+   caja.innerHTML = ctx.pokedex.especieHtml({
+     dex: ctx.especieAbierta,
++    mecanica,
++    mecanicas: mecanica ? [] : cuentaDeMecanicas(cartasDeLaEspecie),
++    mecanicaPuesta: mecEspecie,
+     cartas: ordenarEspecie(lista),
++    tope,
+     tuyas,
+     sinCatalogo: cartasDeLaEspecie.length === 0,
+     grupos,
+@@ -179,27 +214,37 @@ function pintarEspecieFiltrada() {
+   })
+   ctx.pintarVistas()
+   ctx.pintarIconos()
++  // Las que quedan, al acercarse al final (y con el botón, si no hay vigía).
++  vigia?.disconnect()
++  const mas = $('pdxMas')
++  if (mas && 'IntersectionObserver' in window) {
++    vigia = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) mas.click() }, { rootMargin: '900px' })
++    vigia.observe(mas)
++  }
+ }
+ 
++// `dex` es el número de un Pokémon o el id de una mecánica.
+ export async function pintarEspecie(dex, { push = true } = {}) {
+   const caja = $('mcPokedexPanel')
+   await hojaLista
+-  if (push) ctx.irA({ ver: 'pokedex', dex })
++  const mecanica = mecanicaPorId(dex)
++  if (push) ctx.irA(mecanica ? { ver: 'pokedex', por: 'mecanica', mec: dex, dex: null } : { ver: 'pokedex', dex, mec: null })
+   ctx.especieAbierta = dex
+   $('mcPdxMandos').classList.add('hidden')
++  $('mcPdxModo').classList.add('hidden')
+   // El título de la Pokédex es de la rejilla, no de una especie (748).
+   if ($('mcPdxEncabezado')) $('mcPdxEncabezado').innerHTML = ''
+   caja.innerHTML = '<div class="skeleton" style="height:240px"></div>'
+   let delCatalogo = []
+   try {
+-    delCatalogo = await datos.cartasDeEspecie(dex, 300, ctx.mercado)
++    delCatalogo = mecanica ? await datos.cartasDeMecanica(dex, ctx.mercado) : await datos.cartasDeEspecie(dex, 300, ctx.mercado)
+   } catch {
+   }
+   const tuyas = new Set(ctx.lineas.map((l) => l.card_id))
+   const porId = new Map(delCatalogo.filter((c) => esDelTCG(c.tcg_sets || { id: c.set_id })).map((c) => [c.id, c]))
+   for (const id of tuyas) {
+     const c = ctx.cartas.get(id)
+-    if (c && !porId.has(id) && ctx.pokedex.esDeLaEspecie(c, dex)) porId.set(id, c)
++    if (c && !porId.has(id) && (mecanica ? mecanicasDe(c).includes(dex) : ctx.pokedex.esDeLaEspecie(c, dex))) porId.set(id, c)
+   }
+   const lista = [...porId.values()].sort(porSetYNumero)
+   pegarVersiones(lista, await datos.versionesDeCartas(lista.map((c) => c.id)).catch(() => []))
+@@ -215,6 +260,8 @@ export async function pintarEspecie(dex, { push = true } = {}) {
+     filtrosEspecie[g.id].clear()
+     for (const v of de[g.id] || []) if (hay.find((x) => x.id === g.id)?.valores.some((x) => x.crudos.includes(v) || x.rotulo === v)) filtrosEspecie[g.id].add(v)
+   }
++  mecEspecie = !mecanica && lista.some((c) => mecanicasDe(c).includes(de.mecanica)) ? de.mecanica : ''
++  tope = TANDA
+   textoEspecie = ''
+   ctx.pdxSoloFaltan = Boolean(ctx.sesion) && de.que === 'faltan'
+   soloTengo = Boolean(ctx.sesion) && de.que === 'tengo'
+@@ -230,6 +277,12 @@ function porSetYNumero(a, b) {
+ }
+ 
+ function enganchar() {
++  $('mcPdxModo').addEventListener('click', (e) => {
++    const b = e.target.closest('[data-pdx-por]')
++    if (!b || b.getAttribute('aria-pressed') === 'true') return
++    ctx.irA({ por: b.dataset.pdxPor === 'mecanica' ? 'mecanica' : null })
++    if (ctx.pokedexCargada) pintarPokedex()
++  })
+   $('mcPdxBuscar').addEventListener('input', () => {
+     ctx.especieAbierta = null
+     if (ctx.pokedexCargada) pintarPokedex()
+@@ -258,11 +311,28 @@ function enganchar() {
+       $('mcPokedexPanel')?.querySelector('.pdx-regiones .activa')?.scrollIntoView({ block: 'nearest', inline: 'center' })
+       return
+     }
++    const mec = e.target.closest('[data-mec]')
++    if (mec) return void pintarEspecie(mec.dataset.mec)
+     const especie = e.target.closest('[data-dex]')
+     if (especie) return pintarEspecie(Number(especie.dataset.dex))
+     if (e.target.closest('#pdxVolver')) ctx.subirNivel()
+   })
+   $('mcPokedexPanel')?.addEventListener('click', (e) => {
++    const suMec = e.target.closest('[data-pdx-mec]')
++    if (suMec) {
++      mecEspecie = suMec.dataset.pdxMec
++      tope = TANDA
++      guardarFiltros('especie', { mecanica: mecEspecie })
++      const fila = suMec.parentElement.scrollLeft
++      pintarEspecieFiltrada()
++      const nueva = $('mcPokedexPanel').querySelector('.pdx-mecs')
++      if (nueva) nueva.scrollLeft = fila
++      return void nueva?.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
++    }
++    if (e.target.closest('#pdxMas')) {
++      tope += TANDA
++      return void pintarEspecieFiltrada()
++    }
+     if (e.target.closest('#pdxVariantes')) {
+       const m = mitadTocada(e)
+       if (m && (m === 'separar') === Boolean(ctx.album.split)) return
+@@ -339,6 +409,7 @@ function enganchar() {
+       return pintarPokedex()
+     }
+     for (const g of FILTROS_CATALOGO) filtrosEspecie[g.id].clear()
++    mecEspecie = ''
+     guardarFiltros('especie', null)
+     ctx.pdxIdioma = ''
+     ctx.pdxSoloFaltan = false
+diff --git a/js/mi-coleccion/pokedex.js b/js/mi-coleccion/pokedex.js
+index 124d6fe1..4adef674 100644
+--- a/js/mi-coleccion/pokedex.js
++++ b/js/mi-coleccion/pokedex.js
+@@ -15,6 +15,7 @@ import { nombreDeSet, nombreDeCarta } from '../catalogo-series.js'
+ import { LETRA_DE_TIPO, NOMBRE_DE_LETRA, simboloDeTipoHtml } from './energias.js'
+ import { claveEnLaHoja, tituloEnLaHoja } from './hoja-filtros.js'
+ import { tipoDeEspecie } from '../tipos-de-especie.js'
++import { MECANICAS, mecanicasPorEra } from '../mecanicas.js'
+ 
+ // En la app (1650) los que tienes salen con su dibujo grande, no con el icono: la rejilla va
+ // de tres en tres y el icono, a ese tamaño, enseña los píxeles. Sin red, el icono de siempre.
+@@ -322,13 +323,39 @@ function casillaDeEspecie(c, { version = null, mia, copias = 0, mas = '', marcas
+   </a>`
+ }
+ 
+-export function especieHtml({ dex, cartas, tuyas, sinCatalogo = false, grupos = [], puestos = null, deCuantas = null, texto = '', que = 'todas', puedeMarcar = false, idioma = '', idiomas = [], separadas = false, versionesDe = null, tengoVersion = null, masDe = null, marcasDe = null, quiereDe = null }) {
+-  const nombre = especiePorDex(dex) || `N.º ${dex}`
+-  const sprite = urlDeSprite(dex)
++// Las mecánicas de ESTE Pokémon (1759): solo las que tiene. Con una sola suelta no hay qué elegir.
++function filaDeMecanicasHtml(mecanicas, puesta) {
++  if (!mecanicas.length) return ''
++  const boton = (id, nombre, n) => `<button type="button" class="chip-filtro${id === puesta ? ' activa' : ''}" data-pdx-mec="${id}" aria-pressed="${id === puesta}">${escapeHtml(nombre)}${n ? ` <small>${n}</small>` : ''}</button>`
++  return `<div class="pdx-mecs" role="group" aria-label="Mecánica">${boton('', 'Todas')}${mecanicas.map((m) => boton(m.id, m.nombre, m.n)).join('')}</div>`
++}
++
++// La Pokédex por mecánica: un cuadro por cada una, por épocas, con cuántas llevas.
++export function mecanicasHtml({ totales = null, mias = new Map(), tuya = true } = {}) {
++  const miles = (n) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(n)
++  const cuadro = (m) => {
++    const total = totales?.get(m.id) || 0, n = mias.get(m.id) || 0
++    const pie = !totales ? '' : tuya ? `${miles(n)} de ${miles(total)}` : `${miles(total)} cartas`
++    return `<button type="button" class="pdx-mec" data-mec="${m.id}" style="--mec:${m.color}" aria-label="${escapeHtml(`${m.nombre}${pie ? `, ${tuya ? 'tienes ' : ''}${pie}` : ''}`)}">
++      <img src="${m.foto}/low.webp" alt="" width="245" height="337" loading="lazy" decoding="async" />
++      <strong>${escapeHtml(m.nombre)}</strong>
++      <small>${pie}</small>
++      ${tuya ? `<span class="pdx-mec-barra"><i style="--ancho:${total && n ? Math.max(4, Math.round((n / total) * 100)) : 0}%"></i></span>` : ''}
++    </button>`
++  }
++  return mecanicasPorEra(totales ? MECANICAS.filter((m) => totales.get(m.id) || mias.get(m.id)) : MECANICAS)
++    .map((g) => `<h3 class="pdx-generacion"><span>${escapeHtml(g.era)}</span></h3><div class="pdx-mec-rejilla">${g.mecanicas.map(cuadro).join('')}</div>`)
++    .join('')
++}
++
++export function especieHtml({ dex, mecanica = null, mecanicas = [], mecanicaPuesta = '', tope = Infinity, cartas, tuyas, sinCatalogo = false, grupos = [], puestos = null, deCuantas = null, texto = '', que = 'todas', puedeMarcar = false, idioma = '', idiomas = [], separadas = false, versionesDe = null, tengoVersion = null, masDe = null, marcasDe = null, quiereDe = null }) {
++  const nombre = mecanica ? mecanica.nombre : especiePorDex(dex) || `N.º ${dex}`
++  const sprite = mecanica ? '' : urlDeSprite(dex)
++  const queSon = mecanica ? `carta ${mecanica.nombre}` : 'carta de este Pokémon'
+   const tengo = cartas.filter((c) => tuyas.has(c.id)).length
+   const conVersiones = separadas && typeof versionesDe === 'function' && typeof tengoVersion === 'function'
+   const cuerpo = cartas.length
+-    ? `<div class="pdx-cartas">${cartas
++    ? `<div class="pdx-cartas">${cartas.slice(0, tope)
+         .map((c) => {
+           if (conVersiones) {
+             return versionesDe(c)
+@@ -339,12 +366,12 @@ export function especieHtml({ dex, cartas, tuyas, sinCatalogo = false, grupos =
+           const mia = tuyas.has(c.id)
+           return casillaDeEspecie(c, { mia, mas: masDe ? masDe(c, null) : '', marcas: marcasDe ? marcasDe(c, null) : null, quiere: !!quiereDe?.(c) })
+         })
+-        .join('')}</div>`
+-    : sinCatalogo
++        .join('')}</div>${cartas.length > tope ? `<button type="button" class="btn-outline pdx-mas" id="pdxMas">Ver más (quedan ${cartas.length - tope})</button>` : ''}`
++    : sinCatalogo && !mecanica
+       ? '<p class="empty-state">El catálogo todavía no sabe de qué Pokémon habla cada carta. En cuanto termine de repasarlo, aquí saldrán todas las de este Pokémon.</p>'
+       : puestos && deCuantas
+-        ? '<p class="empty-state">Ninguna carta de este Pokémon encaja con esos filtros.</p>'
+-        : '<p class="empty-state">No hay ninguna carta de este Pokémon en el catálogo.</p>'
++        ? `<p class="empty-state">Ninguna ${escapeHtml(queSon)} encaja con esos filtros.</p>`
++        : `<p class="empty-state">No hay ninguna ${escapeHtml(queSon)} en el catálogo.</p>`
+   return `
+     <!-- UNA MIGA (tanda 474). Era una chapa de 44 px en una fila para ella
+          sola —la 458 la hizo chapa para quitar un «enlace pocho», y eso
+@@ -355,20 +382,21 @@ export function especieHtml({ dex, cartas, tuyas, sinCatalogo = false, grupos =
+          Y no es un enlace pocho: no va subrayada, no va del azul de los
+          enlaces y no compite con el título. El identificador pdxVolver se
+          queda igual, que es por el que lo busca quien engancha el clic. -->
+-    ${migasHtml([{ texto: 'Pokédex', id: 'pdxVolver' }])}
++    ${migasHtml([{ texto: mecanica ? 'Mecánicas' : 'Pokédex', id: 'pdxVolver' }])}
+     <div class="pdx-cabecera">
+-      <span class="pdx-sprite pdx-sprite-grande">${
+-        enLaApp() ? dibujoDeFila({ dex, tengo: 1 }, sprite) : sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="64" height="56"${atributosDeRespaldo(sprite)} />` : ''
++      <span class="${mecanica ? 'pdx-mec-foto' : 'pdx-sprite pdx-sprite-grande'}">${
++        mecanica ? `<img src="${escapeHtml(mecanica.foto)}/low.webp" alt="" width="245" height="337" />` : enLaApp() ? dibujoDeFila({ dex, tengo: 1 }, sprite) : sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="64" height="56"${atributosDeRespaldo(sprite)} />` : ''
+       }</span>
+       <div>
+         <h3>${escapeHtml(nombre)}</h3>
+-        <p class="subtext">N.º ${String(dex).padStart(4, '0')}${
++        <p class="subtext">${mecanica ? escapeHtml(mecanica.era) : `N.º ${String(dex).padStart(4, '0')}`}${
+           cartas.length ? ` · tienes ${tengo} de ${cartas.length}` : ''
+         }${
+           deCuantas && deCuantas !== cartas.length ? ` · ${cartas.length} de ${deCuantas} con los filtros` : ''
+         }</p>
+       </div>
+     </div>
++    ${filaDeMecanicasHtml(mecanicas, mecanicaPuesta)}
+     ${barraDeEspecie(grupos, (puestos ? Object.values(puestos).reduce((n, s) => n + s.size, 0) : 0) + (idioma ? 1 : 0) + (que !== 'todas' ? 1 : 0), texto, { separadas, puedeMarcar })}
+     ${cuerpo}`
+ }
+diff --git a/mi-coleccion.html b/mi-coleccion.html
+index f038acc4..8069db1a 100644
+--- a/mi-coleccion.html
++++ b/mi-coleccion.html
+@@ -1680,6 +1680,11 @@
+       </dialog>
+ 
+       <section id="mcPanelPokedex" class="hidden" role="tabpanel" aria-label="Pokédex">
++        <!-- Por Pokémon o por mecánica: ex, VMAX, GX… (1759). -->
++        <div class="seg pdx-modo" id="mcPdxModo" role="group" aria-label="Cómo ver la Pokédex">
++          <button type="button" class="seg-btn" data-pdx-por="region" aria-pressed="true">Por región</button>
++          <button type="button" class="seg-btn" data-pdx-por="mecanica" aria-pressed="false">Por mecánica</button>
++        </div>
+         <!-- El título con la región y el anillo (748, la C3 de su maqueta). -->
+         <div id="mcPdxEncabezado"></div>
+         <!-- UNA FILA, COMO DEX (1370): buscar, el catálogo, la región que se
+diff --git a/normas/catalogo.md b/normas/catalogo.md
+index 36c61297..3c713e7d 100644
+--- a/normas/catalogo.md
++++ b/normas/catalogo.md
+@@ -716,6 +716,9 @@
+   columna PROPIA de la tabla sí funciona; sobre una embebida, ordena tú
+   en dos pasos y no le confíes la prioridad a una sintaxis que puede
+   ignorarse en silencio.
++- **La mecánica de una carta (ex, VMAX, GX…) sale del NOMBRE y del día del set, y la regla está
++  escrita DOS veces** (tanda 1759): `js/mecanicas.js` y `tcg_mecanicas_de` en la base. Si cambia
++  una, cambia la otra: `test-tanda-1759.mjs` las compara con el catálogo entero.
+ - **La especie de una carta sale de `dex_ids`, y el NOMBRE es el
+   respaldo** (tandas 476 y 483). Hasta la 483 era solo el nombre, con un
+   motivo bueno —mientras la columna se rellena, las cartas que tienes no
+diff --git a/novedades.json b/novedades.json
+index 9c4005a5..c89b5874 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "La Pokédex, también por mecánica", "texto": "En la Pokédex puedes elegir «Por mecánica» y ver todas las ex, VMAX, GX, TAG TEAM… con cuántas llevas de cada una. Y dentro de un Pokémon, filtrar solo las suyas.", "enlace": "/mi-coleccion?ver=pokedex&por=mecanica" },
+     { "fecha": "2026-12-30", "tipo": "mejora", "titulo": "La carta, a la vista mientras buscas", "texto": "En «¿Qué carta es?», al buscar ya no desaparece la carta: se queda en pequeño arriba, con lo que ya sabes de ella. Si la tocas, se ve más grande.", "enlace": "/carta-del-dia" },
+     { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "El valor de tu colección, cada día", "texto": "Desde el 3 de diciembre no se guardaba el valor diario y la gráfica salía como una recta. Ya se vuelve a guardar cada noche.", "enlace": "/mi-coleccion" },
+     { "fecha": "2026-12-30", "tipo": "mejora", "titulo": "Tu orden y tus filtros, en todas", "texto": "Ordena una expansión por precio o filtra por rareza y la siguiente se abre igual. El orden que elijas también se recuerda en tus cartas, la Pokédex, el buscador, el mercado y las guías.", "enlace": "/cartas" },
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index 15bce6d7..346ed458 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 375 migraciones en el orden en que
++-- (rama pruebas), aplicando las 376 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -2569,6 +2569,84 @@ begin
+ end;
+ $$;
+ 
++--
++-- Name: immutable_unaccent(text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.immutable_unaccent(text) RETURNS text
++    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
++    AS $_$ select public.unaccent('public.unaccent', $1) $_$;
++
++--
++-- Name: tcg_cards; Type: TABLE; Schema: public; Owner: -
++--
++
++CREATE TABLE public.tcg_cards (
++    id text NOT NULL,
++    set_id text NOT NULL,
++    local_id text NOT NULL,
++    name text NOT NULL,
++    image_path text,
++    category text,
++    rarity text,
++    types text[],
++    hp integer,
++    dex_ids integer[],
++    illustrator text,
++    updated_at timestamp with time zone DEFAULT now() NOT NULL,
++    market text DEFAULT 'WEST'::text NOT NULL,
++    regulation_mark text,
++    stage text,
++    evolve_from text,
++    retreat integer,
++    attacks jsonb,
++    abilities jsonb,
++    weaknesses jsonb,
++    resistances jsonb,
++    trainer_type text,
++    energy_type text,
++    suffix text,
++    description text,
++    variants jsonb,
++    detalle_at timestamp with time zone,
++    detalle_error text,
++    detalle_lang text,
++    name_es text,
++    name_key text GENERATED ALWAYS AS (btrim(regexp_replace(public.immutable_unaccent(lower(COALESCE(name, ''::text))), '[-–—_[:space:]]+'::text, ' '::text, 'g'::text))) STORED,
++    curado_v smallint DEFAULT 0 NOT NULL,
++    escaneo_buscado_at timestamp with time zone,
++    image_scrydex text,
++    rarity_en text,
++    rarity_code text,
++    scrydex_at timestamp with time zone,
++    name_en text,
++    name_search text GENERATED ALWAYS AS (public.immutable_unaccent(lower(((((COALESCE(name, ''::text) || ' '::text) || COALESCE(name_es, ''::text)) || ' '::text) || COALESCE(name_en, ''::text))))) STORED,
++    cm_id_product_propio integer,
++    cm_por text,
++    cm_emparejado_at timestamp with time zone,
++    tp_id_product_propio integer,
++    tcggo_id integer,
++    image_tcggo text,
++    origen text,
++    tcggo_at timestamp with time zone,
++    CONSTRAINT tcg_cards_market_check CHECK ((market = ANY (ARRAY['WEST'::text, 'JP'::text, 'KO'::text, 'CN'::text, 'TW'::text, 'ID'::text, 'TH'::text])))
++);
++
++--
++-- Name: cartas_de_mecanica(text, text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.cartas_de_mecanica(p_mecanica text, p_market text DEFAULT 'WEST'::text) RETURNS SETOF public.tcg_cards
++    LANGUAGE sql STABLE
++    SET search_path TO 'public'
++    AS $_$
++  select c.*
++    from public.tcg_cards c join public.tcg_sets s on s.id = c.set_id and s.market = c.market
++   where c.market = p_market and not s.oculto and coalesce(s.serie_id, '') <> 'tcgp'
++     and coalesce(nullif(c.name_en, ''), c.name) ~* '(ex|gx|v|vmax|vstar|break|legend|x|star|★|☆|δ|species)($| — )|v-union|^radiant |^shining |δ|★|☆'
++     and p_mecanica = any (public.tcg_mecanicas_de(coalesce(nullif(c.name_en, ''), c.name), c.category, s.release_date, c.dex_ids));
++$_$;
++
+ --
+ -- Name: cartas_mas_buscadas(integer); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -6620,14 +6698,6 @@ CREATE FUNCTION public.idiomas_de_set_calculados(p_set text, p_market text DEFAU
+   where x is not null
+ $$;
+ 
+---
+--- Name: immutable_unaccent(text); Type: FUNCTION; Schema: public; Owner: -
+---
+-
+-CREATE FUNCTION public.immutable_unaccent(text) RETURNS text
+-    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+-    AS $_$ select public.unaccent('public.unaccent', $1) $_$;
+-
+ --
+ -- Name: intercambios_avisar(); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -7154,6 +7224,22 @@ begin
+   return new;
+ end $$;
+ 
++--
++-- Name: mecanicas_resumen(text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.mecanicas_resumen(p_market text DEFAULT 'WEST'::text) RETURNS TABLE(mecanica text, cartas integer)
++    LANGUAGE sql STABLE
++    SET search_path TO 'public'
++    AS $_$
++  select m.id, count(*)::int
++    from public.tcg_cards c join public.tcg_sets s on s.id = c.set_id and s.market = c.market
++    cross join lateral unnest(public.tcg_mecanicas_de(coalesce(nullif(c.name_en, ''), c.name), c.category, s.release_date, c.dex_ids)) as m(id)
++   where c.market = p_market and not s.oculto and coalesce(s.serie_id, '') <> 'tcgp'
++     and coalesce(nullif(c.name_en, ''), c.name) ~* '(ex|gx|v|vmax|vstar|break|legend|x|star|★|☆|δ|species)($| — )|v-union|^radiant |^shining |δ|★|☆'
++   group by m.id;
++$_$;
++
+ --
+ -- Name: menciones_de(text); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -10812,6 +10898,39 @@ CREATE FUNCTION public.sumar_lectura_de_guia(p_guia uuid) RETURNS void
+     and published_at is not null;
+ $$;
+ 
++--
++-- Name: tcg_mecanicas_de(text, text, date, integer[]); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.tcg_mecanicas_de(p_nombre text, p_clase text, p_dia date, p_dex integer[]) RETURNS text[]
++    LANGUAGE sql IMMUTABLE PARALLEL SAFE
++    AS $_$
++  select case
++    when n is null or n = '' or coalesce(p_clase, '') in ('Trainer', 'Entrenador', 'Energy', 'Energía') then '{}'::text[]
++    else array_remove(array[
++      case
++        when n ~ 'GX$' then case when position('&' in n) > 0 or coalesce(cardinality(p_dex), 0) > 1 then 'tag-team' else 'gx' end
++        when n ~ 'V-UNION' then 'v-union'
++        when n ~ ' VMAX$' then 'vmax'
++        when n ~ ' VSTAR$' then 'vstar'
++        when n ~ ' V$' and n !~ '^Unown' then 'v'
++        when n ~ '^Radiant ' then 'radiante'
++        when n ~ ' BREAK$' then 'turbo'
++        when n ~ 'LEGEND$' then 'leyenda'
++        when n ~* 'LV\.? ?X$' then 'nivel-x'
++        when n ~ '^Shining ' then 'shining'
++        when n ~ '[- ]EX$' then case when n ~ '^M ?[A-Z]' then 'mega-ex-xy' else 'ex-xy' end
++        when n ~ ' ex( δ| Delta Species)*$' then case
++          when n ~ 'δ|Delta' or p_dia < date '2009-01-01' then 'ex-2003'
++          when p_dia < date '2019-01-01' then case when n ~ '^(M ?[A-Z]|Mega )' then 'mega-ex-xy' else 'ex-xy' end
++          when n ~ '^Mega ' then 'mega-ex' else 'ex' end
++      end,
++      case when n ~ '★|☆' or (n ~ ' Star$' and n !~ 'Prism Star$') then 'estrella' end,
++      case when n ~ 'δ|Delta Species' then 'delta' end
++    ], null) end
++  from (select split_part(coalesce(nullif(p_nombre, ''), ''), ' — ', 1) as n) x;
++$_$;
++
+ --
+ -- Name: tcggo_crear_sets(jsonb, text); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -19246,61 +19365,6 @@ CREATE SEQUENCE public.tcg_card_versions_mano_seq
+     NO MAXVALUE
+     CACHE 1;
+ 
+---
+--- Name: tcg_cards; Type: TABLE; Schema: public; Owner: -
+---
+-
+-CREATE TABLE public.tcg_cards (
+-    id text NOT NULL,
+-    set_id text NOT NULL,
+-    local_id text NOT NULL,
+-    name text NOT NULL,
+-    image_path text,
+-    category text,
+-    rarity text,
+-    types text[],
+-    hp integer,
+-    dex_ids integer[],
+-    illustrator text,
+-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+-    market text DEFAULT 'WEST'::text NOT NULL,
+-    regulation_mark text,
+-    stage text,
+-    evolve_from text,
+-    retreat integer,
+-    attacks jsonb,
+-    abilities jsonb,
+-    weaknesses jsonb,
+-    resistances jsonb,
+-    trainer_type text,
+-    energy_type text,
+-    suffix text,
+-    description text,
+-    variants jsonb,
+-    detalle_at timestamp with time zone,
+-    detalle_error text,
+-    detalle_lang text,
+-    name_es text,
+-    name_key text GENERATED ALWAYS AS (btrim(regexp_replace(public.immutable_unaccent(lower(COALESCE(name, ''::text))), '[-–—_[:space:]]+'::text, ' '::text, 'g'::text))) STORED,
+-    curado_v smallint DEFAULT 0 NOT NULL,
+-    escaneo_buscado_at timestamp with time zone,
+-    image_scrydex text,
+-    rarity_en text,
+-    rarity_code text,
+-    scrydex_at timestamp with time zone,
+-    name_en text,
+-    name_search text GENERATED ALWAYS AS (public.immutable_unaccent(lower(((((COALESCE(name, ''::text) || ' '::text) || COALESCE(name_es, ''::text)) || ' '::text) || COALESCE(name_en, ''::text))))) STORED,
+-    cm_id_product_propio integer,
+-    cm_por text,
+-    cm_emparejado_at timestamp with time zone,
+-    tp_id_product_propio integer,
+-    tcggo_id integer,
+-    image_tcggo text,
+-    origen text,
+-    tcggo_at timestamp with time zone,
+-    CONSTRAINT tcg_cards_market_check CHECK ((market = ANY (ARRAY['WEST'::text, 'JP'::text, 'KO'::text, 'CN'::text, 'TW'::text, 'ID'::text, 'TH'::text])))
+-);
+-
+ --
+ -- Name: tcg_correcciones; Type: TABLE; Schema: public; Owner: -
+ --
+@@ -29450,6 +29514,15 @@ REVOKE ALL ON FUNCTION public.carpetas_resumen() FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.carpetas_resumen() TO authenticated;
+ GRANT ALL ON FUNCTION public.carpetas_resumen() TO service_role;
+ 
++--
++-- Name: FUNCTION cartas_de_mecanica(p_mecanica text, p_market text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.cartas_de_mecanica(p_mecanica text, p_market text) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.cartas_de_mecanica(p_mecanica text, p_market text) TO anon;
++GRANT ALL ON FUNCTION public.cartas_de_mecanica(p_mecanica text, p_market text) TO authenticated;
++GRANT ALL ON FUNCTION public.cartas_de_mecanica(p_mecanica text, p_market text) TO service_role;
++
+ --
+ -- Name: FUNCTION cartas_mas_buscadas(p_limite integer); Type: ACL; Schema: public; Owner: -
+ --
+@@ -30113,6 +30186,15 @@ GRANT ALL ON FUNCTION public.liga_listas_jornada(p_torneo uuid, p_jornada intege
+ GRANT ALL ON FUNCTION public.logros_reparto() TO anon;
+ GRANT ALL ON FUNCTION public.logros_reparto() TO authenticated;
+ 
++--
++-- Name: FUNCTION mecanicas_resumen(p_market text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.mecanicas_resumen(p_market text) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.mecanicas_resumen(p_market text) TO anon;
++GRANT ALL ON FUNCTION public.mecanicas_resumen(p_market text) TO authenticated;
++GRANT ALL ON FUNCTION public.mecanicas_resumen(p_market text) TO service_role;
++
+ --
+ -- Name: FUNCTION mensaje_reaccionable(p_mensaje uuid, p_conversacion uuid); Type: ACL; Schema: public; Owner: -
+ --
+@@ -30664,6 +30746,14 @@ REVOKE ALL ON FUNCTION public.sumar_lectura_de_guia(p_guia uuid) FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.sumar_lectura_de_guia(p_guia uuid) TO anon;
+ GRANT ALL ON FUNCTION public.sumar_lectura_de_guia(p_guia uuid) TO authenticated;
+ 
++--
++-- Name: FUNCTION tcg_mecanicas_de(p_nombre text, p_clase text, p_dia date, p_dex integer[]); Type: ACL; Schema: public; Owner: -
++--
++
++GRANT ALL ON FUNCTION public.tcg_mecanicas_de(p_nombre text, p_clase text, p_dia date, p_dex integer[]) TO anon;
++GRANT ALL ON FUNCTION public.tcg_mecanicas_de(p_nombre text, p_clase text, p_dia date, p_dex integer[]) TO authenticated;
++GRANT ALL ON FUNCTION public.tcg_mecanicas_de(p_nombre text, p_clase text, p_dia date, p_dex integer[]) TO service_role;
++
+ --
+ -- Name: FUNCTION tcggo_crear_sets(p_sets jsonb, p_market text); Type: ACL; Schema: public; Owner: -
+ --
+diff --git a/supabase-migration-1759-mecanicas.sql b/supabase-migration-1759-mecanicas.sql
+new file mode 100644
+index 00000000..d4e76916
+--- /dev/null
++++ b/supabase-migration-1759-mecanicas.sql
+@@ -0,0 +1,61 @@
++-- Tanda 1759 — La Pokédex por mecánica: ex, VMAX, GX, TAG TEAM…
++-- Las cartas de una mecánica salen de su nombre inglés, con las mismas reglas que
++-- js/mecanicas.js: si cambia una, cambia la otra. No guarda nada ni toca ninguna tabla.
++
++create or replace function public.tcg_mecanicas_de(p_nombre text, p_clase text, p_dia date, p_dex integer[])
++returns text[] language sql immutable parallel safe as $$
++  select case
++    when n is null or n = '' or coalesce(p_clase, '') in ('Trainer', 'Entrenador', 'Energy', 'Energía') then '{}'::text[]
++    else array_remove(array[
++      case
++        when n ~ 'GX$' then case when position('&' in n) > 0 or coalesce(cardinality(p_dex), 0) > 1 then 'tag-team' else 'gx' end
++        when n ~ 'V-UNION' then 'v-union'
++        when n ~ ' VMAX$' then 'vmax'
++        when n ~ ' VSTAR$' then 'vstar'
++        when n ~ ' V$' and n !~ '^Unown' then 'v'
++        when n ~ '^Radiant ' then 'radiante'
++        when n ~ ' BREAK$' then 'turbo'
++        when n ~ 'LEGEND$' then 'leyenda'
++        when n ~* 'LV\.? ?X$' then 'nivel-x'
++        when n ~ '^Shining ' then 'shining'
++        when n ~ '[- ]EX$' then case when n ~ '^M ?[A-Z]' then 'mega-ex-xy' else 'ex-xy' end
++        when n ~ ' ex( δ| Delta Species)*$' then case
++          when n ~ 'δ|Delta' or p_dia < date '2009-01-01' then 'ex-2003'
++          when p_dia < date '2019-01-01' then case when n ~ '^(M ?[A-Z]|Mega )' then 'mega-ex-xy' else 'ex-xy' end
++          when n ~ '^Mega ' then 'mega-ex' else 'ex' end
++      end,
++      case when n ~ '★|☆' or (n ~ ' Star$' and n !~ 'Prism Star$') then 'estrella' end,
++      case when n ~ 'δ|Delta Species' then 'delta' end
++    ], null) end
++  from (select split_part(coalesce(nullif(p_nombre, ''), ''), ' — ', 1) as n) x;
++$$;
++
++-- El primer filtro, barato: de 49.000 cartas deja unas 8.000, y solo a esas se les mira el resto.
++create or replace function public.cartas_de_mecanica(p_mecanica text, p_market text default 'WEST')
++returns setof public.tcg_cards language sql stable set search_path = public as $$
++  select c.*
++    from public.tcg_cards c join public.tcg_sets s on s.id = c.set_id and s.market = c.market
++   where c.market = p_market and not s.oculto and coalesce(s.serie_id, '') <> 'tcgp'
++     and coalesce(nullif(c.name_en, ''), c.name) ~* '(ex|gx|v|vmax|vstar|break|legend|x|star|★|☆|δ|species)($| — )|v-union|^radiant |^shining |δ|★|☆'
++     and p_mecanica = any (public.tcg_mecanicas_de(coalesce(nullif(c.name_en, ''), c.name), c.category, s.release_date, c.dex_ids));
++$$;
++
++create or replace function public.mecanicas_resumen(p_market text default 'WEST')
++returns table(mecanica text, cartas integer) language sql stable set search_path = public as $$
++  select m.id, count(*)::int
++    from public.tcg_cards c join public.tcg_sets s on s.id = c.set_id and s.market = c.market
++    cross join lateral unnest(public.tcg_mecanicas_de(coalesce(nullif(c.name_en, ''), c.name), c.category, s.release_date, c.dex_ids)) as m(id)
++   where c.market = p_market and not s.oculto and coalesce(s.serie_id, '') <> 'tcgp'
++     and coalesce(nullif(c.name_en, ''), c.name) ~* '(ex|gx|v|vmax|vstar|break|legend|x|star|★|☆|δ|species)($| — )|v-union|^radiant |^shining |δ|★|☆'
++   group by m.id;
++$$;
++
++revoke all on function public.cartas_de_mecanica(text, text), public.mecanicas_resumen(text) from public;
++grant execute on function public.tcg_mecanicas_de(text, text, date, integer[]), public.cartas_de_mecanica(text, text), public.mecanicas_resumen(text) to anon, authenticated, service_role;
++
++notify pgrst, 'reload schema';
++
++-- Comprobación: tienen que salir tres true.
++select (select cartas from public.mecanicas_resumen('WEST') where mecanica = 'vmax') > 200 as occidental,
++       (select cartas from public.mecanicas_resumen('JP') where mecanica = 'vmax') > 200 as japones,
++       (select count(*) from public.cartas_de_mecanica('tag-team', 'WEST')) > 100 as cartas;
 -- 
 2.43.0
 

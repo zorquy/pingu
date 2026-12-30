@@ -1,3 +1,4 @@
+import { mecanicasDe } from './mecanicas.js'
 // Doble de Supabase para las pruebas de torneos (reconstruido en la
 // tanda 223: el original se perdió al reiniciarse el contenedor).
 //
@@ -1762,6 +1763,7 @@ async function arbitroFalso({ p_juego: juego, p_dia: dia, p_libre: libre = null,
 export const CONSULTAS = { n: 0, porTabla: {}, columnas: {}, igualdades: {} }
 
 const FUERA_DEL_MERCADO = new Set(['mercado_con_tiendas', 'intercambios_mercado', 'intercambios_de_carta', 'intercambios_quien_tiene', 'intercambios_de_persona'])
+const rpcDeSiempre = (n, a) => supabase.__rpc(n, a)
 export const supabase = {
   from: (tabla) => {
     // Fingir que una tabla NO existe (window.__SIN_TABLAS__): es el
@@ -1803,7 +1805,15 @@ export const supabase = {
   // QUE se llamaron y con qué, no lo que harían dentro de Postgres.
   // `forum_ver_tema` suma la visita ahí mismo, que es barato y hace que
   // el contador de la ficha se comporte como en la web de verdad.
-  rpc: async (nombre, args = {}) => {
+  // Una función que devuelve CARTAS se encadena como una tabla (`.select().order().range()`, 1759):
+  // eso no lo puede hacer una promesa, así que va por fuera de la de siempre.
+  rpc: (nombre, args = {}) => {
+    if (nombre !== 'cartas_de_mecanica') return rpcDeSiempre(nombre, args)
+    RPCS.push({ nombre, args })
+    const ids = T.tcg_cards.filter((c) => (c.market || 'WEST') === (args.p_market || 'WEST') && mecanicasDe(c).includes(args.p_mecanica)).map((c) => c.id)
+    return consulta('tcg_cards').select('*').eq('market', args.p_market || 'WEST').in('id', ids)
+  },
+  __rpc: async (nombre, args = {}) => {
     if (nombre === 'retos_jugar') {
       RPCS.push({ nombre, args })
       try { return { data: await arbitroFalso(args), error: null } } catch (err) { return { data: null, error: { message: err.message, code: err.reto ? 'P0001' : 'XX000' } } }
@@ -2924,6 +2934,11 @@ export const supabase = {
     // La Pokédex (tanda 381). Se CALCULA del catálogo, como los
     // resultados de una encuesta: devolverlo a mano haría que «tienes 3
     // de 12» comprobara la semilla y no la pantalla.
+    if (nombre === 'mecanicas_resumen') {
+      const m = new Map()
+      for (const c of T.tcg_cards) if ((c.market || 'WEST') === (args.p_market || 'WEST')) for (const id of mecanicasDe(c)) m.set(id, (m.get(id) || 0) + 1)
+      return { data: [...m].map(([mecanica, cartas]) => ({ mecanica, cartas })), error: null }
+    }
     if (nombre === 'pokedex_resumen') {
       // `p_market` desde la tanda 437: la funcion nacio sin parametro y
       // con 'WEST' escrito dentro, y el cliente la sigue llamando asi para
