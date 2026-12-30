@@ -501,3 +501,30 @@
 /* Cinco y cuatro: así cabe debajo del botón sin taparlo. */
 .pdx-region-pop #mcPdxRegionLista .pdx-regiones { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .pdx-region-pop #mcPdxRegionLista .pdx-iniciales { max-width: 92px; }
+
+/* ── 1759: por mecánica (SCHEMA 1759) ── */
+.pdx-modo { display: flex; width: fit-content; margin-bottom: var(--e-md); }
+.pdx-modo.hidden { display: none; }
+.pdx-modo .seg-btn { flex: 1 1 0; justify-content: center; white-space: nowrap; }
+/* Por mecánica no hay región ni Pokémon que buscar: de la fila queda el catálogo. */
+.pdx-solo-catalogo :is(.mc-buscador, #mcPdxRegionAbrir, #mcPdxBotones) { display: none; }
+.pdx-mec-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 184px), 1fr)); gap: var(--e-md); }
+.pdx-mec { position: relative; height: 132px; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: linear-gradient(225deg, color-mix(in srgb, var(--mec) 52%, var(--white)), color-mix(in srgb, var(--mec) 10%, var(--white))); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.pdx-mec img { position: absolute; top: 16px; right: -8px; width: 92px; height: auto; aspect-ratio: 245 / 337; border-radius: 6px; transform: rotate(8deg); transition: transform 0.2s; }
+.pdx-mec:hover img { transform: rotate(5deg) translateY(-4px); }
+.pdx-mec strong { position: absolute; top: 12px; left: 14px; max-width: calc(100% - 92px); font-family: var(--font-display); font-size: var(--t-lg); line-height: 1.15; }
+.pdx-mec small { position: absolute; bottom: 26px; left: 14px; font-size: var(--t-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pdx-mec-barra { position: absolute; bottom: 14px; left: 14px; width: 72px; height: 5px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--text) 16%, transparent); }
+.pdx-mec-barra i { display: block; width: var(--ancho); height: 100%; background: var(--success); }
+.pdx-cabecera > div { flex: 1; min-width: 0; }
+.pdx-mec-foto img { display: block; width: 72px; height: auto; border-radius: 5px; transform: rotate(-4deg); }
+.pdx-mecs { display: flex; gap: var(--e-sm); margin-bottom: var(--e-md); padding-block: var(--e-xs); overflow-x: auto; scrollbar-width: none; }
+.pdx-mecs .chip-filtro { flex: none; }
+.pdx-mecs small { font-variant-numeric: tabular-nums; opacity: 0.7; }
+.pdx-mas { display: block; margin: var(--e-lg) auto 0; }
+@media (max-width: 600px) {
+  .pdx-modo { width: 100%; }
+  .pdx-mec-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pdx-mec strong { font-size: var(--t-md); }
+}
+@media (prefers-reduced-motion: reduce) { .pdx-mec img { transition: none; } }

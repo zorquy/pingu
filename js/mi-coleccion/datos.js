@@ -687,6 +687,24 @@ export async function cartasDeEspecie(dex, limite = 300, mercado = 'WEST') {
   return (data || []).filter(deSetVisible)
 }
 
+// Las mecánicas (1759): cuántas hay de cada una y las cartas de una. Van de mil en mil (la ex
+// pasa de ochocientas) y traen lo mismo que las de un Pokémon.
+export async function mecanicasResumen(mercado = 'WEST') {
+  const { data, error } = await supabase.rpc('mecanicas_resumen', { p_market: mercado })
+  if (error) throw traducir(error)
+  return new Map((data || []).map((f) => [f.mecanica, Number(f.cartas)]))
+}
+
+export async function cartasDeMecanica(id, mercado = 'WEST') {
+  const todas = []
+  for (let desde = 0; ; desde += 1000) {
+    const { data, error } = await supabase.rpc('cartas_de_mecanica', { p_mecanica: id, p_market: mercado }).select(COLUMNAS_CARTA).order('id').range(desde, desde + 999)
+    if (error) throw traducir(error)
+    todas.push(...(data || []))
+    if ((data || []).length < 1000) return todas.filter(deSetVisible)
+  }
+}
+
 export async function valorHistorico(userId, dias = 730) {
   const desde = new Date(Date.now() - dias * 86400000).toISOString().slice(0, 10)
   const { data, error } = await supabase

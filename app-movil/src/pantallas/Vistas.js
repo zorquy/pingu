@@ -23,6 +23,7 @@ import { Pokemon } from '../piezas/Pokemon'
 import { PestanasArriba } from '../piezas/PestanasArriba'
 import { FiltrosDeCartas, cuantosPuestos, filtrar } from '../piezas/FiltrosDeCartas'
 import { Trio } from '../piezas/Trio'
+import { Deslizable } from '../piezas/Deslizable'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { Boton, Fallo, Ficha, Siluetas, Vacio, nombreDe } from '../piezas/base'
 import { anchoDe, num } from '../piezas/bloques'
@@ -37,6 +38,7 @@ import { nombreSet, usarAnadir, usarCuantas, usarDeseos, usarLineas, usarMejores
 import { precioRealDe } from '../datos/precio'
 import { usarFiltros, usarRecordado } from '../base/recordado'
 import * as D from '../../../js/mi-coleccion/datos.js'
+import { cuentaDeMecanicas, mecanicaPorId, mecanicasDe } from '../../../js/mecanicas.js'
 import { frenteAFrente } from '../../../js/mi-coleccion/frente-a-frente.js'
 import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
 import { balanceDeCompra } from '../../../js/mi-coleccion/balance.js'
@@ -140,21 +142,25 @@ export function Ilustrador({ route, navigation }) {
   return <Seccion value="Colección"><Vecinas L={L}><FlashList data={L} numColumns={3} keyExtractor={(c) => D.claveDeCarta(c.id, c.market)} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }} ListHeaderComponent={L.length ? <Progreso n={n} total={L.length} /> : null} ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={5} alto={140} /> : <Vacio icono="palette" titulo="Sin cartas" />} renderItem={({ item: c }) => <View style={{ paddingRight: 10, paddingBottom: 12 }}><CartaConPrecio carta={c} ancho={w} n={mias.get(D.claveDeCarta(c.id, c.market))} apagada={!mias.get(D.claveDeCarta(c.id, c.market))} /></View>} /></Vecinas></Seccion>
 }
 const Progreso = ({ n, total }) => { const t = usarTema(); const a = usarAcento('Colección'); return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 16, paddingRight: 10 }}><Texto tipo="titulo">{n}</Texto><View style={{ flex: 1, height: 9, borderRadius: 5, backgroundColor: t.caja }}><View style={{ width: `${(n / Math.max(1, total)) * 100}%`, height: 9, borderRadius: 5, backgroundColor: a.color }} /></View><Texto tipo="chico" color="medio">{total}</Texto></View> }
-// ── Un Pokémon: todas sus cartas ──
+// ── Un Pokémon (`dex`) o una mecánica (`mec`, 1759): todas sus cartas ──
 const ORDEN_ESPECIE = [{ id: 'nuevas', texto: 'Las más nuevas', icono: 'clock' }, { id: 'viejas', texto: 'Las primeras', icono: 'sprout' }, { id: 'caras', texto: 'Las más caras', icono: 'trendingUp' }]
+// La que se filtra dentro de un Pokémon pasa al siguiente que la tenga, mientras la app siga abierta.
+let mecPuesta = ''
 export function Especie({ route, navigation }) {
-  const { dex } = route.params; const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const mias = usarCuantas(); const nombre = POKEMON_POR_DEX[dex - 1]
-  const [mercado, setMercado] = useState('WEST'); const [hoja, setHoja] = useState(false); titulo(navigation, '')
-  const q = useQuery({ queryKey: ['especie', dex, mercado], staleTime: 864e5, queryFn: () => D.cartasDeEspecie(dex, 500, mercado) })
-  const P = useQuery({ queryKey: ['precios-especie', dex, mercado, q.data?.length], enabled: Boolean(q.data?.length), queryFn: () => D.preciosGuardados(q.data.map((c) => c.id)) }).data
+  const { dex, mec: idMec, market } = route.params; const M0 = mecanicaPorId(idMec); const [quiere, setQuiere] = useState(mecPuesta); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const mias = usarCuantas(); const nombre = M0 ? M0.nombre : POKEMON_POR_DEX[dex - 1]
+  const [mercado, setMercado] = useState(market || 'WEST'); const [hoja, setHoja] = useState(false); titulo(navigation, '')
+  const q = useQuery({ queryKey: ['especie', dex || idMec, mercado], staleTime: 864e5, queryFn: () => (M0 ? D.cartasDeMecanica(idMec, mercado) : D.cartasDeEspecie(dex, 500, mercado)) })
+  const P = useQuery({ queryKey: ['precios-especie', dex || idMec, mercado, q.data?.length], enabled: Boolean(q.data?.length), queryFn: () => D.preciosGuardados(q.data.map((c) => c.id)) }).data
   const { sets } = usarSets(mercado); const dia = useMemo(() => new Map(sets.map((s) => [s.id, s.release_date || ''])), [sets])
   const tengo = (c) => mias.get(D.claveDeCarta(c.id, c.market)) || 0
-  const T = q.data || [], n = T.filter(tengo).length
+  const T = q.data || [], suyas = useMemo(() => (M0 ? [] : cuentaDeMecanicas(q.data)), [q.data]), mec = suyas.some((x) => x.id === quiere) ? quiere : ''
+  const setMec = (x) => { mecPuesta = x; setQuiere(x) }
   const precios = useMemo(() => new Map(P ? T.map((c) => [c.id, precioRealDe(P, c) || 0]) : []), [P, q.data])
   const [f, setF] = usarFiltros('especie', 'nuevas', T, precios), ver = f.ver || 'todas', setVer = (v) => setF((x) => ({ ...x, ver: v }))
-  const L = useMemo(() => { const x = filtrar(T, { ...f, ver }, tengo, precios); return f.orden === 'nuevas' ? x.sort((a, b) => String(dia.get(b.set_id) || '').localeCompare(String(dia.get(a.set_id) || ''))) : x }, [q.data, ver, f, precios, dia, mias])
+  const TM = useMemo(() => (mec ? T.filter((c) => mecanicasDe(c).includes(mec)) : T), [q.data, mec]), n = TM.filter(tengo).length
+  const L = useMemo(() => { const x = filtrar(TM, { ...f, ver }, tengo, precios); return f.orden === 'nuevas' ? x.sort((a, b) => String(dia.get(b.set_id) || '').localeCompare(String(dia.get(a.set_id) || ''))) : x }, [TM, ver, f, precios, dia, mias])
   return <Seccion value="Colección"><Vecinas L={L}><FlashList data={L} numColumns={3} keyExtractor={(c) => c.id} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }}
-    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}><View style={{ alignItems: 'center' }}><Pokemon dex={dex} tamano={190} /><Texto tipo="grande">{nombre}</Texto><Texto color="medio">N.º {dex}</Texto></View><View style={{ paddingHorizontal: M, paddingTop: 14, marginRight: -10 }}><Progreso n={n} total={T.length} /></View><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: 14, marginTop: 4 }}><Desplegable titulo="Catálogo" neutra soloIcono opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} /><Trio estilo={{ flex: 1 }} opciones={[['todas', 'Todas'], ['tengo', 'Tengo'], ['faltan', 'Faltan']]} elegida={ver} alElegir={setVer} /><Toque accessibilityLabel="Filtros" vibra="toque" onPress={() => setHoja(true)} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: cuantosPuestos(f) ? '#e4b44a' : t.caja }}><Icono nombre="sliders" tamano={20} color={cuantosPuestos(f) ? '#1a1204' : 'texto'} /></Toque></View><FiltrosDeCartas abierta={hoja} cerrar={() => setHoja(false)} cartas={T} f={f} poner={setF} precios={precios} cuantas={L.length} /></View>}
+    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}><View style={{ alignItems: 'center' }}>{M0 ? <Image source={`${M0.foto}/high.webp`} style={{ width: 118, height: 165, borderRadius: 7, marginBottom: 12, transform: [{ rotate: '-4deg' }] }} contentFit="cover" cachePolicy="memory-disk" /> : <Pokemon dex={dex} tamano={190} />}<Texto tipo="grande">{nombre}</Texto><Texto color="medio">{M0 ? M0.era : `N.º ${dex}`}</Texto></View><View style={{ paddingHorizontal: M, paddingTop: 14, marginRight: -10 }}><Progreso n={n} total={TM.length} /></View>{suyas.length > 0 && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M, paddingBottom: 12 }}><Ficha texto="Todas" puesta={!mec} onPress={() => setMec('')} />{suyas.map((x) => <Ficha key={x.id} texto={x.nombre} n={x.n} puesta={mec === x.id} onPress={() => setMec(x.id)} />)}</Deslizable>}<View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: 14, marginTop: 4 }}><Desplegable titulo="Catálogo" neutra soloIcono opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} /><Trio estilo={{ flex: 1 }} opciones={[['todas', 'Todas'], ['tengo', 'Tengo'], ['faltan', 'Faltan']]} elegida={ver} alElegir={setVer} /><Toque accessibilityLabel="Filtros" vibra="toque" onPress={() => setHoja(true)} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: cuantosPuestos(f) ? '#e4b44a' : t.caja }}><Icono nombre="sliders" tamano={20} color={cuantosPuestos(f) ? '#1a1204' : 'texto'} /></Toque></View><FiltrosDeCartas abierta={hoja} cerrar={() => setHoja(false)} cartas={T} f={f} poner={setF} precios={precios} cuantas={L.length} /></View>}
     ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={4} alto={140} /> : <Vacio icono="cards" titulo="Ninguna así" />} renderItem={({ item: c }) => <View style={{ paddingRight: 10, paddingBottom: 14 }}><CartaConPrecio carta={c} ancho={w} n={tengo(c)} apagada={!tengo(c)} /></View>} /></Vecinas></Seccion>
 }
 // ── Modo evento: lo que buscas y lo que das, a mano, con lo que vas gastando ──

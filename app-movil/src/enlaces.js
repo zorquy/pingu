@@ -31,6 +31,9 @@ function deMiColeccion(q, ancla) {
   if (ver === 'carpetas' && q.get('album')) return ['Album', { id: q.get('album') }]
   if (ver === 'album' && q.get('set')) return ['Expansion', { id: q.get('set') }]
   if (APARTE[ver]) return [APARTE[ver]]
+  // Un Pokémon o una mecánica de la Pokédex (1759).
+  const dex = Number(q.get('dex')), mec = q.get('mec')
+  if (ver === 'pokedex' && (mec || (dex >= 1 && dex <= 1025))) return ['Especie', mec ? { mec } : { dex }]
   return ['album', 'carpetas', 'pokedex', 'productos', 'cartas'].includes(ver) ? ['Colección', { parte: { id: 'cartas', en: Date.now() } }] : null
 }
 export function pantallaDe(url, tienda = esTienda) {

@@ -11,6 +11,7 @@ import { hojaInyectada } from '../hoja.js'
 import { meterEnLaHoja } from './hoja-filtros.js'
 import { mitadTocada, montarFilaDeFiltros } from './fila-filtros.js'
 import { ponerHtml } from '../pintar-sin-tirar.js'
+import { cuentaDeMecanicas, mecanicaPorId, mecanicasDe } from '../mecanicas.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -44,8 +45,9 @@ export async function abrirPokedex() {
       return
     }
   }
-  const pedida = Number(ctx.params.get('dex'))
-  if (!ctx.especieAbierta && pedida >= 1 && pedida <= 1025) ctx.especieAbierta = pedida
+  const pedida = Number(ctx.params.get('dex')), mec = ctx.params.get('mec')
+  if (!ctx.especieAbierta && mecanicaPorId(mec)) ctx.especieAbierta = mec
+  else if (!ctx.especieAbierta && pedida >= 1 && pedida <= 1025) ctx.especieAbierta = pedida
   if (ctx.especieAbierta) return pintarEspecie(ctx.especieAbierta)
   pintarPokedex()
 }
@@ -57,9 +59,30 @@ let pdxMostrar = 'todos'
 let pdxOrden = ordenGuardado('pokedex', 'dex', ['dex', 'cerca', 'mas', 'az'])
 const pdxTipos = new Set()
 
+// Por región o por mecánica (1759): va en la dirección, así que atrás y un enlace lo respetan.
+const porMecanica = () => new URLSearchParams(location.search).get('por') === 'mecanica'
+const totalesMec = new Map()
+async function pintarMecanicas(caja) {
+  const m = ctx.mercado
+  const pinta = () => ponerHtml(caja, ctx.pokedex.mecanicasHtml({ totales: totalesMec.get(m), mias: new Map(cuentaDeMecanicas(cartasMias()).map((x) => [x.id, x.n])), tuya: Boolean(ctx.sesion || !ctx.esMia) }))
+  pinta()
+  if (totalesMec.has(m)) return
+  totalesMec.set(m, await datos.mecanicasResumen(m).catch(() => null))
+  if (!totalesMec.get(m)) totalesMec.delete(m)
+  else if (m === ctx.mercado && ctx.especieAbierta == null && porMecanica()) pinta()
+}
+// Cada carta tuya una vez, tengas las copias que tengas.
+const cartasMias = () => [...new Set(ctx.lineas.map((l) => l.card_id))].map((id) => ctx.cartas.get(id)).filter(Boolean)
+
 export function pintarPokedex() {
   const caja = $('mcPokedexPanel')
   $('mcPdxMandos').classList.remove('hidden')
+  $('mcPdxModo').classList.remove('hidden')
+  const mec = porMecanica()
+  for (const b of $('mcPdxModo').children) b.setAttribute('aria-pressed', String((b.dataset.pdxPor === 'mecanica') === mec))
+  $('mcPdxMandos').classList.toggle('pdx-solo-catalogo', mec)
+  $('mcPdxEncabezado')?.classList.toggle('hidden', mec)
+  if (mec) return void pintarMecanicas(caja)
   const mio = ctx.pokedex.loMioPorEspecie(ctx.lineas, ctx.cartas)
   const tipos = ctx.pokedex.tiposPorEspecie(ctx.lineas, ctx.cartas)
   // Sin tu colección no hay «los que tengo»: Mostrar no sale y no filtra.
@@ -110,6 +133,12 @@ export function pintarPokedex() {
 }
 
 let cartasDeLaEspecie = []
+// La mecánica que se filtra dentro de un Pokémon (1759), y cuántas cartas van pintadas: una
+// mecánica pasa de ochocientas y pintarlas todas de golpe atasca un móvil.
+let mecEspecie = ''
+const TANDA = 150
+let tope = TANDA
+let vigia = null
 const filtrosEspecie = filtrosCatalogoVacios()
 let textoEspecie = ''
 let { orden: ordenEspecie, sentido: sentidoEspecie } = ordenYSentido('especie', 'salida', ORDENES_LISTA.map((o) => o.id))
@@ -136,6 +165,7 @@ function pintarEspecieFiltrada() {
     const laTengo = ctx.album.split ? versionesDe(c).some((v) => tengoVersion(c, v.id) > 0) : tuyas.has(c.id)
     if (ctx.pdxSoloFaltan && (ctx.album.split ? versionesDe(c).every((v) => tengoVersion(c, v.id) > 0) : tuyas.has(c.id))) return false
     if (soloTengo && !laTengo) return false
+    if (mecEspecie && !mecanicasDe(c).includes(mecEspecie)) return false
     if (!pasaFiltrosDeCarta(c, filtrosEspecie, ctx.AYUDAS)) return false
     if (!texto) return true
     return normalizeSearch(`${nombresDeCartaParaBuscar(c)} ${c.local_id || ''} ${c.illustrator || ''} ${nombreDeSet(c.tcg_sets)}`).includes(texto)
@@ -152,9 +182,14 @@ function pintarEspecieFiltrada() {
       return rotuloDeOrden(ordenEspecie, sentidoEspecie)
     },
   }).actualizar())
+  const mecanica = mecanicaPorId(ctx.especieAbierta)
   caja.innerHTML = ctx.pokedex.especieHtml({
     dex: ctx.especieAbierta,
+    mecanica,
+    mecanicas: mecanica ? [] : cuentaDeMecanicas(cartasDeLaEspecie),
+    mecanicaPuesta: mecEspecie,
     cartas: ordenarEspecie(lista),
+    tope,
     tuyas,
     sinCatalogo: cartasDeLaEspecie.length === 0,
     grupos,
@@ -179,27 +214,37 @@ function pintarEspecieFiltrada() {
   })
   ctx.pintarVistas()
   ctx.pintarIconos()
+  // Las que quedan, al acercarse al final (y con el botón, si no hay vigía).
+  vigia?.disconnect()
+  const mas = $('pdxMas')
+  if (mas && 'IntersectionObserver' in window) {
+    vigia = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) mas.click() }, { rootMargin: '900px' })
+    vigia.observe(mas)
+  }
 }
 
+// `dex` es el número de un Pokémon o el id de una mecánica.
 export async function pintarEspecie(dex, { push = true } = {}) {
   const caja = $('mcPokedexPanel')
   await hojaLista
-  if (push) ctx.irA({ ver: 'pokedex', dex })
+  const mecanica = mecanicaPorId(dex)
+  if (push) ctx.irA(mecanica ? { ver: 'pokedex', por: 'mecanica', mec: dex, dex: null } : { ver: 'pokedex', dex, mec: null })
   ctx.especieAbierta = dex
   $('mcPdxMandos').classList.add('hidden')
+  $('mcPdxModo').classList.add('hidden')
   // El título de la Pokédex es de la rejilla, no de una especie (748).
   if ($('mcPdxEncabezado')) $('mcPdxEncabezado').innerHTML = ''
   caja.innerHTML = '<div class="skeleton" style="height:240px"></div>'
   let delCatalogo = []
   try {
-    delCatalogo = await datos.cartasDeEspecie(dex, 300, ctx.mercado)
+    delCatalogo = mecanica ? await datos.cartasDeMecanica(dex, ctx.mercado) : await datos.cartasDeEspecie(dex, 300, ctx.mercado)
   } catch {
   }
   const tuyas = new Set(ctx.lineas.map((l) => l.card_id))
   const porId = new Map(delCatalogo.filter((c) => esDelTCG(c.tcg_sets || { id: c.set_id })).map((c) => [c.id, c]))
   for (const id of tuyas) {
     const c = ctx.cartas.get(id)
-    if (c && !porId.has(id) && ctx.pokedex.esDeLaEspecie(c, dex)) porId.set(id, c)
+    if (c && !porId.has(id) && (mecanica ? mecanicasDe(c).includes(dex) : ctx.pokedex.esDeLaEspecie(c, dex))) porId.set(id, c)
   }
   const lista = [...porId.values()].sort(porSetYNumero)
   pegarVersiones(lista, await datos.versionesDeCartas(lista.map((c) => c.id)).catch(() => []))
@@ -215,6 +260,8 @@ export async function pintarEspecie(dex, { push = true } = {}) {
     filtrosEspecie[g.id].clear()
     for (const v of de[g.id] || []) if (hay.find((x) => x.id === g.id)?.valores.some((x) => x.crudos.includes(v) || x.rotulo === v)) filtrosEspecie[g.id].add(v)
   }
+  mecEspecie = !mecanica && lista.some((c) => mecanicasDe(c).includes(de.mecanica)) ? de.mecanica : ''
+  tope = TANDA
   textoEspecie = ''
   ctx.pdxSoloFaltan = Boolean(ctx.sesion) && de.que === 'faltan'
   soloTengo = Boolean(ctx.sesion) && de.que === 'tengo'
@@ -230,6 +277,12 @@ function porSetYNumero(a, b) {
 }
 
 function enganchar() {
+  $('mcPdxModo').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pdx-por]')
+    if (!b || b.getAttribute('aria-pressed') === 'true') return
+    ctx.irA({ por: b.dataset.pdxPor === 'mecanica' ? 'mecanica' : null })
+    if (ctx.pokedexCargada) pintarPokedex()
+  })
   $('mcPdxBuscar').addEventListener('input', () => {
     ctx.especieAbierta = null
     if (ctx.pokedexCargada) pintarPokedex()
@@ -258,11 +311,28 @@ function enganchar() {
       $('mcPokedexPanel')?.querySelector('.pdx-regiones .activa')?.scrollIntoView({ block: 'nearest', inline: 'center' })
       return
     }
+    const mec = e.target.closest('[data-mec]')
+    if (mec) return void pintarEspecie(mec.dataset.mec)
     const especie = e.target.closest('[data-dex]')
     if (especie) return pintarEspecie(Number(especie.dataset.dex))
     if (e.target.closest('#pdxVolver')) ctx.subirNivel()
   })
   $('mcPokedexPanel')?.addEventListener('click', (e) => {
+    const suMec = e.target.closest('[data-pdx-mec]')
+    if (suMec) {
+      mecEspecie = suMec.dataset.pdxMec
+      tope = TANDA
+      guardarFiltros('especie', { mecanica: mecEspecie })
+      const fila = suMec.parentElement.scrollLeft
+      pintarEspecieFiltrada()
+      const nueva = $('mcPokedexPanel').querySelector('.pdx-mecs')
+      if (nueva) nueva.scrollLeft = fila
+      return void nueva?.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true })
+    }
+    if (e.target.closest('#pdxMas')) {
+      tope += TANDA
+      return void pintarEspecieFiltrada()
+    }
     if (e.target.closest('#pdxVariantes')) {
       const m = mitadTocada(e)
       if (m && (m === 'separar') === Boolean(ctx.album.split)) return
@@ -339,6 +409,7 @@ function enganchar() {
       return pintarPokedex()
     }
     for (const g of FILTROS_CATALOGO) filtrosEspecie[g.id].clear()
+    mecEspecie = ''
     guardarFiltros('especie', null)
     ctx.pdxIdioma = ''
     ctx.pdxSoloFaltan = false

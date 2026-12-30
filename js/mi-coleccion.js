@@ -136,9 +136,10 @@ function aplicarDireccion() {
     else if (!set && album.set) volverALaEstanteria({ push: false })
   }
   if (ver === 'pokedex') {
-    const dex = Number(p.get('dex')) || null
+    // Abierta puede haber una especie (su número) o una mecánica («vmax», 1759).
+    const dex = p.get('mec') || Number(p.get('dex')) || null
     if (dex && especieAbierta !== dex) void pintarEspecie(dex, { push: false })
-    else if (!dex && especieAbierta != null) {
+    else if (!dex) {
       especieAbierta = null
       pintarPokedex()
     }
@@ -157,7 +158,7 @@ function subirNivel() {
   }
   if (pestania === 'pokedex' && especieAbierta != null) {
     especieAbierta = null
-    irA({ dex: null })
+    irA({ dex: null, mec: null })
     pintarPokedex()
     return true
   }
@@ -3882,7 +3883,7 @@ function cambiarPestania(nueva, { push = true } = {}) {
   else url.searchParams.set('ver', nueva)
   if (nueva !== 'carpetas') url.searchParams.delete('album')
   if (nueva !== 'album') url.searchParams.delete('set')
-  if (nueva !== 'pokedex') url.searchParams.delete('dex')
+  if (nueva !== 'pokedex') for (const k of ['dex', 'mec', 'por']) url.searchParams.delete(k)
   if (nueva !== 'anadidas') url.searchParams.delete('sin')
   history.replaceState(null, '', url)
   // La campanita mira si algún aviso apuntaba a esta vista (1262).

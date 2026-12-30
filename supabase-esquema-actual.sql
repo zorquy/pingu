@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 375 migraciones en el orden en que
+-- (rama pruebas), aplicando las 376 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -2568,6 +2568,84 @@ begin
   return new;
 end;
 $$;
+
+--
+-- Name: immutable_unaccent(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.immutable_unaccent(text) RETURNS text
+    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+    AS $_$ select public.unaccent('public.unaccent', $1) $_$;
+
+--
+-- Name: tcg_cards; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tcg_cards (
+    id text NOT NULL,
+    set_id text NOT NULL,
+    local_id text NOT NULL,
+    name text NOT NULL,
+    image_path text,
+    category text,
+    rarity text,
+    types text[],
+    hp integer,
+    dex_ids integer[],
+    illustrator text,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    market text DEFAULT 'WEST'::text NOT NULL,
+    regulation_mark text,
+    stage text,
+    evolve_from text,
+    retreat integer,
+    attacks jsonb,
+    abilities jsonb,
+    weaknesses jsonb,
+    resistances jsonb,
+    trainer_type text,
+    energy_type text,
+    suffix text,
+    description text,
+    variants jsonb,
+    detalle_at timestamp with time zone,
+    detalle_error text,
+    detalle_lang text,
+    name_es text,
+    name_key text GENERATED ALWAYS AS (btrim(regexp_replace(public.immutable_unaccent(lower(COALESCE(name, ''::text))), '[-–—_[:space:]]+'::text, ' '::text, 'g'::text))) STORED,
+    curado_v smallint DEFAULT 0 NOT NULL,
+    escaneo_buscado_at timestamp with time zone,
+    image_scrydex text,
+    rarity_en text,
+    rarity_code text,
+    scrydex_at timestamp with time zone,
+    name_en text,
+    name_search text GENERATED ALWAYS AS (public.immutable_unaccent(lower(((((COALESCE(name, ''::text) || ' '::text) || COALESCE(name_es, ''::text)) || ' '::text) || COALESCE(name_en, ''::text))))) STORED,
+    cm_id_product_propio integer,
+    cm_por text,
+    cm_emparejado_at timestamp with time zone,
+    tp_id_product_propio integer,
+    tcggo_id integer,
+    image_tcggo text,
+    origen text,
+    tcggo_at timestamp with time zone,
+    CONSTRAINT tcg_cards_market_check CHECK ((market = ANY (ARRAY['WEST'::text, 'JP'::text, 'KO'::text, 'CN'::text, 'TW'::text, 'ID'::text, 'TH'::text])))
+);
+
+--
+-- Name: cartas_de_mecanica(text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cartas_de_mecanica(p_mecanica text, p_market text DEFAULT 'WEST'::text) RETURNS SETOF public.tcg_cards
+    LANGUAGE sql STABLE
+    SET search_path TO 'public'
+    AS $_$
+  select c.*
+    from public.tcg_cards c join public.tcg_sets s on s.id = c.set_id and s.market = c.market
+   where c.market = p_market and not s.oculto and coalesce(s.serie_id, '') <> 'tcgp'
+     and coalesce(nullif(c.name_en, ''), c.name) ~* '(ex|gx|v|vmax|vstar|break|legend|x|star|★|☆|δ|species)($| — )|v-union|^radiant |^shining |δ|★|☆'
+     and p_mecanica = any (public.tcg_mecanicas_de(coalesce(nullif(c.name_en, ''), c.name), c.category, s.release_date, c.dex_ids));
+$_$;
 
 --
 -- Name: cartas_mas_buscadas(integer); Type: FUNCTION; Schema: public; Owner: -
@@ -6621,14 +6699,6 @@ CREATE FUNCTION public.idiomas_de_set_calculados(p_set text, p_market text DEFAU
 $$;
 
 --
--- Name: immutable_unaccent(text); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.immutable_unaccent(text) RETURNS text
-    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
-    AS $_$ select public.unaccent('public.unaccent', $1) $_$;
-
---
 -- Name: intercambios_avisar(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -7153,6 +7223,22 @@ begin
   end if;
   return new;
 end $$;
+
+--
+-- Name: mecanicas_resumen(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.mecanicas_resumen(p_market text DEFAULT 'WEST'::text) RETURNS TABLE(mecanica text, cartas integer)
+    LANGUAGE sql STABLE
+    SET search_path TO 'public'
+    AS $_$
+  select m.id, count(*)::int
+    from public.tcg_cards c join public.tcg_sets s on s.id = c.set_id and s.market = c.market
+    cross join lateral unnest(public.tcg_mecanicas_de(coalesce(nullif(c.name_en, ''), c.name), c.category, s.release_date, c.dex_ids)) as m(id)
+   where c.market = p_market and not s.oculto and coalesce(s.serie_id, '') <> 'tcgp'
+     and coalesce(nullif(c.name_en, ''), c.name) ~* '(ex|gx|v|vmax|vstar|break|legend|x|star|★|☆|δ|species)($| — )|v-union|^radiant |^shining |δ|★|☆'
+   group by m.id;
+$_$;
 
 --
 -- Name: menciones_de(text); Type: FUNCTION; Schema: public; Owner: -
@@ -10811,6 +10897,39 @@ CREATE FUNCTION public.sumar_lectura_de_guia(p_guia uuid) RETURNS void
   where id = p_guia
     and published_at is not null;
 $$;
+
+--
+-- Name: tcg_mecanicas_de(text, text, date, integer[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tcg_mecanicas_de(p_nombre text, p_clase text, p_dia date, p_dex integer[]) RETURNS text[]
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    AS $_$
+  select case
+    when n is null or n = '' or coalesce(p_clase, '') in ('Trainer', 'Entrenador', 'Energy', 'Energía') then '{}'::text[]
+    else array_remove(array[
+      case
+        when n ~ 'GX$' then case when position('&' in n) > 0 or coalesce(cardinality(p_dex), 0) > 1 then 'tag-team' else 'gx' end
+        when n ~ 'V-UNION' then 'v-union'
+        when n ~ ' VMAX$' then 'vmax'
+        when n ~ ' VSTAR$' then 'vstar'
+        when n ~ ' V$' and n !~ '^Unown' then 'v'
+        when n ~ '^Radiant ' then 'radiante'
+        when n ~ ' BREAK$' then 'turbo'
+        when n ~ 'LEGEND$' then 'leyenda'
+        when n ~* 'LV\.? ?X$' then 'nivel-x'
+        when n ~ '^Shining ' then 'shining'
+        when n ~ '[- ]EX$' then case when n ~ '^M ?[A-Z]' then 'mega-ex-xy' else 'ex-xy' end
+        when n ~ ' ex( δ| Delta Species)*$' then case
+          when n ~ 'δ|Delta' or p_dia < date '2009-01-01' then 'ex-2003'
+          when p_dia < date '2019-01-01' then case when n ~ '^(M ?[A-Z]|Mega )' then 'mega-ex-xy' else 'ex-xy' end
+          when n ~ '^Mega ' then 'mega-ex' else 'ex' end
+      end,
+      case when n ~ '★|☆' or (n ~ ' Star$' and n !~ 'Prism Star$') then 'estrella' end,
+      case when n ~ 'δ|Delta Species' then 'delta' end
+    ], null) end
+  from (select split_part(coalesce(nullif(p_nombre, ''), ''), ' — ', 1) as n) x;
+$_$;
 
 --
 -- Name: tcggo_crear_sets(jsonb, text); Type: FUNCTION; Schema: public; Owner: -
@@ -19245,61 +19364,6 @@ CREATE SEQUENCE public.tcg_card_versions_mano_seq
     NO MINVALUE
     NO MAXVALUE
     CACHE 1;
-
---
--- Name: tcg_cards; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.tcg_cards (
-    id text NOT NULL,
-    set_id text NOT NULL,
-    local_id text NOT NULL,
-    name text NOT NULL,
-    image_path text,
-    category text,
-    rarity text,
-    types text[],
-    hp integer,
-    dex_ids integer[],
-    illustrator text,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    market text DEFAULT 'WEST'::text NOT NULL,
-    regulation_mark text,
-    stage text,
-    evolve_from text,
-    retreat integer,
-    attacks jsonb,
-    abilities jsonb,
-    weaknesses jsonb,
-    resistances jsonb,
-    trainer_type text,
-    energy_type text,
-    suffix text,
-    description text,
-    variants jsonb,
-    detalle_at timestamp with time zone,
-    detalle_error text,
-    detalle_lang text,
-    name_es text,
-    name_key text GENERATED ALWAYS AS (btrim(regexp_replace(public.immutable_unaccent(lower(COALESCE(name, ''::text))), '[-–—_[:space:]]+'::text, ' '::text, 'g'::text))) STORED,
-    curado_v smallint DEFAULT 0 NOT NULL,
-    escaneo_buscado_at timestamp with time zone,
-    image_scrydex text,
-    rarity_en text,
-    rarity_code text,
-    scrydex_at timestamp with time zone,
-    name_en text,
-    name_search text GENERATED ALWAYS AS (public.immutable_unaccent(lower(((((COALESCE(name, ''::text) || ' '::text) || COALESCE(name_es, ''::text)) || ' '::text) || COALESCE(name_en, ''::text))))) STORED,
-    cm_id_product_propio integer,
-    cm_por text,
-    cm_emparejado_at timestamp with time zone,
-    tp_id_product_propio integer,
-    tcggo_id integer,
-    image_tcggo text,
-    origen text,
-    tcggo_at timestamp with time zone,
-    CONSTRAINT tcg_cards_market_check CHECK ((market = ANY (ARRAY['WEST'::text, 'JP'::text, 'KO'::text, 'CN'::text, 'TW'::text, 'ID'::text, 'TH'::text])))
-);
 
 --
 -- Name: tcg_correcciones; Type: TABLE; Schema: public; Owner: -
@@ -29451,6 +29515,15 @@ GRANT ALL ON FUNCTION public.carpetas_resumen() TO authenticated;
 GRANT ALL ON FUNCTION public.carpetas_resumen() TO service_role;
 
 --
+-- Name: FUNCTION cartas_de_mecanica(p_mecanica text, p_market text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cartas_de_mecanica(p_mecanica text, p_market text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.cartas_de_mecanica(p_mecanica text, p_market text) TO anon;
+GRANT ALL ON FUNCTION public.cartas_de_mecanica(p_mecanica text, p_market text) TO authenticated;
+GRANT ALL ON FUNCTION public.cartas_de_mecanica(p_mecanica text, p_market text) TO service_role;
+
+--
 -- Name: FUNCTION cartas_mas_buscadas(p_limite integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -30114,6 +30187,15 @@ GRANT ALL ON FUNCTION public.logros_reparto() TO anon;
 GRANT ALL ON FUNCTION public.logros_reparto() TO authenticated;
 
 --
+-- Name: FUNCTION mecanicas_resumen(p_market text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.mecanicas_resumen(p_market text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.mecanicas_resumen(p_market text) TO anon;
+GRANT ALL ON FUNCTION public.mecanicas_resumen(p_market text) TO authenticated;
+GRANT ALL ON FUNCTION public.mecanicas_resumen(p_market text) TO service_role;
+
+--
 -- Name: FUNCTION mensaje_reaccionable(p_mensaje uuid, p_conversacion uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -30663,6 +30745,14 @@ GRANT ALL ON FUNCTION public.soy_tienda() TO authenticated;
 REVOKE ALL ON FUNCTION public.sumar_lectura_de_guia(p_guia uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sumar_lectura_de_guia(p_guia uuid) TO anon;
 GRANT ALL ON FUNCTION public.sumar_lectura_de_guia(p_guia uuid) TO authenticated;
+
+--
+-- Name: FUNCTION tcg_mecanicas_de(p_nombre text, p_clase text, p_dia date, p_dex integer[]); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.tcg_mecanicas_de(p_nombre text, p_clase text, p_dia date, p_dex integer[]) TO anon;
+GRANT ALL ON FUNCTION public.tcg_mecanicas_de(p_nombre text, p_clase text, p_dia date, p_dex integer[]) TO authenticated;
+GRANT ALL ON FUNCTION public.tcg_mecanicas_de(p_nombre text, p_clase text, p_dia date, p_dex integer[]) TO service_role;
 
 --
 -- Name: FUNCTION tcggo_crear_sets(p_sets jsonb, p_market text); Type: ACL; Schema: public; Owner: -

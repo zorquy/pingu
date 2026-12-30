@@ -1676,6 +1676,11 @@
       </dialog>
 
       <section id="mcPanelPokedex" class="hidden" role="tabpanel" aria-label="Pokédex">
+        <!-- Por Pokémon o por mecánica: ex, VMAX, GX… (1759). -->
+        <div class="seg pdx-modo" id="mcPdxModo" role="group" aria-label="Cómo ver la Pokédex">
+          <button type="button" class="seg-btn" data-pdx-por="region" aria-pressed="true">Por región</button>
+          <button type="button" class="seg-btn" data-pdx-por="mecanica" aria-pressed="false">Por mecánica</button>
+        </div>
         <!-- El título con la región y el anillo (748, la C3 de su maqueta). -->
         <div id="mcPdxEncabezado"></div>
         <!-- UNA FILA, COMO DEX (1370): buscar, el catálogo, la región que se
@@ -2028,7 +2033,9 @@
                     <button type="button" data-ventana-op="si" aria-pressed="false">Con carta de portada</button>
                     <button type="button" data-ventana-op="no" aria-pressed="false">Sin ventana</button>
                   </div>
+                  <input type="search" class="mc-albe-portada-buscar hidden" id="mcAlbEditPortadaBuscar" placeholder="Busca la carta de portada" aria-label="Busca la carta de portada" autocomplete="off" />
                   <div class="mc-albe-portadas" id="mcAlbEditPortadas" role="group" aria-label="Carta de portada"></div>
+                  <button type="button" class="btn btn-secondary mc-albe-portada-todas hidden" id="mcAlbEditPortadaTodas" aria-controls="mcAlbEditPortadas"></button>
                 </div>
                 <div class="mc-albe-estilo" id="mcAlbEditHojasBloque">
                   <h3 class="mc-dlg-rotulo">Hojas</h3>

@@ -15,6 +15,7 @@ import { nombreDeSet, nombreDeCarta } from '../catalogo-series.js'
 import { LETRA_DE_TIPO, NOMBRE_DE_LETRA, simboloDeTipoHtml } from './energias.js'
 import { claveEnLaHoja, tituloEnLaHoja } from './hoja-filtros.js'
 import { tipoDeEspecie } from '../tipos-de-especie.js'
+import { MECANICAS, mecanicasPorEra } from '../mecanicas.js'
 
 // En la app (1650) los que tienes salen con su dibujo grande, no con el icono: la rejilla va
 // de tres en tres y el icono, a ese tamaño, enseña los píxeles. Sin red, el icono de siempre.
@@ -322,13 +323,39 @@ function casillaDeEspecie(c, { version = null, mia, copias = 0, mas = '', marcas
   </a>`
 }
 
-export function especieHtml({ dex, cartas, tuyas, sinCatalogo = false, grupos = [], puestos = null, deCuantas = null, texto = '', que = 'todas', puedeMarcar = false, idioma = '', idiomas = [], separadas = false, versionesDe = null, tengoVersion = null, masDe = null, marcasDe = null, quiereDe = null }) {
-  const nombre = especiePorDex(dex) || `N.º ${dex}`
-  const sprite = urlDeSprite(dex)
+// Las mecánicas de ESTE Pokémon (1759): solo las que tiene. Con una sola suelta no hay qué elegir.
+function filaDeMecanicasHtml(mecanicas, puesta) {
+  if (!mecanicas.length) return ''
+  const boton = (id, nombre, n) => `<button type="button" class="chip-filtro${id === puesta ? ' activa' : ''}" data-pdx-mec="${id}" aria-pressed="${id === puesta}">${escapeHtml(nombre)}${n ? ` <small>${n}</small>` : ''}</button>`
+  return `<div class="pdx-mecs" role="group" aria-label="Mecánica">${boton('', 'Todas')}${mecanicas.map((m) => boton(m.id, m.nombre, m.n)).join('')}</div>`
+}
+
+// La Pokédex por mecánica: un cuadro por cada una, por épocas, con cuántas llevas.
+export function mecanicasHtml({ totales = null, mias = new Map(), tuya = true } = {}) {
+  const miles = (n) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(n)
+  const cuadro = (m) => {
+    const total = totales?.get(m.id) || 0, n = mias.get(m.id) || 0
+    const pie = !totales ? '' : tuya ? `${miles(n)} de ${miles(total)}` : `${miles(total)} cartas`
+    return `<button type="button" class="pdx-mec" data-mec="${m.id}" style="--mec:${m.color}" aria-label="${escapeHtml(`${m.nombre}${pie ? `, ${tuya ? 'tienes ' : ''}${pie}` : ''}`)}">
+      <img src="${m.foto}/low.webp" alt="" width="245" height="337" loading="lazy" decoding="async" />
+      <strong>${escapeHtml(m.nombre)}</strong>
+      <small>${pie}</small>
+      ${tuya ? `<span class="pdx-mec-barra"><i style="--ancho:${total && n ? Math.max(4, Math.round((n / total) * 100)) : 0}%"></i></span>` : ''}
+    </button>`
+  }
+  return mecanicasPorEra(totales ? MECANICAS.filter((m) => totales.get(m.id) || mias.get(m.id)) : MECANICAS)
+    .map((g) => `<h3 class="pdx-generacion"><span>${escapeHtml(g.era)}</span></h3><div class="pdx-mec-rejilla">${g.mecanicas.map(cuadro).join('')}</div>`)
+    .join('')
+}
+
+export function especieHtml({ dex, mecanica = null, mecanicas = [], mecanicaPuesta = '', tope = Infinity, cartas, tuyas, sinCatalogo = false, grupos = [], puestos = null, deCuantas = null, texto = '', que = 'todas', puedeMarcar = false, idioma = '', idiomas = [], separadas = false, versionesDe = null, tengoVersion = null, masDe = null, marcasDe = null, quiereDe = null }) {
+  const nombre = mecanica ? mecanica.nombre : especiePorDex(dex) || `N.º ${dex}`
+  const sprite = mecanica ? '' : urlDeSprite(dex)
+  const queSon = mecanica ? `carta ${mecanica.nombre}` : 'carta de este Pokémon'
   const tengo = cartas.filter((c) => tuyas.has(c.id)).length
   const conVersiones = separadas && typeof versionesDe === 'function' && typeof tengoVersion === 'function'
   const cuerpo = cartas.length
-    ? `<div class="pdx-cartas">${cartas
+    ? `<div class="pdx-cartas">${cartas.slice(0, tope)
         .map((c) => {
           if (conVersiones) {
             return versionesDe(c)
@@ -339,12 +366,12 @@ export function especieHtml({ dex, cartas, tuyas, sinCatalogo = false, grupos = 
           const mia = tuyas.has(c.id)
           return casillaDeEspecie(c, { mia, mas: masDe ? masDe(c, null) : '', marcas: marcasDe ? marcasDe(c, null) : null, quiere: !!quiereDe?.(c) })
         })
-        .join('')}</div>`
-    : sinCatalogo
+        .join('')}</div>${cartas.length > tope ? `<button type="button" class="btn-outline pdx-mas" id="pdxMas">Ver más (quedan ${cartas.length - tope})</button>` : ''}`
+    : sinCatalogo && !mecanica
       ? '<p class="empty-state">El catálogo todavía no sabe de qué Pokémon habla cada carta. En cuanto termine de repasarlo, aquí saldrán todas las de este Pokémon.</p>'
       : puestos && deCuantas
-        ? '<p class="empty-state">Ninguna carta de este Pokémon encaja con esos filtros.</p>'
-        : '<p class="empty-state">No hay ninguna carta de este Pokémon en el catálogo.</p>'
+        ? `<p class="empty-state">Ninguna ${escapeHtml(queSon)} encaja con esos filtros.</p>`
+        : `<p class="empty-state">No hay ninguna ${escapeHtml(queSon)} en el catálogo.</p>`
   return `
     <!-- UNA MIGA (tanda 474). Era una chapa de 44 px en una fila para ella
          sola —la 458 la hizo chapa para quitar un «enlace pocho», y eso
@@ -355,20 +382,21 @@ export function especieHtml({ dex, cartas, tuyas, sinCatalogo = false, grupos = 
          Y no es un enlace pocho: no va subrayada, no va del azul de los
          enlaces y no compite con el título. El identificador pdxVolver se
          queda igual, que es por el que lo busca quien engancha el clic. -->
-    ${migasHtml([{ texto: 'Pokédex', id: 'pdxVolver' }])}
+    ${migasHtml([{ texto: mecanica ? 'Mecánicas' : 'Pokédex', id: 'pdxVolver' }])}
     <div class="pdx-cabecera">
-      <span class="pdx-sprite pdx-sprite-grande">${
-        enLaApp() ? dibujoDeFila({ dex, tengo: 1 }, sprite) : sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="64" height="56"${atributosDeRespaldo(sprite)} />` : ''
+      <span class="${mecanica ? 'pdx-mec-foto' : 'pdx-sprite pdx-sprite-grande'}">${
+        mecanica ? `<img src="${escapeHtml(mecanica.foto)}/low.webp" alt="" width="245" height="337" />` : enLaApp() ? dibujoDeFila({ dex, tengo: 1 }, sprite) : sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="64" height="56"${atributosDeRespaldo(sprite)} />` : ''
       }</span>
       <div>
         <h3>${escapeHtml(nombre)}</h3>
-        <p class="subtext">N.º ${String(dex).padStart(4, '0')}${
+        <p class="subtext">${mecanica ? escapeHtml(mecanica.era) : `N.º ${String(dex).padStart(4, '0')}`}${
           cartas.length ? ` · tienes ${tengo} de ${cartas.length}` : ''
         }${
           deCuantas && deCuantas !== cartas.length ? ` · ${cartas.length} de ${deCuantas} con los filtros` : ''
         }</p>
       </div>
     </div>
+    ${filaDeMecanicasHtml(mecanicas, mecanicaPuesta)}
     ${barraDeEspecie(grupos, (puestos ? Object.values(puestos).reduce((n, s) => n + s.size, 0) : 0) + (idioma ? 1 : 0) + (que !== 'todas' ? 1 : 0), texto, { separadas, puedeMarcar })}
     ${cuerpo}`
 }

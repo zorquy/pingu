@@ -1,7 +1,7 @@
 // Cartas: las expansiones como en la web (por eras, en su orden), la Pokédex, tus álbumes y los
 // productos sellados. Arriba, el catálogo con su bandera.
 import { memo, useMemo, useRef, useState } from 'react'
-import { View, useWindowDimensions } from 'react-native'
+import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '../piezas/Lista'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -35,7 +35,8 @@ import { usarRecordado } from '../base/recordado'
 import { idsDeColeccion } from '../../../js/catalogo-series.js'
 import { GENERACIONES } from '../../../js/mi-coleccion/pokedex.js'
 import { POKEMON_POR_DEX } from '../../../js/pokedex-especies.js'
-import { cartasPorClaves } from '../../../js/mi-coleccion/datos.js'
+import { cartasPorClaves, mecanicasResumen } from '../../../js/mi-coleccion/datos.js'
+import { MECANICAS, cuentaDeMecanicas, mecanicasPorEra } from '../../../js/mecanicas.js'
 import { euros } from '../../../js/cardmarket.js'
 import { SinCuenta } from './Coleccion'
 import { AjustesDeAlbum, AlbumNuevo, Tapa, usarAlbumes } from './Album'
@@ -92,8 +93,35 @@ export const CuadroDeSet = memo(function CuadroDeSet({ s, n, ancho, abrir, fecha
     {n > 0 && <View style={{ position: 'absolute', left: 14, right: 14, bottom: 12, height: 5, borderRadius: 3, backgroundColor: t.cajaAlta }}><View style={{ width: `${pct}%`, height: 5, borderRadius: 3, backgroundColor: pct >= 100 ? '#eab308' : t.bien }} /></View>}
   </Toque>
 })
-// ── Pokédex ──
+// ── Pokédex: por región o por mecánica (1759) ──
 function Pokedex() {
+  const [modo, setModo] = useState('region')
+  const Modo = <Trio estilo={{ marginHorizontal: M, marginTop: 10 }} opciones={[['region', 'Por región'], ['mecanica', 'Por mecánica']]} elegida={modo} alElegir={setModo} />
+  return modo === 'mecanica' ? <Mecanicas arriba={Modo} /> : <PorRegion arriba={Modo} />
+}
+function Mecanicas({ arriba }) {
+  const p = usarParte('cartas'); const yo = usarYo(); const { data: lineas } = usarLineas(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12)
+  const [mercado, setMercado] = useState('WEST')
+  const total = useQuery({ queryKey: ['mecanicas-total', mercado], staleTime: 864e5, queryFn: () => mecanicasResumen(mercado) })
+  const mias = useQuery({ queryKey: ['mecanicas-mias', yo, lineas?.length], enabled: Boolean(lineas?.length), queryFn: async () => [...new Map([...(await cartasPorClaves(lineas)).values()].map((c) => [`${c.id}|${c.market}`, c])).values()] })
+  const llevo = useMemo(() => new Map(cuentaDeMecanicas((mias.data || []).filter((c) => (c.market || 'WEST') === mercado)).map((x) => [x.id, x.n])), [mias.data, mercado])
+  const T = total.data, eras = mecanicasPorEra(T ? MECANICAS.filter((m) => T.get(m.id) || llevo.get(m.id)) : MECANICAS)
+  return <ScrollView {...p} refreshControl={<Tirar onRefresh={total.refetch} />} contentContainerStyle={{ paddingBottom: p.abajo }}>{arriba}
+    <View style={{ flexDirection: 'row', paddingHorizontal: M, paddingTop: 10 }}><Desplegable titulo="Catálogo" neutra opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} /></View>
+    {eras.map((e) => <View key={e.era}><Texto tipo="titulo" estilo={{ paddingHorizontal: M, paddingTop: 20, paddingBottom: 12 }}>{e.era}</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{e.mecanicas.map((m) => <CuadroDeMecanica key={m.id} m={m} n={llevo.get(m.id) || 0} total={T?.get(m.id)} tuya={Boolean(yo)} ancho={w} mercado={mercado} />)}</View></View>)}
+  </ScrollView>
+}
+function CuadroDeMecanica({ m, n, total, tuya, ancho, mercado }) {
+  const t = usarTema(); const nav = useNavigation(); const pie = total == null ? '' : tuya ? `${num(n)} de ${num(total)}` : `${num(total)} cartas`
+  return <Toque accessibilityLabel={`${m.nombre}${pie ? `, ${pie}` : ''}`} onPress={() => nav.navigate('Especie', { mec: m.id, market: mercado })} estilo={{ width: ancho, height: 132, borderRadius: 22, overflow: 'hidden', backgroundColor: t.caja }}>
+    <LinearGradient colors={[`${m.color}88`, `${m.color}18`]} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
+    <Image source={`${m.foto}/low.webp`} style={{ position: 'absolute', right: -8, top: 14, width: 92, height: 128, borderRadius: 6, transform: [{ rotate: '8deg' }] }} contentFit="cover" cachePolicy="memory-disk" />
+    <Texto tipo="titulo" estilo={{ position: 'absolute', left: 14, top: 12, width: ancho - 92, fontSize: m.nombre.length > 6 ? 15 : 19 }}>{m.nombre}</Texto>
+    <Texto tipo="nota" estilo={{ position: 'absolute', left: 14, bottom: tuya ? 26 : 14 }}>{pie}</Texto>
+    {tuya && <View style={{ position: 'absolute', left: 14, bottom: 14, width: 72, height: 5, borderRadius: 3, backgroundColor: t.cajaAlta }}><View style={{ width: `${n && total ? Math.max(5, (n / total) * 100) : 0}%`, height: 5, borderRadius: 3, backgroundColor: t.bien }} /></View>}
+  </Toque>
+}
+function PorRegion({ arriba }) {
   const p = usarParte('cartas'); const t = usarTema(); const a = usarAcento(); const nav = useNavigation(); const { width } = useWindowDimensions(); const yo = usarYo()
   const [region, setRegion] = useState(0); const [elegir, setElegir] = useState(false); const [ver, setVer] = useState('todos')
   const { data: lineas } = usarLineas()
@@ -105,7 +133,7 @@ function Pokedex() {
   const w = anchoDe(width, 4, 8)
   const tengo = Array.from({ length: hasta - G.desde + 1 }, (_, i) => G.desde + i).filter((d) => M2.has(d)).length
   return <FlashList {...p} key={`${region}${ver}`} data={L} numColumns={4} keyExtractor={(d) => String(d)} contentContainerStyle={{ paddingBottom: p.abajo, paddingLeft: M, paddingRight: M - 8 }}
-    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 8), paddingBottom: 12 }}>
+    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 8), paddingBottom: 12 }}>{arriba}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: M, paddingVertical: 10 }}>
         <Toque vibra="toque" accessibilityLabel={`Región: ${G.region}`} onPress={() => setElegir(true)} estilo={{ height: 46, paddingLeft: 8, paddingRight: 12, borderRadius: 23, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: t.caja }}><Iniciales region={G.region} ancho={54} /><Texto tipo="chico" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{G.region}</Texto><Icono nombre="chevronDown" tamano={15} color="medio" /></Toque>
         <Trio estilo={{ flex: 1 }} opciones={[['todos', 'Todos'], ['tengo', 'Tengo'], ['faltan', 'Faltan']]} elegida={ver} alElegir={setVer} /></View>

@@ -1680,6 +1680,11 @@
       </dialog>
 
       <section id="mcPanelPokedex" class="hidden" role="tabpanel" aria-label="Pokédex">
+        <!-- Por Pokémon o por mecánica: ex, VMAX, GX… (1759). -->
+        <div class="seg pdx-modo" id="mcPdxModo" role="group" aria-label="Cómo ver la Pokédex">
+          <button type="button" class="seg-btn" data-pdx-por="region" aria-pressed="true">Por región</button>
+          <button type="button" class="seg-btn" data-pdx-por="mecanica" aria-pressed="false">Por mecánica</button>
+        </div>
         <!-- El título con la región y el anillo (748, la C3 de su maqueta). -->
         <div id="mcPdxEncabezado"></div>
         <!-- UNA FILA, COMO DEX (1370): buscar, el catálogo, la región que se

@@ -716,6 +716,9 @@
   columna PROPIA de la tabla sí funciona; sobre una embebida, ordena tú
   en dos pasos y no le confíes la prioridad a una sintaxis que puede
   ignorarse en silencio.
+- **La mecánica de una carta (ex, VMAX, GX…) sale del NOMBRE y del día del set, y la regla está
+  escrita DOS veces** (tanda 1759): `js/mecanicas.js` y `tcg_mecanicas_de` en la base. Si cambia
+  una, cambia la otra: `test-tanda-1759.mjs` las compara con el catálogo entero.
 - **La especie de una carta sale de `dex_ids`, y el NOMBRE es el
   respaldo** (tandas 476 y 483). Hasta la 483 era solo el nombre, con un
   motivo bueno —mientras la columna se rellena, las cartas que tienes no

@@ -108572,6 +108572,23 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1759 — La Pokédex, también por mecánica
+
+**La regla.** Ninguna fuente dice la mecánica de una carta (la columna `suffix` está vacía en más de la
+mitad), así que sale del nombre, con el día en que salió el set para los tres «ex» distintos: el de
+Rubí y Zafiro (antes de 2009), el EX de XY (hasta 2019) y el de Escarlata y Púrpura. Está escrita dos
+veces: `js/mecanicas.js` (tus cartas, web y app) y `tcg_mecanicas_de` (los totales). `test-tanda-1759`
+las compara carta a carta con el catálogo entero de los dos mercados. Una carta puede ser de dos (un
+Charizard ★ δ). En japonés los TAG TEAM no llevan «&»: se ven por tener más de un Pokémon.
+
+**La base.** `mecanicas_resumen(p_market)` da los totales y `cartas_de_mecanica(id, p_market)`, las cartas;
+devuelve `setof tcg_cards`, así que se le pide `select`, orden y tramos de mil (la ex pasa de 800).
+
+**La web.** `?ver=pokedex&por=mecanica` y `&mec=vmax`. `ctx.especieAbierta` guarda el número de un Pokémon o
+el id de una mecánica, y `pintarEspecie` sirve para los dos. Se pintan de 150 en 150, con un vigía que
+pide las siguientes al acercarse al final. La elegida dentro de un Pokémon se recuerda como los demás
+filtros (1756) y solo se aplica si ese Pokémon la tiene. En la app, `Especie` recibe `dex` o `mec`.
+
 ## Tanda 1758 — ¿Qué carta es?: la carta sigue a la vista al buscar
 
 El buscador del reto tapaba la carta: en la web es un diálogo a pantalla completa (móvil) o encima

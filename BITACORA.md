@@ -4,6 +4,13 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (996) — PINGU-Claude (1759 — La Pokédex, también por mecánica)
+
+- **Qué**: arriba de la Pokédex, «Por región | Por mecánica». Por mecánica salen ex, V, VMAX, GX, TAG TEAM… por épocas, con cuántas llevas; tocas una y ves todas sus cartas. Dentro de un Pokémon, una fila «Todas · Mega ex · ex · VMAX…» solo con las que tiene.
+- **Ficheros**: `js/mecanicas.js` (nuevo, lo comparten web y app), `supabase-migration-1759-mecanicas.sql`, `js/mi-coleccion.js`, `js/mi-coleccion/{datos,pokedex,pokedex-ui}.js`, `mi-coleccion.html`, `cartas.html`, `css/mc-pokedex.css`; app: `Cartas.js`, `Vistas.js`, `enlaces.js`.
+- **Pruebas**: `test-tanda-1759.mjs` (la base y el JS dicen lo mismo de 49.543 cartas de verdad) y `test-tanda-1759-pantalla.mjs` (móvil y PC); la app, mirada en su versión de ordenador.
+- **Pendiente**: ejecutar la SQL 1759 ANTES de subir. Web con el próximo «sube»; Android y iPhone, en la 129.
+
 ## 2026-12-30 (995) — PINGU-Claude (1758 — ¿Qué carta es?: la carta sigue a la vista al buscar)
 
 - **Un tester**: al escribir en «¿Qué carta es?» la carta desaparece y hay que adivinar de memoria. En la web pasaba igual (la ventana la tapa).
