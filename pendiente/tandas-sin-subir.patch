@@ -1,7 +1,7 @@
 From c4f7c07e04f6457f84ff65881d5d48749b9a65c4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 09:55:50 +0000
-Subject: [PATCH] App 1.0.1 (128), con las tandas 1747 y 1751
+Subject: [PATCH 1/2] App 1.0.1 (128), con las tandas 1747 y 1751
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -54,6 +54,577 @@ index 848ef773..55134e5e 100644
 -export const PAQUETE = 25
 +export const PAQUETE = 26
  export const VERSION = '1.0.1'
+-- 
+2.43.0
+
+
+From ee9dc99234fe427605ebf36cefb799dc8b626fe3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:26:23 +0000
+Subject: [PATCH 2/2] 1752: las Trainer Gallery, una sola vez
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |  12 ++
+ SCHEMA.md                                     |  15 ++
+ app-movil/src/base/escaner-decidir.js         |   8 +-
+ js/carta-ruta.js                              |   6 +-
+ js/carta.js                                   |   4 +-
+ js/ficha-rapida.js                            |   6 +-
+ normas/catalogo.md                            |   2 +
+ novedades.json                                |   1 +
+ supabase-esquema-actual.sql                   | 160 +++++++++++++++++-
+ ...gration-1752-trainer-gallery-repetidas.sql | 159 +++++++++++++++++
+ 10 files changed, 364 insertions(+), 9 deletions(-)
+ create mode 100644 supabase-migration-1752-trainer-gallery-repetidas.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 70c33c31..a0761f61 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-30 (989) — PINGU-Claude (1752 — Las Trainer Gallery, una sola vez)
++
++- **Lo que vio PINGU** (se lo reportaron): en Silver Tempest cada carta TG salía dos veces. Pasaba en las cuatro Trainer Gallery (Brilliant Stars, Astral
++  Radiance, Lost Origin y Silver Tempest), 120 cartas.
++- **Por qué**: TCGdex les cambió el código. La `swsh12.5tg` de agosto pasó a llamarse `swsh12tg` en octubre, la pasada creó la nueva y la vieja se quedó.
++- **`supabase-migration-1752-trainer-gallery-repetidas.sql`**: se queda la nueva y todo lo que la gente tuviera en la vieja pasa a ella (copias, deseos,
++  álbumes, mazos, vitrina, avisos, stock, tratos, precios y días de la gráfica). La vieja deja su lápida: ninguna pasada la vuelve a crear.
++- **El código viejo sigue valiendo** en un enlace (`codigoDeHoy`, `js/carta-ruta.js`) y en lo que apunta el escáner de las apps ya instaladas (un disparador).
++- **App (129)**: el escáner llevaba las dos y con esas cartas nunca se daba por seguro. Ya no.
++- Revisado el resto del occidental: no hay más expansiones repetidas. En el japonés, las dos parejas que hay (P y J Promos) ya tenían una escondida.
++- **Pendiente**: que PINGU ejecute la 1752 (sale un `true` y un 120).
++
+ ## 2026-12-30 (988) — PINGU-Claude (App 1.0.1 (128), con las tandas 1747 y 1751)
+ 
+ - `app-movil/app.json` (`versionCode` 128) y `app-movil/src/base/version.js` (paquete 26). El iPhone lleva el mismo número. Lleva «Me ha llegado» en las
+diff --git a/SCHEMA.md b/SCHEMA.md
+index befd61fb..02caf2f0 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1752 — Las Trainer Gallery, una sola vez
++
++PINGU, con una captura de Silver Tempest: «las trainer gallery están duplicadas».
++
++- `swsh9/10/11/12.5tg` (importadas en agosto) y `swsh9/10/11/12tg` (octubre) son la misma expansión con el código que TCGdex usaba antes y el de ahora.
++  `COLECCIONES_JUNTAS` las plegaba en una sola, así que en la estantería no se veía, pero dentro salían las 60 cartas.
++- `catalogo_fundir_codigos(de, a, market)`: funde una expansión en otra cuando sus cartas se llaman igual detrás del código. Si a una le falta la pareja, no
++  toca nada. Solo la ejecuta una migración (sin permiso para nadie de la API). Mueve lo de la gente y de las tiendas, junta la gráfica por días, tira las
++  versiones que ya están y deja `__borrada` en `tcg_correcciones` para las cartas Y para la expansión: el disparador de la 885 no la deja entrar.
++- La vieja no tenía `variants`, así que todo lo apuntado iba como «Normal»; estas cartas solo existen en Holo y las copias pasan a Holo.
++- La letra de regulación se coge de la vieja (F en las 120): la nueva la traía mezclada (D, E y F).
++- `a_codigo_de_hoy` (en `user_collection`, `user_wants` y `tienda_stock`): el escáner de las apps instaladas lleva las dos en su lista y podría apuntar la vieja.
++- `escaner-decidir.js`: `cartaDeFila` traduce el código y `sinRepetir` deja una. Con dos iguales, la diferencia con la segunda era 0 y nunca era segura.
++- Prueba: `test-tanda-1752.mjs` (PostgreSQL con el esquema de hoy).
++
+ ## Tanda 1751 — Las valoraciones en las apps
+ 
+ Solo apps (Android y iPhone, el mismo código); la web, en la 1750. Sin SQL propia: usa las funciones de la 1750.
+diff --git a/app-movil/src/base/escaner-decidir.js b/app-movil/src/base/escaner-decidir.js
+index db46f573..0d22156b 100644
+--- a/app-movil/src/base/escaner-decidir.js
++++ b/app-movil/src/base/escaner-decidir.js
+@@ -3,12 +3,13 @@
+ // nombre y el idioma desempatan cuando el mismo dibujo salió en varias expansiones o en japonés.
+ // Puro: se prueba sin cámara (herramientas/escaner en `pruebas`).
+ import { entenderLineas, formasDeNumero, parecido } from '../../../js/mi-coleccion/escaner-leer.js'
++import { codigoDeHoy } from '../../../js/carta-ruta.js'
+ import { idiomaDeTexto, sumarIdioma } from './idioma-de-texto.js'
+ 
+ // Una fila de cartas.tsv, con la forma de una fila de tcg_cards.
+ export function cartaDeFila(fila) {
+   const [id, market, set_id, local_id, name, name_es, name_en, total, codigo, setNombre] = String(fila).split('\t')
+-  return { id, market, set_id, local_id, name, name_es: name_es || null, name_en: name_en || null, tcg_sets: { name: setNombre, card_count_official: Number(total) || null, tcg_online_code: codigo || null } }
++  return { id: codigoDeHoy(id), market, set_id: codigoDeHoy(set_id), local_id, name, name_es: name_es || null, name_en: name_en || null, tcg_sets: { name: setNombre, card_count_official: Number(total) || null, tcg_online_code: codigo || null } }
+ }
+ 
+ // Lo que se necesita para darla por buena, medido con las fotos de prueba.
+@@ -16,6 +17,9 @@ export const SEPARA = 0.06
+ // Todo se parece a algo: con 0,5, un libro rojo era una energía Fuego. Con 0,75 pasan todas las cartas de la prueba
+ // (480 fotos difíciles) y se cuela el 0,8 % de lo que no lo es (1.060 imágenes); con 0,5 se colaba el 75 % (1716).
+ export const PARECE = 0.75
++// Las Trainer Gallery van dos veces en la lista del móvil, con el código de antes y el de hoy (1752): la misma carta
++// con el mismo parecido, y nunca se daba por segura. Se queda la primera, que es la que más se parece.
++const sinRepetir = (L) => { const y = new Set(); return L.filter(({ c }) => { const k = `${c.market}|${c.id}`; return !y.has(k) && y.add(k) }) }
+ // Lo que hay delante no es una carta de Pokémon, o no se ve: ni se añade ni se propone.
+ export const noEsCarta = (j) => !j.carta || (j.fuerza < PARECE && !j.casa)
+ 
+@@ -32,7 +36,7 @@ export function mirador({ codigos = [], promos = [], idioma = '' } = {}) {
+     // Lo que da el dibujo. `true` si es otra carta que antes.
+     visto(x) {
+       const otra = x.serie !== e.serie; if (otra) e = nueva(x.serie)
+-      if (x.hay) { if (!e.vistas) e.desde = Date.now(); e.vistas = x.vistas ?? e.vistas + 1; e.V = x.parecidas.map((p) => ({ c: p.carta || cartaDeFila(p.fila), s: p.parecido })) }
++      if (x.hay) { if (!e.vistas) e.desde = Date.now(); e.vistas = x.vistas ?? e.vistas + 1; e.V = sinRepetir(x.parecidas.map((p) => ({ c: p.carta || cartaDeFila(p.fila), s: p.parecido }))) }
+       return otra
+     },
+     // Lo que pone. Llega tarde: si ya hay otra carta en el marco, no es de esta.
+diff --git a/js/carta-ruta.js b/js/carta-ruta.js
+index 49d5e61c..88f30168 100644
+--- a/js/carta-ruta.js
++++ b/js/carta-ruta.js
+@@ -41,6 +41,10 @@ export function aSlug(texto) {
+     .slice(0, 60) || 'carta'
+ }
+ 
++// TCGdex les cambió el código a las cuatro Trainer Gallery (`swsh12.5tg` → `swsh12tg`,
++// 1752): lo que lleve el viejo (un enlace, el escáner de la app) es la de hoy.
++export const codigoDeHoy = (id) => String(id ?? '').replace(/^(swsh(?:9|10|11|12))\.5tg(?=-|$)/, '$1tg')
++
+ export function candidatosDeRuta(ruta) {
+   const m = String(ruta ?? '').match(/^\/carta\/([^/?#]+)/)
+   if (!m) return []
+@@ -48,7 +52,7 @@ export function candidatosDeRuta(ruta) {
+   const fuera = []
+   for (const cuantos of [2, 3, 4]) {
+     if (trozos.length < cuantos) break
+-    fuera.push(trozos.slice(-cuantos).join('-'))
++    fuera.push(codigoDeHoy(trozos.slice(-cuantos).join('-')))
+   }
+   return fuera
+ }
+diff --git a/js/carta.js b/js/carta.js
+index 52091b89..c98b2b69 100644
+--- a/js/carta.js
++++ b/js/carta.js
+@@ -17,7 +17,7 @@ import {
+   rutaDeColeccion,
+   COLUMNAS_FICHA,
+ } from './carta-nucleo.js'
+-import { mercadoDeRuta, elegirCartaDeRuta } from './carta-ruta.js'
++import { codigoDeHoy, mercadoDeRuta, elegirCartaDeRuta } from './carta-ruta.js'
+ import { apuntarVisto } from './vistos.js'
+ 
+ let mercado = 'WEST'
+@@ -29,7 +29,7 @@ const $ = (id) => document.getElementById(id)
+ async function cargar() {
+   const candidatos = candidatosDeRuta(location.pathname)
+   const sueltoEnQuery = new URLSearchParams(location.search).get('id')
+-  const buscar = sueltoEnQuery ? [sueltoEnQuery] : candidatos
++  const buscar = sueltoEnQuery ? [codigoDeHoy(sueltoEnQuery)] : candidatos
+   if (!buscar.length) return fallo()
+ 
+   const { data, error } = await supabase
+diff --git a/js/ficha-rapida.js b/js/ficha-rapida.js
+index d033300c..7a1c3b92 100644
+--- a/js/ficha-rapida.js
++++ b/js/ficha-rapida.js
+@@ -16,7 +16,7 @@ import { hojaInyectada } from './hoja.js'
+ import { showToast } from './toast.js'
+ import { esDelTCG, nombreDeCarta } from './catalogo-series.js'
+ import { COLUMNAS_FICHA, nucleoDeCarta } from './carta-nucleo.js'
+-import { candidatosDeRuta, mercadoDeRuta, elegirCartaDeRuta, rutaDeCarta } from './carta-ruta.js'
++import { candidatosDeRuta, codigoDeHoy, mercadoDeRuta, elegirCartaDeRuta, rutaDeCarta } from './carta-ruta.js'
+ import { legalidadDeCarta } from './carta-legalidad.js'
+ import { pintarMercado } from './carta-mercado.js'
+ import { apuntarVisto } from './vistos.js'
+@@ -31,8 +31,8 @@ export function cartaDeDireccion(url) {
+     const ids = candidatosDeRuta(ruta)
+     return ids.length ? { ids, mercado: mercadoDeRuta(u.search) } : null
+   }
+-  if (ruta === '/carta' && u.searchParams.get('id')) return { ids: [u.searchParams.get('id')], mercado: mercadoDeRuta(u.search) }
+-  if (ruta === '/cartas' && u.searchParams.get('carta')) return { ids: [u.searchParams.get('carta')], mercado: mercadoDeRuta(u.search) }
++  if (ruta === '/carta' && u.searchParams.get('id')) return { ids: [codigoDeHoy(u.searchParams.get('id'))], mercado: mercadoDeRuta(u.search) }
++  if (ruta === '/cartas' && u.searchParams.get('carta')) return { ids: [codigoDeHoy(u.searchParams.get('carta'))], mercado: mercadoDeRuta(u.search) }
+   return null
+ }
+ 
+diff --git a/normas/catalogo.md b/normas/catalogo.md
+index 2a8d5844..69a342ab 100644
+--- a/normas/catalogo.md
++++ b/normas/catalogo.md
+@@ -48,6 +48,8 @@
+   `data-asia` de TCGdex, casando el set por id, código o día y cuenta (nunca
+   por nombre: los de TCGdex ahí están mal). Lo que TCGdex no tiene (DP y
+   DPt japoneses) no entra.
++- **TCGdex puede cambiarle el código a una expansión, y entonces entra dos veces** (1752): se funden con `catalogo_fundir_codigos` en una migración, que
++  deja su lápida. El código viejo que alguien pueda tener en un enlace o en la app se traduce en `codigoDeHoy`.
+ - **Una versión que en Cardmarket es OTRO producto sale de TCGdex** (tanda
+   945): las Poké Ball y Master Ball de Black Bolt, White Flare y Prismatic,
+   y las Ball de Ascended Heroes, son filas `origen = 'tcgdex'` con su
+diff --git a/novedades.json b/novedades.json
+index e80d0691..aef2f7a4 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "Las Trainer Gallery, sin repetir", "texto": "Las cartas TG de Brilliant Stars, Astral Radiance, Lost Origin y Silver Tempest salían dos veces. Ya sale una, con todo lo que tuvieras apuntado en ella.", "enlace": "/cartas" },
+     { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "Valora a las tiendas y a la gente", "texto": "Cuando te llegue una compra o cierres un cambio, di cómo ha ido: todo bien o algo falló, qué destacas y un comentario si quieres. Las opiniones salen en cada tienda y en cada perfil.", "enlace": "/tiendas" },
+     { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "Confirma lo que compras a una tienda", "texto": "Cuando te llegue, pulsa «Me ha llegado» en la conversación: las cartas pasan a tu colección con lo que pagaste y la tienda lo sabe al momento.", "enlace": "/mensajes" },
+     { "fecha": "2026-12-29", "tipo": "nuevo", "titulo": "Los álbumes de las tiendas, en tu móvil", "texto": "Las tiendas pueden ordenar su stock en álbumes. Escaneas el QR del álbum y lo hojeas con los precios al día y lo que buscas marcado. Cuando se vende una carta, su hueco se vacía solo.", "enlace": "/tiendas" },
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index d4fdebd2..2023e0d5 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 371 migraciones en el orden en que
++-- (rama pruebas), aplicando las 372 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -2805,6 +2805,21 @@ CREATE FUNCTION public.catalogo_clave_nombre(p text) RETURNS text
+   select regexp_replace(public.immutable_unaccent(lower(replace(replace(replace(coalesce(p, ''), '♀', ' f'), '♂', ' m'), 'δ', ' delta'))), '[^a-z0-9]+', '', 'g')
+ $$;
+ 
++--
++-- Name: catalogo_codigo_de_hoy(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.catalogo_codigo_de_hoy() RETURNS trigger
++    LANGUAGE plpgsql
++    SET search_path TO 'public'
++    AS $$
++begin
++  new.card_id := regexp_replace(new.card_id, '^(swsh(9|10|11|12))\.5tg-', '\1tg-');
++  if new.variante = 'normal' then new.variante := 'holo'; end if;
++  return new;
++end;
++$$;
++
+ --
+ -- Name: catalogo_columnas_corregibles(text); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -2988,6 +3003,125 @@ begin
+ end;
+ $_$;
+ 
++--
++-- Name: catalogo_fundir_codigos(text, text, text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.catalogo_fundir_codigos(p_de text, p_a text, p_market text DEFAULT 'WEST'::text) RETURNS jsonb
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $_$
++declare
++  v_ids text[];
++  v_cartas int;
++  v_copias int := 0;
++  v_n int;
++  t text;
++  x record;
++begin
++  if p_de = p_a then raise exception 'Son el mismo código.' using errcode = '22023'; end if;
++  if not exists (select 1 from tcg_sets where id = p_de and market = p_market) then
++    return jsonb_build_object('de', p_de, 'a', p_a, 'cartas', 0, 'copias', 0);
++  end if;
++  if not exists (select 1 from tcg_sets where id = p_a and market = p_market) then
++    raise exception 'Falta la expansión %: no se toca nada.', p_a using errcode = 'P0002';
++  end if;
++  select coalesce(array_agg(c.id), '{}') into v_ids from tcg_cards c where c.set_id = p_de and c.market = p_market;
++  v_cartas := cardinality(v_ids);
++  -- Cada carta vieja tiene que tener su pareja. Si falta una, no se toca nada.
++  select count(*) into v_n from tcg_cards c where c.id = any(v_ids) and c.market = p_market
++     and not exists (select 1 from tcg_cards d where d.market = p_market and d.set_id = p_a and d.id = p_a || substr(c.id, length(p_de) + 1) and d.local_id = c.local_id);
++  if v_n > 0 then raise exception 'A % cartas de % les falta su pareja en %: no se toca nada.', v_n, p_de, p_a using errcode = 'P0002'; end if;
++
++  -- Lo que la nueva no sabe se lo da la vieja. La letra de regulación es una
++  -- para toda la expansión, y la nueva la trae mezclada.
++  update tcg_cards d set
++      description = coalesce(d.description, c.description), weaknesses = coalesce(d.weaknesses, c.weaknesses),
++      image_scrydex = coalesce(d.image_scrydex, c.image_scrydex), regulation_mark = coalesce(c.regulation_mark, d.regulation_mark),
++      tcggo_id = coalesce(d.tcggo_id, c.tcggo_id), image_tcggo = coalesce(d.image_tcggo, c.image_tcggo),
++      cm_id_product_propio = coalesce(d.cm_id_product_propio, c.cm_id_product_propio)
++    from tcg_cards c
++   where c.id = any(v_ids) and c.market = p_market and d.market = p_market and d.id = p_a || substr(c.id, length(p_de) + 1);
++
++  -- Una copia «Normal» de una carta que solo existe en Holo es la Holo: a la
++  -- vieja le faltaban las versiones y las apuntaba todas como «Normal».
++  update user_collection u set card_id = d.id, variante = case when u.variante = 'normal' and d.variants->>'normal' = 'false' and d.variants->>'holo' = 'true' then 'holo' else u.variante end
++    from tcg_cards d where u.card_id = any(v_ids) and u.market = p_market and d.market = p_market and d.id = p_a || substr(u.card_id, length(p_de) + 1);
++  get diagnostics v_copias = row_count;
++  update tienda_stock u set card_id = d.id, variante = case when u.variante = 'normal' and d.variants->>'normal' = 'false' and d.variants->>'holo' = 'true' then 'holo' else u.variante end
++    from tcg_cards d where u.card_id = any(v_ids) and u.market = p_market and d.market = p_market and d.id = p_a || substr(u.card_id, length(p_de) + 1);
++
++  -- Un deseo que ya estaba en la nueva se queda uno (índice `user_wants_unico`).
++  -- De uno en uno, porque dos de la vieja pueden acabar siendo el mismo.
++  for x in select w.id, w.user_id, w.idioma, d.id as carta,
++                  case when w.variante = 'normal' and d.variants->>'normal' = 'false' and d.variants->>'holo' = 'true' then 'holo' else w.variante end as variante
++             from user_wants w join tcg_cards d on d.market = p_market and d.id = p_a || substr(w.card_id, length(p_de) + 1)
++            where w.card_id = any(v_ids) loop
++    if exists (select 1 from user_wants o where o.user_id = x.user_id and o.card_id = x.carta and coalesce(o.idioma, '*') = coalesce(x.idioma, '*') and coalesce(o.variante, '*') = coalesce(x.variante, '*')) then
++      delete from user_wants where id = x.id;
++    else
++      update user_wants set card_id = x.carta, variante = x.variante where id = x.id;
++    end if;
++  end loop;
++
++  delete from tienda_avisos a where a.card_id = any(v_ids) and a.market = p_market
++     and exists (select 1 from tienda_avisos o where o.tienda_id = a.tienda_id and o.user_id = a.user_id and o.market = a.market and o.card_id = p_a || substr(a.card_id, length(p_de) + 1));
++  delete from user_want_list_items a where a.card_id = any(v_ids) and a.market = p_market
++     and exists (select 1 from user_want_list_items o where o.list_id = a.list_id and o.market = a.market and o.card_id = p_a || substr(a.card_id, length(p_de) + 1));
++  foreach t in array array['user_price_alerts', 'user_showcase', 'user_want_list_items', 'tienda_avisos', 'tienda_ventas', 'tienda_compras', 'tienda_ofertas', 'tienda_oferta_lineas', 'trade_offer_items', 'carta_del_dia'] loop
++    execute format('update public.%I set card_id = $1 || substr(card_id, $2) where card_id = any($3) and market = $4', t) using p_a, length(p_de) + 1, v_ids, p_market;
++  end loop;
++
++  -- Los álbumes, los mazos y lo que guarda cartas dentro de un JSON: cambia
++  -- solo el código, entero y entre comillas o seguido de su guion.
++  update user_albums set cartas = replace(cartas::text, '"' || p_de || '-', '"' || p_a || '-')::jsonb where cartas::text like '%"' || p_de || '-%';
++  update user_albums set portada = replace(portada, p_de || '-', p_a || '-') where portada like '%' || p_de || '-%';
++  update user_albums set set_id = p_a where set_id = p_de and coalesce(set_market, 'WEST') = p_market;
++  update user_decks set cards = replace(cards::text, '"' || p_de || '-', '"' || p_a || '-')::jsonb where cards::text like '%"' || p_de || '-%';
++  update user_decks set cover_card = replace(cover_card, p_de || '-', p_a || '-') where cover_card like '%' || p_de || '-%';
++  update mas_caro_del_dia m set card_ids = (select array_agg(replace(c, p_de || '-', p_a || '-') order by n) from unnest(m.card_ids) with ordinality as y(c, n)) where m.card_ids && v_ids;
++  update retos_reto_del_dia set datos = replace(datos::text, '"' || p_de || '-', '"' || p_a || '-')::jsonb where datos::text like '%"' || p_de || '-%';
++  update tcg_repetidas_hechas set destino = p_a || substr(destino, length(p_de) + 1) where destino = any(v_ids) and market = p_market;
++
++  -- Los precios de cada día: manda la nueva y la vieja pone los que falten.
++  insert into tcg_card_history (card_id, dia, cm_low, cm_low_es, cm_low_en, cm_low_de, cm_low_fr, cm_low_it, cm_low_ja, tp_market_eur, origen, cm_avg30)
++  select p_a || substr(card_id, length(p_de) + 1), dia, cm_low, cm_low_es, cm_low_en, cm_low_de, cm_low_fr, cm_low_it, cm_low_ja, tp_market_eur, origen, cm_avg30
++    from tcg_card_history where card_id = any(v_ids)
++  on conflict (card_id, dia) do nothing;
++  delete from tcg_card_history where card_id = any(v_ids);
++  update tcg_card_prices p set card_id = p_a || substr(p.card_id, length(p_de) + 1)
++   where p.card_id = any(v_ids) and not exists (select 1 from tcg_card_prices o where o.card_id = p_a || substr(p.card_id, length(p_de) + 1));
++  delete from tcg_card_prices where card_id = any(v_ids);
++
++  -- Las versiones que la nueva no tenga; las repetidas se van.
++  update tcg_card_versions v set card_id = p_a || substr(v.card_id, length(p_de) + 1), set_id = p_a
++   where v.card_id = any(v_ids) and v.market = p_market
++     and not exists (select 1 from tcg_card_versions o where o.market = p_market and o.card_id = p_a || substr(v.card_id, length(p_de) + 1)
++                       and catalogo_variante_de_etiqueta(o.etiqueta) = catalogo_variante_de_etiqueta(v.etiqueta));
++  delete from tcg_card_versions where market = p_market and (card_id = any(v_ids) or set_id = p_de);
++  delete from tcg_card_colores where card_id = any(v_ids) and market = p_market;
++  delete from tcg_card_ventas_gradeadas where card_id = any(v_ids) and market = p_market;
++
++  -- Lo de la expansión.
++  insert into collection_favorite_sets (user_id, set_id, created_at) select user_id, p_a, created_at from collection_favorite_sets where set_id = p_de on conflict do nothing;
++  delete from collection_favorite_sets where set_id = p_de;
++  delete from tcg_set_valor where set_id = p_de and market = p_market;
++  delete from tcg_set_idiomas where set_id = p_de and market = p_market;
++  delete from tcg_set_idiomas_mano where set_id = p_de and market = p_market;
++  delete from tcg_version_idioma where set_id = p_de and market = p_market;
++  delete from tcg_repetidas_distintas where set_id = p_de and market = p_market;
++  delete from tcg_correcciones where market = p_market and ((tabla = 'tcg_cards' and id = any(v_ids)) or (tabla = 'tcg_sets' and id = p_de));
++
++  -- Las lápidas ANTES de borrar: desde aquí ninguna pasada la escribe.
++  insert into tcg_correcciones (tabla, id, market, columna, valor, updated_at)
++  select 'tcg_cards', i, p_market, '__borrada', 'true'::jsonb, now() from unnest(v_ids) i
++  union all select 'tcg_sets', p_de, p_market, '__borrada', 'true'::jsonb, now();
++  delete from tcg_cards where id = any(v_ids) and market = p_market;
++  delete from tcg_sets where id = p_de and market = p_market;
++  return jsonb_build_object('de', p_de, 'a', p_a, 'cartas', v_cartas, 'copias', v_copias);
++end;
++$_$;
++
+ --
+ -- Name: catalogo_guardar_mesa(text, text, jsonb); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -22912,6 +23046,24 @@ CREATE UNIQUE INDEX valoraciones_trato_una ON public.valoraciones USING btree (d
+ 
+ CREATE INDEX xp_mes_por_mes ON public.xp_mes USING btree (mes);
+ 
++--
++-- Name: tienda_stock a_codigo_de_hoy; Type: TRIGGER; Schema: public; Owner: -
++--
++
++CREATE TRIGGER a_codigo_de_hoy BEFORE INSERT ON public.tienda_stock FOR EACH ROW WHEN ((new.card_id ~ '^swsh(9|10|11|12)\.5tg-'::text)) EXECUTE FUNCTION public.catalogo_codigo_de_hoy();
++
++--
++-- Name: user_collection a_codigo_de_hoy; Type: TRIGGER; Schema: public; Owner: -
++--
++
++CREATE TRIGGER a_codigo_de_hoy BEFORE INSERT ON public.user_collection FOR EACH ROW WHEN ((new.card_id ~ '^swsh(9|10|11|12)\.5tg-'::text)) EXECUTE FUNCTION public.catalogo_codigo_de_hoy();
++
++--
++-- Name: user_wants a_codigo_de_hoy; Type: TRIGGER; Schema: public; Owner: -
++--
++
++CREATE TRIGGER a_codigo_de_hoy BEFORE INSERT ON public.user_wants FOR EACH ROW WHEN ((new.card_id ~ '^swsh(9|10|11|12)\.5tg-'::text)) EXECUTE FUNCTION public.catalogo_codigo_de_hoy();
++
+ --
+ -- Name: tcg_cards catalogo_correcciones_cards; Type: TRIGGER; Schema: public; Owner: -
+ --
+@@ -28846,6 +28998,12 @@ REVOKE ALL ON FUNCTION public.catalogo_descorregir(p_tabla text, p_id text, p_ma
+ GRANT ALL ON FUNCTION public.catalogo_descorregir(p_tabla text, p_id text, p_market text, p_columna text) TO authenticated;
+ GRANT ALL ON FUNCTION public.catalogo_descorregir(p_tabla text, p_id text, p_market text, p_columna text) TO service_role;
+ 
++--
++-- Name: FUNCTION catalogo_fundir_codigos(p_de text, p_a text, p_market text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.catalogo_fundir_codigos(p_de text, p_a text, p_market text) FROM PUBLIC;
++
+ --
+ -- Name: FUNCTION catalogo_guardar_mesa(p_set text, p_market text, p_datos jsonb); Type: ACL; Schema: public; Owner: -
+ --
+diff --git a/supabase-migration-1752-trainer-gallery-repetidas.sql b/supabase-migration-1752-trainer-gallery-repetidas.sql
+new file mode 100644
+index 00000000..ed3fe2c6
+--- /dev/null
++++ b/supabase-migration-1752-trainer-gallery-repetidas.sql
+@@ -0,0 +1,159 @@
++-- Tanda 1752 — Las cuatro Trainer Gallery estaban dos veces.
++--
++-- TCGdex les cambió el código: `swsh12.5tg` (agosto) pasó a ser `swsh12tg`
++-- (octubre). La pasada creó las del código nuevo y las del viejo se quedaron,
++-- así que cada carta TG salía dos veces.
++--
++-- Se queda la del código nuevo, que es la que tiene foto, precio y versiones.
++-- Todo lo que alguien tuviera apuntado en la vieja (copias, deseos, álbumes,
++-- mazos, stock de tiendas, tratos) pasa a la nueva. La vieja se borra y deja
++-- su lápida en `tcg_correcciones`, para que ninguna pasada la vuelva a crear.
++--
++-- Se puede ejecutar dos veces: la segunda no encuentra nada que hacer.
++
++-- Funde un código de expansión en otro. Solo la usa quien ejecuta migraciones.
++create or replace function public.catalogo_fundir_codigos(p_de text, p_a text, p_market text default 'WEST') returns jsonb
++language plpgsql security definer set search_path = public as $$
++declare
++  v_ids text[];
++  v_cartas int;
++  v_copias int := 0;
++  v_n int;
++  t text;
++  x record;
++begin
++  if p_de = p_a then raise exception 'Son el mismo código.' using errcode = '22023'; end if;
++  if not exists (select 1 from tcg_sets where id = p_de and market = p_market) then
++    return jsonb_build_object('de', p_de, 'a', p_a, 'cartas', 0, 'copias', 0);
++  end if;
++  if not exists (select 1 from tcg_sets where id = p_a and market = p_market) then
++    raise exception 'Falta la expansión %: no se toca nada.', p_a using errcode = 'P0002';
++  end if;
++  select coalesce(array_agg(c.id), '{}') into v_ids from tcg_cards c where c.set_id = p_de and c.market = p_market;
++  v_cartas := cardinality(v_ids);
++  -- Cada carta vieja tiene que tener su pareja. Si falta una, no se toca nada.
++  select count(*) into v_n from tcg_cards c where c.id = any(v_ids) and c.market = p_market
++     and not exists (select 1 from tcg_cards d where d.market = p_market and d.set_id = p_a and d.id = p_a || substr(c.id, length(p_de) + 1) and d.local_id = c.local_id);
++  if v_n > 0 then raise exception 'A % cartas de % les falta su pareja en %: no se toca nada.', v_n, p_de, p_a using errcode = 'P0002'; end if;
++
++  -- Lo que la nueva no sabe se lo da la vieja. La letra de regulación es una
++  -- para toda la expansión, y la nueva la trae mezclada.
++  update tcg_cards d set
++      description = coalesce(d.description, c.description), weaknesses = coalesce(d.weaknesses, c.weaknesses),
++      image_scrydex = coalesce(d.image_scrydex, c.image_scrydex), regulation_mark = coalesce(c.regulation_mark, d.regulation_mark),
++      tcggo_id = coalesce(d.tcggo_id, c.tcggo_id), image_tcggo = coalesce(d.image_tcggo, c.image_tcggo),
++      cm_id_product_propio = coalesce(d.cm_id_product_propio, c.cm_id_product_propio)
++    from tcg_cards c
++   where c.id = any(v_ids) and c.market = p_market and d.market = p_market and d.id = p_a || substr(c.id, length(p_de) + 1);
++
++  -- Una copia «Normal» de una carta que solo existe en Holo es la Holo: a la
++  -- vieja le faltaban las versiones y las apuntaba todas como «Normal».
++  update user_collection u set card_id = d.id, variante = case when u.variante = 'normal' and d.variants->>'normal' = 'false' and d.variants->>'holo' = 'true' then 'holo' else u.variante end
++    from tcg_cards d where u.card_id = any(v_ids) and u.market = p_market and d.market = p_market and d.id = p_a || substr(u.card_id, length(p_de) + 1);
++  get diagnostics v_copias = row_count;
++  update tienda_stock u set card_id = d.id, variante = case when u.variante = 'normal' and d.variants->>'normal' = 'false' and d.variants->>'holo' = 'true' then 'holo' else u.variante end
++    from tcg_cards d where u.card_id = any(v_ids) and u.market = p_market and d.market = p_market and d.id = p_a || substr(u.card_id, length(p_de) + 1);
++
++  -- Un deseo que ya estaba en la nueva se queda uno (índice `user_wants_unico`).
++  -- De uno en uno, porque dos de la vieja pueden acabar siendo el mismo.
++  for x in select w.id, w.user_id, w.idioma, d.id as carta,
++                  case when w.variante = 'normal' and d.variants->>'normal' = 'false' and d.variants->>'holo' = 'true' then 'holo' else w.variante end as variante
++             from user_wants w join tcg_cards d on d.market = p_market and d.id = p_a || substr(w.card_id, length(p_de) + 1)
++            where w.card_id = any(v_ids) loop
++    if exists (select 1 from user_wants o where o.user_id = x.user_id and o.card_id = x.carta and coalesce(o.idioma, '*') = coalesce(x.idioma, '*') and coalesce(o.variante, '*') = coalesce(x.variante, '*')) then
++      delete from user_wants where id = x.id;
++    else
++      update user_wants set card_id = x.carta, variante = x.variante where id = x.id;
++    end if;
++  end loop;
++
++  delete from tienda_avisos a where a.card_id = any(v_ids) and a.market = p_market
++     and exists (select 1 from tienda_avisos o where o.tienda_id = a.tienda_id and o.user_id = a.user_id and o.market = a.market and o.card_id = p_a || substr(a.card_id, length(p_de) + 1));
++  delete from user_want_list_items a where a.card_id = any(v_ids) and a.market = p_market
++     and exists (select 1 from user_want_list_items o where o.list_id = a.list_id and o.market = a.market and o.card_id = p_a || substr(a.card_id, length(p_de) + 1));
++  foreach t in array array['user_price_alerts', 'user_showcase', 'user_want_list_items', 'tienda_avisos', 'tienda_ventas', 'tienda_compras', 'tienda_ofertas', 'tienda_oferta_lineas', 'trade_offer_items', 'carta_del_dia'] loop
++    execute format('update public.%I set card_id = $1 || substr(card_id, $2) where card_id = any($3) and market = $4', t) using p_a, length(p_de) + 1, v_ids, p_market;
++  end loop;
++
++  -- Los álbumes, los mazos y lo que guarda cartas dentro de un JSON: cambia
++  -- solo el código, entero y entre comillas o seguido de su guion.
++  update user_albums set cartas = replace(cartas::text, '"' || p_de || '-', '"' || p_a || '-')::jsonb where cartas::text like '%"' || p_de || '-%';
++  update user_albums set portada = replace(portada, p_de || '-', p_a || '-') where portada like '%' || p_de || '-%';
++  update user_albums set set_id = p_a where set_id = p_de and coalesce(set_market, 'WEST') = p_market;
++  update user_decks set cards = replace(cards::text, '"' || p_de || '-', '"' || p_a || '-')::jsonb where cards::text like '%"' || p_de || '-%';
++  update user_decks set cover_card = replace(cover_card, p_de || '-', p_a || '-') where cover_card like '%' || p_de || '-%';
++  update mas_caro_del_dia m set card_ids = (select array_agg(replace(c, p_de || '-', p_a || '-') order by n) from unnest(m.card_ids) with ordinality as y(c, n)) where m.card_ids && v_ids;
++  update retos_reto_del_dia set datos = replace(datos::text, '"' || p_de || '-', '"' || p_a || '-')::jsonb where datos::text like '%"' || p_de || '-%';
++  update tcg_repetidas_hechas set destino = p_a || substr(destino, length(p_de) + 1) where destino = any(v_ids) and market = p_market;
++
++  -- Los precios de cada día: manda la nueva y la vieja pone los que falten.
++  insert into tcg_card_history (card_id, dia, cm_low, cm_low_es, cm_low_en, cm_low_de, cm_low_fr, cm_low_it, cm_low_ja, tp_market_eur, origen, cm_avg30)
++  select p_a || substr(card_id, length(p_de) + 1), dia, cm_low, cm_low_es, cm_low_en, cm_low_de, cm_low_fr, cm_low_it, cm_low_ja, tp_market_eur, origen, cm_avg30
++    from tcg_card_history where card_id = any(v_ids)
++  on conflict (card_id, dia) do nothing;
++  delete from tcg_card_history where card_id = any(v_ids);
++  update tcg_card_prices p set card_id = p_a || substr(p.card_id, length(p_de) + 1)
++   where p.card_id = any(v_ids) and not exists (select 1 from tcg_card_prices o where o.card_id = p_a || substr(p.card_id, length(p_de) + 1));
++  delete from tcg_card_prices where card_id = any(v_ids);
++
++  -- Las versiones que la nueva no tenga; las repetidas se van.
++  update tcg_card_versions v set card_id = p_a || substr(v.card_id, length(p_de) + 1), set_id = p_a
++   where v.card_id = any(v_ids) and v.market = p_market
++     and not exists (select 1 from tcg_card_versions o where o.market = p_market and o.card_id = p_a || substr(v.card_id, length(p_de) + 1)
++                       and catalogo_variante_de_etiqueta(o.etiqueta) = catalogo_variante_de_etiqueta(v.etiqueta));
++  delete from tcg_card_versions where market = p_market and (card_id = any(v_ids) or set_id = p_de);
++  delete from tcg_card_colores where card_id = any(v_ids) and market = p_market;
++  delete from tcg_card_ventas_gradeadas where card_id = any(v_ids) and market = p_market;
++
++  -- Lo de la expansión.
++  insert into collection_favorite_sets (user_id, set_id, created_at) select user_id, p_a, created_at from collection_favorite_sets where set_id = p_de on conflict do nothing;
++  delete from collection_favorite_sets where set_id = p_de;
++  delete from tcg_set_valor where set_id = p_de and market = p_market;
++  delete from tcg_set_idiomas where set_id = p_de and market = p_market;
++  delete from tcg_set_idiomas_mano where set_id = p_de and market = p_market;
++  delete from tcg_version_idioma where set_id = p_de and market = p_market;
++  delete from tcg_repetidas_distintas where set_id = p_de and market = p_market;
++  delete from tcg_correcciones where market = p_market and ((tabla = 'tcg_cards' and id = any(v_ids)) or (tabla = 'tcg_sets' and id = p_de));
++
++  -- Las lápidas ANTES de borrar: desde aquí ninguna pasada la escribe.
++  insert into tcg_correcciones (tabla, id, market, columna, valor, updated_at)
++  select 'tcg_cards', i, p_market, '__borrada', 'true'::jsonb, now() from unnest(v_ids) i
++  union all select 'tcg_sets', p_de, p_market, '__borrada', 'true'::jsonb, now();
++  delete from tcg_cards where id = any(v_ids) and market = p_market;
++  delete from tcg_sets where id = p_de and market = p_market;
++  return jsonb_build_object('de', p_de, 'a', p_a, 'cartas', v_cartas, 'copias', v_copias);
++end;
++$$;
++revoke all on function public.catalogo_fundir_codigos(text, text, text) from public, anon, authenticated;
++
++-- El escáner de las apps ya instaladas lleva dentro los códigos viejos: lo que
++-- se apunte con uno entra con el nuevo.
++create or replace function public.catalogo_codigo_de_hoy() returns trigger
++language plpgsql set search_path = public as $$
++begin
++  new.card_id := regexp_replace(new.card_id, '^(swsh(9|10|11|12))\.5tg-', '\1tg-');
++  if new.variante = 'normal' then new.variante := 'holo'; end if;
++  return new;
++end;
++$$;
++drop trigger if exists a_codigo_de_hoy on public.user_collection;
++create trigger a_codigo_de_hoy before insert on public.user_collection for each row
++  when (new.card_id ~ '^swsh(9|10|11|12)\.5tg-') execute function public.catalogo_codigo_de_hoy();
++drop trigger if exists a_codigo_de_hoy on public.user_wants;
++create trigger a_codigo_de_hoy before insert on public.user_wants for each row
++  when (new.card_id ~ '^swsh(9|10|11|12)\.5tg-') execute function public.catalogo_codigo_de_hoy();
++drop trigger if exists a_codigo_de_hoy on public.tienda_stock;
++create trigger a_codigo_de_hoy before insert on public.tienda_stock for each row
++  when (new.card_id ~ '^swsh(9|10|11|12)\.5tg-') execute function public.catalogo_codigo_de_hoy();
++
++do $$
++declare n text;
++begin
++  foreach n in array array['9', '10', '11', '12'] loop
++    perform public.catalogo_fundir_codigos('swsh' || n || '.5tg', 'swsh' || n || 'tg');
++  end loop;
++end $$;
++
++-- Lo que tiene que salir: un `true` y un 120.
++select not exists (select 1 from public.tcg_sets where id ~ '^swsh(9|10|11|12)\.5tg$') as sin_repetidas,
++       (select count(*) from public.tcg_cards where market = 'WEST' and set_id ~ '^swsh(9|10|11|12)tg$') as cartas_que_quedan;
 -- 
 2.43.0
 
