@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (984) — PINGU-Claude (1748 — La mesa de cartas de /admin → Colecciones)
+
+- **Lo que pidió PINGU**: crear colecciones pegando la tabla de Bulbapedia tal cual, poner y quitar versiones sin rarezas ni «desde/hasta», y quitar
+  una versión desde la propia carta. Eligió la propuesta entera.
+- **Una tabla para todo** (`admin/js/mesa-cartas.js`, con `mesa-lector.js`, `mesa-puro.js`, `mesa-fotos.js` y `admin/css/mesa.css`): pegar la lista
+  (la cantidad se ignora, sin números se numeran, las energías con «—» fuera), una columna de iconos por versión, varias a la vez, fotos de golpe,
+  deshacer, y todo se guarda de una vez. Sustituye a la lista de cartas y a «Versiones de todas», «Una versión a varias», «Fotos de todas», «Pegar
+  lista», «Nueva carta» y el formulario de «Nueva colección». Se quitan `pegar-lista.js`, `versiones-lote*.js`, `version-varias*.js`, `fotos-lote.js` y
+  `lista-cartas-puro.js`. La ficha de una carta (`catalogo-cartas.js`) se abre desde la mesa, con «Ficha completa».
+- **Quitar una versión** que puso TCGGO la esconde (`tcg_card_versions.quitada`) y la pasada de la noche no la devuelve; si alguien la tiene, se
+  pregunta a cuál pasan sus copias.
+- **«Completar las hechas a mano»** (`admin/js/mesa-completar.js`): propone el nombre y el tipo de las que se crearon con la lista vieja (46 con el
+  nombre roto, más de 300 sin tipo). No guarda nada hasta que PINGU lo confirma.
+- Solo web (PC, y también en el móvil): las apps no llevan /admin. Las colecciones nuevas salen solas en Android e iPhone, sin versión nueva.
+- Pruebas: `test-tanda-1748.mjs` (base), `-puro` y `-pantalla`. Se retiran la 962, la 999-pantalla y la 1300-pantalla, y se recortan 949, 957 y 961.
+- **Pendiente**: ejecutar `supabase-migration-1748-mesa-de-cartas.sql` ANTES de subir la web (`tcggo-versiones-ahora` ya pide `quitada`), y que PINGU
+  repase «Completar las hechas a mano». Las pegatinas NFC pasan a la 1749.
+
 ## 2026-12-29 (983) — PINGU-Claude (1747 — «Me ha llegado», en una compra a una tienda)
 
 - **Lo que vio PINGU**: a quien le llega un pedido de una tienda no le deja confirmarlo. Eran dos cosas.

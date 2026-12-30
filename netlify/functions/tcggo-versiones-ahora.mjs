@@ -67,7 +67,9 @@ export async function procesar({
   const leerEstado = estadoImpl || (async () => (await pedir(`scrydex_estado?select=valor&clave=eq.${CLAVE_ESTADO}&limit=1`))?.[0]?.valor || {})
   const guardarEstado = guardarEstadoImpl || ((valor) => rest('scrydex_estado', clave, { method: 'POST', body: JSON.stringify([{ clave: CLAVE_ESTADO, valor, updated_at: new Date().toISOString() }]) }))
   const id = encodeURIComponent(cardId)
-  const leerFilas = () => pedir(`tcg_card_versions?select=${COLUMNAS}&card_id=eq.${id}&market=eq.${mercado}&order=tcggo_id&limit=100`)
+  // Con la clave de servicio la RLS no esconde nada: las que quitó un admin
+  // (1748) se dejan fuera aquí.
+  const leerFilas = () => pedir(`tcg_card_versions?select=${COLUMNAS}&card_id=eq.${id}&market=eq.${mercado}&quitada=is.false&order=tcggo_id&limit=100`)
 
   let filas
   try {

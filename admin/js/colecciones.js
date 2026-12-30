@@ -7,7 +7,6 @@ import { moverEnLista, loQueCambia, dondeCae, idDeEraNueva, conEraEn } from './o
 import { erasDeEstanteria } from '../../js/mi-coleccion/estanteria.js'
 import { avisarALaWeb } from './avisar-web.js'
 import { loQueCambia as cambiosDe, faltaLaMigracion as esFaltaDeRpc } from './catalogo-puro.js'
-import { cartasDeLista, idDeCartaAMano } from './lista-cartas-puro.js'
 import { rellenoDeSet, textoDeRelleno } from '../../js/rellenos-tcgdex.js'
 
 const $ = (id) => document.getElementById(id)
@@ -787,8 +786,8 @@ function abrirEditor(id) {
   })
 
   $('colCartas').addEventListener('click', async () => {
-    const { abrirCartasDeSet } = await import('./catalogo-cartas.js')
-    abrirCartasDeSet(s, mercado, { abrir: abrirHoja, cerrar: cerrarHoja }, () => abrirEditor(s.id))
+    cerrarHoja()
+    void abrirLaMesa({ set: s })
   })
 
   document.querySelectorAll('[data-quitar-set]').forEach((b) =>
@@ -907,67 +906,31 @@ async function volverAlOrdenDelCatalogo() {
   showToast(`Hecho: ${n} ${n === 1 ? 'colección vuelve' : 'colecciones vuelven'} al orden del catálogo`)
 }
 
-function abrirNuevaColeccion() {
-  abrirHoja(`
-    <h3>Nueva colección</h3>
-    <p class="admin-note">Para una colección que ninguna API tiene. Nace «a mano»: ninguna pasada automática la esconderá ni la borrará. Las cartas se pueden pegar abajo, o añadirlas después desde «Ver y editar sus cartas».</p>
-    <label>Identificador <small>(minúsculas, sin espacios; será su dirección)</small><input id="colNuevoId" type="text" placeholder="pcg-silver_ja"></label>
-    <label>Nombre<input id="colNuevoNombre" type="text" placeholder="ロケット団ハーフデッキW -silver-"></label>
-    <label>Nombre occidental<input id="colNuevoNombreEn" type="text" placeholder="Silver Deck Kit"></label>
-    <div class="cat-campos">
-      <label class="cat-campo-medio">Fecha de salida<input id="colNuevoFecha" type="date"></label>
-      <label class="cat-campo-medio">Código (TCG Live)<input id="colNuevoCodigo" type="text"></label>
-      <label class="cat-campo-medio">Cartas (total)<input id="colNuevoCuenta" type="number" inputmode="numeric"></label>
-      <label class="cat-campo-medio">Era<select id="colNuevoEra">${opcionesDeEra('')}</select></label>
-    </div>
-    <label>Las cartas <small>(opcional: una por línea con su número, su nombre y, si quieres, el nombre en inglés, separados por ·)</small>
-      <textarea id="colNuevoLista" rows="8" placeholder="001 · ストライク · Scyther&#10;002 · アサナン · Meditite"></textarea></label>
-    <p class="admin-note" id="colNuevoListaResumen" aria-live="polite"></p>
-    <div class="col-hoja-pie">
-      <span style="flex:1"></span>
-      <button class="btn-secondary" data-cerrar-hoja>Cancelar</button>
-      <button class="btn-primary" id="colNuevoCrear">Crear</button>
-    </div>`)
-  // Lo que se va a crear, al escribir la lista: una línea mala se ve antes.
-  const leerLista = () => cartasDeLista($('colNuevoLista').value)
-  $('colNuevoLista').addEventListener('input', () => {
-    const { cartas, errores } = leerLista()
-    // Las tres primeras y la última, para ver que se ha leído bien (962).
-    const muestra = cartas.length > 4 ? [...cartas.slice(0, 3), null, cartas[cartas.length - 1]] : cartas
-    const vistas = muestra.map((c) => (c ? `${c.local_id} ${c.name}` : '…')).join(', ')
-    $('colNuevoListaResumen').textContent = !cartas.length && !errores.length ? '' : `${cartas.length} ${cartas.length === 1 ? 'carta' : 'cartas'}${vistas ? `: ${vistas}` : ''}${errores.length ? ` · ${errores.join(' · ')}` : ''}`
+// ── La mesa de cartas (1748) ──
+//
+// Las cartas de una colección, y también una colección nueva entera (964: una
+// que ninguna API tiene nace «a mano» y ninguna pasada la esconde ni la borra).
+// Ocupa el sitio de la lista de colecciones mientras está abierta.
+function alternarLista(ver) {
+  $('coleccionesCaja').hidden = !ver
+  $('repetidasCaja').hidden = !ver
+  if (!ver) $('section-colecciones').scrollIntoView({ block: 'start' })
+}
+async function abrirLaMesa({ set = null } = {}) {
+  const { abrirMesa } = await import('./mesa-cartas.js')
+  alternarLista(false)
+  await abrirMesa({
+    caja: $('coleccionesMesa'), set, nueva: !set, mercado, ids: new Set(sets.map((x) => x.id)), eras: opcionesDeEra(''),
+    hoja: { abrir: abrirHoja, cerrar: cerrarHoja },
+    // Al guardar puede haber una colección más, o una cuenta distinta.
+    alGuardar: async (id) => { await cargar(); return sets.find((x) => x.id === id) || null },
+    alSalir: (id) => { alternarLista(true); cerrarHoja(); pintarColecciones(); if (id) abrirEditor(id) },
   })
-  $('colNuevoCrear').addEventListener('click', async () => {
-    const lista = leerLista()
-    if (lista.errores.length) return showToast(`Corrige la lista antes: ${lista.errores[0]}`, 'error')
-    const id = $('colNuevoId').value.trim().toLowerCase()
-    const name = $('colNuevoNombre').value.trim()
-    if (!/^[a-z0-9][a-z0-9_-]*$/.test(id)) return showToast('El identificador va en minúsculas, sin espacios (letras, números, guion y guion bajo).', 'error')
-    if (!name) return showToast('La colección necesita un nombre.', 'error')
-    if (sets.some((x) => x.id === id)) return showToast(`Ya hay una colección «${id}» en este catálogo.`, 'error')
-    const cuenta = $('colNuevoCuenta').value.trim()
-    const cambios = { name }
-    if ($('colNuevoNombreEn').value.trim()) cambios.name_en = $('colNuevoNombreEn').value.trim()
-    if ($('colNuevoFecha').value) cambios.release_date = $('colNuevoFecha').value
-    if ($('colNuevoCodigo').value.trim()) cambios.tcg_online_code = $('colNuevoCodigo').value.trim()
-    if (cuenta !== '') { cambios.card_count_total = Number(cuenta); cambios.card_count_official = Number(cuenta) }
-    else if (lista.cartas.length) { cambios.card_count_total = lista.cartas.length; cambios.card_count_official = lista.cartas.length }
-    if ($('colNuevoEra').value) cambios.serie_id = $('colNuevoEra').value
-    const { error } = await supabase.rpc('catalogo_corregir', { p_tabla: 'tcg_sets', p_id: id, p_market: mercado, p_cambios: cambios, p_crear: true })
-    if (error) return showToast(esFaltaDeRpc(error) ? 'Falta ejecutar supabase-migration-885-catalogo-correcciones.sql: sin ella no se pueden crear colecciones a mano.' : error.message.slice(0, 140), 'error')
-    let hechas = 0
-    const fallos = []
-    for (const c of lista.cartas) {
-      const { error: e } = await supabase.rpc('catalogo_corregir', { p_tabla: 'tcg_cards', p_id: idDeCartaAMano(id, c.local_id), p_market: mercado, p_cambios: { ...c, set_id: id }, p_crear: true })
-      if (e) fallos.push(`${c.local_id}: ${e.message.slice(0, 60)}`)
-      else hechas++
-    }
-    avisarALaWeb()
-    await cargar(); pintarColecciones()
-    if (fallos.length) showToast(`Colección creada con ${hechas} de ${lista.cartas.length} cartas. No se han podido crear: ${fallos.slice(0, 3).join(' · ')}`, 'error')
-    else showToast(lista.cartas.length ? `Colección creada con ${hechas} ${hechas === 1 ? 'carta' : 'cartas'}` : 'Colección creada', 'success')
-    abrirEditor(id)
-  })
+}
+async function abrirLasHechasAMano() {
+  const { abrirCompletar } = await import('./mesa-completar.js')
+  alternarLista(false)
+  await abrirCompletar({ caja: $('coleccionesMesa'), alSalir: () => alternarLista(true) })
 }
 
 // ── La hoja lateral ──
@@ -1001,7 +964,8 @@ export async function iniciarColecciones() {
   $('coleccionesFiltro')?.addEventListener('input', (e) => { filtro = e.target.value.trim(); pintarColecciones() })
   $('coleccionesRecargar')?.addEventListener('click', async () => { await cargar(); pintarColecciones(); showToast('Recargado') })
   $('coleccionesReordenar')?.addEventListener('click', volverAlOrdenDelCatalogo)
-  $('coleccionesNueva')?.addEventListener('click', abrirNuevaColeccion)
+  $('coleccionesNueva')?.addEventListener('click', () => abrirLaMesa())
+  $('coleccionesCompletar')?.addEventListener('click', abrirLasHechasAMano)
   $('coleccionesNuevaEra')?.addEventListener('click', () => abrirNuevaEra([...marcadas]))
   $('coleccionesDesplegar')?.addEventListener('click', () => { abiertas = new Set([...porEras().map((g) => g.id), ID_ESCONDIDAS]); guardarAbiertas(); pintarColecciones() })
   $('coleccionesPlegar')?.addEventListener('click', () => { abiertas.clear(); guardarAbiertas(); pintarColecciones() })

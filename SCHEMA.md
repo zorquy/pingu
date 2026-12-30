@@ -108572,6 +108572,23 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1748 — La mesa de cartas de /admin → Colecciones
+
+`supabase-migration-1748-mesa-de-cartas.sql`. Una tabla para las cartas de una colección, nueva o no: `admin/js/mesa-cartas.js` pinta, `mesa-lector.js`
+lee lo pegado, `mesa-puro.js` sabe qué cambia, `mesa-fotos.js` sube las fotos y `mesa-completar.js` endereza las hechas a mano.
+
+- `tcg_card_versions.quitada` (boolean, false): una versión de TCGGO o TCGdex que un admin ha quitado. No se borra, porque la pasada de la noche la
+  volvería a escribir por su `tcggo_id`; la política de lectura es `using (not quitada)`, así que la web y las apps ni la ven. Con la clave de servicio
+  SÍ se ve: quien lea con ella para enseñar algo filtra `quitada=is.false` (`tcggo-versiones-ahora`). Volver a encenderla la recupera.
+- `catalogo_mesa(p_set, p_market)`: quién tiene cada versión (`copias`) y qué cartas están apuntadas en algún sitio.
+- `catalogo_conoce(p_nombres, p_fecha)`: tipo, clase, Pokédex y nombres de lo que el catálogo ya conoce por su nombre, con la carta más cercana en fecha.
+- `catalogo_guardar_mesa(p_set, p_market, p_datos)`: la colección, sus cartas, sus versiones y a dónde pasan las copias, en UNA transacción: si algo
+  falla no entra nada. `versiones` es la lista entera de lo que la carta debe ofrecer. Solo admin.
+- Las versiones se guardan como filas de EDICIÓN (`origen = 'edicion'`), que son las que mandan en `variantesDeCarta`: por eso lo que se ve encendido
+  es lo que sale. Cambiar la rareza de una carta sin filas de edición le cambiaría las versiones deducidas: al guardar se fijan las que se veían.
+- El lector entiende COLUMNAS, no líneas: puntúa cada una (número, nombre, tipo, rareza, cantidad) y enseña qué ha entendido, para cambiarlo. El
+  anterior tomaba la segunda columna por el nombre, y con la «B» de Bulbapedia dejó 37 cartas llamadas «B».
+
 ## Tanda 1747 — «Me ha llegado», en una compra a una tienda
 
 `tienda_oferta_recibida(p_oferta, p_guardar default true)` (solo quien compra, solo con la compra en `hecha`): apunta

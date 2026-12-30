@@ -829,6 +829,10 @@
   calco japonés solo SUBE la cuenta (`cuentaQueSube`, con las sueltas que
   acaba de escribir). Una pantalla nueva que enseñe «tienes N de M» de una
   expansión pasa por `totalCon`, no por `totalDe` a secas.
+- **Las cartas de una colección se editan en la mesa** (tanda 1748, `admin/js/mesa-cartas.js`), y todo entra por `catalogo_guardar_mesa`: una
+  transacción, con la lista ENTERA de versiones que debe ofrecer cada carta tocada. Una herramienta nueva para varias cartas es un botón de la mesa,
+  no otra hoja: había cinco y ninguna enseñaba el resultado. Una versión de una API no se borra, se marca `quitada` (la RLS la esconde; con la clave
+  de servicio hay que filtrarla), y si alguien la tiene se pregunta a cuál pasan sus copias.
 - **El tipo de una carta japonesa puede llegar en kanji** (tanda 1580: el registro
   de errores decía «Tipo sin traducir: 草 | 無»). Lo que pinte energías por su tipo
   pasa antes por `tipoNormal` de `js/carta-nucleo.js` (草 → Grass, 無 → Colorless…),

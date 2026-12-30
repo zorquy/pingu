@@ -5,8 +5,8 @@
 // Debería ser reemplazable lo que meto a mano sobre lo que está
 // automático, para correcciones manuales».
 //
-// Esta hoja es la lista de cartas de UNA colección —se entra desde el
-// editor de la colección— y la ficha editable de cada una. Lo que se
+// Esta hoja es la ficha entera de UNA carta: se abre desde la mesa de cartas
+// de su colección (`mesa-cartas.js`, 1748), que lleva la lista. Lo que se
 // guarda no es un `update`: es una CORRECCIÓN (`catalogo_corregir`), que
 // la base apunta aparte y vuelve a poner encima de lo que escriba cualquier
 // pasada automática (el calco japonés, los precios, cartas-detalle). Por
@@ -37,137 +37,34 @@ let set = null
 let mercado = 'WEST'
 let cartas = []
 let correcciones = new Map() // id → Map(columna → { valor, anterior })
-let filtro = ''
 let hoja = { abrir: () => {}, cerrar: () => {} }
 let alVolver = () => {}
+// ¿Se ha guardado algo? La mesa solo vuelve a leer si hace falta.
+let cambiado = false
+const pintarLista = () => alVolver(cambiado)
 
-async function cargar() {
+// La carta otra vez, con lo que se acaba de guardar, y lo que tiene corregido.
+async function cargar(id) {
   // `*` a propósito: una lista de columnas que nombre una que aún no
   // existe tumba la consulta entera (la 624), y esta pantalla tiene que
   // enseñar lo que haya.
-  const { data, error } = await supabase
-    .from('tcg_cards')
-    .select('*')
-    .eq('set_id', set.id)
-    .eq('market', mercado)
-    .limit(1000)
-  if (error) { showToast(error.message.slice(0, 120), 'error'); cartas = []; return }
-  cartas = (data || []).slice().sort(porNumero)
-  correcciones = new Map()
+  const { data, error } = await supabase.from('tcg_cards').select('*').eq('id', id).eq('market', mercado)
+  if (error) showToast(error.message.slice(0, 120), 'error')
+  if (data?.[0]) cartas = cartas.map((c) => (c.id === id ? data[0] : c))
   const { data: corr, error: e2 } = await supabase
     .from('tcg_correcciones')
     .select('id,columna,valor,anterior')
     .eq('tabla', 'tcg_cards')
     .eq('market', mercado)
-    .in('id', cartas.map((c) => c.id))
-  if (!e2) {
-    for (const c of corr || []) {
-      if (!correcciones.has(c.id)) correcciones.set(c.id, new Map())
-      correcciones.get(c.id).set(c.columna, { valor: c.valor, anterior: c.anterior })
-    }
-  }
+    .eq('id', id)
+  correcciones = new Map()
+  if (!e2) correcciones.set(id, new Map((corr || []).map((c) => [c.columna, { valor: c.valor, anterior: c.anterior }])))
 }
 
-function porNumero(a, b) {
-  const na = parseInt(a.local_id, 10)
-  const nb = parseInt(b.local_id, 10)
-  if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na - nb
-  return String(a.local_id).localeCompare(String(b.local_id), 'es', { numeric: true })
-}
+function guardado() { cambiado = true; avisarALaWeb() }
 
 function nombreDe(c) {
   return c.name_es || c.name_en || c.name || c.id
-}
-
-function casa(c) {
-  if (!filtro) return true
-  const t = filtro.toLowerCase()
-  return [c.id, c.local_id, c.name, c.name_en, c.name_es].filter(Boolean).some((x) => String(x).toLowerCase().includes(t))
-}
-
-function chapaDe(c) {
-  const n = correcciones.get(c.id)?.size || 0
-  if (c.origen === 'mano') return '<span class="cat-chapa cat-chapa-mano">a mano</span>'
-  if (n) return `<span class="cat-chapa cat-chapa-corregida">${n === 1 ? '1 corrección' : `${n} correcciones`}</span>`
-  return ''
-}
-
-function filaDeCarta(c) {
-  const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c)) || ''
-  return `<li class="cat-carta" data-carta="${escapeHtml(c.id)}">
-    <span class="cat-carta-foto">${escaneo ? `<img ${escaneo} alt="" loading="lazy" width="36" height="48">` : ''}</span>
-    <span class="cat-carta-nombre">
-      <strong>${escapeHtml(c.local_id)} · ${escapeHtml(nombreDe(c))}</strong>
-      <small>${escapeHtml(c.id)}${c.rarity ? ` · ${escapeHtml(c.rarity)}` : ''}${c.hp ? ` · ${c.hp} PS` : ''} ${chapaDe(c)}</small>
-    </span>
-    <button class="btn-outline btn-small" data-editar-carta="${escapeHtml(c.id)}">Editar</button>
-    <button class="btn-danger btn-small" data-borrar-carta="${escapeHtml(c.id)}">Borrar</button>
-  </li>`
-}
-
-export function pintarLista() {
-  const visibles = cartas.filter(casa)
-  const corregidas = cartas.filter((c) => correcciones.get(c.id)?.size).length
-  const aMano = cartas.filter((c) => c.origen === 'mano').length
-  hoja.abrir(`
-    <div class="cat-cab">
-      <button class="btn-secondary btn-small" id="catVolver">← Colección</button>
-      <h3>${escapeHtml(set.name_en || set.name || set.id)}</h3>
-    </div>
-    <p class="admin-note">${cartas.length} cartas${corregidas ? ` · ${corregidas} con correcciones` : ''}${aMano ? ` · ${aMano} a mano` : ''}. Lo que corrijas aquí manda sobre lo que traigan las pasadas automáticas.</p>
-    <div class="cat-barra">
-      <input type="search" id="catFiltro" placeholder="Número o nombre…" aria-label="Buscar una carta" value="${escapeHtml(filtro)}">
-      <button class="btn-secondary btn-small" id="catLote">Versiones de todas</button>
-      <button class="btn-secondary btn-small" id="catVarias">Una versión a varias</button>
-      <button class="btn-secondary btn-small" id="catFotos">Fotos de todas</button>
-      <button class="btn-secondary btn-small" id="catPegarLista">Pegar lista</button>
-      <button class="btn-secondary btn-small" id="catColores">Colores</button>
-      <button class="btn-primary btn-small" id="catNueva">Nueva carta</button>
-    </div>
-    <ul class="cat-lista" id="catLista">${visibles.map(filaDeCarta).join('') || '<li class="empty-state">Ninguna carta coincide.</li>'}</ul>`)
-  $('catVolver').addEventListener('click', () => alVolver())
-  $('catFiltro').addEventListener('input', (e) => {
-    filtro = e.target.value.trim()
-    $('catLista').innerHTML = cartas.filter(casa).map(filaDeCarta).join('') || '<li class="empty-state">Ninguna carta coincide.</li>'
-    escucharLista()
-  })
-  $('catNueva').addEventListener('click', () => abrirFicha(null))
-  // Pegar la lista del set, texto o captura (1300), en su módulo.
-  $('catPegarLista').addEventListener('click', async () => {
-    const { abrirPegarLista } = await import('./pegar-lista.js')
-    abrirPegarLista({ set, mercado, cartas, hoja, volver: async ({ recargar = false } = {}) => { if (recargar) await cargar(); pintarLista() } })
-  })
-  // El grupo de color de cada ilustración en Tus colores (1419), en su módulo.
-  $('catColores').addEventListener('click', async () => {
-    const { abrirColoresDeSet } = await import('./colores-set.js')
-    abrirColoresDeSet({ set, mercado, cartas, hoja, volver: pintarLista })
-  })
-  // Las versiones de muchas cartas a la vez (949), en su módulo.
-  $('catLote').addEventListener('click', async () => {
-    const { abrirVersionesDeTodas } = await import('./versiones-lote.js')
-    abrirVersionesDeTodas({ set, mercado, cartas, hoja, volver: pintarLista })
-  })
-  // Una versión A MANO (la Cosmos Holo) a muchas cartas (999), en su módulo.
-  $('catVarias').addEventListener('click', async () => {
-    const { abrirVersionVarias } = await import('./version-varias.js')
-    abrirVersionVarias({ set, mercado, cartas, hoja, volver: pintarLista })
-  })
-  // Y las fotos de muchas a la vez (961), también en su módulo.
-  $('catFotos').addEventListener('click', async () => {
-    const { abrirFotosDeTodas } = await import('./fotos-lote.js')
-    abrirFotosDeTodas({ set, mercado, cartas, hoja, volver: async () => { await cargar(); pintarLista() } })
-  })
-  escucharLista()
-  $('catFiltro').focus()
-}
-
-function escucharLista() {
-  document.querySelectorAll('[data-editar-carta]').forEach((b) =>
-    b.addEventListener('click', () => abrirFicha(b.dataset.editarCarta))
-  )
-  document.querySelectorAll('[data-borrar-carta]').forEach((b) =>
-    b.addEventListener('click', () => abrirBorrado(b.dataset.borrarCarta))
-  )
 }
 
 // ── Borrar una carta (934) ──
@@ -224,8 +121,7 @@ async function abrirBorrado(id) {
     const { error: e } = await supabase.rpc('catalogo_borrar_carta', { p_id: c.id, p_market: mercado, p_destino: destino })
     if (e) return showToast(faltaLaMigracion(e) ? AVISO_MIGRACION : e.message.slice(0, 140), 'error')
     showToast(destino ? 'Copias movidas y carta borrada' : 'Carta borrada', 'success')
-    avisarALaWeb()
-    await cargar()
+    guardado()
     pintarLista()
   })
 }
@@ -250,22 +146,20 @@ function cajaDe(campo, c, corregida) {
 }
 
 function abrirFicha(id) {
-  const c = id ? cartas.find((x) => x.id === id) : null
-  const corr = (c && correcciones.get(c.id)) || new Map()
+  const c = cartas.find((x) => x.id === id)
+  if (!c) return pintarLista()
+  const corr = correcciones.get(c.id) || new Map()
   const variantes = c?.variants && typeof c.variants === 'object' ? c.variants : {}
   const cadena = c ? cadenaDeEscaneo(c, null, 'high') : []
   const foto = cadena[0] || ''
-  const nueva = !c
   const basicos = CAMPOS.filter((f) => !f.avanzado)
   const avanzados = CAMPOS.filter((f) => f.avanzado)
   hoja.abrir(`
     <div class="cat-cab">
       <button class="btn-secondary btn-small" id="catAtras">← Cartas</button>
-      <h3>${nueva ? 'Nueva carta' : escapeHtml(`${c.local_id} · ${nombreDe(c)}`)}</h3>
+      <h3>${escapeHtml(`${c.local_id} · ${nombreDe(c)}`)}</h3>
     </div>
-    ${nueva
-      ? `<p class="admin-note">Nace con origen «a mano»: ninguna pasada automática la tocará ni la borrará. Id: <code>mano-${escapeHtml(set.id)}-<em>número</em></code>.</p>`
-      : `<p class="admin-note"><code>${escapeHtml(c.id)}</code> · ${escapeHtml(mercado)}${c.origen ? ` · origen ${escapeHtml(c.origen)}` : ''}${corr.size ? ` · ${corr.size} ${corr.size === 1 ? 'corrección' : 'correcciones'}` : ''}</p>`}
+    <p class="admin-note"><code>${escapeHtml(c.id)}</code> · ${escapeHtml(mercado)}${c.origen ? ` · origen ${escapeHtml(c.origen)}` : ''}${corr.size ? ` · ${corr.size} ${corr.size === 1 ? 'corrección' : 'correcciones'}` : ''}</p>
     <div class="cat-foto-caja">
       <span class="cat-foto-ver" id="catFotoVer">${foto ? `<img src="${escapeHtml(foto)}" alt="">` : '<span class="col-set-sinlogo">sin foto</span>'}</span>
       <span class="cat-foto-acciones">
@@ -280,15 +174,15 @@ function abrirFicha(id) {
       ${[['normal', 'Normal'], ['reverse', 'Reverse'], ['holo', 'Holo'], ['firstEdition', '1.ª edición']].map(([k, r]) =>
         `<label class="col-check"><input type="checkbox" id="catVar_${k}"${variantes[k] ? ' checked' : ''}> ${r}</label>`).join('')}
     </fieldset>
-    <section class="cat-versiones-caja" id="catVersiones">${nueva ? '' : '<p class="admin-note">Cargando sus versiones…</p>'}</section>
+    <section class="cat-versiones-caja" id="catVersiones"><p class="admin-note">Cargando sus versiones…</p></section>
     <details class="cat-avanzado"><summary>Ataques, habilidades, debilidades y resistencias (JSON)</summary>
       <div class="cat-campos">${avanzados.map((f) => cajaDe(f, c, corr.has(f.col))).join('')}</div>
     </details>
     <div class="col-hoja-pie">
-      ${!nueva ? '<button class="btn-danger btn-small" id="catBorrar">Borrar la carta…</button>' : ''}
+      <button class="btn-danger btn-small" id="catBorrar">Borrar la carta…</button>
       <span style="flex:1"></span>
       <button class="btn-secondary" id="catCancelar">Cancelar</button>
-      <button class="btn-primary" id="catGuardar">${nueva ? 'Crear' : 'Guardar'}</button>
+      <button class="btn-primary" id="catGuardar">Guardar</button>
     </div>`)
 
   $('catAtras').addEventListener('click', pintarLista)
@@ -325,12 +219,11 @@ function abrirFicha(id) {
 
   document.querySelectorAll('[data-quitar]').forEach((b) =>
     b.addEventListener('click', async () => {
-      if (!c) return
       const { error } = await supabase.rpc('catalogo_descorregir', { p_tabla: 'tcg_cards', p_id: c.id, p_market: mercado, p_columna: b.dataset.quitar })
       if (error) return showToast(faltaLaMigracion(error) ? AVISO_MIGRACION : error.message.slice(0, 140), 'error')
       showToast('Corrección quitada: vuelve lo del catálogo', 'success')
-      avisarALaWeb()
-      await cargar()
+      guardado()
+      await cargar(c.id)
       abrirFicha(c.id)
     })
   )
@@ -346,33 +239,19 @@ function abrirFicha(id) {
     // (quitar la de a mano es «quitar la corrección», no borrar la caja).
     const urlFoto = $('cat_foto').value.trim()
     if (urlFoto) valores.image_path = urlFoto
-    if (nueva) {
-      const numero = String(valores.local_id || '').trim()
-      if (!numero || !valores.name) return showToast('Una carta nueva necesita al menos número y nombre.', 'error')
-      const idNuevo = `mano-${set.id}-${numero}`.toLowerCase().replace(/[^a-z0-9_-]+/g, '-')
-      if (cartas.some((x) => x.id === idNuevo || x.local_id === numero)) return showToast(`Ya hay una carta con el número ${numero} en esta colección.`, 'error')
-      const cambios = Object.fromEntries(Object.entries(valores).filter(([, v]) => v !== null))
-      cambios.set_id = set.id
-      const { error } = await supabase.rpc('catalogo_corregir', { p_tabla: 'tcg_cards', p_id: idNuevo, p_market: mercado, p_cambios: cambios, p_crear: true })
-      if (error) return showToast(faltaLaMigracion(error) ? AVISO_MIGRACION : error.message.slice(0, 140), 'error')
-      showToast('Carta creada', 'success')
-      avisarALaWeb()
-    } else {
-      const cambios = loQueCambia(c, valores)
-      if (!Object.keys(cambios).length) return showToast('No has cambiado nada.')
-      const { error } = await supabase.rpc('catalogo_corregir', { p_tabla: 'tcg_cards', p_id: c.id, p_market: mercado, p_cambios: cambios })
-      if (error) return showToast(faltaLaMigracion(error) ? AVISO_MIGRACION : error.message.slice(0, 140), 'error')
-      showToast(`Guardado: ${Object.keys(cambios).length === 1 ? '1 corrección' : `${Object.keys(cambios).length} correcciones`}`, 'success')
-      avisarALaWeb()
-    }
-    await cargar()
+    const cambios = loQueCambia(c, valores)
+    if (!Object.keys(cambios).length) return showToast('No has cambiado nada.')
+    const { error } = await supabase.rpc('catalogo_corregir', { p_tabla: 'tcg_cards', p_id: c.id, p_market: mercado, p_cambios: cambios })
+    if (error) return showToast(faltaLaMigracion(error) ? AVISO_MIGRACION : error.message.slice(0, 140), 'error')
+    showToast(`Guardado: ${Object.keys(cambios).length === 1 ? '1 corrección' : `${Object.keys(cambios).length} correcciones`}`, 'success')
+    guardado()
     pintarLista()
   })
 
-  $('catBorrar')?.addEventListener('click', () => abrirBorrado(c.id))
+  $('catBorrar').addEventListener('click', () => abrirBorrado(c.id))
 
   // Las versiones de la carta (934), debajo: se piden aparte.
-  if (!nueva) void pintarVersionesDeLaCarta(c)
+  void pintarVersionesDeLaCarta(c)
 }
 
 // ── Las versiones a mano (934) ──
@@ -488,7 +367,7 @@ function abrirFotoDeVersion(c, variante, nombre, fila) {
     const { error } = await supabase.rpc('catalogo_version_foto', { p_card_id: c.id, p_market: mercado, p_variante: variante, p_imagen: imagen })
     if (error) return showToast(/catalogo_version_foto|PGRST202|42883/.test(`${error.code} ${error.message}`) ? 'Falta ejecutar supabase-migration-935-ediciones-wizards.sql.' : error.message.slice(0, 160), 'error')
     showToast(imagen ? 'Foto guardada' : 'Foto quitada', 'success')
-    avisarALaWeb()
+    guardado()
     volver()
   }
   $('catFotoVerGuardar').addEventListener('click', () => {
@@ -568,14 +447,14 @@ function abrirVersion(c, v) {
     const { error } = await supabase.rpc('catalogo_version_mano', { p_card_id: c.id, p_market: mercado, p_datos: datos, p_tcggo_id: nueva ? null : v.tcggo_id })
     if (error) return showToast(/catalogo_version_mano|PGRST202|42883/.test(`${error.code} ${error.message}`) ? 'Falta ejecutar supabase-migration-934-versiones-a-mano.sql.' : error.message.slice(0, 160), 'error')
     showToast(nueva ? 'Versión creada' : 'Versión guardada', 'success')
-    avisarALaWeb()
+    guardado()
     volver()
   })
   $('catVerBorrar')?.addEventListener('click', async () => {
     const { error } = await supabase.rpc('catalogo_borrar_version_mano', { p_tcggo_id: v.tcggo_id })
     if (error) return showToast(error.message.slice(0, 160), 'error')
     showToast('Versión borrada', 'success')
-    avisarALaWeb()
+    guardado()
     volver()
   })
 }
@@ -594,16 +473,17 @@ function leerFicha() {
   return valores
 }
 
-// La puerta: desde el editor de la colección. `hojaDe` son las dos
-// funciones de la hoja lateral de colecciones (abrir con un HTML, cerrar);
-// `volver` repinta el editor de la colección al salir.
-export async function abrirCartasDeSet(elSet, elMercado, hojaDe, volver) {
+// La puerta: desde la mesa. `hojaDe` son las dos funciones de la hoja lateral
+// (abrir con un HTML, cerrar); `cartasDe`, las de la colección, para elegir a
+// cuál pasan las copias al borrar; `volver(cambiado)` se llama al salir.
+export async function abrirFichaDeCarta({ set: elSet, mercado: elMercado, cartas: cartasDe, id, borrando = false, hoja: hojaDe, volver }) {
   set = elSet
   mercado = elMercado
+  cartas = cartasDe
   hoja = hojaDe
   alVolver = volver
-  filtro = ''
-  hoja.abrir('<p class="admin-note">Cargando las cartas…</p>')
-  await cargar()
-  pintarLista()
+  cambiado = false
+  hoja.abrir('<p class="admin-note">Cargando la carta…</p>')
+  await cargar(id)
+  return borrando ? abrirBorrado(id) : abrirFicha(id)
 }

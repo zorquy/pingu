@@ -58,7 +58,6 @@
   <link rel="modulepreload" href="/js/mi-coleccion/estanteria.js" />
   <link rel="modulepreload" href="/admin/js/avisar-web.js" />
   <link rel="modulepreload" href="/admin/js/catalogo-puro.js" />
-  <link rel="modulepreload" href="/admin/js/lista-cartas-puro.js" />
   <link rel="modulepreload" href="/js/rellenos-tcgdex.js" />
   <link rel="modulepreload" href="/js/tiendas-puro.js" />
   <link rel="modulepreload" href="/js/tienda-plan-puro.js" />
@@ -89,6 +88,7 @@
   <link rel="stylesheet" href="/css/aviso-global.css" />
   <link rel="stylesheet" href="/css/eventos.css" />
   <link rel="stylesheet" href="/admin/css/admin.css" />
+  <link rel="stylesheet" href="/admin/css/mesa.css" />
 </head>
 <body>
   <div id="adminGate" class="admin-gate">
@@ -529,9 +529,9 @@
 
       <section class="admin-section" id="section-colecciones">
         <h1>Colecciones</h1>
-        <p class="admin-note">Las colecciones tal como se ven en la web, era a era y en el mismo orden. Lo que cambies aquí sale en vivo.</p>
-
-        <div class="admin-card">
+        <div id="coleccionesMesa" hidden></div>
+        <div class="admin-card" id="coleccionesCaja">
+          <p class="admin-note">Las colecciones tal como se ven en la web, era a era y en el mismo orden. Lo que cambies aquí sale en vivo.</p>
           <div class="col-barra">
             <select id="coleccionesMercado" aria-label="Catálogo"></select>
             <input type="search" enterkeyhint="search" id="coleccionesFiltro" placeholder="Buscar por nombre, id o código…" aria-label="Buscar una colección">
@@ -541,6 +541,7 @@
           <div class="col-barra col-barra-2">
             <span class="col-resumen" id="coleccionesResumen"></span>
             <span style="flex:1"></span>
+            <button class="btn-secondary btn-small" id="coleccionesCompletar" title="Los nombres y tipos que faltan en las cartas hechas a mano">Completar las hechas a mano</button>
             <button class="btn-secondary btn-small" id="coleccionesDesplegar">Desplegar todo</button>
             <button class="btn-secondary btn-small" id="coleccionesPlegar">Plegar todo</button>
             <button class="btn-secondary btn-small" id="coleccionesRecargar">Recargar</button>
