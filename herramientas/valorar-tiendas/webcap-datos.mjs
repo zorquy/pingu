@@ -69,3 +69,13 @@ if (process.env.VACIA) for (const t of ['user_collection', 'user_wants']) PRIVAD
   RPC.tiendas_agenda = () => ({ total: 3, ciudades: { Bilbao: 1, Santander: 1 }, cifras: { tiendas: 3, ciudades: 2, cartas: 1368 }, tiendas: [t(G[0].id, 'kantocards', 'Kanto Cards', { destacadas: [K[0], K[1], K[4], K[5]] }), t('22222222-2222-4222-8222-222222222241', 'paleta', 'Pueblo Paleta', { ciudad: 'Santander', cartas: 412, productos: 0, destacadas: [K[2], K[3], K[6], K[7]] })] })
   RPC.tienda_escaparate = () => ({ total: 860, en_escaparate: 860, de_tu_lista: 0, nuevas: 14, precios: true, facetas: {}, filas: K })
   RPC.tienda_albumes_publicos = () => [] }
+
+{ const mis = G[0].id && '22222222-2222-4222-8222-222222222222'; const P = { id: mis, username: 'misty', display_name: 'Misty', avatar_url: null, tipo: 'persona' }
+  const OO = [{ id: 'tr1', de: yo, para: mis, estado: 'hecha', confirmacion: 'cf1', envio: 'correo', dinero: 0, created_at: hace(200), updated_at: hace(1), conversacion: null, anterior: null }]
+  const it = (id, quien, c, p) => ({ id, oferta: 'tr1', quien, linea: null, card_id: c, market: 'WEST', idioma: 'en', estado: 'NM', variante: 'normal', cantidad: 1, precio: p })
+  PRIVADO.trade_offers = () => OO; PRIVADO.trade_offer_items = () => [it('i1', mis, 'sv08.5-156', 219), it('i2', yo, 'sv06-214', 210)]
+  PRIVADO.trade_confirmations = () => [{ id: 'cf1', user_a: yo, user_b: mis, hecho_a_at: hace(1), hecho_b_at: hace(1), valoracion_a: null, valoracion_b: null }]
+  RPC.reputacion_de = () => [{ hechos: 27, bien: 26, problemas: 1, cambios: 17, ventas: 6, compras: 4, primero: hace(24 * 300), ultimo: hace(96) }]
+  Object.assign(G[2], P) }
+{ const mis = '22222222-2222-4222-8222-222222222222', de = (id, u, n) => ({ perfil: { id, username: u, display_name: n, avatar_url: null, tipo: 'persona', total_xp: 2400, achievements: [], created_at: hace(24 * 300) }, rep: { hechos: 27, bien: 26, problemas: 1, cambios: 17, ventas: 6, compras: 4, primero: hace(24 * 300), ultimo: hace(96) }, da: 34, busca: 12, seguidores: 21, siguiendo: 18 })
+  const antes = RPC.ficha_de_persona; RPC.ficha_de_persona = (a, ...r) => (JSON.stringify(a ?? '').includes('misty') ? de(mis, 'misty', 'Misty') : antes ? antes(a, ...r) : null) }

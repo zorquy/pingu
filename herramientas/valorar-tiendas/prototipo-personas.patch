@@ -1,0 +1,40 @@
+diff --git a/app-movil/src/pantallas/Persona.js b/app-movil/src/pantallas/Persona.js
+index 57a0dccf..1051fc32 100644
+--- a/app-movil/src/pantallas/Persona.js
++++ b/app-movil/src/pantallas/Persona.js
+@@ -33,6 +33,7 @@ import { FondoDeTorneo } from './Jugar'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import Svg, { Circle, Path } from 'react-native-svg'
+ import { Cifras, anchoDe, num } from '../piezas/bloques'
++import { OpinionesDePersona } from '../piezas/OpinionesProto'
+ import { caritaDe, elOtroDe, miValoracion, ultimosHechos, valorarCambio } from '../../../js/cambios-hechos.js'
+ import { cartasPorClaves, claveDeCarta, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { precioRealDe } from '../datos/precio'
+@@ -113,6 +114,7 @@ function Tratos({ abierta, cerrar, r, id, nombre }) {
+   return <Hoja abierta={abierta} alCerrar={cerrar}><View style={{ paddingHorizontal: M, gap: 18, paddingBottom: 16 }}><View style={{ alignItems: 'center', gap: 8 }}><Carita clave={c.clave} tamano={86} /><Texto tipo="grande">{c.texto}</Texto><Texto color="medio">{h ? `El ${c.pct} % de sus tratos fue bien` : 'Aún sin tratos'}</Texto></View>
+     {h > 0 && <View style={{ marginHorizontal: -M }}><Cifras datos={[[r.cambios || 0, 'cambios', 'arrowLeftRight', '#9d7bf5'], [r.ventas || 0, 'ventas', 'coins', '#e4b44a'], [r.compras || 0, 'compras', 'arrowDown', '#34b67f']]} /></View>}
+     {r?.primero && <Texto tipo="chico" color="medio" centro>Cambia en PokeDoc desde {new Date(r.primero).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</Texto>}
++    {h > 0 && <OpinionesDePersona mio={mio} nombre={nombre} />}
+     {mio && (q.data || []).map(({ f, p }) => { const v = miValoracion(f, id); return <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Toque onPress={() => { cerrar(); if (p?.username) nav.push('Persona', { username: p.username, id: p.id, perfil: p }) }}><Avatar perfil={p} tamano={42} /></Toque><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDe(p)}</Texto><Texto tipo="nota" color="medio">{haceCuanto(f.hecho_b_at > f.hecho_a_at ? f.hecho_b_at : f.hecho_a_at)}</Texto></View>{v ? <Carita clave={v === 'bien' ? 'excelente' : 'mal'} tamano={34} /> : <View style={{ flexDirection: 'row', gap: 8 }}>{[['bien', 'excelente', 'Fue bien'], ['problema', 'mal', 'Fue mal']].map(([k, y, x]) => <Toque key={k} accessibilityLabel={x} hunde={0.86} onPress={() => valorar(f, k)}><Carita clave={y} tamano={40} /></Toque>)}</View>}</View> })}
+     {!mio && h > 0 && <Texto tipo="nota" color="tenue" centro>Con quién cambia {nombre} no se enseña</Texto>}</View></Hoja>
+ }
+diff --git a/app-movil/src/pantallas/Trato.js b/app-movil/src/pantallas/Trato.js
+index 6b9fa31a..608cf0fc 100644
+--- a/app-movil/src/pantallas/Trato.js
++++ b/app-movil/src/pantallas/Trato.js
+@@ -38,6 +38,7 @@ import { confirmacionesPorId, miValoracion } from '../../../js/cambios-hechos.js
+ import { nombreDeCarta } from '../../../js/catalogo-series.js'
+ import { Desglose, Envios, TIPO } from '../piezas/DatosDelTrato'
+ import { enviosDelTrato, fraseDeMercado, loQuePaga, pagadoDe, pagaElEnvio, vaPorCorreo } from '../../../js/cambio-propuesta-puro.js'
++import { Valorar as ValorarNuevo } from '../piezas/OpinionesProto'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+ import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
+ 
+@@ -285,6 +286,7 @@ function Datos({ hoja, o, yo, cerrar, hacer, nombre }) {
+ // Al acabar: ¿ha ido bien? Es lo que sale en su perfil.
+ function Valorar({ o, nombre }) {
+   const yo = usarYo(); const { releer } = usarSesion(); const t = usarTema()
++  if (o) return <View style={{ marginHorizontal: M, padding: 18, paddingTop: 4, borderRadius: 26, backgroundColor: t.caja }}><ValorarNuevo persona nombre={nombre} /></View>
+   const q = useQuery({ queryKey: ['confirmacion', o.confirmacion], enabled: Boolean(o.confirmacion), queryFn: async () => (await confirmacionesPorId([o.confirmacion])) })
+   const c = q.data?.get?.(o.confirmacion) || (Array.isArray(q.data) ? q.data[0] : null)
+   if (!c || miValoracion(c, yo)) return null
