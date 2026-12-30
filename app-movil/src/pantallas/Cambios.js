@@ -35,6 +35,7 @@ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { SinCuenta } from './Coleccion'
 import { EnTiendas } from '../piezas/Encontrar'
 import { usarListas } from '../piezas/ComoLaQuiero'
+import { usarRecordado } from '../base/recordado'
 
 const VISTAS = [{ id: 'mercado', texto: 'Mercado', icono: 'store' }, { id: 'quiero', texto: 'Quiero', icono: 'heart' }, { id: 'doy', texto: 'Doy', icono: 'gift' }, { id: 'cruces', texto: 'Cruces', icono: 'arrowLeftRight' }]
 const IDIOMAS = [{ id: '', texto: 'Cualquier idioma', corto: 'Idioma', icono: 'globe' }, ...['es', 'en', 'fr', 'de', 'it', 'pt', 'ja'].map((i) => ({ id: i, texto: idiomaDe(i).nombre, bandera: i }))]
@@ -74,7 +75,7 @@ const CATALOGO = [{ id: 'WEST', texto: 'Occidental', bandera: 'occ' }, { id: 'JP
 const ORDEN = [{ id: 'nuevo', texto: 'Más recientes', icono: 'clock' }, { id: 'gente', texto: 'Más gente la da', icono: 'users' }, { id: 'caro', texto: 'Más caras', icono: 'trendingUp' }]
 const QUIEN = [{ id: 'todos', texto: 'De todos', icono: 'users' }, { id: 'gente', texto: 'De la gente', icono: 'user' }, { id: 'tiendas', texto: 'De las tiendas', icono: 'store' }, { id: 'quiero', texto: 'Las que quiero', icono: 'heart' }]
 function Mercado({ deseos }) {
-  const [cat, setCat] = useState('WEST'); const [idioma, setIdioma] = useState(''); const [orden, setOrden] = useState('nuevo'); const [quien, setQuien] = useState('todos'); const [b, setB] = useState('')
+  const [cat, setCat] = useState('WEST'); const [idioma, setIdioma] = useState(''); const [orden, setOrden] = usarRecordado('orden-mercado', 'nuevo', ORDEN.map((x) => x.id)); const [quien, setQuien] = useState('todos'); const [b, setB] = useState('')
   const q = useQuery({ queryKey: ['mercado', cat, idioma, orden, quien, b.trim()], placeholderData: (x) => x, queryFn: async () => { const F = await mercado({ market: cat, idioma: idioma || null, orden, texto: b.trim(), quien: quien === 'quiero' ? 'todos' : quien, soloMias: quien === 'quiero', limite: 60 }); return { F, ...(await pedirCartas(F)) } } })
   const quiero = useMemo(() => new Set((deseos || []).map((d) => d.card_id)), [deseos])
   const filas = (q.data?.F || []).map((f) => { const carta = q.data.C.get(`${f.card_id}|${f.market || 'WEST'}`); return carta && { clave: `${f.card_id}|${f.market}`, carta, gente: f.gente, personas: f.personas + (f.tiendas || 0), idiomas: f.idiomas, busco: quiero.has(f.card_id), precio: vale(q.data.P, carta, f.idiomas?.[0]) } }).filter(Boolean)
@@ -84,7 +85,7 @@ function Mercado({ deseos }) {
 }
 const ORDEN_MIO = [{ id: 'nuevo', texto: 'Últimas', icono: 'clock' }, { id: 'caras', texto: 'Más caras', icono: 'trendingUp' }, { id: 'baratas', texto: 'Más baratas', icono: 'coins' }, { id: 'az', texto: 'De la A a la Z', icono: 'listOrdered' }]
 function Mias({ L, vacio, extra, filtro, antes, E, que }) {
-  const [orden, setOrden] = useState('nuevo'); const [cat, setCat] = useState(''); const [cual, setCual] = useState('')
+  const [orden, setOrden] = usarRecordado('orden-deseos', 'nuevo', ORDEN_MIO.map((x) => x.id)); const [cat, setCat] = useState(''); const [cual, setCual] = useState('')
   const q = useQuery({ queryKey: ['mias', L.map((x) => `${x.card_id}${x.idioma}`).join()], enabled: L.length > 0, queryFn: () => pedirCartas(L) })
   let filas = L.map((l) => { const carta = q.data?.C.get(claveDeLineaEnMercado(l)); return carta && { clave: String(l.id), l, carta, n: l.cambio || 0, idiomas: l.idioma ? [l.idioma] : [], precio: vale(q.data.P, carta, l.idioma), ...extra?.(l) } }).filter(Boolean)
   const suma = filas.reduce((a, x) => a + x.precio * (x.n || 1), 0)

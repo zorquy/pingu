@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (993) — PINGU-Claude (1756 — El orden y los filtros se recuerdan)
+
+- **PINGU**: «si cambia el filtro una vez, se cambie para todas las expansiones. Misma lógica para los demás sitios donde se apliquen filtros».
+- **Qué**: el ORDEN se recuerda siempre, en cada lista (expansiones, Pokédex, Cartas, Buscar, Mercado, Quiero y Doy, guías, tiendas, stock). Los FILTROS pasan de una expansión a la siguiente, y de un Pokémon al siguiente, mientras dura la visita; lo que ese set no tiene no se aplica, pero espera al que sí.
+- **Ficheros**: `js/recordar.js` (nuevo), `js/mi-coleccion.js`, `js/mi-coleccion/pokedex-ui.js` y `mercado.js`, `js/aprender.js`, `js/perfil-tienda.js`, `js/tienda-stock.js`; app: `src/base/recordado.js` (nuevo) y las pantallas con orden.
+- **Pruebas**: `test-tanda-1756.mjs`. 1372, 1577-pantalla y 770 ya fallaban antes.
+- **Pendiente**: sin subir. Web con el próximo «sube», sin SQL suya; apps, en la 129.
+
 ## 2026-12-30 (992) — PINGU-Claude (1755 — Android: atrás mandaba al escritorio) · EN CURSO
 
 - **PINGU** (con un vídeo de un tester): en «Cambio con…», el gesto de atrás saca de la app en vez de volver.

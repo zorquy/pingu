@@ -6,6 +6,7 @@
 // corta cada respuesta a 1.000 (la 808). Aquí se pinta una página y se
 // piden las fotos de esas cartas, con las mismas columnas y la misma cadena
 // de escaneos que el resto de la web.
+import { ordenGuardado, guardarOrden } from './recordar.js'
 import { supabase } from './supabase.js'
 import { escapeHtml } from './html.js'
 import { showToast } from './toast.js'
@@ -57,7 +58,7 @@ const ETIQUETAS = {
 
 const est = {
   filtros: {},
-  orden: 'recientes',
+  orden: ordenGuardado('stock', 'recientes', ORDENES.map(([v]) => v)),
   filas: [],
   total: 0,
   enStock: 0,
@@ -1271,7 +1272,7 @@ export function montarStock(destino, { perfil: p }) {
             </span>
           </span>
           <button type="button" class="btn-secondary tds-boton tds-ver-filtros" data-tds="abrir-filtros">${ICONOS_COLECCION.sliders(18)}<span>Filtros</span><span class="tds-n-filtros" data-tds-n-filtros></span></button>
-          <label class="tds-orden-caja" title="Ordenar"><span class="tds-orden-icono" aria-hidden="true">${icons.listOrdered(18)}</span><select class="tds-orden" data-tds-orden aria-label="Orden">${ORDENES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
+          <label class="tds-orden-caja" title="Ordenar"><span class="tds-orden-icono" aria-hidden="true">${icons.listOrdered(18)}</span><select class="tds-orden" data-tds-orden aria-label="Orden">${ORDENES.map(([v, t]) => `<option value="${v}"${v === est.orden ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
           <span class="tds-menu-caja">
             <button type="button" class="btn-secondary tds-boton tds-boton-icono" data-tds-menu="mas" aria-haspopup="menu" aria-expanded="false" aria-label="Más" title="Seleccionar, vista y exportar">${icons.moreHorizontal(18)}</button>
             <span class="tds-menu tds-menu-derecha" role="menu" data-menu="mas" hidden>
@@ -1438,6 +1439,7 @@ export function montarStock(destino, { perfil: p }) {
     if (e.target.matches('[data-en-linea]')) return guardarEnLinea(e.target)
     if (e.target.matches('[data-tds-orden]')) {
       est.orden = e.target.value
+      guardarOrden('stock', est.orden)
       pedir()
     }
   })

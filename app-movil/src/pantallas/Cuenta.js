@@ -37,12 +37,13 @@ import { HAY_AZULEJO, HAY_CASA, pegarWidget, ponerAzulejo } from '../../modules/
 import { usarLineas, valorDeCopia } from '../datos/coleccion'
 import { cartasPorClaves, claveDeLineaEnMercado, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
 import { anchoDe } from '../piezas/bloques'
+import { usarRecordado } from '../base/recordado'
 import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
 
 // Editar tu perfil viéndolo: tocas lo que quieres cambiar y se cambia ahí mismo.
 export function MisCartas({ navigation }) {
   const { width } = useWindowDimensions(); const t = usarTema(); const w = (width - 2 * M - 20) / 3; const q = usarLineas(); const yo = usarYo()
-  const [orden, setOrden] = useState('valor'); const [b, setB] = useState('')
+  const [orden, setOrden] = usarRecordado('orden-mis-cartas', 'valor', ['valor', 'nuevo', 'nombre']); const [b, setB] = useState('')
   const E = usarEleccion(), activa = usarActiva(E), lista = useRef(null)
   useLayoutEffect(() => navigation.setOptions(cabeceraDeElegir(E, activa, { title: 'Tus cartas', headerRight: () => <BotonDeElegir E={E} /> })), [activa])
   const L = q.data || []

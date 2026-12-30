@@ -31,6 +31,7 @@ import { compartirTexto } from '../piezas/compartir'
 import { ESTADOS, idiomaDe } from '../../../js/cardmarket.js'
 import { idiomasDeProducto } from '../../../js/productos.js'
 import { Bandera, idiomasDe } from '../piezas/Bandera'
+import { usarRecordado } from '../base/recordado'
 import { nombreDeSet } from '../../../js/catalogo-series.js'
 import { cadenaDeEscaneo } from '../../../js/escaneo-carta.js'
 import { nombreDeVariante } from '../../../js/mi-coleccion/variantes.js'
@@ -50,7 +51,7 @@ const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const dias = (x) => Math.floor((Date.now() - new Date(x.entro_el).getTime()) / 864e5)
 
 export function Stock() {
-  const p = usarParte('stock'); const t = usarTema(); const nav = useNavigation(); const [b, setB] = useState(''); const tb = usarRetardo(b, 260); const [f, setF] = useState({}); const [orden, setOrden] = useState('recientes'); const [linea, setLinea] = useState(null); const a = usarAcento()
+  const p = usarParte('stock'); const t = usarTema(); const nav = useNavigation(); const [b, setB] = useState(''); const tb = usarRetardo(b, 260); const [f, setF] = useState({}); const [orden, setOrden] = usarRecordado('orden-stock', 'recientes', ORDEN.map((x) => x.id)); const [linea, setLinea] = useState(null); const a = usarAcento()
   // Elegir varias (1732): lo mismo que en tus cartas (1722), también manteniendo una y arrastrando.
   const Q = usarEleccion(), varias = usarActiva(Q)
   const campo = useRef(null); const [mete, setMete] = useState(false); const lotes = usarPendientes().data?.lotes || 0

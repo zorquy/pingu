@@ -31,6 +31,7 @@ import { usarMiSellado, usarSellado } from '../datos/sellado'
 import { buscarProductos } from '../../../js/productos-valor.js'
 import { anchoDe, num } from '../piezas/bloques'
 import { logosDe, nombreSet, usarCuantas, usarLineas, usarSets } from '../datos/coleccion'
+import { usarRecordado } from '../base/recordado'
 import { idsDeColeccion } from '../../../js/catalogo-series.js'
 import { GENERACIONES } from '../../../js/mi-coleccion/pokedex.js'
 import { POKEMON_POR_DEX } from '../../../js/pokedex-especies.js'
@@ -58,7 +59,7 @@ export function usarPorSet(mercado) {
 export const totalDe = (s) => s.card_count_total || s.card_count_official || 0
 function Expansiones() {
   const p = usarParte('cartas'); const nav = useNavigation(); const { width } = useWindowDimensions()
-  const [mercado, setMercado] = useState('WEST'); const [orden, setOrden] = useState('era'); const [cuales, setCuales] = useState('todas')
+  const [mercado, setMercado] = useState('WEST'); const [orden, setOrden] = usarRecordado('orden-expansiones', 'era', ORDENES.map((x) => x.id)); const [cuales, setCuales] = useState('todas')
   const { eras, sets, isPending, isError, refetch } = usarSets(mercado)
   const llevo = usarPorSet(mercado)
   const w = anchoDe(width, 2, 12)

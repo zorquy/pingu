@@ -23,6 +23,7 @@ import { cartasPorClaves } from '../../../js/mi-coleccion/datos.js'
 import { euros } from '../../../js/cardmarket.js'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { Pastilla, usarNotas } from '../piezas/Valoraciones'
+import { usarRecordado } from '../base/recordado'
 
 // Las cartas y los productos de una lista de fichas de stock.
 const conDibujo = async (F) => { const cs = F.filter((x) => x.card_id), ps = [...new Set(F.map((x) => x.product_id).filter(Boolean))]; const [C, P] = await Promise.all([cs.length ? cartasPorClaves(cs) : new Map(), ps.length ? supabase.from('tcg_products').select('id,name,image').in('id', ps).then((r) => r.data || []) : []]); return F.map((x) => ({ ...x, carta: x.card_id ? C.get(`${x.card_id}|${x.market || 'WEST'}`) : null, producto: P.find((p) => p.id === x.product_id) })).filter((x) => x.carta || x.producto) }
@@ -36,7 +37,7 @@ export default function Tiendas() {
 const ORDEN = [{ id: 'recientes', texto: 'Recién llegado', icono: 'clock' }, { id: 'precio_asc', texto: 'Más baratas', icono: 'coins' }, { id: 'precio_desc', texto: 'Más caras', icono: 'trendingUp' }]
 function Escaparate() {
   const p = usarParte('tiendas'); const nav = useNavigation(); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
-  const A = usarAgenda(); const [b, setB] = useState(''); const [que, setQue] = useState('todo'); const [orden, setOrden] = useState('recientes'); const [de, setDe] = useState('')
+  const A = usarAgenda(); const [b, setB] = useState(''); const [que, setQue] = useState('todo'); const [orden, setOrden] = usarRecordado('orden-tiendas', 'recientes', ORDEN.map((x) => x.id)); const [de, setDe] = useState('')
   const T = A.data?.tiendas || []
   const q = useQuery({ queryKey: ['escaparate', T.map((x) => x.id).join(), b.trim(), orden], enabled: T.length > 0, placeholderData: (x) => x, queryFn: async () => { const R = await Promise.all(T.map(async (s) => { const r = await supabase.rpc('tienda_escaparate', { p_tienda: s.id, p_filtros: b.trim() ? { q: b.trim() } : {}, p_orden: 'recientes', p_desde: 0, p_cuantas: 60 }); const L = r.data?.filas || r.data?.lineas || r.data?.stock || []; return L.map((x) => ({ ...x, tienda: s })) })); return conDibujo(R.flat()) } })
   const L = useMemo(() => { let L = (q.data || []).filter((x) => (que === 'todo' || (que === 'cartas') === Boolean(x.carta)) && (!de || x.tienda.id === de)); L = [...L].sort((x, y) => orden === 'recientes' ? String(y.entro_el || y.created_at || '').localeCompare(String(x.entro_el || x.created_at || '')) : orden === 'precio_asc' ? x.precio - y.precio : y.precio - x.precio); return L }, [q.data, que, de, orden])

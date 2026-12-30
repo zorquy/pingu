@@ -414,6 +414,9 @@
   orden y con el nombre de `js/mi-coleccion/hoja-filtros.js` (lo que pinta
   la pantalla entra con `meterEnLaHoja`), lo propio detrás de la raya, y
   abajo «Limpiar» y «Ver N cartas».
+- **Lo que se elige en una lista se recuerda** (1756): el orden siempre (`js/recordar.js` en la web, `usarRecordado` en la app); los filtros, de una
+  expansión o un Pokémon al siguiente y solo durante la visita. Una lista nueva con orden usa esas piezas, con sus valores válidos. Al recuperar un filtro se
+  comprueba que ese sitio lo tiene: si no, la expansión saldría vacía.
 - **Ordenar es el MISMO en toda lista de cartas** (tanda 1521, PINGU: «tiene
   que ser para todo»): una expansión con `ORDENES_DEX`; lo que mezcla
   expansiones (Buscar, un Pokémon) con `ORDENES_LISTA` y `ordenGrupoHtml` de

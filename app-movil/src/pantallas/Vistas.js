@@ -35,6 +35,7 @@ import { PreguntarVersiones } from '../piezas/CualVersion'
 import { mirarVersiones, versionesEn } from '../datos/versiones'
 import { nombreSet, usarAnadir, usarCuantas, usarDeseos, usarLineas, usarMejores, usarSets, usarValor, valorDeCopia } from '../datos/coleccion'
 import { precioRealDe } from '../datos/precio'
+import { usarFiltros, usarRecordado } from '../base/recordado'
 import * as D from '../../../js/mi-coleccion/datos.js'
 import { frenteAFrente } from '../../../js/mi-coleccion/frente-a-frente.js'
 import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
@@ -143,13 +144,14 @@ const Progreso = ({ n, total }) => { const t = usarTema(); const a = usarAcento(
 const ORDEN_ESPECIE = [{ id: 'nuevas', texto: 'Las más nuevas', icono: 'clock' }, { id: 'viejas', texto: 'Las primeras', icono: 'sprout' }, { id: 'caras', texto: 'Las más caras', icono: 'trendingUp' }]
 export function Especie({ route, navigation }) {
   const { dex } = route.params; const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const mias = usarCuantas(); const nombre = POKEMON_POR_DEX[dex - 1]
-  const [mercado, setMercado] = useState('WEST'); const [ver, setVer] = useState('todas'); const [f, setF] = useState({ orden: 'nuevas' }); const [hoja, setHoja] = useState(false); titulo(navigation, '')
+  const [mercado, setMercado] = useState('WEST'); const [hoja, setHoja] = useState(false); titulo(navigation, '')
   const q = useQuery({ queryKey: ['especie', dex, mercado], staleTime: 864e5, queryFn: () => D.cartasDeEspecie(dex, 500, mercado) })
   const P = useQuery({ queryKey: ['precios-especie', dex, mercado, q.data?.length], enabled: Boolean(q.data?.length), queryFn: () => D.preciosGuardados(q.data.map((c) => c.id)) }).data
   const { sets } = usarSets(mercado); const dia = useMemo(() => new Map(sets.map((s) => [s.id, s.release_date || ''])), [sets])
   const tengo = (c) => mias.get(D.claveDeCarta(c.id, c.market)) || 0
   const T = q.data || [], n = T.filter(tengo).length
   const precios = useMemo(() => new Map(P ? T.map((c) => [c.id, precioRealDe(P, c) || 0]) : []), [P, q.data])
+  const [f, setF] = usarFiltros('especie', 'nuevas', T, precios), ver = f.ver || 'todas', setVer = (v) => setF((x) => ({ ...x, ver: v }))
   const L = useMemo(() => { const x = filtrar(T, { ...f, ver }, tengo, precios); return f.orden === 'nuevas' ? x.sort((a, b) => String(dia.get(b.set_id) || '').localeCompare(String(dia.get(a.set_id) || ''))) : x }, [q.data, ver, f, precios, dia, mias])
   return <Seccion value="Colección"><Vecinas L={L}><FlashList data={L} numColumns={3} keyExtractor={(c) => c.id} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }}
     ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}><View style={{ alignItems: 'center' }}><Pokemon dex={dex} tamano={190} /><Texto tipo="grande">{nombre}</Texto><Texto color="medio">N.º {dex}</Texto></View><View style={{ paddingHorizontal: M, paddingTop: 14, marginRight: -10 }}><Progreso n={n} total={T.length} /></View><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: 14, marginTop: 4 }}><Desplegable titulo="Catálogo" neutra soloIcono opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} /><Trio estilo={{ flex: 1 }} opciones={[['todas', 'Todas'], ['tengo', 'Tengo'], ['faltan', 'Faltan']]} elegida={ver} alElegir={setVer} /><Toque accessibilityLabel="Filtros" vibra="toque" onPress={() => setHoja(true)} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: cuantosPuestos(f) ? '#e4b44a' : t.caja }}><Icono nombre="sliders" tamano={20} color={cuantosPuestos(f) ? '#1a1204' : 'texto'} /></Toque></View><FiltrosDeCartas abierta={hoja} cerrar={() => setHoja(false)} cartas={T} f={f} poner={setF} precios={precios} cuantas={L.length} /></View>}
@@ -242,7 +244,7 @@ export function AjustesColeccion({ navigation }) {
 // ── La colección de otra persona, si la deja ver ──
 // La colección de otra persona, y frente a la tuya (1684): lo que tiene y te falta, lo que tenéis los dos y lo que solo tú.
 export function SuColeccion({ route, navigation }) {
-  const { id, nombre } = route.params; const { width } = useWindowDimensions(); const w = anchoDe(width, 3); titulo(navigation, nombre); const [orden, setOrden] = useState('nuevas'); const [ver, setVer] = useState(route.params.ver || 'todas')
+  const { id, nombre } = route.params; const { width } = useWindowDimensions(); const w = anchoDe(width, 3); titulo(navigation, nombre); const [orden, setOrden] = usarRecordado('orden-suya', 'nuevas', ['nuevas', 'caras']); const [ver, setVer] = useState(route.params.ver || 'todas')
   const yo = usarYo(); const mias = usarLineas(), comparo = Boolean(yo && yo !== id && mias.data?.length)
   const s = useQuery({ queryKey: ['su-coleccion', id], queryFn: () => D.lineasDeTodo(id) })
   const F = useMemo(() => (comparo && s.data ? frenteAFrente(s.data, mias.data) : null), [comparo, s.data, mias.data])

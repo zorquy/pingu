@@ -7,6 +7,7 @@
 // la derecha, su stock con precios (`tienda_escaparate`: lo visible, nunca
 // el coste) y arriba lo que tiene de TU lista. La carta abre su pop-up de
 // siempre (un enlace a /carta, la 1043) y lleva sus marcas (la 943).
+import { ordenGuardado, guardarOrden } from './recordar.js'
 import { supabase } from './supabase.js'
 import { escapeHtml, getInitial, avatarStyle } from './app.js'
 import { urlParaCss } from './html.js'
@@ -33,7 +34,7 @@ const POR_PAGINA = 60
 const COLUMNAS = COLUMNAS_CARTA_DE_SET.replace('tcg_sets(tcg_online_code,serie_id,release_date)', 'tcg_sets(name,name_en,tcg_online_code,serie_id,release_date,oculto)')
 const NOMBRE_IDIOMA = Object.fromEntries(IDIOMAS.map((i) => [i.id, i.nombre]))
 
-const est = { tienda: null, datos: null, perfil: null, sesion: null, filtros: {}, orden: 'recientes', filas: [], total: 0, tiras: [], cartas: new Map(), productos: new Map(), fotos: new Map(), pedido: 0 }
+const est = { tienda: null, datos: null, perfil: null, sesion: null, filtros: {}, orden: ordenGuardado('escaparate', 'recientes', ['recientes', 'precio_asc', 'precio_desc', 'nombre']), filas: [], total: 0, tiras: [], cartas: new Map(), productos: new Map(), fotos: new Map(), pedido: 0 }
 
 // Las tiras de arriba (1079, y las ofertas de la 1082): lo que la tienda
 // destaca, lo rebajado y lo que acaba de entrar. Solo en «Todo» sin buscar
@@ -252,10 +253,7 @@ function cabeceraHtml() {
         <input type="search" class="pt-busca" data-pt-q placeholder="Busca en la tienda" aria-label="Buscar en la tienda" />
         <select class="pt-select" data-pt-idioma aria-label="Idioma" hidden><option value="">Todos los idiomas</option></select>
         <select class="pt-select" data-pt-orden aria-label="Orden">
-          <option value="recientes">Lo último</option>
-          <option value="precio_asc">Más baratas</option>
-          <option value="precio_desc">Más caras</option>
-          <option value="nombre">Nombre</option>
+          ${[['recientes', 'Lo último'], ['precio_asc', 'Más baratas'], ['precio_desc', 'Más caras'], ['nombre', 'Nombre']].map(([v, x]) => `<option value="${v}"${v === est.orden ? ' selected' : ''}>${x}</option>`).join('')}
         </select>
         <span class="pt-cuenta"></span>
       </div>
@@ -472,6 +470,7 @@ export async function montarPerfilTienda(destino, perfil, sesion, { previa = fal
   caja.addEventListener('change', (e) => {
     if (e.target.matches('[data-pt-orden]')) {
       est.orden = e.target.value
+      guardarOrden('escaparate', est.orden)
       pedir()
     }
     if (e.target.matches('[data-pt-idioma]')) {

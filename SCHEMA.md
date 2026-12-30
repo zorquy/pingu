@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1756 — El orden y los filtros se recuerdan
+
+- Web: `js/recordar.js`. El orden, en `localStorage` (`pd-orden-<lista>`, con su sentido tras `:`); los filtros, en `sessionStorage` (`pd-filtros-expansion`, `pd-filtros-especie`).
+  Los filtros esconden cartas: encontrarlos puestos otro día parecería que faltan. El orden no esconde nada.
+- Al abrir un set se marca solo lo que ese set tiene; lo demás se queda guardado. «Limpiar» lo olvida en todas. Todas · Tengo · Faltan va igual, con sesión.
+- Hasta aquí la Pokédex vaciaba los filtros al cambiar de especie a propósito (577): cambia por lo que pide PINGU.
+- App: `src/base/recordado.js`, `usarRecordado` (el orden, en el móvil) y `usarFiltros` (en memoria, hasta cerrar la app). `trasTocar` distingue «Quitar todos» porque llega sin campos.
+
 ## Tanda 1755 — Android: atrás mandaba al escritorio
 
 - `predictiveBackGestureEnabled` va a `false`. Con `true`, Android 13+ ya no llama a `onBackPressed`, y React Native 0.88 solo registra su relevo

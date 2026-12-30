@@ -26,6 +26,7 @@ import { TEMAS as TEMAS_CREADOR } from '../../../js/perfil-redes.js'
 import { haceCuanto } from '../../../js/foro-comun.js'
 import { nivelDeXp } from '../../../js/niveles.js'
 import { textoPlano } from '../base/html'
+import { usarRecordado } from '../base/recordado'
 
 export const PARTES = [
   { id: 'foro', texto: 'Foro', icono: 'messageSquare', Pantalla: ElForo },
@@ -120,7 +121,7 @@ const limpio = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().r
 const COL_GENTE = 'id, username, display_name, avatar_url, banner_url, banner_color, total_xp, current_streak, last_active_date, is_creator'
 function Gente() {
   const p = usarParte('gente'); const nav = useNavigation(); const t = usarTema(); const a = usarAcento(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12)
-  const [b, setB] = useState(''); const [orden, setOrden] = useState('hoy')
+  const [b, setB] = useState(''); const [orden, setOrden] = usarRecordado('orden-gente', 'hoy', ['hoy', 'nivel', 'racha', 'nuevo'])
   const hoy = new Date().toISOString().slice(0, 10)
   const c = useQuery({ queryKey: ['gente-cifras'], queryFn: async () => { const n = (f) => f.then((r) => r.count || 0, () => 0), base = () => supabase.from('user_profiles').select('id', { count: 'exact', head: true }); const [m, h, r, on, x] = await Promise.all([n(base()), n(base().eq('last_active_date', hoy)), n(base().gte('current_streak', 2).gte('last_active_date', new Date(Date.now() - 864e5).toISOString().slice(0, 10))), supabase.from('online_now').select('user_id').gte('last_seen', new Date(Date.now() - 15 * 6e4).toISOString()).then((r) => r.data || []), supabase.from('xp_mes').select('user_id, xp_inicio').eq('mes', `${hoy.slice(0, 7)}-01`).limit(2000).then((r) => r.data || [])]); const top = lanzar(await supabase.from('user_profiles').select(COL_GENTE).eq('is_banned', false).order('total_xp', { ascending: false }).limit(80)); const ini = new Map(x.map((y) => [y.user_id, y.xp_inicio || 0])); return { m, h, r, on: new Set(on.map((y) => y.user_id).filter(Boolean)), podio: top.map((y) => ({ ...y, ganado: (y.total_xp || 0) - (ini.get(y.id) ?? 0) })).filter((y) => ini.has(y.id) && y.ganado > 0).sort((y, z) => z.ganado - y.ganado).slice(0, 3) } } })
   const q = useQuery({ queryKey: ['gente', limpio(b), orden], placeholderData: (x) => x, queryFn: async () => { let c = supabase.from('user_profiles').select(COL_GENTE).is('borrado_at', null).eq('is_banned', false).eq('tipo', 'persona'); if (limpio(b)) c = c.ilike('search_norm', `%${limpio(b)}%`); c = orden === 'hoy' ? c.order('last_active_date', { ascending: false, nullsFirst: false }).order('total_xp', { ascending: false }) : orden === 'racha' ? c.gte('last_active_date', new Date(Date.now() - 864e5).toISOString().slice(0, 10)).order('current_streak', { ascending: false }) : orden === 'nuevo' ? c.order('created_at', { ascending: false }) : c.order('total_xp', { ascending: false }); return lanzar(await c.limit(60)) } })

@@ -53,10 +53,11 @@ import { CASAS, OTRA, notasDeCasa, escribirGradeo, leerGradeo } from './mi-colec
 import { gradeoHtml, engancharGradeo } from './gradeo-elegir.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
 import { segmentar, elegidosDe } from './mi-coleccion/segmentado.js'
+import { ordenYSentido, guardarOrdenYSentido, filtrosDeLaVisita, guardarFiltros } from './recordar.js'
 import { mitadTocada, montarFilaDeFiltros, FLECHA } from './mi-coleccion/fila-filtros.js'
 import { ponerHtml } from './pintar-sin-tirar.js'
 import { dibujoDeCategoria, dibujoDeOrden, dibujoDeOpcion, dibujoDeEntrenador, filaDeOpcionHtml, EN_FILAS } from './mi-coleccion/iconos-filtro.js'
-import { ordenGrupoHtml, ordenarLista, rotuloDeOrden, ordenPorExpansion } from './mi-coleccion/orden-hoja.js'
+import { ORDENES_LISTA, ordenGrupoHtml, ordenarLista, rotuloDeOrden, ordenPorExpansion } from './mi-coleccion/orden-hoja.js'
 import { simboloDeTipoHtml } from './mi-coleccion/energias.js'
 import { comoDeshacer, avisoConDeshacer } from './mi-coleccion/deshacer.js'
 import { progresoDeSet, barrasDeSet, porcentaje } from './mi-coleccion/progreso-set.js'
@@ -1312,8 +1313,9 @@ function lineaHtml(l) {
 
 const filtros = filtrosVacios()
 const GRUPOS = GRUPOS_FILTRO
-let ordenElegido = 'valor'
-let sentidoElegido = sentidoNatural('valor')
+const ordenDeCartas = ordenYSentido('cartas', 'valor', ORDENES_COLECCION.map((o) => o.id))
+let ordenElegido = ordenDeCartas.orden
+let sentidoElegido = ordenDeCartas.sentido || sentidoNatural(ordenElegido)
 
 const AYUDAS = {
   categoriaEs, tipoEs, rarezaEs, entrenadorEs, varianteDe, estadoDe,
@@ -2553,6 +2555,7 @@ async function abrirAlbum(setId, { push = true } = {}) {
   $('mcAlbumCambio')?.closest('[data-hoja="mostrar"]')?.classList.toggle('hidden', !sesion)
   if ($('mcAlbumLinea')) $('mcAlbumLinea').textContent = ''
   pintarEstrella()
+  recuperarQueDelAlbum()
   pintarSoloFaltan()
   $('mcAlbumMigas').innerHTML = migasHtml([{ texto: 'Expansiones', id: 'mcAlbumVolver' }])
   pintarPantallaMontada(setId, set)
@@ -2887,7 +2890,34 @@ function pintarFiltrosDeAlbum() {
       for (const o of version.options) o.selected = o.value ? antes.includes(o.value) : !antes.some((v) => hay.some((x) => x.nuestro === v))
       $('mcAlbumGrupoVersion')?.classList.toggle('hidden', hay.length < 2)
     }
+    recuperarFiltrosDeAlbum()
   }
+}
+
+// Lo que filtras en una expansión sigue puesto en la siguiente (1756); lo que ese set no tiene se queda esperando.
+const FILTROS_DE_EXPANSION = ['mcAlbumRareza', 'mcAlbumTipo', 'mcAlbumEnergia', 'mcAlbumFase', 'mcAlbumEntrenador', 'mcAlbumVersion']
+function recuperarFiltrosDeAlbum() {
+  const f = filtrosDeLaVisita('expansion')
+  for (const id of FILTROS_DE_EXPANSION) {
+    const s = $(id)
+    const hay = s && (f[id] || []).filter((v) => [...s.options].some((o) => o.value === v))
+    if (!hay?.length) continue
+    for (const o of s.options) o.selected = o.value ? hay.includes(o.value) : false
+    s.dispatchEvent(new Event('pd-repintar'))
+  }
+  for (const id of ['mcAlbumPrecioDesde', 'mcAlbumPrecioHasta']) if ($(id)) $(id).value = f[id] || ''
+}
+function recordarPrecioDelAlbum() {
+  guardarFiltros('expansion', { mcAlbumPrecioDesde: $('mcAlbumPrecioDesde')?.value || '', mcAlbumPrecioHasta: $('mcAlbumPrecioHasta')?.value || '' })
+}
+function recordarQueDelAlbum() {
+  guardarFiltros('expansion', { que: album.soloFaltan ? 'faltan' : album.soloTengo ? 'tengo' : album.paraCambio ? 'cambio' : '' })
+}
+function recuperarQueDelAlbum() {
+  const que = sesion ? filtrosDeLaVisita('expansion').que : ''
+  album.soloFaltan = que === 'faltan'
+  album.soloTengo = que === 'tengo'
+  album.paraCambio = que === 'cambio'
 }
 
 function precioDeCartaDelAlbum(c, variante = 'normal') {
@@ -2952,6 +2982,7 @@ function moverTiradorDelAlbum(cual) {
   cambioDePrecioDelAlbum()
 }
 function cambioDePrecioDelAlbum() {
+  recordarPrecioDelAlbum()
   pintarTiradoresDelAlbum()
   album.pagina = 0
   pintarAlbum()
@@ -3041,6 +3072,7 @@ function pintarVistaVariantes() {
 }
 
 function limpiarFiltrosDeAlbum() {
+  guardarFiltros('expansion', null)
   if ($('mcAlbumPrecioDesde')) $('mcAlbumPrecioDesde').value = ''
   if ($('mcAlbumPrecioHasta')) $('mcAlbumPrecioHasta').value = ''
   pintarTiradoresDelAlbum()
@@ -3331,8 +3363,7 @@ let versionBuscada = null
 const buscarPorVersiones = () => album.split || Boolean(versionBuscada)
 const resultadosDe = (c) => (buscarPorVersiones() ? variantesConLasTuyas(c).filter((v) => !versionBuscada || esDeVersion(versionBuscada, v.nuestro)).map((v) => resultadoHtml(c, v)).join('') : resultadoHtml(c))
 const filtrosCatalogo = filtrosCatalogoVacios()
-let ordenCatalogo = 'salida'
-let sentidoCatalogo = null
+let { orden: ordenCatalogo, sentido: sentidoCatalogo } = ordenYSentido('buscar', 'salida', ORDENES_LISTA.map((o) => o.id))
 
 const MAPAS = { CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES, RAREZAS_JP }
 
@@ -4518,6 +4549,7 @@ function enganchar() {
     const sentido = e.target.closest('[data-sentido]')
     if (sentido) {
       sentidoElegido = sentido.dataset.sentido
+      guardarOrdenYSentido('cartas', ordenElegido, sentidoElegido)
       pintarHojaOrden()
       pintarCartas()
       return
@@ -4526,6 +4558,7 @@ function enganchar() {
     if (criterio) {
       ordenElegido = criterio.dataset.orden
       sentidoElegido = sentidoNatural(ordenElegido)
+      guardarOrdenYSentido('cartas', ordenElegido, sentidoElegido)
       pintarHojaOrden()
       pintarCartas()
       $('mcHojaOrden').close()
@@ -4744,6 +4777,7 @@ function enganchar() {
       ordenCatalogo = criterio.dataset.busOrden
       sentidoCatalogo = null
     }
+    guardarOrdenYSentido('buscar', ordenCatalogo, sentidoCatalogo)
     pintarBandejaCatalogo()
     filaDeBuscar?.actualizar()
     void buscarEnTodo()
@@ -4890,6 +4924,7 @@ function enganchar() {
 
   for (const id of ['mcAlbumRareza', 'mcAlbumTipo', 'mcAlbumEnergia', 'mcAlbumFase', 'mcAlbumEntrenador', 'mcAlbumOrden', 'mcAlbumIdioma', 'mcAlbumVersion']) {
     $(id)?.addEventListener('change', () => {
+      if (FILTROS_DE_EXPANSION.includes(id)) guardarFiltros('expansion', { [id]: elegidosDe($(id)) })
       album.pagina = 0
       pintarAlbum()
     })
@@ -4897,6 +4932,7 @@ function enganchar() {
   $('mcAlbumSoloFaltan').addEventListener('click', () => {
     album.soloFaltan = !album.soloFaltan
     if (album.soloFaltan) album.soloTengo = album.paraCambio = false
+    recordarQueDelAlbum()
     pintarSoloFaltan()
     album.pagina = 0
     pintarAlbum()
@@ -4908,6 +4944,7 @@ function enganchar() {
     album.soloFaltan = false
     album.soloTengo = false
     album.paraCambio = false
+    recordarQueDelAlbum()
     pintarSoloFaltan()
     album.pagina = 0
     pintarAlbum()
@@ -4916,6 +4953,7 @@ function enganchar() {
   $('mcAlbumSoloTengo')?.addEventListener('click', () => {
     album.soloTengo = !album.soloTengo
     if (album.soloTengo) album.soloFaltan = album.paraCambio = false
+    recordarQueDelAlbum()
     pintarSoloFaltan()
     album.pagina = 0
     pintarAlbum()
@@ -4924,6 +4962,7 @@ function enganchar() {
   $('mcAlbumCambio')?.addEventListener('click', () => {
     album.paraCambio = !album.paraCambio
     if (album.paraCambio) album.soloFaltan = album.soloTengo = false
+    recordarQueDelAlbum()
     pintarSoloFaltan()
     album.pagina = 0
     pintarAlbum()

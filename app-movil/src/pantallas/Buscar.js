@@ -34,6 +34,7 @@ import { logosDe, nombreSet, usarSets } from '../datos/coleccion'
 import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
 import { precioRealDe } from '../datos/precio'
 import { E } from '../piezas/dinero'
+import { usarRecordado } from '../base/recordado'
 import { buscarProductos } from '../../../js/productos-valor.js'
 import { nombreDeTipo, precioDeProducto } from '../../../js/productos.js'
 
@@ -49,7 +50,7 @@ export default function Buscar({ navigation }) {
   const guardar = (x) => { if (x.trim().length < 3) return; apuntar([x.trim(), ...antes.filter((y) => plano(y) !== plano(x.trim()))].slice(0, 8)) }
   // 1000, lo que cabe en una petición: con 60 «Pikachu» enseñaba 60 de 247, y con 400 las japonesas eran 360 de 376.
   const q = usarBusqueda(b, market, 1000, { idioma: true }), dicha = b.trim().length > 1 ? q.version : null
-  const [f, setF] = useState({}); const [hoja, setHoja] = useState(false); const [separarSi, setSeparar] = useState(() => leerPreferencia('separar') === '1'), separar = separarSi || Boolean(dicha || f.impresion)
+  const [f0, setF0] = useState({}), [ordenB, setOrdenB] = usarRecordado('orden-buscar', ''), f = useMemo(() => ({ ...f0, orden: ordenB || undefined }), [f0, ordenB]), setF = (n) => { setF0(n); if ((n.orden || '') !== ordenB) setOrdenB(n.orden || '') }; const [hoja, setHoja] = useState(false); const [separarSi, setSeparar] = useState(() => leerPreferencia('separar') === '1'), separar = separarSi || Boolean(dicha || f.impresion)
   const a = usarAcento('Colección')
   const cartas = useMemo(() => (b.trim().length > 1 ? porNuevas(q.data || []) : []), [q.data, b])
   const [cuantasVer, setCuantasVer] = useState(60); useEffect(() => setCuantasVer(60), [b, market]); const pistas = b.trim().length > 1 ? q.pistas || [] : [], enJapones = pistas.find((p) => p.tipo === 'idioma'), mirando = enJapones ? 'JP' : market

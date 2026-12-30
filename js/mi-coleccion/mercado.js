@@ -1,3 +1,4 @@
+import { ordenGuardado, guardarOrden } from '../recordar.js'
 import { escapeHtml, avatarStyle, getInitial, profileUrl } from '../app.js'
 import { atributosDeRango, ATRIBUTOS_DE_TIENDA } from '../rangos.js'
 import { icons } from '../icons.js'
@@ -36,7 +37,7 @@ const MERCADOS = ['WEST', 'JP']
 let catalogo = 'todas'
 let lista = null
 // `quien` (1069): todos, solo personas o solo tiendas.
-const estado = { idioma: '', orden: 'nuevo', soloMias: false, texto: '', quien: 'todos' }
+const estado = { idioma: '', orden: ordenGuardado('mercado', 'nuevo', ['nuevo', 'gente', 'caro']), soloMias: false, texto: '', quien: 'todos' }
 let filasPor = { WEST: [], JP: [] }
 let totalPor = { WEST: 0, JP: 0 }
 let filas = []
@@ -374,6 +375,7 @@ function limpiarFiltrosMercado() {
   estado.soloMias = false
   estado.quien = 'todos'
   estado.orden = 'nuevo'
+  guardarOrden('mercado', null)
   estado.idioma = ''
   // Sin `change`: cada select recargaría el Mercado por su cuenta.
   for (const [id, v] of [['mcMercadoOrden', 'nuevo'], ['mcMercadoIdioma', '']]) if ($(id)) $(id).value = v
@@ -733,6 +735,7 @@ function enganchar() {
     }, 300)
   })
   const marcar = (sel) => sel.closest('.mc-mercado-opcion')?.classList.toggle('cambiada', sel.value !== sel.options[0]?.value)
+  if ($('mcMercadoOrden')) $('mcMercadoOrden').value = estado.orden
   segmentos.push(segmentar($('mcMercadoOrden'), { etiqueta: 'Cómo se ordena', chips: true }), segmentar($('mcMercadoIdioma'), { etiqueta: 'Idioma', chips: true }))
   const hoja = $('mcMercadoHoja')
   // Los botones de Dex (1513): Ordenar (dice el puesto) y Mostrar.
@@ -755,6 +758,7 @@ function enganchar() {
   })
   $('mcMercadoOrden')?.addEventListener('change', (e) => {
     estado.orden = e.target.value
+    guardarOrden('mercado', estado.orden)
     marcar(e.target)
     void deNuevo()
   })

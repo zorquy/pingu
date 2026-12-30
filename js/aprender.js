@@ -1,3 +1,4 @@
+import { ordenGuardado, guardarOrden } from './recordar.js'
 import { supabase } from './supabase.js'
 import { conVueltaAtrasDeTipo } from './articulos.js'
 import { escapeHtml, getSession, tintClassForKey, categoryIconHtml } from './app.js'
@@ -21,7 +22,9 @@ try {
   temaDeLaUrl = new URLSearchParams(location.search).get('tema') || null
 } catch {}
 let busqueda = ''
-let orden = 'recientes'
+// Lo que eliges fuera de un tema se recuerda (1756); dentro manda el orden del tema.
+const suOrden = () => ordenGuardado('guias', 'recientes', ['recientes', 'utiles', 'cortas'])
+let orden = suOrden()
 let servidoDe = null
 
 const movil = typeof matchMedia === 'function' ? matchMedia('(max-width: 640px)') : { matches: false, addEventListener() {} }
@@ -141,7 +144,7 @@ async function loadCategories(session) {
     let tema = temaDeSlug(slugPedido === undefined ? temaDeLaUrl : slugPedido)
     temaDeLaUrl = null
     if (tema) orden = 'orden'
-    else if (orden === 'orden') orden = 'recientes'
+    else if (orden === 'orden') orden = suOrden()
 
     list.innerHTML = `
     ${temasHtml(categories || [], guias, progreso, session)}
@@ -250,21 +253,26 @@ async function loadCategories(session) {
       const b = e.target.closest('[data-ap-orden]')
       if (!b) return
       orden = b.dataset.apOrden
+      if (orden !== 'orden') guardarOrden('guias', orden)
       marcarOrden()
+      await pedirServido()
+      pintar()
+    })
+    const pedirServido = async () => {
       if (orden === 'utiles' && !servidoDe) {
         try {
           const { servidoPorGuia } = await import('./guias-servido.js')
           servidoDe = (await servidoPorGuia(guias.map((g) => g.id))) || {}
         } catch { servidoDe = {} }
       }
-      pintar()
-    })
+    }
+    if (orden === 'utiles') void pedirServido().then(() => pintar())
 
     // Elegir o quitar un tema: sin recargar, con la dirección al día.
     const ponerTema = (nuevo) => {
       tema = nuevo
       if (tema && orden === 'recientes') orden = 'orden'
-      if (!tema && orden === 'orden') orden = 'recientes'
+      if (!tema && orden === 'orden') orden = suOrden()
       marcarOrden()
       const url = tema ? `/aprender?tema=${encodeURIComponent(tema.slug)}` : '/aprender'
       try { history.pushState({ ver: 'guias', tema: tema?.slug || null }, '', url) } catch {}

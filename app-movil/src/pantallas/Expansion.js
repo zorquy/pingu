@@ -34,6 +34,7 @@ import { Boton, Fila } from '../piezas/base'
 import { Hoja } from '../piezas/Hoja'
 import { usarDeseos } from '../datos/coleccion'
 import { usarProductosDeSet } from '../datos/sellado'
+import { usarFiltros } from '../base/recordado'
 import { favoritosDeSets, marcarFavorito } from '../../../js/mi-coleccion/datos.js'
 import { anadirDeseos } from '../../../js/mi-coleccion/cambios.js'
 import { textoDeLoQueFalta } from '../../../js/mi-coleccion/lo-que-falta.js'
@@ -47,7 +48,7 @@ export default function Expansion({ route, navigation }) {
   const set = sets.find((s) => s.id === id) || route.params.set
   const q = usarCartasDeSet(id, market)
   const mias = usarCuantas()
-  const [f, setF] = useState({}); const [hoja, setHoja] = useState(false)
+  const [hoja, setHoja] = useState(false)
   const [separar, setSeparar] = useState(() => leerPreferencia('separar') === '1')
   const [i, setI] = useState(0)
   const cartas = q.data || []
@@ -58,11 +59,13 @@ export default function Expansion({ route, navigation }) {
   useEffect(() => { if (!lineas || !cartas.length) return; if (antes.current != null && antes.current < cartas.length && n === cartas.length) celebrar({ arriba: 'Expansión completa', titulo: '¡La tienes entera!', texto: `${n} de ${n} cartas`, logo: set && logosDe(set)[0], color: '#e4b44a' }, 1300); antes.current = n }, [n, lineas, cartas.length])
   const P = useQuery({ queryKey: ['precios-set', id, market, cartas.length], enabled: cartas.length > 0, staleTime: 36e5, queryFn: () => preciosGuardados(cartas.map((c) => c.id)) }).data
   const precios = useMemo(() => new Map(P ? cartas.map((c) => [c.id, precioRealDe(P, c) || 0]) : []), [P, cartas])
+  // Lo que filtras en una expansión sigue puesto en la siguiente (1756).
+  const [f, setF] = usarFiltros('expansion', 'numero', cartas, precios)
   // Separadas (1710): se filtra por carta y luego cada una da sus versiones; Tengo y Faltan miran la versión.
   const filas = usarVersionesDeSet(id, market, separar).data
   const S = useMemo(() => (separar && cartas.length ? separarVersiones(cartas, filas, lineas) : null), [separar, cartas, filas, lineas])
   const cuanto = S ? S.tengo : tengo
-  const ver = f.ver || 'todas', puestos = cuantosPuestos({ ...f, ver: null })
+  const ver = (yo && f.ver) || 'todas', puestos = cuantosPuestos({ ...f, ver: null })
   const { L, nada } = useMemo(() => {
     const base = filtrar(cartas, { ...f, ver: null }, tengo, precios)
     const T = S ? base.flatMap((c) => S.casillas.get(`${c.id}|${c.market || market}`) || []).filter((c) => !f.impresion || c.__variante === f.impresion) : base

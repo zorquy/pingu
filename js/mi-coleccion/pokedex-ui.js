@@ -5,7 +5,8 @@ import * as datos from './datos.js'
 import { FILTROS_CATALOGO, filtrosCatalogoVacios, valoresDeCartas, pasaFiltrosDeCarta } from './filtros.js'
 import { variantesDeCarta, pegarVersiones } from './variantes.js'
 import { porNumero } from './orden.js'
-import { ordenarLista, rotuloDeOrden } from './orden-hoja.js'
+import { ordenGuardado, guardarOrden, ordenYSentido, guardarOrdenYSentido, filtrosDeLaVisita, guardarFiltros } from '../recordar.js'
+import { ORDENES_LISTA, ordenarLista, rotuloDeOrden } from './orden-hoja.js'
 import { hojaInyectada } from '../hoja.js'
 import { meterEnLaHoja } from './hoja-filtros.js'
 import { mitadTocada, montarFilaDeFiltros } from './fila-filtros.js'
@@ -53,7 +54,7 @@ export async function abrirPokedex() {
 let pdxRegion = 0
 // Lo de la hoja de Filtros de la lista (1370): Mostrar, Ordenar y Tipo.
 let pdxMostrar = 'todos'
-let pdxOrden = 'dex'
+let pdxOrden = ordenGuardado('pokedex', 'dex', ['dex', 'cerca', 'mas', 'az'])
 const pdxTipos = new Set()
 
 export function pintarPokedex() {
@@ -111,8 +112,7 @@ export function pintarPokedex() {
 let cartasDeLaEspecie = []
 const filtrosEspecie = filtrosCatalogoVacios()
 let textoEspecie = ''
-let ordenEspecie = 'salida'
-let sentidoEspecie = null
+let { orden: ordenEspecie, sentido: sentidoEspecie } = ordenYSentido('especie', 'salida', ORDENES_LISTA.map((o) => o.id))
 function ordenarEspecie(lista) {
   return ordenarLista(lista, ordenEspecie, sentidoEspecie, { tengo: (id) => ctx.tengoDe(id), nombre: (c) => ctx.nombreDe(c), precio: (c) => ctx.precioDeCarta(c) })
 }
@@ -207,11 +207,17 @@ export async function pintarEspecie(dex, { push = true } = {}) {
   // Otra especie abierta mientras llegaban: esta ya no se pinta.
   if (ctx.especieAbierta !== dex) return
   cartasDeLaEspecie = lista
-  for (const g of FILTROS_CATALOGO) filtrosEspecie[g.id].clear()
+  // Lo que filtras en un Pokémon sigue en el siguiente (1756; hasta entonces no se heredaba). Solo lo que este tiene:
+  // una rareza que no existe aquí lo dejaría vacío.
+  const de = filtrosDeLaVisita('especie')
+  const hay = valoresDeCartas(lista, ctx.AYUDAS)
+  for (const g of FILTROS_CATALOGO) {
+    filtrosEspecie[g.id].clear()
+    for (const v of de[g.id] || []) if (hay.find((x) => x.id === g.id)?.valores.some((x) => x.crudos.includes(v) || x.rotulo === v)) filtrosEspecie[g.id].add(v)
+  }
   textoEspecie = ''
-  // Y los de la 577, por lo mismo: una especie no hereda lo de otra.
-  ctx.pdxSoloFaltan = false
-  soloTengo = false
+  ctx.pdxSoloFaltan = Boolean(ctx.sesion) && de.que === 'faltan'
+  soloTengo = Boolean(ctx.sesion) && de.que === 'tengo'
   ctx.pdxIdioma = ''
   pintarEspecieFiltrada()
   if (ordenEspecie === 'precio') void ctx.cargarPreciosDe(lista.map((c) => c.id)).then(() => { if (ctx.especieAbierta === dex) pintarEspecieFiltrada() })
@@ -284,7 +290,7 @@ function enganchar() {
       if (lista.dataset.pdxlMostrar) {
         pdxMostrar = lista.dataset.pdxlMostrar
         ctx.pdxSoloMios = pdxMostrar === 'tengo'
-      } else if (lista.dataset.pdxlOrden) pdxOrden = lista.dataset.pdxlOrden
+      } else if (lista.dataset.pdxlOrden) { pdxOrden = lista.dataset.pdxlOrden; guardarOrden('pokedex', pdxOrden) }
       else if (pdxTipos.has(lista.dataset.pdxlTipo)) pdxTipos.delete(lista.dataset.pdxlTipo)
       else pdxTipos.add(lista.dataset.pdxlTipo)
       ctx.especieAbierta = null
@@ -296,6 +302,7 @@ function enganchar() {
     if (ordenE || sentidoE) {
       if (sentidoE) sentidoEspecie = sentidoE.dataset.pdxSentido
       else if (ordenE.dataset.pdxOrden !== ordenEspecie) { ordenEspecie = ordenE.dataset.pdxOrden; sentidoEspecie = null }
+      guardarOrdenYSentido('especie', ordenEspecie, sentidoEspecie)
       // Por precio, los precios de sus cartas primero (1521).
       if (ordenEspecie === 'precio') return void ctx.cargarPreciosDe((cartasDeLaEspecie || []).map((c) => c.id)).then(() => pintarEspecieFiltrada())
       return pintarEspecieFiltrada()
@@ -304,6 +311,7 @@ function enganchar() {
     if (que) {
       ctx.pdxSoloFaltan = que.dataset.pdxQue === 'faltan'
       soloTengo = que.dataset.pdxQue === 'tengo'
+      guardarFiltros('especie', { que: soloTengo ? 'tengo' : ctx.pdxSoloFaltan ? 'faltan' : '' })
       return pintarEspecieFiltrada()
     }
     // El idioma de tus copias (577), en la hoja desde la 1055.
@@ -317,6 +325,7 @@ function enganchar() {
     const conjunto = filtrosEspecie[chip.dataset.egrupo]
     if (conjunto.has(chip.dataset.evalor)) conjunto.delete(chip.dataset.evalor)
     else conjunto.add(chip.dataset.evalor)
+    guardarFiltros('especie', { [chip.dataset.egrupo]: [...conjunto] })
     pintarEspecieFiltrada()
   })
   $('mcPdxFiltrosCerrar')?.addEventListener('click', () => $('mcPdxPanelFiltros').close())
@@ -330,6 +339,7 @@ function enganchar() {
       return pintarPokedex()
     }
     for (const g of FILTROS_CATALOGO) filtrosEspecie[g.id].clear()
+    guardarFiltros('especie', null)
     ctx.pdxIdioma = ''
     ctx.pdxSoloFaltan = false
     soloTengo = false

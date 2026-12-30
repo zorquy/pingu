@@ -21,6 +21,7 @@ import { Boton, Fallo, Fila, Siluetas, Tramo, Vacio } from '../piezas/base'
 import { prepararRetos, usarRetosDeHoy } from './Retos'
 import { COLOR_RETO } from '../base/color-reto'
 import { RetosDeTodos } from '../piezas/RetosDeTodos'
+import { usarRecordado } from '../base/recordado'
 import { otraLibre } from '../../../js/retos-libre.js'
 import { RETOS } from '../../../js/retos-xp.js'
 import { Glosario } from './Glosario'
@@ -58,7 +59,7 @@ function Guias() {
   const prog = usarProgreso().data?.p || {}
   const { guias = [], temas = [] } = q.data || {}
   const de = useMemo(() => new Map(temas.map((x) => [x.id, x])), [temas])
-  const [orden, setOrden] = useState('nuevas')
+  const [orden, setOrden] = usarRecordado('orden-guias', 'nuevas', ['nuevas', 'nota', 'leidas', 'cortas'])
   const notas = useQuery({ queryKey: ['notas-guias'], staleTime: 36e5, queryFn: async () => { const m = new Map(); for (const r of (await supabase.from('guide_reviews').select('guide_id, rating').limit(5000)).data || []) { const x = m.get(r.guide_id) || [0, 0]; m.set(r.guide_id, [x[0] + (Number(r.rating) || 0), x[1] + 1]) } return m } }).data
   const nota = (g) => { const x = notas?.get(g.id); return x ? x[0] / x[1] + Math.min(x[1], 20) / 100 : 0 }
   const g0 = guias[0]
