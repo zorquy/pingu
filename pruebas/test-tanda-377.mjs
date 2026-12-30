@@ -102,12 +102,10 @@ console.log('\n── 2. La foto la toma la BASE, no el navegador ──')
   // gráfica y esconder el total de arriba no tendría sentido.
   check('tu histórico lo ve quien ve tu colección', /coleccion_es_publica\(user_id\)/.test(sql))
 
-  const fn = leer('netlify/functions/valor-coleccion.mjs')
-  check('la función programada va una vez al día', /schedule: '7 4 \* \* \*'/.test(fn),
-    (fn.match(/schedule: '[^']*'/) || [])[0])
-  // Sin la migración no se grita cada noche: es «todavía no», no un
-  // fallo. Mismo trato que le da `precios-coleccion` a la suya.
-  check('  …y sin la migración no da guerra', /PGRST202\|Could not find/.test(fn) && /ok: true, saltado/.test(fn))
+  // Desde la 1757 la lanza la propia base: por la API se cortaba a los 8 segundos.
+  const cron = leer('supabase-migration-1757-valor-cada-noche.sql')
+  check('la foto va una vez al día', /'pokedoc-valor-coleccion', '21 4 \* \* \*'/.test(cron))
+  check('  …y si falla, lo apunta', /ultimoError/.test(cron))
 }
 
 console.log('\n── 3. En la pantalla ──')

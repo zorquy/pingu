@@ -1,7 +1,7 @@
 From 2609fab68eb79843fac7ba447caa30a89b35e924 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 11:28:47 +0000
-Subject: [PATCH 1/3] =?UTF-8?q?1754:=20/admin=20=E2=86=92=20La=20app,=20qu?=
+Subject: [PATCH 1/4] =?UTF-8?q?1754:=20/admin=20=E2=86=92=20La=20app,=20qu?=
  =?UTF-8?q?i=C3=A9n=20la=20usa=20y=20en=20qu=C3=A9=20m=C3=B3vil?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1030,7 +1030,7 @@ index 00000000..9850468d
 From 65f60808d348cf26d6f8d935c21d077e848bd3c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 13:46:00 +0000
-Subject: [PATCH 2/3] =?UTF-8?q?1755:=20Android,=20el=20atr=C3=A1s=20ya=20n?=
+Subject: [PATCH 2/4] =?UTF-8?q?1755:=20Android,=20el=20atr=C3=A1s=20ya=20n?=
  =?UTF-8?q?o=20manda=20al=20escritorio=20(en=20curso)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1098,7 +1098,7 @@ index 98994c4e..5e30fb3c 100644
 From 08270a942d1a2a55d57934af084d84c2aae0dc89 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 14:13:32 +0000
-Subject: [PATCH 3/3] =?UTF-8?q?1756:=20el=20orden=20y=20los=20filtros=20se?=
+Subject: [PATCH 3/4] =?UTF-8?q?1756:=20el=20orden=20y=20los=20filtros=20se?=
  =?UTF-8?q?=20recuerdan=20de=20una=20expansi=C3=B3n=20a=20otra=20(web=20y?=
  =?UTF-8?q?=20app)?=
 MIME-Version: 1.0
@@ -1954,6 +1954,338 @@ index aef2f7a4..bd825918 100644
      { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "Las Trainer Gallery, sin repetir", "texto": "Las cartas TG de Brilliant Stars, Astral Radiance, Lost Origin y Silver Tempest salían dos veces. Ya sale una, con todo lo que tuvieras apuntado en ella.", "enlace": "/cartas" },
      { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "Valora a las tiendas y a la gente", "texto": "Cuando te llegue una compra o cierres un cambio, di cómo ha ido: todo bien o algo falló, qué destacas y un comentario si quieres. Las opiniones salen en cada tienda y en cada perfil.", "enlace": "/tiendas" },
      { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "Confirma lo que compras a una tienda", "texto": "Cuando te llegue, pulsa «Me ha llegado» en la conversación: las cartas pasan a tu colección con lo que pagaste y la tienda lo sabe al momento.", "enlace": "/mensajes" },
+-- 
+2.43.0
+
+
+From 8297cb5623dd2e44a9f969b7fe51aa8b1460fdd3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 19:24:24 +0000
+Subject: [PATCH 4/4] 1757: el valor de las colecciones lo guarda la propia
+ base cada noche
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                  |  9 +++
+ SCHEMA.md                                    |  5 ++
+ admin/js/semaforo.js                         |  2 +
+ netlify/functions/valor-coleccion.mjs        | 63 ----------------
+ normas/servidor.md                           |  2 +
+ novedades.json                               |  1 +
+ supabase-esquema-actual.sql                  | 40 +++++++++-
+ supabase-migration-1757-valor-cada-noche.sql | 79 ++++++++++++++++++++
+ 8 files changed, 135 insertions(+), 66 deletions(-)
+ delete mode 100644 netlify/functions/valor-coleccion.mjs
+ create mode 100644 supabase-migration-1757-valor-cada-noche.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 5de26384..0e01d55d 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,15 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-30 (994) — PINGU-Claude (1757 — El valor de las colecciones se guarda solo)
++
++- **Un tester**: desde el 2 de diciembre la gráfica del valor hacía una recta. Cierto: no se guardaba el de NADIE desde el 3.
++- **Causa**: `valor-coleccion` (Netlify) lo pedía por la API, que corta a los 8 segundos; con 100.000 copias tarda casi 10. Solo lo decía en el registro de Netlify.
++- **Qué**: lo hace pg_cron a las 4:21 UTC (`valor_coleccion_guardar`), casi en la mitad de tiempo, y sale en /admin → el vigilante. Fuera la función de Netlify.
++- **Ficheros**: `supabase-migration-1757-valor-cada-noche.sql`, `admin/js/semaforo.js`; borrada `netlify/functions/valor-coleccion.mjs`.
++- **Pruebas**: `test-tanda-1757.mjs`: mismas cifras que antes en 400 colecciones.
++- **Pendiente**: ejecutar la SQL (la web puede ir antes o después). Del 3 al 29 de diciembre faltan: se podrían estimar con `tcg_card_history` si PINGU quiere.
++
+ ## 2026-12-30 (993) — PINGU-Claude (1756 — El orden y los filtros se recuerdan)
+ 
+ - **PINGU**: «si cambia el filtro una vez, se cambie para todas las expansiones. Misma lógica para los demás sitios donde se apliquen filtros».
+diff --git a/SCHEMA.md b/SCHEMA.md
+index cbc3b5e6..a153c323 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,11 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1757 — El valor de las colecciones se guarda solo
++
++- `valor_coleccion_guardar()` (pg_cron, `21 4 * * *`) llama a `coleccion_foto_diaria()` y apunta en `scrydex_estado` (`valor_coleccion`): colecciones, milisegundos y, si falla, `ultimoError`. También cuando la corta el tiempo (`query_canceled` no entra en `others`).
++- `valor_de_copia` y `sin_precio` no llaman a `valor_gradeado` en una copia sin gradear: mismas cifras, de 9,7 a 5,6 s con 100.000 copias.
++
+ ## Tanda 1756 — El orden y los filtros se recuerdan
+ 
+ - Web: `js/recordar.js`. El orden, en `localStorage` (`pd-orden-<lista>`, con su sentido tras `:`); los filtros, en `sessionStorage` (`pd-filtros-expansion`, `pd-filtros-especie`).
+diff --git a/admin/js/semaforo.js b/admin/js/semaforo.js
+index 3f7e9fd3..00377aeb 100644
+--- a/admin/js/semaforo.js
++++ b/admin/js/semaforo.js
+@@ -42,6 +42,8 @@ export const PASADAS = [
+   // Los arquetipos de Limitless, al día cada mañana (1466).
+   ['arquetipos_limitless', 'Arquetipos de Limitless'],
+   // Bienvenida, «Te echamos de menos» y «Tu mes» (1491).
++  // El valor de cada colección, cada noche y dentro de la base (1757).
++  ['valor_coleccion', 'Valor de las colecciones'],
+   ['correos_ciclo', 'Correos de bienvenida, vuelta y mes'],
+ ]
+ 
+diff --git a/netlify/functions/valor-coleccion.mjs b/netlify/functions/valor-coleccion.mjs
+deleted file mode 100644
+index e2b90fda..00000000
+--- a/netlify/functions/valor-coleccion.mjs
++++ /dev/null
+@@ -1,63 +0,0 @@
+-// La foto diaria del valor de cada colección (tanda 377).
+-//
+-// Hasta ahora sabíamos lo que vale una colección AHORA, y solo ahora: se
+-// sumaba al pintar la página y no se guardaba. Así que «¿ha subido este
+-// mes?» no se podía contestar, y es la pregunta que se hace cualquiera
+-// que colecciona.
+-//
+-// ── POR QUÉ ESTO NO SE PARECE A `precios-coleccion` ──
+-//
+-// Aquella pide una ficha POR CARTA a TCGdex, así que va con tope por
+-// pasada, pausa entre peticiones y presupuesto de tiempo propio. Esta no
+-// pide nada a nadie: la cuenta entera la hace Postgres en una sentencia
+-// (`coleccion_foto_diaria`), para TODO el mundo a la vez. Una llamada y
+-// se acabó.
+-//
+-// Y eso NO es una comodidad, es la única forma que cabe: Netlify mata
+-// una función programada a los 30 segundos (tanda 322), y una consulta
+-// por coleccionista se come el presupuesto en cuanto haya unos cuantos.
+-//
+-// UNA VEZ AL DÍA, y de madrugada: los precios los refresca
+-// `precios-coleccion` a lo largo del día, así que la foto de las 4 de la
+-// mañana es la del día ENTERO de ayer y no la de media mañana.
+-//
+-// VARIABLES DE ENTORNO: SUPABASE_SERVICE_ROLE_KEY (obligatoria).
+-const SUPABASE_URL = 'https://zqamujmfavwrsqlgbead.supabase.co'
+-
+-export async function procesar({ env = process.env, fetchImpl = fetch } = {}) {
+-  const clave = env.SUPABASE_SERVICE_ROLE_KEY
+-  if (!clave) return { ok: false, error: 'Falta SUPABASE_SERVICE_ROLE_KEY' }
+-  try {
+-    const res = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/coleccion_foto_diaria`, {
+-      method: 'POST',
+-      headers: { apikey: clave, authorization: `Bearer ${clave}`, 'content-type': 'application/json' },
+-      body: '{}',
+-    })
+-    const texto = await res.text()
+-    if (!res.ok) {
+-      // Mientras la migración no esté ejecutada esto NO es un fallo que
+-      // haya que gritar cada noche: es «todavía no». Mismo trato que le
+-      // da `precios-coleccion` a la suya.
+-      if (/PGRST202|Could not find/.test(texto)) {
+-        return { ok: true, saltado: 'falta ejecutar supabase-migration-valor-historico.sql' }
+-      }
+-      return { ok: false, error: `Supabase ${res.status}: ${texto.slice(0, 200)}` }
+-    }
+-    // La función devuelve cuántas colecciones ha fotografiado.
+-    const n = Number(JSON.parse(texto))
+-    return { ok: true, colecciones: Number.isFinite(n) ? n : 0 }
+-  } catch (e) {
+-    return { ok: false, error: String(e?.message || e) }
+-  }
+-}
+-
+-export default async function handler() {
+-  const r = await procesar()
+-  if (!r.ok) console.warn('valor-coleccion:', JSON.stringify(r).slice(0, 400))
+-  return new Response(JSON.stringify(r), { status: 200, headers: { 'content-type': 'application/json' } })
+-}
+-
+-// A las 4:07. El minuto no es redondo a propósito: casi todo el mundo
+-// programa en punto y las tareas de las cuatro se pelean por la misma
+-// ventana.
+-export const config = { schedule: '7 4 * * *' }
+diff --git a/normas/servidor.md b/normas/servidor.md
+index bf71a602..b9483f9c 100644
+--- a/normas/servidor.md
++++ b/normas/servidor.md
+@@ -4,6 +4,8 @@
+ > de tocar esta área. Una norma nueva de esta área va aquí; si vale para
+ > toda la web, en CLAUDE.md.
+ 
++- **Lo que recorre las copias de TODOS no se pide por la API** (1757): corta a los 8 segundos y crece con la gente. El valor diario estuvo casi un mes sin
++  guardarse. Va en pg_cron, dentro de la base, y apunta en `scrydex_estado` si falla, con su línea en `admin/js/semaforo.js`.
+ - **Una reescritura de Netlify NO le pasa la consulta a una función v2**
+   (tanda 633). `/escaneo/:set/:n → /.netlify/functions/escaneo?set=:set&n=:n`
+   llega a la función con la URL ORIGINAL (`/escaneo/TWM/151`, sin `?`), así
+diff --git a/novedades.json b/novedades.json
+index bd825918..92634034 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "El valor de tu colección, cada día", "texto": "Desde el 3 de diciembre no se guardaba el valor diario y la gráfica salía como una recta. Ya se vuelve a guardar cada noche.", "enlace": "/mi-coleccion" },
+     { "fecha": "2026-12-30", "tipo": "mejora", "titulo": "Tu orden y tus filtros, en todas", "texto": "Ordena una expansión por precio o filtra por rareza y la siguiente se abre igual. El orden que elijas también se recuerda en tus cartas, la Pokédex, el buscador, el mercado y las guías.", "enlace": "/cartas" },
+     { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "Las Trainer Gallery, sin repetir", "texto": "Las cartas TG de Brilliant Stars, Astral Radiance, Lost Origin y Silver Tempest salían dos veces. Ya sale una, con todo lo que tuvieras apuntado en ella.", "enlace": "/cartas" },
+     { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "Valora a las tiendas y a la gente", "texto": "Cuando te llegue una compra o cierres un cambio, di cómo ha ido: todo bien o algo falló, qué destacas y un comentario si quieres. Las opiniones salen en cada tienda y en cada perfil.", "enlace": "/tiendas" },
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index f07eaa83..15bce6d7 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 374 migraciones en el orden en que
++-- (rama pruebas), aplicando las 375 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -10682,7 +10682,7 @@ CREATE FUNCTION public.sin_precio(c public.user_collection, pr public.tcg_card_p
+     LANGUAGE sql STABLE
+     AS $$
+   select coalesce((c).valor_manual, 0) = 0
+-     and public.valor_gradeado((c).gradeo, (pr).cm_gradeadas, (pr).ebay_gradeadas) is null
++     and ((c).gradeo is null or public.valor_gradeado((c).gradeo, (pr).cm_gradeadas, (pr).ebay_gradeadas) is null)
+      and coalesce((pr).cm_low_es, (pr).cm_low_en, (pr).cm_low_de, (pr).cm_low_fr, (pr).cm_low_it, (pr).cm_low_ja, 0) = 0
+      and coalesce((pr).cm_trend, (pr).cm_avg30, (pr).cm_low, 0) = 0
+      and coalesce((pr).tp_market_eur, 0) = 0
+@@ -16810,6 +16810,34 @@ begin
+ end;
+ $$;
+ 
++--
++-- Name: valor_coleccion_guardar(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.valor_coleccion_guardar() RETURNS integer
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare
++  v_n integer;
++  v_de timestamptz := clock_timestamp();
++  v_error text;
++begin
++  begin
++    v_n := public.coleccion_foto_diaria();
++    if v_n = 0 then v_error := 'no ha guardado ninguna colección'; end if;
++  exception when others or query_canceled then
++    v_error := sqlerrm;
++  end;
++  insert into public.scrydex_estado as e (clave, valor, updated_at)
++  values ('valor_coleccion',
++          jsonb_build_object('colecciones', v_n, 'ms', round(extract(epoch from clock_timestamp() - v_de) * 1000))
++          || case when v_error is null then '{}'::jsonb else jsonb_build_object('ultimoError', jsonb_build_object('fecha', now(), 'motivo', v_error)) end,
++          now())
++  on conflict (clave) do update set valor = excluded.valor, updated_at = excluded.updated_at;
++  return v_n;
++end $$;
++
+ --
+ -- Name: valor_de_copia(public.user_collection, public.tcg_card_prices); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -16818,7 +16846,7 @@ CREATE FUNCTION public.valor_de_copia(c public.user_collection, pr public.tcg_ca
+     LANGUAGE sql STABLE
+     AS $$
+   select case
+-    when coalesce((c).valor_manual, 0) = 0
++    when (c).gradeo is not null and coalesce((c).valor_manual, 0) = 0
+      and public.valor_gradeado((c).gradeo, (pr).cm_gradeadas, (pr).ebay_gradeadas) is not null
+     then public.valor_gradeado((c).gradeo, (pr).cm_gradeadas, (pr).ebay_gradeadas) * greatest(coalesce((c).cantidad, 1), 0)
+     else public.valor_de_linea(
+@@ -31541,6 +31569,12 @@ REVOKE ALL ON FUNCTION public.tu_anio_comunidad_calcular(p_anio integer, p_siemp
+ 
+ REVOKE ALL ON FUNCTION public.user_collection_guardar_privado() FROM PUBLIC;
+ 
++--
++-- Name: FUNCTION valor_coleccion_guardar(); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.valor_coleccion_guardar() FROM PUBLIC;
++
+ --
+ -- Name: FUNCTION valor_de_sellado(p_producto bigint, p_idioma text); Type: ACL; Schema: public; Owner: -
+ --
+diff --git a/supabase-migration-1757-valor-cada-noche.sql b/supabase-migration-1757-valor-cada-noche.sql
+new file mode 100644
+index 00000000..68abb195
+--- /dev/null
++++ b/supabase-migration-1757-valor-cada-noche.sql
+@@ -0,0 +1,79 @@
++-- Tanda 1757 — El valor de cada colección, guardado por la propia base.
++--
++-- Desde el 3 de diciembre no se guardaba el de nadie. Lo pedía una función de Netlify por la
++-- API, que corta lo que tarda más de unos segundos; hecho aquí dentro, el mismo cálculo acaba.
++-- Ahora lo lanza pg_cron, apunta cómo ha ido (se ve en /admin) y no calcula gradeos donde no hay.
++-- Se puede ejecutar dos veces.
++
++-- 1. El mismo valor de siempre, sin abrir los precios de gradeadas de una copia sin gradear.
++create or replace function public.valor_de_copia(c public.user_collection, pr public.tcg_card_prices) returns numeric
++    language sql stable
++    as $$
++  select case
++    when (c).gradeo is not null and coalesce((c).valor_manual, 0) = 0
++     and public.valor_gradeado((c).gradeo, (pr).cm_gradeadas, (pr).ebay_gradeadas) is not null
++    then public.valor_gradeado((c).gradeo, (pr).cm_gradeadas, (pr).ebay_gradeadas) * greatest(coalesce((c).cantidad, 1), 0)
++    else public.valor_de_linea(
++      (c).valor_manual, (c).cantidad, (c).variante, (c).idioma,
++      (pr).cm_low_es, (pr).cm_low_en, (pr).cm_low_de, (pr).cm_low_fr, (pr).cm_low_it, (pr).cm_low_ja,
++      (pr).cm_trend, (pr).cm_avg30, (pr).cm_low,
++      (pr).cm_trend_holo, (pr).cm_avg30_holo, (pr).cm_low_holo,
++      (pr).tp_market_eur,
++      (pr).tp_normal_market, (pr).tp_normal_low, (pr).tp_holo_market, (pr).tp_holo_low,
++      (pr).tp_reverse_market, (pr).tp_reverse_low, (pr).tp_primera_market, (pr).tp_primera_low)
++  end
++$$;
++
++create or replace function public.sin_precio(c public.user_collection, pr public.tcg_card_prices) returns boolean
++    language sql stable
++    as $$
++  select coalesce((c).valor_manual, 0) = 0
++     and ((c).gradeo is null or public.valor_gradeado((c).gradeo, (pr).cm_gradeadas, (pr).ebay_gradeadas) is null)
++     and coalesce((pr).cm_low_es, (pr).cm_low_en, (pr).cm_low_de, (pr).cm_low_fr, (pr).cm_low_it, (pr).cm_low_ja, 0) = 0
++     and coalesce((pr).cm_trend, (pr).cm_avg30, (pr).cm_low, 0) = 0
++     and coalesce((pr).tp_market_eur, 0) = 0
++     and coalesce((pr).tp_normal_market, (pr).tp_normal_low, (pr).tp_holo_market, (pr).tp_holo_low, (pr).tp_reverse_market, (pr).tp_reverse_low, (pr).tp_primera_market, (pr).tp_primera_low, 0) = 0
++$$;
++
++-- 2. Guardar el de hoy y apuntar cómo ha ido: callada, estuvo un mes sin que nadie lo viera.
++create or replace function public.valor_coleccion_guardar() returns integer
++    language plpgsql security definer
++    set search_path to 'public'
++    as $$
++declare
++  v_n integer;
++  v_de timestamptz := clock_timestamp();
++  v_error text;
++begin
++  begin
++    v_n := public.coleccion_foto_diaria();
++    if v_n = 0 then v_error := 'no ha guardado ninguna colección'; end if;
++  exception when others or query_canceled then
++    v_error := sqlerrm;
++  end;
++  insert into public.scrydex_estado as e (clave, valor, updated_at)
++  values ('valor_coleccion',
++          jsonb_build_object('colecciones', v_n, 'ms', round(extract(epoch from clock_timestamp() - v_de) * 1000))
++          || case when v_error is null then '{}'::jsonb else jsonb_build_object('ultimoError', jsonb_build_object('fecha', now(), 'motivo', v_error)) end,
++          now())
++  on conflict (clave) do update set valor = excluded.valor, updated_at = excluded.updated_at;
++  return v_n;
++end $$;
++
++revoke all on function public.valor_coleccion_guardar() from public, anon, authenticated;
++
++-- 3. Cada noche, a las 4:21 (UTC). El mismo nombre sustituye a la tarea de antes.
++do $$
++begin
++  perform cron.schedule('pokedoc-valor-coleccion', '21 4 * * *', 'select public.valor_coleccion_guardar()');
++exception when undefined_function or invalid_schema_name then
++  raise notice 'pg_cron no está activado: actívalo en Supabase, Database, Extensions, y vuelve a ejecutar esto.';
++end $$;
++
++-- 4. Y ahora mismo, para probarla.
++select public.valor_coleccion_guardar();
++
++-- Comprobación: tres true.
++select exists (select 1 from public.user_collection_value where dia = current_date) as hoy_guardado,
++       exists (select 1 from cron.job where jobname = 'pokedoc-valor-coleccion' and active) as cada_noche,
++       (select not (valor ? 'ultimoError') from public.scrydex_estado where clave = 'valor_coleccion') as sin_fallos;
 -- 
 2.43.0
 
