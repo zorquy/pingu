@@ -4,6 +4,8 @@
 > de tocar esta área. Una norma nueva de esta área va aquí; si vale para
 > toda la web, en CLAUDE.md.
 
+- **Lo que recorre las copias de TODOS no se pide por la API** (1757): corta a los 8 segundos y crece con la gente. El valor diario estuvo casi un mes sin
+  guardarse. Va en pg_cron, dentro de la base, y apunta en `scrydex_estado` si falla, con su línea en `admin/js/semaforo.js`.
 - **Una reescritura de Netlify NO le pasa la consulta a una función v2**
   (tanda 633). `/escaneo/:set/:n → /.netlify/functions/escaneo?set=:set&n=:n`
   llega a la función con la URL ORIGINAL (`/escaneo/TWM/151`, sin `?`), así

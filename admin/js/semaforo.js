@@ -42,6 +42,8 @@ export const PASADAS = [
   // Los arquetipos de Limitless, al día cada mañana (1466).
   ['arquetipos_limitless', 'Arquetipos de Limitless'],
   // Bienvenida, «Te echamos de menos» y «Tu mes» (1491).
+  // El valor de cada colección, cada noche y dentro de la base (1757).
+  ['valor_coleccion', 'Valor de las colecciones'],
   ['correos_ciclo', 'Correos de bienvenida, vuelta y mes'],
 ]
 

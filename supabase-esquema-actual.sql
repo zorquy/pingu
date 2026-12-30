@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 374 migraciones en el orden en que
+-- (rama pruebas), aplicando las 375 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -10682,7 +10682,7 @@ CREATE FUNCTION public.sin_precio(c public.user_collection, pr public.tcg_card_p
     LANGUAGE sql STABLE
     AS $$
   select coalesce((c).valor_manual, 0) = 0
-     and public.valor_gradeado((c).gradeo, (pr).cm_gradeadas, (pr).ebay_gradeadas) is null
+     and ((c).gradeo is null or public.valor_gradeado((c).gradeo, (pr).cm_gradeadas, (pr).ebay_gradeadas) is null)
      and coalesce((pr).cm_low_es, (pr).cm_low_en, (pr).cm_low_de, (pr).cm_low_fr, (pr).cm_low_it, (pr).cm_low_ja, 0) = 0
      and coalesce((pr).cm_trend, (pr).cm_avg30, (pr).cm_low, 0) = 0
      and coalesce((pr).tp_market_eur, 0) = 0
@@ -16811,6 +16811,34 @@ end;
 $$;
 
 --
+-- Name: valor_coleccion_guardar(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.valor_coleccion_guardar() RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_n integer;
+  v_de timestamptz := clock_timestamp();
+  v_error text;
+begin
+  begin
+    v_n := public.coleccion_foto_diaria();
+    if v_n = 0 then v_error := 'no ha guardado ninguna colección'; end if;
+  exception when others or query_canceled then
+    v_error := sqlerrm;
+  end;
+  insert into public.scrydex_estado as e (clave, valor, updated_at)
+  values ('valor_coleccion',
+          jsonb_build_object('colecciones', v_n, 'ms', round(extract(epoch from clock_timestamp() - v_de) * 1000))
+          || case when v_error is null then '{}'::jsonb else jsonb_build_object('ultimoError', jsonb_build_object('fecha', now(), 'motivo', v_error)) end,
+          now())
+  on conflict (clave) do update set valor = excluded.valor, updated_at = excluded.updated_at;
+  return v_n;
+end $$;
+
+--
 -- Name: valor_de_copia(public.user_collection, public.tcg_card_prices); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -16818,7 +16846,7 @@ CREATE FUNCTION public.valor_de_copia(c public.user_collection, pr public.tcg_ca
     LANGUAGE sql STABLE
     AS $$
   select case
-    when coalesce((c).valor_manual, 0) = 0
+    when (c).gradeo is not null and coalesce((c).valor_manual, 0) = 0
      and public.valor_gradeado((c).gradeo, (pr).cm_gradeadas, (pr).ebay_gradeadas) is not null
     then public.valor_gradeado((c).gradeo, (pr).cm_gradeadas, (pr).ebay_gradeadas) * greatest(coalesce((c).cantidad, 1), 0)
     else public.valor_de_linea(
@@ -31540,6 +31568,12 @@ REVOKE ALL ON FUNCTION public.tu_anio_comunidad_calcular(p_anio integer, p_siemp
 --
 
 REVOKE ALL ON FUNCTION public.user_collection_guardar_privado() FROM PUBLIC;
+
+--
+-- Name: FUNCTION valor_coleccion_guardar(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.valor_coleccion_guardar() FROM PUBLIC;
 
 --
 -- Name: FUNCTION valor_de_sellado(p_producto bigint, p_idioma text); Type: ACL; Schema: public; Owner: -

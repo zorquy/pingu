@@ -4,6 +4,15 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (994) — PINGU-Claude (1757 — El valor de las colecciones se guarda solo)
+
+- **Un tester**: desde el 2 de diciembre la gráfica del valor hacía una recta. Cierto: no se guardaba el de NADIE desde el 3.
+- **Causa**: `valor-coleccion` (Netlify) lo pedía por la API, que corta a los 8 segundos; con 100.000 copias tarda casi 10. Solo lo decía en el registro de Netlify.
+- **Qué**: lo hace pg_cron a las 4:21 UTC (`valor_coleccion_guardar`), casi en la mitad de tiempo, y sale en /admin → el vigilante. Fuera la función de Netlify.
+- **Ficheros**: `supabase-migration-1757-valor-cada-noche.sql`, `admin/js/semaforo.js`; borrada `netlify/functions/valor-coleccion.mjs`.
+- **Pruebas**: `test-tanda-1757.mjs`: mismas cifras que antes en 400 colecciones.
+- **Pendiente**: ejecutar la SQL (la web puede ir antes o después). Del 3 al 29 de diciembre faltan: se podrían estimar con `tcg_card_history` si PINGU quiere.
+
 ## 2026-12-30 (993) — PINGU-Claude (1756 — El orden y los filtros se recuerdan)
 
 - **PINGU**: «si cambia el filtro una vez, se cambie para todas las expansiones. Misma lógica para los demás sitios donde se apliquen filtros».

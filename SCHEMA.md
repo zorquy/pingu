@@ -108572,6 +108572,11 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1757 — El valor de las colecciones se guarda solo
+
+- `valor_coleccion_guardar()` (pg_cron, `21 4 * * *`) llama a `coleccion_foto_diaria()` y apunta en `scrydex_estado` (`valor_coleccion`): colecciones, milisegundos y, si falla, `ultimoError`. También cuando la corta el tiempo (`query_canceled` no entra en `others`).
+- `valor_de_copia` y `sin_precio` no llaman a `valor_gradeado` en una copia sin gradear: mismas cifras, de 9,7 a 5,6 s con 100.000 copias.
+
 ## Tanda 1756 — El orden y los filtros se recuerdan
 
 - Web: `js/recordar.js`. El orden, en `localStorage` (`pd-orden-<lista>`, con su sentido tras `:`); los filtros, en `sessionStorage` (`pd-filtros-expansion`, `pd-filtros-especie`).
