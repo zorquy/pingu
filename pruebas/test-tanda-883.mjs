@@ -153,8 +153,8 @@ console.log('\n── 4. El calco japonés respeta los conservados ──')
       if (ruta.startsWith('tcg_sets?')) {
         // El doble aplica el `id=not.in.(…)` como lo haría PostgREST.
         const fuera = (decodeURIComponent(ruta).match(/id=not\.in\.\(([^)]*)\)/)?.[1] || '').split(',').map((x) => x.replace(/"/g, '')).filter(Boolean)
-        const conId = /tcggo_id=not\.is\.null/.test(ruta)
-        return copia(SETS_CALCO.filter((s) => !fuera.includes(s.id) && (!conId || s.tcggo_id != null)))
+        const conId = /tcggo_id=(not\.is\.null|gt\.0)/.test(ruta)
+        return copia(SETS_CALCO.filter((s) => !fuera.includes(s.id) && (!conId || s.tcggo_id > 0)))
       }
       return []
     },

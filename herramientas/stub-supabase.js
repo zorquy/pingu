@@ -2131,6 +2131,30 @@ export const supabase = {
       for (const t of ['tcg_cards', 'tcg_card_versions', 'user_collection']) for (const x of T[t] || []) if (ids.includes(t === 'tcg_cards' ? x.id : x.card_id)) x.market = args.p_destino
       return { data: { cartas: ids.length, copias: 0 }, error: null }
     }
+    // Los productos a mano (1753).
+    if (['catalogo_productos_mesa', 'catalogo_guardar_productos'].includes(nombre)) {
+      const mal = (code, message) => ({ data: null, error: { code, message } })
+      if (typeof window !== 'undefined' && window.__SIN_1753__) return mal('PGRST202', `Could not find the function public.${nombre}`)
+      if (!(T.user_profiles.find((p) => p.id === (sesion?.user?.id || null)) || {}).is_admin) return mal('42501', 'Solo el admin corrige el catálogo.')
+      T.__corregidos ||= {}
+      const quien = (id) => new Set([...(T.user_products || []).filter((x) => x.product_id === id).map((x) => x.user_id), ...(T.tienda_stock || []).filter((x) => x.product_id === id).map((x) => x.tienda_id)]).size
+      if (nombre === 'catalogo_productos_mesa') return { data: { gente: Object.fromEntries(args.p_ids.filter(quien).map((id) => [id, quien(id)])), corregido: Object.fromEntries(args.p_ids.filter((id) => T.__corregidos[id]).map((id) => [id, T.__corregidos[id]])) }, error: null }
+      const set = args.p_set ? T.tcg_sets.find((s) => s.id === args.p_set) : null
+      const r = { nuevos: 0, cambiados: 0, borrados: 0, ids: [] }
+      for (const x of args.p_datos) if (x.borrar && quien(x.id) && !x.pasa_a) return mal('23503', 'Lo tiene alguien: di a qué producto pasa lo suyo.')
+      for (const x of args.p_datos) {
+        let id = x.id
+        if (x.nueva) {
+          if (set && !set.tcggo_id) set.tcggo_id = -(T.__ep = (T.__ep || 1) + 1)
+          id = T.__prod = (T.__prod || 2000000000) + 1
+          T.tcg_products.push({ id, episode_id: set ? set.tcggo_id : -1, market: args.p_market, lang: args.p_market === 'JP' ? 'ja' : 'en', tipo: 'otro', image: null, cm_lowest: null, origen: 'mano', ...x.campos }); r.nuevos++
+        } else if (x.borrar) { T.tcg_products = T.tcg_products.filter((p) => p.id !== id); for (const l of T.user_products || []) if (l.product_id === id) l.product_id = x.pasa_a; r.borrados++; continue }
+        else { const p = T.tcg_products.find((y) => y.id === id); Object.assign(p, x.campos); if (p.origen !== 'mano') T.__corregidos[id] = Object.keys(x.campos || {}); if (x.mover_a) p.episode_id = T.tcg_sets.find((s) => s.id === x.mover_a).tcggo_id; r.cambiados++ }
+        if (x.contenido) T.tcg_product_contenido = (T.tcg_product_contenido || []).filter((c) => c.product_id !== id).concat(x.contenido.map((c) => { const p = T.tcg_products.find((y) => y.id === c.id); return { product_id: id, contenido_tipo: c.tipo, contenido_id: c.id, cantidad: c.cantidad, nombre: p?.name || 'Carta', image: p?.image || null, cm_lowest: p?.cm_lowest ?? null } }))
+        r.ids.push(id)
+      }
+      return { data: r, error: null }
+    }
     // La mesa de cartas (1748), con las reglas de la base: quitar una de TCGGO
     // la esconde, una nuestra se borra, y si algo falla no entra nada.
     if (['catalogo_mesa', 'catalogo_conoce', 'catalogo_guardar_mesa'].includes(nombre)) {

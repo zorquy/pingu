@@ -1,7 +1,7 @@
 From c4f7c07e04f6457f84ff65881d5d48749b9a65c4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 09:55:50 +0000
-Subject: [PATCH 1/2] App 1.0.1 (128), con las tandas 1747 y 1751
+Subject: [PATCH 1/3] App 1.0.1 (128), con las tandas 1747 y 1751
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -61,7 +61,7 @@ index 848ef773..55134e5e 100644
 From ee9dc99234fe427605ebf36cefb799dc8b626fe3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 10:26:23 +0000
-Subject: [PATCH 2/2] 1752: las Trainer Gallery, una sola vez
+Subject: [PATCH 2/3] 1752: las Trainer Gallery, una sola vez
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -625,6 +625,1916 @@ index 00000000..ed3fe2c6
 +-- Lo que tiene que salir: un `true` y un 120.
 +select not exists (select 1 from public.tcg_sets where id ~ '^swsh(9|10|11|12)\.5tg$') as sin_repetidas,
 +       (select count(*) from public.tcg_cards where market = 'WEST' and set_id ~ '^swsh(9|10|11|12)tg$') as cartas_que_quedan;
+-- 
+2.43.0
+
+
+From 2ae471ea325f30fb02ba3622b75c1e95112f2eb9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:40:11 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?1753:=20/admin=20=E2=86=92=20Productos,=20m?=
+ =?UTF-8?q?eterlos=20y=20corregirlos=20a=20mano?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                  |  15 +
+ SCHEMA.md                                    |  15 +
+ admin/css/mesa-productos.css                 |  79 ++++
+ admin/index.html                             |  12 +
+ admin/js/admin.js                            |   5 +
+ admin/js/mesa-cartas.js                      |   3 +-
+ admin/js/mesa-productos.js                   | 341 +++++++++++++++++
+ admin/js/productos-puro.js                   | 159 ++++++++
+ admin/js/productos.js                        |  93 +++++
+ js/schema-check.js                           |   1 +
+ netlify/functions/cardmarket-precios.mjs     |  29 +-
+ netlify/functions/jp-lineas-viejas.mjs       |   2 +-
+ netlify/functions/tcggo-calco-jp.mjs         |   8 +-
+ netlify/functions/tcggo-precios.mjs          |   4 +-
+ netlify/functions/tcggo-productos.mjs        |   2 +-
+ netlify/functions/tcggo-reemplazar-set.mjs   |   4 +-
+ netlify/functions/tcggo-valor-historico.mjs  |   2 +-
+ netlify/lib/tcggo.mjs                        |   5 +-
+ normas/catalogo.md                           |   2 +
+ supabase-esquema-actual.sql                  | 375 ++++++++++++++++++-
+ supabase-migration-1753-productos-a-mano.sql | 301 +++++++++++++++
+ 21 files changed, 1438 insertions(+), 19 deletions(-)
+ create mode 100644 admin/css/mesa-productos.css
+ create mode 100644 admin/js/mesa-productos.js
+ create mode 100644 admin/js/productos-puro.js
+ create mode 100644 admin/js/productos.js
+ create mode 100644 supabase-migration-1753-productos-a-mano.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index a0761f61..173835a3 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-30 (990) — PINGU-Claude (1753 — /admin → Productos: meterlos a mano)
++
++- **PINGU**: «lo que no podemos hacer es añadir productos manualmente… hazme un panel igual que para las cartas, pero para los productos».
++- **/admin → Productos** (`admin/js/productos.js`): las colecciones con cuántos productos tiene cada una, y las que no tienen ninguno aparte. También se
++  busca por el nombre del producto. Desde la mesa de cartas de una colección, el botón «Productos» lleva a los suyos.
++- **La mesa** (`admin/js/mesa-productos.js`, reglas en `productos-puro.js`): añadir escribiendo el nombre (el tipo se adivina), con «los de siempre» (sobre,
++  caja, ETB…), o pegando una lista; fotos de golpe por el nombre del fichero; y en cada uno foto, fecha, PVP, precio, Cardmarket, TCGplayer, qué lleva
++  dentro y a qué colección pertenece. Todo se deshace y se guarda de una vez.
++- **Los de TCGGO también se corrigen**: lo puesto a mano manda sobre la pasada, menos el precio, que lo sigue trayendo él. «Volver a lo de TCGGO» lo quita.
++- **Borrar uno que alguien tiene** pide a qué producto pasa lo suyo.
++- **`supabase-migration-1753-productos-a-mano.sql`** (tres `true`). Las pasadas de TCGGO ya no miran los números negativos, que son los de las colecciones
++  que él no tiene (`tcggo_id=gt.0`). `cardmarket-precios` pone el precio diario a los hechos a mano con número de Cardmarket.
++- Las apps no llevan el panel; enseñan lo que se guarda, también las ya instaladas.
++- **Pendiente**: que PINGU ejecute la 1753 antes de subir.
++
+ ## 2026-12-30 (989) — PINGU-Claude (1752 — Las Trainer Gallery, una sola vez)
+ 
+ - **Lo que vio PINGU** (se lo reportaron): en Silver Tempest cada carta TG salía dos veces. Pasaba en las cuatro Trainer Gallery (Brilliant Stars, Astral
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 02caf2f0..f2f3b1c1 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1753 — Los productos, también a mano
++
++PINGU: «mira cómo se construyen los productos y hazme un panel igual que para las cartas, pero para los productos».
++
++- Un producto colgaba SOLO del número de TCGGO de su expansión (`episode_id`), y el suyo era el de TCGGO. Los hechos a mano llevan su número desde
++  2.000.000.001 y `origen = 'mano'`. Una expansión que TCGGO no tiene recibe un `tcggo_id` NEGATIVO al estrenar productos: así la web y las apps ya
++  instaladas la encuentran sin cambiar nada. El −1 es el de los especiales hechos a mano. Si TCGGO la trae después, `catalogo_productos_con_su_set` los muda.
++- Toda consulta a TCGGO por expansión pide `tcggo_id=gt.0`: el calco japonés escondía las que tenían un número que él no conoce.
++- Lo corregido a mano se guarda en `tcg_correcciones` (tabla `tcg_products`) y lo repone un disparador, como en las cartas. Lo de dentro va con
++  `__contenido`; un producto borrado deja `__borrada`, y la pasada tampoco escribe lo que llevaba dentro (rompía por la clave ajena).
++- `catalogo_guardar_productos(set, market, datos)`: todo o nada, solo admin, 500 por viaje. `catalogo_productos_mesa(ids)`: quién los tiene y qué se corrigió.
++- La dirección de una página de Cardmarket no lleva el número del producto: sale de la foto o de `idProduct=`. El panel lo dice al pegar una sin número.
++- Los especiales son 3.700: se pintan de 150 en 150.
++- Pruebas: `test-tanda-1753.mjs` (PostgreSQL y funciones), `-puro` y `-pantalla`.
++
+ ## Tanda 1752 — Las Trainer Gallery, una sola vez
+ 
+ PINGU, con una captura de Silver Tempest: «las trainer gallery están duplicadas».
+diff --git a/admin/css/mesa-productos.css b/admin/css/mesa-productos.css
+new file mode 100644
+index 00000000..8a924580
+--- /dev/null
++++ b/admin/css/mesa-productos.css
+@@ -0,0 +1,79 @@
++/* /admin → Productos (tanda 1753). Las piezas comunes (.mesa, .m-b, .m-panel…)
++   son las de la mesa de cartas, en mesa.css. */
++.mp-buscar { width: 100%; max-width: 460px; }
++.mp-barra { display: flex; flex-wrap: wrap; gap: var(--e-sm) var(--e-lg); margin: var(--e-lg) 0; }
++#productosLista h3 { margin: var(--e-lg) 0 var(--e-sm); font-size: var(--t-lg); }
++#productosLista button { font: inherit; color: inherit; cursor: pointer; }
++.mp-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--e-md); }
++.mp-set { display: grid; gap: 2px; justify-items: center; align-content: start; padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); text-align: center; }
++.mp-set:hover { border-color: var(--navy); }
++.mp-logo { display: grid; place-items: center; width: 100%; height: 64px; margin-bottom: var(--e-xs); color: var(--text-dim); }
++.mp-logo img { max-width: 100%; max-height: 64px; object-fit: contain; }
++.mp-set small { color: var(--text-mid); font-size: var(--t-sm); }
++.mp-set.vacia { border-style: dashed; border-color: var(--border-strong); background: none; }
++.mp-sueltos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--e-sm); }
++.mp-sueltos button, .mp-hallado button { display: flex; gap: var(--e-md); align-items: center; min-width: 0; padding: var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); text-align: left; }
++.mp-sueltos img, .mp-sueltos .m-sinfoto, .mp-hallado img, .mp-hallado .m-sinfoto, .mp-dentro img, .mp-dentro .m-sinfoto { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); object-fit: contain; }
++.mp-sueltos span:not(.m-sinfoto), .mp-hallado span:not(.m-sinfoto) { display: grid; min-width: 0; }
++.mp-sueltos small, .mp-hallado small { color: var(--text-mid); font-size: var(--t-sm); }
++
++.mp-meter { display: grid; gap: var(--e-md); padding: var(--e-lg); border-bottom: 1px solid var(--border); background: var(--ice); }
++.mp-meter form, .mp-siempre, .mp-mas { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
++.mesa .mp-meter form input { flex: 1 1 220px; max-width: 460px; }
++.mesa .mp-siempre button { display: inline-flex; gap: var(--e-xs); align-items: center; min-height: 40px; padding: 0 var(--e-md); border: 1px dashed var(--border-strong); border-radius: var(--radius-pill); background: var(--white); color: var(--navy); }
++.mesa .mp-siempre button:hover { border-style: solid; }
++.mp-mas .m-b { position: relative; background: var(--white); }
++.mp-pegar { display: grid; gap: var(--e-sm); justify-items: start; }
++.mesa .mp-pegar textarea { width: 100%; padding: var(--e-md); resize: vertical; }
++
++.mp-lista { margin: 0; padding: 0; list-style: none; }
++.mp-lista li { display: grid; grid-template-columns: 56px minmax(0, 1fr) 210px 130px 40px; gap: var(--e-md); align-items: center; padding: var(--e-sm) var(--e-lg); border-top: 1px solid var(--border); }
++.mp-lista li.abierto { background: var(--ice); }
++.mp-lista li.borrado { opacity: .6; }
++.mp-lista li.borrado input { text-decoration: line-through; }
++.mp-lista li.mal .mp-n input { border-color: var(--danger); }
++.mesa .mp-encima { outline: 3px solid var(--navy); outline-offset: -3px; border-radius: var(--radius-md); }
++.mesa .mp-foto { width: 56px; height: 56px; padding: 0; border: 0; background: none; }
++.mp-foto img, .mp-foto .m-sinfoto { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-sm); object-fit: contain; }
++.mesa .mp-n input { width: 100%; padding-inline: 12px; border-color: transparent; background: none; font-weight: 600; text-overflow: ellipsis; }
++.mesa .mp-n input:hover, .mesa .mp-n input:focus { border-color: var(--border-strong); background: var(--white); }
++.mp-n small { display: block; padding-left: 13px; color: var(--text-mid); font-size: var(--t-sm); }
++.mp-nuevo { color: var(--success); font-weight: 600; }
++.mesa .mp-lista select { width: 100%; }
++.mp-pvp { display: flex; gap: var(--e-xs); align-items: center; color: var(--text-mid); font-size: var(--t-sm); }
++.mesa .mp-pvp input { width: 100%; min-width: 0; padding-inline: var(--e-sm); color: var(--text); font-size: var(--t-md); text-align: right; }
++.mp-pvp i { font-style: normal; }
++
++.mesa-productos .m-pf img, .mesa-productos .m-pf .m-sinfoto { height: 116px; object-fit: contain; }
++.mp-tcggo { margin: 0; }
++.mp-tcggo small { display: block; color: var(--text-mid); font-size: var(--t-sm); }
++.mp-ids { display: grid; gap: var(--e-sm); margin-top: var(--e-md); }
++.mp-ids label { display: block; color: var(--text-mid); font-size: var(--t-sm); }
++.mp-ids input, .mesa .mp-busca input { width: 100%; color: var(--text); }
++.mp-dentro { display: grid; gap: var(--e-xs); margin: 0 0 var(--e-sm); padding: 0; list-style: none; }
++.mp-dentro li { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px 48px 40px; gap: 2px; align-items: center; }
++.mp-dentro li > span:not(.m-sinfoto) { padding-inline: var(--e-xs); font-size: var(--t-sm); }
++.mesa .mp-dentro input { width: 48px; padding: 0; text-align: center; }
++.mesa .mp-dentro .m-x { font-size: var(--t-lg); }
++.mp-hallado { display: grid; gap: var(--e-xs); margin-top: var(--e-xs); }
++.mp-hallado button:hover { background: var(--ice); }
++
++@media (max-width: 1180px) {
++  .mesa-productos.con-panel .mp-lista li { grid-template-columns: 56px minmax(0, 1fr) 40px; }
++  .mesa-productos.con-panel .mp-lista select, .mesa-productos.con-panel .mp-pvp { display: none; }
++}
++@media (max-width: 640px) {
++  .mp-sets { grid-template-columns: 1fr 1fr; gap: var(--e-sm); }
++  .mp-barra .m-vista button { padding: 0 var(--e-sm); }
++  .mesa .mp-meter form input { flex-basis: 150px; }
++  .mp-meter { padding: var(--e-md); }
++  .mp-lista li, .mesa-productos.con-panel .mp-lista li { grid-template-columns: 56px minmax(0, 1fr) 84px 40px; gap: var(--e-xs) var(--e-sm); padding: var(--e-md); }
++  .mp-foto { grid-row: 1 / 3; }
++  .mp-n { grid-column: 2 / 4; }
++  .mp-lista li > .m-x { grid-column: 4; grid-row: 1; }
++  .mesa-productos.con-panel .mp-lista select { display: block; }
++  .mesa-productos.con-panel .mp-pvp { display: flex; }
++  .mp-lista select { grid-column: 2; }
++  .mp-pvp { grid-column: 3 / 5; }
++  .mp-pvp > span { display: none; }
++}
+diff --git a/admin/index.html b/admin/index.html
+index 85b927f0..38f4fda1 100644
+--- a/admin/index.html
++++ b/admin/index.html
+@@ -89,6 +89,7 @@
+   <link rel="stylesheet" href="/css/eventos.css" />
+   <link rel="stylesheet" href="/admin/css/admin.css" />
+   <link rel="stylesheet" href="/admin/css/mesa.css" />
++  <link rel="stylesheet" href="/admin/css/mesa-productos.css" />
+ </head>
+ <body>
+   <div id="adminGate" class="admin-gate">
+@@ -120,6 +121,7 @@
+         <button class="admin-nav-item" data-section="account-deletions"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg> Bajas</button>
+         <span class="admin-nav-grupo">Catálogo</span>
+         <button class="admin-nav-item" data-section="colecciones"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg> Colecciones</button>
++        <button class="admin-nav-item" data-section="productos"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5"></path><path d="M12 13v8"></path></svg> Productos</button>
+         <button class="admin-nav-item" data-section="cards"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="16" rx="2"></rect><path d="M8 2h12a2 2 0 0 1 2 2v12"></path></svg> Marcas legales</button>
+         <button class="admin-nav-item" data-section="archetypes"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"></rect><rect x="14" y="4" width="7" height="16" rx="1"></rect></svg> Arquetipos</button>
+         <span class="admin-nav-grupo">Sistema</span>
+@@ -527,6 +529,16 @@
+         </div>
+       </section>
+ 
++      <section class="admin-section" id="section-productos">
++        <h1>Productos</h1>
++        <div id="productosMesa" hidden></div>
++        <div class="admin-card" id="productosCaja">
++          <p class="admin-note">Sobres, cajas, latas y mazos, por colección. Casi todos los trae TCGGO solo; aquí metes los que falten y corriges los que estén mal.</p>
++          <input type="search" enterkeyhint="search" id="productosFiltro" class="mp-buscar" placeholder="Buscar una colección o un producto" aria-label="Buscar una colección o un producto">
++          <div id="productosLista"><p class="m-nada">Cargando…</p></div>
++        </div>
++      </section>
++
+       <section class="admin-section" id="section-colecciones">
+         <h1>Colecciones</h1>
+         <div id="coleccionesMesa" hidden></div>
+diff --git a/admin/js/admin.js b/admin/js/admin.js
+index c458289a..0e7e34b7 100644
+--- a/admin/js/admin.js
++++ b/admin/js/admin.js
+@@ -57,6 +57,10 @@ async function checkAccess() {
+   return session
+ }
+ 
++// De la mesa de cartas de una colección a la de sus productos (1753).
++let irAProductos = null
++document.addEventListener('pd:productos', (e) => { irAProductos = e.detail; document.querySelector('[data-section="productos"]').click(); irAProductos = null })
++
+ // ── Sidebar navigation ──
+ function initSidebar() {
+   document.querySelectorAll('.admin-nav-item').forEach((btn) => {
+@@ -66,6 +70,7 @@ function initSidebar() {
+       btn.classList.add('active')
+       document.getElementById(`section-${btn.dataset.section}`).classList.add('active')
+       if (btn.dataset.section === 'colecciones') iniciarColecciones()
++      if (btn.dataset.section === 'productos') { const ir = irAProductos; import('./productos.js').then((m) => m.iniciarProductos(ir)) }
+       if (btn.dataset.section === 'tiendas') iniciarTiendas()
+       if (btn.dataset.section === 'users') loadUsers()
+       if (btn.dataset.section === 'correos') pintarCorreos()
+diff --git a/admin/js/mesa-cartas.js b/admin/js/mesa-cartas.js
+index e9089f73..756e3a5d 100644
+--- a/admin/js/mesa-cartas.js
++++ b/admin/js/mesa-cartas.js
+@@ -189,7 +189,7 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
+       <div class="m-tit"><h2>${esc(set.nueva ? set.en || set.name || 'Nueva colección' : rotulo())}</h2><small>${mercado === 'JP' ? 'Japonés' : 'Occidental'}${!set.nueva && set.origen === 'mano' ? ` <button type="button" class="m-mudar" data-mudar aria-expanded="${Boolean(st.mudar)}">Pasar al ${NOMBRE_CATALOGO[otroCatalogo(mercado)]}</button>` : ''}${set.fecha ? ` · ${set.fecha.slice(0, 4)}` : ''} · ${plural(vivas().length, 'carta', 'cartas')}${st.ocupado ? ` · <b>${esc(st.ocupado)}</b>` : ''}</small></div>
+       <div class="m-vista" role="group" aria-label="Cómo verlas"><button type="button" data-vista="lista" aria-pressed="${st.vista === 'lista'}">${icons.listOrdered(18)}Lista</button><button type="button" data-vista="fotos" aria-pressed="${st.vista === 'fotos'}">${icons.image(18)}Fotos</button></div>
+       <button type="button" class="m-b" data-pegar aria-expanded="${st.pegando}">Pegar lista</button>
+-      ${set.nueva ? '' : '<button type="button" class="m-b" data-colores title="El color de cada ilustración, para «Tus colores»">Colores</button>'}
++      ${set.nueva ? '' : '<button type="button" class="m-b" data-colores title="El color de cada ilustración, para «Tus colores»">Colores</button><button type="button" class="m-b" data-productos>Productos</button>'}
+       <button type="button" class="m-b" data-deshacer${n ? '' : ' disabled'} title="${n ? esc(`Deshacer: ${st.historia[n - 1][0]}`) : 'Nada que deshacer'}">${icon(DESHACER, 18)}Deshacer</button>
+       <button type="button" class="m-b m-si" data-guardar${hay && !st.sinBase && !st.ocupado ? '' : ' disabled'}${fallos.length && hay ? ' aria-describedby="mFallos"' : ''}>${set.nueva ? 'Crear colección' : 'Guardar'}</button>`
+   }
+@@ -584,6 +584,7 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
+     if (d.pasar) { const a = b.parentElement.querySelector('select').value; const v = d.pasar; return hacer(`pasar las copias a ${llamar(a)}`, () => { for (const x of st.cartas) if (sinDestino(x).includes(v) && x.v.includes(a)) x.mov[v] = a }) }
+     if (d.dejar) return hacer(`dejar ${llamar(d.dejar)}`, () => { for (const x of st.cartas) if (sinDestino(x).includes(d.dejar)) encender(x, d.dejar) })
+     if ('patron' in d) return void probarDireccion()
++    if ('productos' in d) return aparte(() => document.dispatchEvent(new CustomEvent('pd:productos', { detail: { set: set.id, mercado } })))
+     if ('colores' in d) return aparte(async () => { const { abrirColoresDeSet } = await import('./colores-set.js'); await abrirColoresDeSet({ set: fila, mercado, cartas: st.cartas.filter((x) => x.fila).map((x) => x.fila), hoja, volver: () => hoja.cerrar() }) })
+     if (d.ficha) return aparte(() => fichaDe(carta(d.ficha)))
+     if (!c) return
+diff --git a/admin/js/mesa-productos.js b/admin/js/mesa-productos.js
+new file mode 100644
+index 00000000..28a71cfc
+--- /dev/null
++++ b/admin/js/mesa-productos.js
+@@ -0,0 +1,341 @@
++// ── La mesa de productos de una expansión (tanda 1753) ──
++//
++// PINGU: «lo que no podemos hacer es añadir productos manualmente… hazme un
++// panel igual que para las cartas». Mismas reglas que `mesa-cartas.js`: nada
++// llega a la base hasta «Guardar» (o entra todo, o nada) y hasta entonces todo
++// se deshace. Lo que se corrige de uno de TCGGO manda sobre su pasada; su
++// precio no, que lo trae él cada día.
++import { supabase } from '../../js/supabase.js'
++import { escapeHtml as esc } from '../../js/html.js'
++import { icon, icons } from '../../js/icons.js'
++import { showToast } from '../../js/toast.js'
++import { buscarProductos } from '../../js/productos-valor.js'
++import { avisarALaWeb } from './avisar-web.js'
++import {
++  LOS_DE_SIEMPRE, TIPOS_DE_PRODUCTO, casarFotos, idDeCardmarket, idDeTcgplayer, leerProductos, nombreDeSiempre, planDeGuardar, problemas, productoDeFila, productoNuevo, repetidos, tipoPorNombre,
++} from './productos-puro.js'
++
++export const FALTA_LA_1753 = 'Falta ejecutar supabase-migration-1753-productos-a-mano.sql en el SQL Editor: hasta entonces se puede mirar, pero no guardar.'
++const esSinFuncion = (e) => /PGRST202|42883/.test(String(e?.code || '')) || /could not find the function/i.test(String(e?.message || ''))
++const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
++const euros = (n) => `${Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`
++const DESHACER = '<path d="M4 9h11a5 5 0 0 1 0 10H9M4 9l4-4M4 9l4 4"></path>'
++
++let abierta = null
++export function cerrarMesaDeProductos() { abierta?.abort(); abierta = null }
++
++// `set`: la expansión, o null para los que no son de ninguna (`episodios`: los
++// números de TCGGO sin expansión nuestra). `colecciones`: para mover uno.
++export async function abrirMesaDeProductos({ caja, set, titulo, mercado, episodios = [], colecciones = [], producto = null, alSalir, alGuardar }) {
++  cerrarMesaDeProductos()
++  const control = abierta = new AbortController()
++  const st = { lista: [], abierto: null, historia: [], pegando: false, leido: null, sinBase: false, ocupado: '', salir: false, texto: '', tope: 150, gente: {}, corregido: {}, busca: null }
++  const antes = new Map()
++  const puesto = new Map()
++  caja.hidden = false
++  caja.innerHTML = '<div class="mesa mesa-productos"><p class="m-nada">Cargando los productos…</p></div>'
++  const raiz = caja.firstElementChild
++  const oye = (que, f) => raiz.addEventListener(que, f, { signal: control.signal })
++  const $ = (sel) => raiz.querySelector(sel)
++  const uno = (k) => st.lista.find((p) => p.k === k)
++  const cerrado = () => control.signal.aborted
++
++  // ── Leer ──
++  async function cargar() {
++    try {
++      let filas = []
++      const eps = set ? (set.tcggo_id ? [set.tcggo_id] : []) : episodios
++      for (let desde = 0; eps.length; desde += 1000) {
++        const { data, error } = await supabase.from('tcg_products').select('*').eq('market', mercado).in('episode_id', eps).order('name').order('id').range(desde, desde + 999)
++        if (error) throw error
++        filas.push(...data)
++        if (data.length < 1000) break
++      }
++      const dentro = new Map()
++      const ids = filas.map((f) => f.id)
++      const trozos = []
++      for (let i = 0; i < ids.length; i += 100) trozos.push(supabase.from('tcg_product_contenido').select('*').in('product_id', ids.slice(i, i + 100)).order('cantidad', { ascending: false }).limit(1000))
++      for (const { data, error } of await Promise.all(trozos)) {
++        if (error) throw error
++        for (const d of data) dentro.set(d.product_id, [...(dentro.get(d.product_id) || []), d])
++      }
++      const quien = await supabase.rpc('catalogo_productos_mesa', { p_ids: ids })
++      if (quien.error && !esSinFuncion(quien.error)) throw quien.error
++      st.sinBase = Boolean(quien.error)
++      st.gente = quien.data?.gente || {}
++      st.corregido = quien.data?.corregido || {}
++      if (cerrado()) return
++      st.lista = filas.map((f) => productoDeFila(f, dentro.get(f.id)))
++    } catch (e) {
++      if (cerrado()) return
++      raiz.innerHTML = `<p class="m-nada">No se han podido leer los productos: ${esc(String(e?.message || e).slice(0, 160))}</p><p class="m-nada"><button type="button" class="m-b" data-salir>Volver</button></p>`
++      return
++    }
++    antes.clear()
++    for (const p of st.lista) antes.set(p.k, structuredClone(p))
++    Object.assign(st, { historia: [], leido: null, ocupado: '', intentado: false })
++    puesto.clear()
++    raiz.innerHTML = '<header id="pCab"></header><div id="pAvisos"></div><div id="pMeter"></div><div class="m-cuerpo"><div class="m-izq"><div id="pFiltro"></div><div id="pLista"></div></div><div id="pPanel"></div></div>'
++    pintar()
++  }
++
++  // ── Deshacer ──
++  const copia = () => JSON.stringify(st.lista)
++  function hacer(texto, f) {
++    const era = copia()
++    f()
++    if (copia() !== era) { st.historia.push([texto, era]); if (st.historia.length > 60) st.historia.shift() }
++    pintar()
++  }
++
++  // ── Pintar ──
++  const poner = (id, html) => { if (puesto.get(id) !== html) { puesto.set(id, html); const n = $(`#${id}`); if (n) n.innerHTML = html } }
++  const foto = (src) => (src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<span class="m-sinfoto">${icons.image(18)}</span>`)
++  const cambiado = (p) => !p.nuevo && planDeGuardar([p], antes).datos.length > 0
++  const visibles = () => { const t = st.texto.toLowerCase(); return st.lista.filter((p) => !t || String(p.name).toLowerCase().includes(t)) }
++  const tipos = (t) => TIPOS_DE_PRODUCTO.map((x) => `<option value="${x.id}"${x.id === t ? ' selected' : ''}>${esc(x.nombre)}</option>`).join('')
++
++  const cabecera = () => {
++    const n = planDeGuardar(st.lista, antes).datos.length, u = st.historia.at(-1)
++    return `<button type="button" class="m-x" data-salir aria-label="Volver a las expansiones">${icons.chevronLeft(20)}</button><div class="m-tit"><h2>${esc(titulo)}</h2><small>${plural(st.lista.filter((p) => !p.borrar).length, 'producto', 'productos')} · catálogo ${mercado === 'JP' ? 'japonés' : 'occidental'}</small></div>
++      ${st.ocupado ? `<span role="status">${esc(st.ocupado)}</span>` : ''}<button type="button" class="m-b" data-deshacer${u ? ` title="Deshacer: ${esc(u[0])}"` : ' disabled'}>${icon(DESHACER, 18)}Deshacer</button>
++      <button type="button" class="m-b m-si" data-guardar${st.ocupado || st.sinBase || !n ? ' disabled' : ''}>${n ? `Guardar ${plural(n, 'cambio', 'cambios')}` : 'Guardar'}</button>`
++  }
++
++  function avisos() {
++    const T = []
++    if (st.sinBase) T.push(`<div class="m-tira m-tira-mal" role="alert">${esc(FALTA_LA_1753)}</div>`)
++    if (st.salir) T.push('<div class="m-tira m-tira-mal" role="alert"><b>Tienes cambios sin guardar.</b> <button type="button" class="m-b" data-seguir>Seguir aquí</button><button type="button" class="m-b" data-salir-ya>Salir sin guardar</button></div>')
++    const rep = repetidos(st.lista)
++    if (rep.length) T.push(`<div class="m-tira m-tira-ojo"><span><b>${rep.length === 1 ? `«${esc(uno(rep[0]).name)}» ya está en la lista.` : `${rep.length} de los nuevos ya están en la lista.`}</b></span><button type="button" class="m-b" data-quitar-repetidos>${rep.length === 1 ? 'Quitar el nuevo' : 'Quitar los nuevos'}</button></div>`)
++    const mal = st.intentado ? problemas(st.lista) : []
++    if (mal.length) T.push(`<div class="m-tira m-tira-mal" role="alert"><b>Antes de guardar:</b> ${mal.map((x) => esc(x.texto)).join(' · ')}</div>`)
++    if (st.leido) T.push(`<div class="m-tira"><span><b>${plural(st.leido.n, 'producto leído', 'productos leídos')}.</b></span>${st.leido.raras.length ? `<span>${plural(st.leido.raras.length, 'línea no la he entendido', 'líneas no las he entendido')}: ${esc(st.leido.raras.slice(0, 3).join(' · '))}</span>` : ''}<button type="button" class="m-x" data-cerrar-leido aria-label="Cerrar">${icons.x(18)}</button></div>`)
++    return T.join('')
++  }
++
++  const meter = () => `<section class="mp-meter"><form id="pNuevo"><input id="pNombre" autocomplete="off" placeholder="Nombre del producto" aria-label="Nombre del producto nuevo"><button class="m-b m-si">${icons.plus(18)}Añadir</button></form>
++      ${set ? `<div class="mp-siempre" role="group" aria-label="Los de siempre">${LOS_DE_SIEMPRE.map(([r, en]) => `<button type="button" data-siempre="${esc(en)}">${icons.plus(14)}${esc(r)}</button>`).join('')}</div>` : ''}
++      <div class="mp-mas"><button type="button" class="m-b" data-pegar aria-expanded="${st.pegando}">${icons.paperclip(16)}Pegar una lista</button><label class="m-b">${icons.image(16)}Fotos de golpe<input type="file" id="pFotos" accept="image/*" multiple class="m-oculto"></label></div>
++      ${st.pegando ? `<div class="mp-pegar"><label for="pTexto">Uno por línea. Con el nombre basta; si al lado vienen la fecha, el PVP en euros o la dirección de la foto, también los coge.</label><textarea id="pTexto" rows="5" spellcheck="false" placeholder="Surging Sparks Elite Trainer Box   8 nov 2024   54,99 €"></textarea><button type="button" class="m-b m-si" data-leer>Leer la lista</button></div>` : ''}</section>`
++
++  function filas() {
++    const V = visibles()
++    if (!V.length) return `<p class="m-nada">${st.lista.length ? 'Ninguno se llama así.' : 'Aún no tiene productos. Añade el primero arriba.'}</p>`
++    const mal = new Set(st.intentado ? problemas(st.lista).flatMap((x) => x.cuales) : [])
++    // Los especiales pasan del millar: con todos a la vez, escribir iba a tirones.
++    const mas = V.length - st.tope
++    return `<ul class="mp-lista">${V.slice(0, st.tope).map((p) => {
++      const marca = p.borrar ? '<span class="m-falta">Se borra al guardar</span>' : p.nuevo ? '<span class="mp-nuevo">Nuevo</span>' : p.devolver ? 'Vuelve a lo de TCGGO al guardar' : cambiado(p) ? '<span class="mp-nuevo">Cambiado</span>' : p.origen === 'mano' ? 'Hecho a mano' : st.corregido[p.id] ? 'Corregido a mano' : ''
++      return `<li class="${st.abierto === p.k ? 'abierto' : ''}${p.borrar ? ' borrado' : ''}${mal.has(p.k) ? ' mal' : ''}" data-suelta="${p.k}"><button type="button" class="mp-foto" data-abrir="${p.k}" aria-label="Abrir ${esc(p.name || 'el producto')}">${foto(p.image)}</button>
++        <div class="mp-n"><input data-en="name" data-k="${p.k}" value="${esc(p.name)}" aria-label="Nombre"${p.borrar ? ' disabled' : ''}><small>${[marca, p.dentro.length ? `Lleva ${plural(p.dentro.reduce((n, d) => n + d.n, 0), 'cosa', 'cosas')} dentro` : '', p.precio !== '' && p.origen !== 'mano' ? `hoy ${euros(p.precio)}` : ''].filter(Boolean).join(' · ')}</small></div>
++        <select data-en="tipo" data-k="${p.k}" aria-label="Tipo de ${esc(p.name)}"${p.borrar ? ' disabled' : ''}>${tipos(p.tipo)}</select>
++        <label class="mp-pvp"><span>PVP</span><input data-en="pvp" data-k="${p.k}" inputmode="decimal" value="${esc(String(p.pvp).replace('.', ','))}" placeholder="—"${p.borrar ? ' disabled' : ''}><i>€</i></label>
++        <button type="button" class="m-x" data-abrir="${p.k}" aria-label="Todos los datos de ${esc(p.name || 'el producto')}" aria-expanded="${st.abierto === p.k}">${icons.chevronRight(20)}</button></li>`
++    }).join('')}</ul>${mas > 0 ? `<p class="m-nada"><button type="button" class="m-b" data-ver-mas>Ver ${Math.min(mas, 150)} más</button></p>` : ''}`
++  }
++
++  const buscador = (que, rotulo) => `<div class="mp-busca"><input type="search" enterkeyhint="search" data-busca="${que}" autocomplete="off" placeholder="${esc(rotulo)}" aria-label="${esc(rotulo)}"><div class="mp-hallado" data-hallado="${que}"></div></div>`
++
++  function panel() {
++    const p = uno(st.abierto)
++    if (!p) return ''
++    const gente = Number(st.gente[p.id]) || 0
++    if (p.borrar) {
++      return `<aside class="m-panel" aria-label="${esc(p.name)}"><div class="m-pc"><b>${esc(p.name)}</b><button type="button" class="m-x" data-abrir="${p.k}" aria-label="Cerrar">${icons.x(18)}</button></div>
++        <p>Se borra al guardar.${p.origen !== 'mano' ? ' TCGGO lo sigue trayendo, pero no volverá a entrar.' : ''}</p>
++        ${gente ? `<h4>${gente === 1 ? 'Lo tiene 1 persona o tienda' : `Lo tienen ${gente} personas o tiendas`}</h4>${p.pasaA ? `<p>Lo suyo pasa a <b>${esc(p.pasaA.name)}</b>.</p><button type="button" class="m-b" data-otro-destino>Elegir otro</button>` : `<p class="m-falta">Elige a qué producto pasa lo suyo.</p>${buscador('destino', 'Buscar el producto')}`}` : ''}
++        <div class="m-pp"><button type="button" class="m-b" data-no-borrar>No borrarlo</button></div></aside>`
++    }
++    const campo = (en, rotulo, extra = '', valor = p[en]) => `<label>${rotulo}<input data-en="${en}" data-k="${p.k}" value="${esc(String(valor ?? ''))}" ${extra}></label>`
++    const corregido = !p.nuevo && p.origen !== 'mano' && st.corregido[p.id]
++    return `<aside class="m-panel" aria-label="${esc(p.name || 'Producto nuevo')}"><div class="m-pc"><b>${esc(p.name || 'Producto nuevo')}</b><button type="button" class="m-x" data-abrir="${p.k}" aria-label="Cerrar">${icons.x(18)}</button></div>
++      <div class="m-pa"><div class="m-pf" data-suelta="${p.k}">${foto(p.image)}<label class="m-enlace">${p.image ? 'Cambiar foto' : 'Poner foto'}<input type="file" accept="image/*" data-foto-de="${p.k}" class="m-oculto"></label></div>
++      <div>${campo('fecha', 'Sale el', 'type="date"')}${p.origen === 'mano' ? campo('precio', 'Precio de hoy (€)', 'inputmode="decimal" placeholder="Sin precio"', String(p.precio).replace('.', ',')) : `<p class="mp-tcggo">${p.precio !== '' ? `Hoy <b>${euros(p.precio)}</b>` : 'Sin precio'}<small>Lo trae TCGGO cada día</small></p>`}</div></div>
++      <div class="mp-ids">${campo('image', 'Dirección de la foto', 'type="url" placeholder="https://…"', /^blob:/.test(p.image) ? '' : p.image)}${campo('cm', 'Cardmarket', 'placeholder="Número o dirección con idProduct"')}${campo('tp', 'TCGplayer', 'placeholder="Número o dirección"')}</div>
++      ${p.origen === 'mano' ? `<p class="m-pista">${p.cm ? 'Con su número de Cardmarket, el precio se busca allí cada día; si no lo encuentra, se queda el que pongas.' : 'Con su número de Cardmarket, el precio puede ponerse solo y sale el botón para comprarlo.'}</p>` : ''}
++      <h4>Qué lleva dentro</h4>${p.dentro.length ? `<ul class="mp-dentro">${p.dentro.map((d, i) => `<li>${foto(d.image)}<span>${esc(d.nombre)}</span><button type="button" class="m-x" data-menos="${i}" aria-label="Uno menos de ${esc(d.nombre)}">−</button><input data-cuantos="${i}" inputmode="numeric" value="${d.n}" aria-label="Cuántos de ${esc(d.nombre)}"><button type="button" class="m-x" data-mas="${i}" aria-label="Uno más de ${esc(d.nombre)}">+</button></li>`).join('')}</ul>` : ''}${buscador('dentro', 'Añadir un sobre, una carta…')}
++      <h4>Colección</h4>${p.moverA ? `<p>Pasa a <b>${esc(p.moverA.nombre)}</b>. <button type="button" class="m-enlace" data-no-mover>Dejarlo aquí</button></p>` : p.nuevo ? `<p class="m-pista">${esc(titulo)}</p>` : buscador('coleccion', 'Pasarlo a otra colección')}
++      <div class="m-pp">${corregido ? `<button type="button" class="m-b" data-devolver>${p.devolver ? 'Dejar lo corregido' : 'Volver a lo de TCGGO'}</button>` : ''}<button type="button" class="m-b m-rojo" data-borrar>Borrar el producto</button></div>
++      ${corregido ? '<p class="m-pista">Lo que has corregido a mano manda sobre lo que trae TCGGO.</p>' : ''}</aside>`
++  }
++
++  function pintar() {
++    if (cerrado() || !$('#pCab')) return
++    const a = document.activeElement
++    const foco = raiz.contains(a) ? (a.id ? `#${a.id}` : [...a.attributes].filter((x) => x.name.startsWith('data-')).map((x) => `[${x.name}="${CSS.escape(x.value)}"]`).join('')) : ''
++    raiz.classList.toggle('con-panel', Boolean(uno(st.abierto)))
++    poner('pCab', cabecera())
++    poner('pAvisos', avisos())
++    poner('pMeter', meter())
++    poner('pFiltro', st.lista.length < 8 ? '' : `<div class="m-filtros"><input type="search" id="pBuscar" placeholder="Buscar en estos ${st.lista.length}" aria-label="Buscar un producto"></div>`)
++    poner('pLista', filas())
++    poner('pPanel', panel())
++    if (foco && !raiz.contains(document.activeElement)) $(foco)?.focus({ preventScroll: true })
++  }
++
++  // ── Añadir ──
++  const fechaDelSet = String(set?.release_date || '').slice(0, 10)
++  function anadir(lista, texto) {
++    const nuevos = lista.map((x) => productoNuevo({ fecha: fechaDelSet, ...x }))
++    hacer(texto, () => { st.lista = [...nuevos, ...st.lista] })
++    return nuevos
++  }
++  function leer() {
++    const r = leerProductos($('#pTexto').value)
++    if (!r.productos.length) return showToast('No he encontrado productos en lo que has pegado.', 'error')
++    st.pegando = false
++    st.leido = { n: r.productos.length, raras: r.raras }
++    anadir(r.productos, 'pegar la lista')
++  }
++  async function soltarFotos(fs, k = null) {
++    const { fotoLocal } = await import('./mesa-fotos.js')
++    const buenas = [...fs].filter((f) => f.type?.startsWith('image/'))
++    if (!buenas.length) return showToast('Eso no son imágenes.', 'error')
++    if (k) return hacer('poner una foto', () => { uno(k).image = fotoLocal(buenas[0]) })
++    const suyas = casarFotos(buenas.map((f) => f.name), st.lista.filter((p) => !p.borrar))
++    const n = suyas.filter(Boolean).length
++    hacer('poner fotos', () => suyas.forEach((x, i) => { if (x) uno(x).image = fotoLocal(buenas[i]) }))
++    const mal = buenas.filter((_, i) => !suyas[i])
++    showToast(mal.length ? `${n} de ${buenas.length} en su producto. No sé de cuál son: ${mal.slice(0, 3).map((f) => f.name).join(', ')}. Suéltalas encima del suyo.` : `${plural(n, 'foto puesta', 'fotos puestas')} en su producto`, mal.length ? 'error' : 'success')
++  }
++
++  // ── Buscar (lo de dentro, a cuál pasa, otra colección) ──
++  let turno = 0, espera = 0
++  async function buscar(que, q) {
++    const mio = ++turno
++    const zona = () => $(`[data-hallado="${que}"]`)
++    if (q.length < 2) { if (zona()) zona().innerHTML = ''; return }
++    let L = []
++    if (que === 'coleccion') {
++      const t = q.toLowerCase()
++      L = colecciones.filter((s) => s.id !== set?.id && `${s.nombre} ${s.id}`.toLowerCase().includes(t)).slice(0, 8).map((s) => ({ que: 'set', id: s.id, name: s.nombre, pie: s.fecha }))
++    } else {
++      const p = uno(st.abierto)
++      const patron = `%${q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ぁ-ヿ㐀-鿿]+/g, '%')}%`
++      const [prod, cartas] = await Promise.all([buscarProductos(q, { mercado, limite: 12 }),
++        que === 'dentro' ? supabase.from('tcg_cards').select('tcggo_id,name,name_en,local_id,set_id,image_tcggo').eq('market', mercado).gt('tcggo_id', 0).ilike('name_search', patron).limit(8) : { data: [] }])
++      L = [...(prod.data || []).filter((x) => x.id !== p?.id).map((x) => ({ que: 'product', id: x.id, name: x.name, image: x.image, pie: 'Producto' })),
++        ...(cartas.data || []).map((c) => ({ que: 'card', id: c.tcggo_id, name: `${c.name_en || c.name} ${c.local_id}`, image: c.image_tcggo, pie: `Carta · ${c.set_id}` }))]
++    }
++    if (mio !== turno || cerrado() || !zona()) return
++    st.busca = { que, L }
++    zona().innerHTML = L.length ? L.map((x, i) => `<button type="button" data-hallo="${i}">${que === 'coleccion' ? '' : foto(x.image)}<span><b>${esc(x.name)}</b><small>${esc(x.pie || '')}</small></span></button>`).join('') : '<p class="m-pista">Nada con ese nombre.</p>'
++  }
++  function elegirHallado(x) {
++    const p = uno(st.abierto), que = st.busca.que
++    if (que === 'destino') hacer('elegir a cuál pasa', () => { p.pasaA = { id: x.id, name: x.name } })
++    else if (que === 'coleccion') hacer('pasarlo a otra colección', () => { p.moverA = { id: x.id, nombre: x.name } })
++    else {
++      hacer('añadir algo dentro', () => { const ya = p.dentro.find((d) => d.tipo === x.que && d.id === x.id); if (ya) ya.n++; else p.dentro.push({ tipo: x.que, id: x.id, n: 1, nombre: x.name, image: x.image }); p.tocado = true })
++      $('[data-busca="dentro"]')?.focus()
++    }
++  }
++
++  // ── Guardar ──
++  const ocupar = (t) => { st.ocupado = t; if (!cerrado()) poner('pCab', cabecera()) }
++  async function guardar() {
++    if (st.ocupado) return
++    st.intentado = true
++    if (problemas(st.lista).length) { pintar(); return $('#pAvisos').scrollIntoView({ block: 'nearest' }) }
++    const sinDestino = st.lista.find((p) => p.borrar && Number(st.gente[p.id]) && !p.pasaA)
++    if (sinDestino) { st.abierto = sinDestino.k; pintar(); return showToast(`«${sinDestino.name}» lo tiene alguien: elige a qué producto pasa lo suyo.`, 'error') }
++    try {
++      ocupar('Guardando…')
++      const { subirFotos, esLocal } = await import('./mesa-fotos.js')
++      const locales = st.lista.filter((p) => !p.borrar && esLocal(p.image)).map((p) => p.image)
++      if (locales.length) { const subidas = await subirFotos(locales, (a, b) => ocupar(`Subiendo fotos: ${a} de ${b}`)); for (const p of st.lista) if (subidas.has(p.image)) p.image = subidas.get(p.image) }
++      const { datos } = planDeGuardar(st.lista, antes)
++      const { data, error } = await supabase.rpc('catalogo_guardar_productos', { p_set: set?.id || null, p_market: mercado, p_datos: datos })
++      if (error) throw esSinFuncion(error) ? new Error(FALTA_LA_1753) : error
++      showToast(`Guardado: ${[data.nuevos && plural(data.nuevos, 'nuevo', 'nuevos'), data.cambiados && plural(data.cambiados, 'cambiado', 'cambiados'), data.borrados && plural(data.borrados, 'borrado', 'borrados')].filter(Boolean).join(', ')}`, 'success')
++      // Una colección que estrena productos estrena también su número.
++      avisarALaWeb()
++      const r = await alGuardar?.(set?.id || null)
++      if (cerrado()) return
++      if (r?.set) set = r.set
++      if (r?.episodios) episodios = r.episodios
++      st.abierto = null
++      await cargar()
++    } catch (e) {
++      st.ocupado = ''
++      pintar()
++      showToast(`No se ha guardado nada: ${String(e?.message || e).slice(0, 160)}`, 'error')
++    }
++  }
++  function salir(ya = false) {
++    if (st.ocupado) return
++    if (!ya && st.historia.length) { st.salir = true; pintar(); return $('#pAvisos').scrollIntoView({ block: 'nearest' }) }
++    cerrarMesaDeProductos()
++    alSalir?.()
++  }
++
++  // ── Escuchar ──
++  oye('click', (e) => {
++    const b = e.target.closest('button')
++    if (!b) return
++    const d = b.dataset, p = uno(st.abierto)
++    if ('salir' in d) return salir()
++    if ('salirYa' in d) return salir(true)
++    if ('seguir' in d) { st.salir = false; return pintar() }
++    if ('guardar' in d) return void guardar()
++    if ('deshacer' in d) { const u = st.historia.pop(); if (u) st.lista = JSON.parse(u[1]); if (u?.[0] === 'pegar la lista') st.leido = null; return pintar() }
++    if ('pegar' in d) { st.pegando = !st.pegando; pintar(); return $('#pTexto')?.focus() }
++    if ('leer' in d) return leer()
++    if ('verMas' in d) { st.tope += 150; return pintar() }
++    if ('cerrarLeido' in d) { st.leido = null; return pintar() }
++    if ('quitarRepetidos' in d) { const r = new Set(repetidos(st.lista)); return hacer('quitar los repetidos', () => { st.lista = st.lista.filter((x) => !r.has(x.k)) }) }
++    if (d.siempre) { const name = nombreDeSiempre(set.name_en || set.name, d.siempre); return void anadir([{ name, tipo: tipoPorNombre(name) }], `añadir ${name}`) }
++    if (d.abrir) {
++      st.abierto = st.abierto === d.abrir ? null : d.abrir
++      pintar()
++      if (st.abierto && matchMedia('(max-width: 900px)').matches) $('.m-panel')?.scrollIntoView({ block: 'start' })
++      return
++    }
++    if (d.hallo) return elegirHallado(st.busca.L[Number(d.hallo)])
++    if (!p) return
++    if ('borrar' in d) return hacer(`borrar ${p.name}`, () => { if (p.nuevo) { st.lista = st.lista.filter((x) => x !== p); st.abierto = null } else p.borrar = true })
++    if ('noBorrar' in d) return hacer('no borrarlo', () => { p.borrar = false; delete p.pasaA })
++    if ('otroDestino' in d) return hacer('elegir otro', () => { delete p.pasaA })
++    if ('noMover' in d) return hacer('no moverlo', () => { delete p.moverA })
++    if ('devolver' in d) return hacer('volver a lo de TCGGO', () => { p.devolver = !p.devolver })
++    if (d.menos || d.mas) return hacer('cambiar lo de dentro', () => { const x = p.dentro[Number(d.menos || d.mas)]; x.n += d.mas ? 1 : -1; if (x.n < 1) p.dentro = p.dentro.filter((y) => y !== x); p.tocado = true })
++  })
++  oye('submit', (e) => {
++    e.preventDefault()
++    const n = $('#pNombre'), name = n.value.trim()
++    if (!name) return n.focus()
++    anadir([{ name, tipo: tipoPorNombre(name) }], `añadir ${name}`)
++    n.value = ''
++    n.focus()
++  })
++  oye('input', (e) => {
++    if (e.target.id === 'pBuscar') { st.texto = e.target.value.trim(); return poner('pLista', filas()) }
++    const que = e.target.dataset.busca
++    if (que) { clearTimeout(espera); espera = setTimeout(() => buscar(que, e.target.value.trim()), 220) }
++  })
++  oye('change', (e) => {
++    const t = e.target, d = t.dataset, p = uno(st.abierto)
++    if (t.id === 'pFotos') return void soltarFotos(t.files)
++    if (d.fotoDe) return void soltarFotos(t.files, d.fotoDe)
++    if (d.cuantos && p) return hacer('cambiar cuántos', () => { p.dentro[Number(d.cuantos)].n = Math.min(10000, Math.max(1, Math.round(Number(t.value)) || 1)); p.tocado = true })
++    if (!d.en) return
++    const x = uno(d.k)
++    let v = t.value.trim()
++    if (d.en === 'cm' || d.en === 'tp') {
++      const id = (d.en === 'cm' ? idDeCardmarket : idDeTcgplayer)(v)
++      if (v && !id) { puesto.delete('pPanel'); pintar(); return showToast(d.en === 'cm' ? 'Ahí no viene el número. En Cardmarket está en la dirección de la foto del producto: ábrela en otra pestaña y pégala aquí.' : 'Ahí no viene el número: está en la dirección de la página, detrás de /product/.', 'error') }
++      v = id || ''
++    }
++    if (d.en === 'image' && v && !/^https:\/\//.test(v)) return showToast('La dirección de la foto empieza por https://', 'error')
++    // El tipo se adivina por el nombre mientras no se haya elegido otro.
++    const solo = d.en === 'name' && x.nuevo && x.tipo === tipoPorNombre(x.name)
++    hacer({ name: 'cambiar el nombre', tipo: 'cambiar el tipo', pvp: 'cambiar el PVP' }[d.en] || 'cambiar el producto', () => { x[d.en] = v; if (solo) x.tipo = tipoPorNombre(v) })
++  })
++  const dondeCae = (e) => e.target.closest?.('[data-suelta]')
++  oye('dragover', (e) => { if (![...(e.dataTransfer?.types || [])].includes('Files')) return; e.preventDefault(); raiz.querySelectorAll('.mp-encima').forEach((n) => n.classList.remove('mp-encima')); dondeCae(e)?.classList.add('mp-encima') })
++  oye('drop', (e) => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); raiz.querySelectorAll('.mp-encima').forEach((n) => n.classList.remove('mp-encima')); void soltarFotos(e.dataTransfer.files, e.dataTransfer.files.length === 1 ? dondeCae(e)?.dataset.suelta || null : null) })
++
++  await cargar()
++  if (producto && !cerrado()) { st.abierto = `p${producto}`; st.tope = Math.max(st.tope, st.lista.findIndex((p) => p.id === producto) + 10); pintar(); $(`[data-abrir="p${producto}"]`)?.scrollIntoView({ block: 'center' }) }
++}
+diff --git a/admin/js/productos-puro.js b/admin/js/productos-puro.js
+new file mode 100644
+index 00000000..f15fbc1f
+--- /dev/null
++++ b/admin/js/productos-puro.js
+@@ -0,0 +1,159 @@
++// ── Los productos hechos a mano, sin DOM ni base (tanda 1753) ──
++//
++// Leer una lista pegada, adivinar el tipo por el nombre, sacar el número de
++// Cardmarket de lo que se pegue, casar fotos por el nombre del fichero y
++// decidir qué se manda a guardar. Así se prueba en Node.
++import { TIPOS, tipoDeProducto } from '../../js/productos.js'
++
++export const TIPOS_DE_PRODUCTO = [...TIPOS.map(({ id, nombre }) => ({ id, nombre })), { id: 'otro', nombre: 'Otro' }]
++let cuenta = 0
++export const claveNueva = () => `n${++cuenta}`
++
++const llano = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
++
++// TCGGO los llama en inglés; a mano se pueden escribir en español.
++const EN_ESPANOL = [
++  ['etb', /entrenador elite/], ['bundle', /\bbundle\b|paquete de (6|seis) sobres/], ['caja', /(caja|display) de (\d+ )?sobres/], ['blister', /blister|\b(tri|bi)?pack\b.*sobres/],
++  ['lata', /\blatas?\b/], ['mazo', /\b(mazos?|barajas?)\b/], ['coleccion', /coleccion|\bcaja\b|archivador|\bset de\b/], ['sobre', /\bsobres?\b/],
++]
++export function tipoPorNombre(nombre) {
++  const n = llano(nombre)
++  return EN_ESPANOL.find(([, r]) => r.test(n))?.[0] || tipoDeProducto(nombre)
++}
++
++// Los de siempre de una expansión, con el nombre que les da TCGGO: así salen
++// igual que los demás y los encuentra el buscador («lata» busca «tin»).
++export const LOS_DE_SIEMPRE = [
++  ['Sobre', 'Booster'], ['Caja de sobres', 'Booster Box'], ['Caja de Entrenador Élite', 'Elite Trainer Box'], ['Bundle', 'Booster Bundle'], ['Blíster', '3-Pack Blister'], ['Lata', 'Tin'], ['Mazo', 'Deck'],
++]
++
++// «My First Battle: Charmander Deck» ya es el mazo: no se llama «… Deck Deck».
++export const nombreDeSiempre = (set, cola) => (set.toLowerCase().endsWith(cola.toLowerCase()) ? set : `${set} ${cola}`)
++
++export const numeroDe = (v) => {
++  const s = String(v ?? '').replace(/[€\s]/g, '')
++  if (!s) return null
++  // «1.234,50» y «1,234.50»: el último separador es el de los decimales.
++  const t = /,\d{1,2}$/.test(s) ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '')
++  const n = Number(t)
++  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null
++}
++
++// El número del producto en Cardmarket: escrito tal cual, en una dirección con
++// `idProduct=` o en la de su foto (…/52/ABC/271913/271913.jpg). La dirección
++// normal de la página no lo lleva.
++export function idDeCardmarket(v) {
++  const s = String(v ?? '').trim()
++  const m = /^#?(\d{3,9})$/.exec(s) || /idProduct=(\d{3,9})/i.exec(s) || /cardmarket\.com\/.*\/(\d{3,9})\/\1\.\w+/i.exec(s)
++  return m ? Number(m[1]) : null
++}
++export function idDeTcgplayer(v) {
++  const s = String(v ?? '').trim()
++  const m = /^#?(\d{3,9})$/.exec(s) || /tcgplayer\.com\/product\/(\d{3,9})/i.exec(s)
++  return m ? Number(m[1]) : null
++}
++
++const MESES = { ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12 }
++export function fechaDe(v) {
++  const s = llano(v).trim()
++  const iso = (a, m, d) => (m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : null)
++  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s)
++  if (m) return iso(m[1], +m[2], +m[3])
++  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s)
++  if (m) return iso(m[3], +m[2], +m[1])
++  m = /^(\d{1,2})(?: de)? ([a-z]{3,})\.?(?: de|,)? (\d{4})$/.exec(s)
++  if (m && MESES[m[2].slice(0, 3)]) return iso(m[3], MESES[m[2].slice(0, 3)], +m[1])
++  m = /^([a-z]{3,})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})$/.exec(s)
++  if (m && MESES[m[1].slice(0, 3)]) return iso(m[3], MESES[m[1].slice(0, 3)], +m[2])
++  return null
++}
++
++export const productoNuevo = (campos = {}) => ({
++  k: claveNueva(), id: null, nuevo: true, origen: 'mano', name: '', tipo: 'otro', image: '', fecha: '', pvp: '', precio: '', cm: '', tp: '', dentro: [], tocado: false, borrar: false, ...campos,
++})
++
++export const productoDeFila = (f, dentro = [], extra = {}) => ({
++  k: `p${f.id}`, id: f.id, nuevo: false, origen: f.origen || null, name: f.name, tipo: f.tipo || 'otro', image: f.image || '', fecha: String(f.release_date || '').slice(0, 10),
++  pvp: f.pvp_eur ?? '', precio: f.cm_lowest ?? '', cm: Number(f.cardmarket_id) || '', tp: Number(f.tcgplayer_id) || '',
++  dentro: dentro.map((d) => ({ tipo: d.contenido_tipo, id: Number(d.contenido_id), n: d.cantidad, nombre: d.nombre, image: d.image })), tocado: false, borrar: false, ...extra,
++})
++
++const TITULO = /^(name|nombre|product|producto|type|tipo|release( date)?|fecha|date|price|precio|pvp|msrp|image|imagen|foto)$/i
++const FOTO = /^https:\/\/\S+\.(png|jpe?g|webp|avif)(\?\S*)?$/i
++const TIPO_ESCRITO = new Map(TIPOS_DE_PRODUCTO.flatMap((t) => [[t.id, t.id], [llano(t.nombre), t.id]]))
++
++// Una línea por producto: el nombre y, si vienen, la fecha, el PVP en euros, la
++// foto y su Cardmarket, en el orden que sea.
++export function leerProductos(texto) {
++  const productos = [], raras = []
++  for (const linea of String(texto || '').split(/\r?\n/)) {
++    if (!linea.trim()) continue
++    const celdas = (/\t/.test(linea) ? linea.split('\t') : /[|;]/.test(linea) ? linea.split(/[|;]/) : linea.split(/\s{2,}| · /)).map((x) => x.trim()).filter(Boolean)
++    if (celdas.length > 1 && celdas.every((c) => TITULO.test(c))) continue
++    const p = {}
++    for (const c0 of celdas) {
++      const c = c0.replace(/^[-•*]\s+/, '')
++      const fecha = fechaDe(c)
++      if (fecha) { p.fecha ||= fecha; continue }
++      if (/^\d+([.,]\d+)*\s*€$|^€\s*\d+([.,]\d+)*$/.test(c)) { p.pvp ??= numeroDe(c); continue }
++      if (/cardmarket\.com/i.test(c) && idDeCardmarket(c)) { p.cm ||= idDeCardmarket(c); continue }
++      if (FOTO.test(c)) { p.image ||= c; continue }
++      if (/^https?:/i.test(c) || /^[$£¥]?\s*[\d.,]+\s*[$£¥]?$/.test(c)) continue
++      if (p.name && TIPO_ESCRITO.has(llano(c))) { p.tipo = TIPO_ESCRITO.get(llano(c)); continue }
++      p.name ||= c
++    }
++    if (!p.name) { raras.push(linea.trim().slice(0, 90)); continue }
++    productos.push({ ...p, tipo: p.tipo || tipoPorNombre(p.name) })
++  }
++  return { productos, raras }
++}
++
++const palabras = (s) => new Set(llano(s).replace(/\.[a-z0-9]{2,5}$/, '').split(/[^a-z0-9]+/).filter((x) => x.length > 1 || /\d/.test(x)))
++export const mismoNombre = (a, b) => { const [x, y] = [palabras(a), palabras(b)]; return x.size > 0 && x.size === y.size && [...x].every((p) => y.has(p)) }
++
++// De qué producto es cada foto, por el nombre del fichero. Con dos igual de
++// parecidos no se elige a ciegas; con una foto y un hueco, es ese.
++export function casarFotos(nombres, productos) {
++  const sin = productos.filter((p) => !p.image)
++  if (nombres.length === 1 && sin.length === 1) return [sin[0].k]
++  const usados = new Set()
++  return nombres.map((n) => {
++    const f = palabras(n)
++    const notas = productos.map((p) => { const q = palabras(p.name); const c = [...q].filter((x) => f.has(x)).length; return { k: p.k, nota: q.size ? c / Math.max(q.size, Math.min(f.size, q.size + 3)) : 0 } }).filter((x) => x.nota >= 0.6).sort((a, b) => b.nota - a.nota)
++    if (!notas.length || notas[1]?.nota === notas[0].nota || usados.has(notas[0].k)) return null
++    usados.add(notas[0].k)
++    return notas[0].k
++  })
++}
++
++const CAMPOS = { name: ['name', (v) => String(v).trim()], tipo: ['tipo', (v) => v], image: ['image', (v) => v || null], fecha: ['release_date', (v) => v || null], pvp: ['pvp_eur', numeroDe], precio: ['cm_lowest', numeroDe], cm: ['cardmarket_id', (v) => Number(v) || null], tp: ['tcgplayer_id', (v) => Number(v) || null] }
++
++export function problemas(lista) {
++  const vivos = lista.filter((p) => !p.borrar)
++  const L = []
++  const sin = vivos.filter((p) => !String(p.name).trim())
++  if (sin.length) L.push({ texto: sin.length === 1 ? 'hay un producto sin nombre' : `hay ${sin.length} productos sin nombre`, cuales: sin.map((p) => p.k) })
++  return L
++}
++export const repetidos = (lista) => lista.filter((p) => p.nuevo && !p.borrar && lista.some((o) => o !== p && !o.borrar && mismoNombre(o.name, p.name))).map((p) => p.k)
++
++// Solo lo que ha cambiado: lo demás lo sigue llevando TCGGO.
++export function planDeGuardar(lista, antes) {
++  const datos = [], claves = []
++  for (const p of lista) {
++    const era = antes.get(p.k)
++    if (p.borrar) { datos.push({ id: p.id, borrar: true, ...(p.pasaA ? { pasa_a: p.pasaA.id } : {}) }); claves.push(p.k); continue }
++    if (p.devolver) { datos.push({ id: p.id, devolver: true }); claves.push(p.k); continue }
++    const campos = {}
++    for (const [de, [a, f]] of Object.entries(CAMPOS)) {
++      if (de === 'precio' && p.origen !== 'mano') continue
++      const v = f(p[de])
++      if (p.nuevo ? v != null && v !== '' : v !== f(era[de])) campos[a] = v
++    }
++    const x = { ...(p.nuevo ? { nueva: true } : { id: p.id }), campos }
++    if (p.tocado) x.contenido = p.dentro.map((d) => ({ tipo: d.tipo, id: d.id, cantidad: d.n }))
++    if (p.moverA) x.mover_a = p.moverA.id
++    if (p.nuevo || Object.keys(campos).length || x.contenido || x.mover_a) { datos.push(x); claves.push(p.k) }
++  }
++  return { datos, claves }
++}
+diff --git a/admin/js/productos.js b/admin/js/productos.js
+new file mode 100644
+index 00000000..dede1a26
+--- /dev/null
++++ b/admin/js/productos.js
+@@ -0,0 +1,93 @@
++// ── /admin → Productos (tanda 1753) ──
++//
++// Las expansiones con cuántos productos tiene cada una; se toca una y se abre
++// su mesa. Las que no tienen ninguno se ven aparte: son las que faltan.
++import { supabase } from '../../js/supabase.js'
++import { escapeHtml as esc } from '../../js/html.js'
++import { icons } from '../../js/icons.js'
++import { showToast } from '../../js/toast.js'
++import { nombreDeSet, esDelTCG, plegarHermanos } from '../../js/catalogo-series.js'
++import { MERCADOS_VISIBLES } from '../../js/mercados.js'
++import { buscarProductos } from '../../js/productos-valor.js'
++import { nombreDeTipo } from '../../js/productos.js'
++import { abrirMesaDeProductos, cerrarMesaDeProductos } from './mesa-productos.js'
++
++const $ = (id) => document.getElementById(id)
++const COLUMNAS = 'id,market,name,name_en,serie_id,serie_name,serie_name_en,logo_path,logo_scrydex,logo_tcggo,release_date,card_count_official,card_count_total,tcg_online_code,oculto,tcggo_id,origen'
++const NOMBRE = { WEST: 'Occidental', JP: 'Japonés' }
++let mercado = 'WEST', ver = 'todas', texto = '', sets = [], cuentas = new Map(), sueltos = [], hallados = null, turno = 0, espera = 0, montado = false
++
++const plural = (n) => (n ? `${n} ${n === 1 ? 'producto' : 'productos'}` : 'Sin productos')
++const logoDe = (s) => s.logo_tcggo || s.logo_scrydex || (/^https?:/.test(s.logo_path || '') ? s.logo_path : '')
++const cuantos = (s) => (s.tcggo_id ? cuentas.get(Number(s.tcggo_id)) || 0 : 0)
++
++async function cargar() {
++  const filas = []
++  for (let desde = 0; ; desde += 1000) {
++    const { data, error } = await supabase.from('tcg_sets').select(COLUMNAS).eq('market', mercado).order('release_date', { ascending: false, nullsFirst: false }).order('id').range(desde, desde + 999)
++    if (error) { showToast(`No se han podido leer las colecciones: ${error.message.slice(0, 100)}`, 'error'); break }
++    filas.push(...data)
++    if (data.length < 1000) break
++  }
++  const { data, error } = await supabase.rpc('productos_por_expansion', { p_market: mercado })
++  if (error) showToast(`No se han podido contar los productos: ${error.message.slice(0, 100)}`, 'error')
++  cuentas = new Map((data || []).map((x) => [Number(x.episode_id), x.productos]))
++  sets = plegarHermanos(filas.filter((s) => esDelTCG(s) && !s.oculto).map((s) => ({ ...s })))
++  const conocidos = new Set(filas.filter((s) => !s.oculto).map((s) => Number(s.tcggo_id)))
++  sueltos = [...cuentas.keys()].filter((ep) => !conocidos.has(ep))
++}
++
++function pintar() {
++  const t = texto.toLowerCase()
++  const casa = (s) => !t || `${nombreDeSet(s)} ${s.name || ''} ${s.name_en || ''} ${s.id} ${s.tcg_online_code || ''}`.toLowerCase().includes(t)
++  const L = sets.filter((s) => casa(s) && (ver === 'todas' || (ver === 'sin') === !cuantos(s)))
++  const nSueltos = sueltos.reduce((n, ep) => n + cuentas.get(ep), 0)
++  const baldosa = (que, logo, nombre, pie, n) => `<button type="button" class="mp-set${n ? '' : ' vacia'}" data-set="${esc(que)}"><span class="mp-logo">${logo ? `<img src="${esc(logo)}" alt="" loading="lazy">` : icons.package(26)}</span><b>${esc(nombre)}</b><small>${esc(pie)}</small></button>`
++  $('productosLista').innerHTML = `<div class="mp-barra"><span class="m-vista" role="group" aria-label="Catálogo">${MERCADOS_VISIBLES.map((m) => `<button type="button" data-mercado="${m}" aria-pressed="${m === mercado}">${NOMBRE[m] || m}</button>`).join('')}</span>
++      <span class="m-vista" role="group" aria-label="Qué colecciones">${[['todas', 'Todas'], ['con', 'Con productos'], ['sin', 'Sin ninguno']].map(([id, r]) => `<button type="button" data-ver="${id}" aria-pressed="${id === ver}">${r}</button>`).join('')}</span></div>
++    ${hallados ? `<h3>${hallados.length ? 'Productos' : 'Ningún producto se llama así'}</h3><div class="mp-sueltos">${hallados.map((p) => `<button type="button" data-producto="${p.id}">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : `<span class="m-sinfoto">${icons.image(18)}</span>`}<span><b>${esc(p.name)}</b><small>${esc([nombreDeTipo(p.tipo), nombreDe(p.episode_id)].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</div><h3>Colecciones</h3>` : ''}
++    <div class="mp-sets">${!t && ver !== 'sin' ? baldosa('', '', 'Productos especiales', nSueltos ? `${plural(nSueltos)} · sin colección` : 'Los que no son de ninguna colección', nSueltos) : ''}${L.map((s) => baldosa(s.id, logoDe(s), nombreDeSet(s), `${String(s.release_date || '').slice(0, 4)}${s.release_date ? ' · ' : ''}${plural(cuantos(s))}`, cuantos(s))).join('')}</div>${L.length ? '' : '<p class="m-nada">Ninguna colección con eso.</p>'}`
++}
++const setDeEpisodio = (ep) => sets.find((s) => Number(s.tcggo_id) === Number(ep))
++const nombreDe = (ep) => { const s = setDeEpisodio(ep); return s ? nombreDeSet(s) : 'Productos especiales' }
++
++async function abrir(id, producto = null) {
++  const set = id ? sets.find((s) => s.id === id) : null
++  $('productosCaja').hidden = true
++  scrollTo(0, 0)
++  await abrirMesaDeProductos({
++    caja: $('productosMesa'), set, titulo: set ? nombreDeSet(set) : 'Productos especiales', mercado, episodios: sueltos, producto,
++    colecciones: sets.map((s) => ({ id: s.id, nombre: nombreDeSet(s), fecha: String(s.release_date || '').slice(0, 4) })),
++    alSalir: () => { $('productosMesa').hidden = true; $('productosCaja').hidden = false; pintar(); document.querySelector(`#productosLista [data-set="${CSS.escape(id || '')}"]`)?.scrollIntoView({ block: 'center' }) },
++    alGuardar: async () => { await cargar(); return { set: id ? sets.find((s) => s.id === id) : null, episodios: sueltos } },
++  })
++}
++
++async function buscar(q) {
++  const mio = ++turno
++  if (q.length < 3) { hallados = null; return pintar() }
++  const { data } = await buscarProductos(q, { mercado, limite: 24 })
++  if (mio !== turno) return
++  hallados = data || []
++  pintar()
++}
++
++// `ir`: desde la mesa de cartas de una colección, a la de sus productos.
++export async function iniciarProductos(ir = null) {
++  if (!montado) {
++    montado = true
++    $('productosFiltro').addEventListener('input', (e) => { texto = e.target.value.trim(); pintar(); clearTimeout(espera); espera = setTimeout(() => buscar(texto), 250) })
++    $('productosLista').addEventListener('click', async (e) => {
++      const d = e.target.closest('button')?.dataset
++      if (!d) return
++      if (d.ver) { ver = d.ver; return pintar() }
++      if (d.mercado) { if (d.mercado === mercado) return; mercado = d.mercado; hallados = null; $('productosLista').innerHTML = '<p class="m-nada">Cargando…</p>'; await cargar(); return texto.length > 2 ? buscar(texto) : pintar() }
++      if (d.producto) { const p = hallados.find((x) => String(x.id) === d.producto); return void abrir(setDeEpisodio(p.episode_id)?.id || '', p.id) }
++      if ('set' in d) return void abrir(d.set)
++    })
++  } else if (!ir) return
++  if (ir) { mercado = ir.mercado; cerrarMesaDeProductos() }
++  await cargar()
++  pintar()
++  if (ir) await abrir(ir.set)
++}
+diff --git a/js/schema-check.js b/js/schema-check.js
+index e602910d..5c6417b4 100644
+--- a/js/schema-check.js
++++ b/js/schema-check.js
+@@ -83,6 +83,7 @@ export const REQUISITOS = [
+   { tabla: 'match_log_torneos', columna: 'puesto', fichero: 'supabase-migration-1070-torneos-mazo-y-puesto.sql', rompe: 'Un torneo apuntado no se puede hacer con un mazo guardado ni guardar tu puesto (la imagen sale sin él).' },
+   { tabla: 'match_log_ajustes', columna: 'user_deck_id', fichero: 'supabase-migration-1070-torneos-mazo-y-puesto.sql', rompe: 'No se puede elegir un mazo predeterminado en Mis partidas ni en Mis mazos.' },
+   // Tanda 1446: torneos en persona.
++  { tabla: 'tcg_products', columna: 'origen', fichero: 'supabase-migration-1753-productos-a-mano.sql', rompe: 'En /admin → Productos no se puede guardar nada.' },
+   { tabla: 'valoraciones', columna: 'visible_at', fichero: 'supabase-migration-1750-valoraciones.sql', rompe: 'No se puede valorar a las tiendas ni decir qué falló en un trato.' },
+   { tabla: 'tournaments', columna: 'modalidad', fichero: 'supabase-migration-1446-torneos-en-persona.sql', rompe: 'No se pueden crear torneos en persona (los online funcionan igual).' },
+   { tabla: 'tournament_registrations', columna: 'entrada_at', fichero: 'supabase-migration-1446-torneos-en-persona.sql', rompe: 'La puerta de un torneo en persona no puede dar entrada.' },
+diff --git a/netlify/functions/cardmarket-precios.mjs b/netlify/functions/cardmarket-precios.mjs
+index 02d878a0..5eb1c258 100644
+--- a/netlify/functions/cardmarket-precios.mjs
++++ b/netlify/functions/cardmarket-precios.mjs
+@@ -47,6 +47,27 @@ async function rest(ruta, clave, opciones = null) {
+ 
+ export const hoyUTC = () => new Date().toISOString().slice(0, 10)
+ 
++// Los productos hechos a mano (1753): TCGGO no los trae, así que su precio sale
++// de aquí, por su número de Cardmarket. Si la guía no lo lleva, se queda el que
++// se puso a mano. Y lo que va dentro de otro producto, al día.
++export async function preciosDeProductosAMano(porProducto, pedir) {
++  try {
++    const mios = (await pedir('tcg_products?select=id,cardmarket_id,cm_lowest&origen=eq.mano&cardmarket_id=gt.0&order=id&limit=1000')) || []
++    const n = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null)
++    let puestos = 0
++    for (const p of mios) {
++      const e = porProducto.get(Number(p.cardmarket_id))
++      if (!e || !n(e.low)) continue
++      await pedir(`tcg_products?id=eq.${p.id}`, { method: 'PATCH', body: JSON.stringify({ cm_lowest: n(e.low), cm_avg30: n(e.avg30), cm_avg7: n(e.avg7), updated_at: new Date().toISOString() }) })
++      puestos++
++    }
++    await pedir('rpc/catalogo_contenido_al_dia', { method: 'POST', body: '{}' })
++    return puestos
++  } catch (e) {
++    return `no: ${String(e?.message || e).slice(0, 120)}`
++  }
++}
++
+ export async function procesar({
+   env = process.env, fetchImpl = fetch, restImpl = null, guardarImpl = null, estadoImpl = null, guardarEstadoImpl = null,
+   reloj = () => Date.now(), hoy = hoyUTC(), mercado = 'WEST', guia = null,
+@@ -85,6 +106,10 @@ export async function procesar({
+   }
+   const porProducto = new Map(entradas.map((e) => [e.idProduct, e]))
+ 
++  let productos
++  // Los productos, al empezar el día y una vez: son pocos y de los dos catálogos.
++  if (mercado === 'WEST' && !desde) productos = await preciosDeProductosAMano(porProducto, pedir)
++
+   let escritas = 0
+   let sinEntrada = 0
+   let paginas = 0
+@@ -100,7 +125,7 @@ export async function procesar({
+     paginas++
+     if (!cartas?.length) {
+       await guardarEstado({ dia: hoy, desde, hecho: true, escritas: (estado?.dia === hoy ? Number(estado.escritas) || 0 : 0) + escritas })
+-      return { ok: true, dia: hoy, hecho: true, escritas, sinEntrada, paginas }
++      return { ok: true, dia: hoy, hecho: true, escritas, sinEntrada, paginas, productos }
+     }
+     const filas = []
+     for (const c of cartas) {
+@@ -123,7 +148,7 @@ export async function procesar({
+     await guardarEstado({ dia: hoy, desde, hecho: false, escritas: (estado?.dia === hoy ? Number(estado.escritas) || 0 : 0) + escritas })
+     if (cartas.length < POR_PAGINA) {
+       await guardarEstado({ dia: hoy, desde, hecho: true, escritas: (estado?.dia === hoy ? Number(estado.escritas) || 0 : 0) + escritas })
+-      return { ok: true, dia: hoy, hecho: true, escritas, sinEntrada, paginas }
++      return { ok: true, dia: hoy, hecho: true, escritas, sinEntrada, paginas, productos }
+     }
+   }
+   return { ok: true, dia: hoy, hecho: false, escritas, sinEntrada, paginas, desde, nota: 'sin tiempo: sigue en la próxima pasada' }
+diff --git a/netlify/functions/jp-lineas-viejas.mjs b/netlify/functions/jp-lineas-viejas.mjs
+index 2d04dbd3..a42c0cec 100644
+--- a/netlify/functions/jp-lineas-viejas.mjs
++++ b/netlify/functions/jp-lineas-viejas.mjs
+@@ -74,7 +74,7 @@ export async function pasada({ env = process.env, restImpl = null, ahora = new D
+   if (previo.dia === hoy) return { ok: true, saltado: 'ya se miró hoy' }
+ 
+   const viejos = await todas(rest, 'tcg_sets?market=eq.JP&oculto=is.true&select=id,name,name_en,tcg_online_code', clave)
+-  const nuevos = await todas(rest, 'tcg_sets?market=eq.JP&oculto=not.is.true&tcggo_id=not.is.null&select=id,name,name_en,tcg_online_code', clave)
++  const nuevos = await todas(rest, 'tcg_sets?market=eq.JP&oculto=not.is.true&tcggo_id=gt.0&select=id,name,name_en,tcg_online_code', clave)
+   const viejoPorId = new Map(viejos.map((s) => [s.id, s]))
+   const lineas = await todas(rest, 'user_collection?market=eq.JP&select=id,card_id', clave)
+   // Las cartas de esas líneas, a trozos de 150 ids (una URL tiene límite).
+diff --git a/netlify/functions/tcggo-calco-jp.mjs b/netlify/functions/tcggo-calco-jp.mjs
+index 2ce3ebf9..84956fbe 100644
+--- a/netlify/functions/tcggo-calco-jp.mjs
++++ b/netlify/functions/tcggo-calco-jp.mjs
+@@ -119,7 +119,7 @@ export function setsViejosDe(episodio, sets, destino, candidatos = []) {
+   const nombre = nombreComparable(episodio?.nombre)
+   const codigo = codigoComparable(episodio?.codigo)
+   return (sets || []).filter((s) => {
+-    if (!s || s.id === destino || s.tcggo_id != null || s.oculto) return false
++    if (!s || s.id === destino || s.tcggo_id > 0 || s.oculto) return false
+     if (candidatos.includes(s.id)) return true
+     if (nombre && [s.name_en, s.name].some((n) => nombreComparable(n) === nombre)) return true
+     return Boolean(codigo) && codigoComparable(s.tcg_online_code) === codigo
+@@ -484,7 +484,7 @@ export async function pasada({
+     if (sinCasar && sueltos.length < ESCONDER_POR_PASADA) {
+       try {
+         const vivos = new Set(episodios.map((e) => Number(e.id)))
+-        const conId = (await pedir(`tcg_sets?select=id,name,name_en,tcggo_id&market=eq.${MERCADO}&tcggo_id=not.is.null&oculto=is.false&limit=2000`)) || []
++        const conId = (await pedir(`tcg_sets?select=id,name,name_en,tcggo_id&market=eq.${MERCADO}&tcggo_id=gt.0&oculto=is.false&limit=2000`)) || []
+         for (const s of conId.filter((x) => !vivos.has(Number(x.tcggo_id)))) {
+           await pedir(`tcg_sets?market=eq.${MERCADO}&id=eq.${encodeURIComponent(s.id)}`, { method: 'PATCH', body: JSON.stringify({ oculto: true }) })
+           estado.escondidosAlFinal[s.id] = { fecha: ahora.toISOString(), nombre: s.name_en || s.name || s.id, por: `su tcggo_id (${s.tcggo_id}) ya no está en TCGGO` }
+@@ -541,7 +541,7 @@ export async function pasoDeEras({ pedir, estado, episodios, dia, ahora, persist
+   if (estado.eras.dia === dia && estado.eras.version === ERAS_VERSION) return { saltado: 'las eras ya se miraron hoy' }
+   let sets
+   try {
+-    sets = (await pedir(`tcg_sets?select=id,name,name_en,serie_id,serie_name,serie_name_en,tcggo_id,oculto,release_date&market=eq.${MERCADO}&oculto=is.false&tcggo_id=not.is.null&limit=1000`)) || []
++    sets = (await pedir(`tcg_sets?select=id,name,name_en,serie_id,serie_name,serie_name_en,tcggo_id,oculto,release_date&market=eq.${MERCADO}&oculto=is.false&tcggo_id=gt.0&limit=1000`)) || []
+   } catch (e) {
+     estado.eras.ultimoError = { fecha: ahora.toISOString(), error: `nuestra base: ${String(e?.message || e).slice(0, 160)}` }
+     await persistir()
+@@ -596,7 +596,7 @@ export async function pasoDeGemelas({ pedir, estado, episodios, dia, ahora, pers
+   if (estado.gemelas.dia === dia && estado.gemelas.version === GEMELAS_VERSION) return { saltado: 'las gemelas ya se miraron hoy' }
+   let sets
+   try {
+-    sets = (await pedir('tcg_sets?select=id,market,name,name_en,tcggo_id,tcggo_gemelos,oculto&market=in.(WEST,JP)&oculto=is.false&tcggo_id=not.is.null&limit=1000')) || []
++    sets = (await pedir('tcg_sets?select=id,market,name,name_en,tcggo_id,tcggo_gemelos,oculto&market=in.(WEST,JP)&oculto=is.false&tcggo_id=gt.0&limit=1000')) || []
+   } catch (e) {
+     const m = String(e?.message || e)
+     if (/tcggo_gemelos|42703/.test(m)) {
+diff --git a/netlify/functions/tcggo-precios.mjs b/netlify/functions/tcggo-precios.mjs
+index ff9b05d5..8781f12e 100644
+--- a/netlify/functions/tcggo-precios.mjs
++++ b/netlify/functions/tcggo-precios.mjs
+@@ -174,7 +174,7 @@ export async function procesar({
+   // algo, manda él. Los sospechosos, fuera.
+   const porFila = new Set()
+   try {
+-    const filasWest = (await pedir('tcg_sets?select=id,tcggo_id&market=eq.WEST&tcggo_id=not.is.null&limit=2000')) || []
++    const filasWest = (await pedir('tcg_sets?select=id,tcggo_id&market=eq.WEST&tcggo_id=gt.0&limit=2000')) || []
+     for (const s of filasWest) {
+       const id = Number(s.tcggo_id)
+       if (!Number.isInteger(id) || id <= 0 || !s.id) continue
+@@ -218,7 +218,7 @@ export async function procesar({
+   // carta suya que vive en otro set. Sin la consulta no se mueve nada.
+   const visiblesJp = new Map()
+   try {
+-    const filasJp = (await pedir('tcg_sets?select=id,tcggo_id,oculto&market=eq.JP&tcggo_id=not.is.null&limit=2000')) || []
++    const filasJp = (await pedir('tcg_sets?select=id,tcggo_id,oculto&market=eq.JP&tcggo_id=gt.0&limit=2000')) || []
+     for (const s of filasJp) {
+       const id = Number(s.tcggo_id)
+       if (!Number.isInteger(id) || id <= 0 || !s.id) continue
+diff --git a/netlify/functions/tcggo-productos.mjs b/netlify/functions/tcggo-productos.mjs
+index b62e84e6..9c3a3047 100644
+--- a/netlify/functions/tcggo-productos.mjs
++++ b/netlify/functions/tcggo-productos.mjs
+@@ -177,7 +177,7 @@ export async function procesar({ env = process.env, fetchImpl = fetch, restImpl
+ 
+   let sets
+   try {
+-    sets = await pedir('tcg_sets?select=id,market,tcggo_id,release_date&tcggo_id=not.is.null&limit=2000')
++    sets = await pedir('tcg_sets?select=id,market,tcggo_id,release_date&tcggo_id=gt.0&limit=2000')
+   } catch (e) {
+     estado.parado = `no se han podido leer los sets: ${String(e?.message || e).slice(0, 120)}`
+     await guardarEstado()
+diff --git a/netlify/functions/tcggo-reemplazar-set.mjs b/netlify/functions/tcggo-reemplazar-set.mjs
+index 5aac2888..77aa189a 100644
+--- a/netlify/functions/tcggo-reemplazar-set.mjs
++++ b/netlify/functions/tcggo-reemplazar-set.mjs
+@@ -801,7 +801,7 @@ export async function barrerHuecos({ env = process.env, restImpl = null, pedir,
+       break
+     }
+     const conEpisodio = new Map()
+-    for (const x of sets) if (Number.isInteger(x.tcggo_id)) conEpisodio.set(x.tcggo_id, (conEpisodio.get(x.tcggo_id) || []).concat([x.id]))
++    for (const x of sets) if (x.tcggo_id > 0) conEpisodio.set(x.tcggo_id, (conEpisodio.get(x.tcggo_id) || []).concat([x.id]))
+     for (const set of sets) {
+       if (pendientes <= 0 || rellenadoEstaPasada) break
+       if (set.oculto) continue
+@@ -857,7 +857,7 @@ export async function barrerHuecos({ env = process.env, restImpl = null, pedir,
+       // apunta para que se plieguen.
+       const otros = (conEpisodio.get(episodio) || []).filter((id) => id !== set.id)
+       if (otros.length) {
+-        if (!Number.isInteger(set.tcggo_id)) {
++        if (!(set.tcggo_id > 0)) {
+           try { await pedir(`tcg_sets?market=eq.${m}&id=eq.${encodeURIComponent(set.id)}`, { method: 'PATCH', body: JSON.stringify({ tcggo_id: episodio }) }) } catch { /* se reintenta a la semana */ }
+         }
+         h.vistos[k] = { fecha: ahora.toISOString(), estado: 'hermano', episodio, de: otros }
+diff --git a/netlify/functions/tcggo-valor-historico.mjs b/netlify/functions/tcggo-valor-historico.mjs
+index e2ce525e..13dd602e 100644
+--- a/netlify/functions/tcggo-valor-historico.mjs
++++ b/netlify/functions/tcggo-valor-historico.mjs
+@@ -128,7 +128,7 @@ export async function procesar({
+ 
+   let sets
+   try {
+-    sets = (await pedir('tcg_sets?select=id,market,tcggo_id,release_date&tcggo_id=not.is.null&limit=3000')) || []
++    sets = (await pedir('tcg_sets?select=id,market,tcggo_id,release_date&tcggo_id=gt.0&limit=3000')) || []
+   } catch (e) {
+     return { ok: false, error: `nuestra base: ${String(e?.message || e).slice(0, 160)}` }
+   }
+diff --git a/netlify/lib/tcggo.mjs b/netlify/lib/tcggo.mjs
+index bc75d4a9..d228bc43 100644
+--- a/netlify/lib/tcggo.mjs
++++ b/netlify/lib/tcggo.mjs
+@@ -616,7 +616,7 @@ export function serieDeEpisodio(episodio, sets, episodios = null) {
+   const clave = claveDeSerie(episodio)
+   if (clave && Array.isArray(episodios)) {
+     const porId = new Map(episodios.map((e) => [Number(e.id), e]))
+-    const hermano = (sets || []).find((s) => !s.oculto && s.serie_id && s.tcggo_id != null && Number(s.tcggo_id) !== Number(episodio.id) && claveDeSerie(porId.get(Number(s.tcggo_id))) === clave)
++    const hermano = (sets || []).find((s) => !s.oculto && s.serie_id && s.tcggo_id > 0 && Number(s.tcggo_id) !== Number(episodio.id) && claveDeSerie(porId.get(Number(s.tcggo_id))) === clave)
+     if (hermano) return { serie_id: hermano.serie_id, serie_name: hermano.serie_name || null, serie_name_en: hermano.serie_name_en || episodio.serie || null, por: 'hermano' }
+   }
+   const nombre = nombreComparable(episodio?.serie)
+@@ -955,7 +955,8 @@ export function setDeEpisodioPorHuella(episodio, sets) {
+   const codigo = codigoComparable(episodio?.codigo)
+   const cuentas = [episodio?.cartas, episodio?.impresas].filter((n) => Number.isInteger(n) && n > 0)
+   const casaCuenta = (s) => [s.card_count_total, s.card_count_official].some((n) => n != null && cuentas.includes(Number(n)))
+-  const libres = (sets || []).filter((s) => s.tcggo_id == null || Number(s.tcggo_id) === episodio.id)
++  // Un número negativo es nuestro: una hecha a mano con productos (1753). Sigue libre.
++  const libres = (sets || []).filter((s) => !(s.tcggo_id > 0) || Number(s.tcggo_id) === episodio.id)
+   const desempatar = (lista) => {
+     let quedan = lista
+     for (const filtro of [
+diff --git a/normas/catalogo.md b/normas/catalogo.md
+index 69a342ab..36c61297 100644
+--- a/normas/catalogo.md
++++ b/normas/catalogo.md
+@@ -48,6 +48,8 @@
+   `data-asia` de TCGdex, casando el set por id, código o día y cuenta (nunca
+   por nombre: los de TCGdex ahí están mal). Lo que TCGdex no tiene (DP y
+   DPt japoneses) no entra.
++- **Un `tcggo_id` negativo es una expansión que TCGGO no tiene** (1753): existe para colgarle productos hechos a mano. Lo que le pregunte algo a TCGGO
++  filtra `tcggo_id=gt.0`, nunca `not.is.null`. Un producto se crea o se corrige en /admin → Productos (`catalogo_guardar_productos`), no a mano en la tabla.
+ - **TCGdex puede cambiarle el código a una expansión, y entonces entra dos veces** (1752): se funden con `catalogo_fundir_codigos` en una migración, que
+   deja su lápida. El código viejo que alguien pueda tener en un enlace o en la app se traduce en `codigoDeHoy`.
+ - **Una versión que en Cardmarket es OTRO producto sale de TCGdex** (tanda
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index 2023e0d5..1c950edd 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 372 migraciones en el orden en que
++-- (rama pruebas), aplicando las 373 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -2581,6 +2581,24 @@ begin
+ end;
+ $$;
+ 
++--
++-- Name: catalogo_aplicar_correcciones_producto(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.catalogo_aplicar_correcciones_producto() RETURNS trigger
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare v jsonb;
++begin
++  select jsonb_object_agg(c.columna, c.valor) into v
++    from public.tcg_correcciones c where c.tabla = 'tcg_products' and c.id = new.id::text;
++  if v ? '__borrada' then return null; end if;
++  if v is not null then new := jsonb_populate_record(new, v); end if;
++  return new;
++end;
++$$;
++
+ --
+ -- Name: catalogo_borrar_carta(text, text, text); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -2888,6 +2906,47 @@ begin
+ end;
+ $_$;
+ 
++--
++-- Name: catalogo_contenido_a_mano(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.catalogo_contenido_a_mano() RETURNS trigger
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare v_id bigint := case when tg_op = 'DELETE' then old.product_id else new.product_id end;
++begin
++  if coalesce(current_setting('pokedoc.mesa', true), '') <> '1'
++     and exists (select 1 from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text and columna in ('__contenido', '__borrada')) then
++    return null;
++  end if;
++  return case when tg_op = 'DELETE' then old else new end;
++end;
++$$;
++
++--
++-- Name: catalogo_contenido_al_dia(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.catalogo_contenido_al_dia() RETURNS integer
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare n int;
++begin
++  perform set_config('pokedoc.mesa', '1', true);
++  update public.tcg_product_contenido c set nombre = p.name, image = p.image, cm_lowest = p.cm_lowest, updated_at = now()
++    from public.tcg_products p
++   where c.contenido_tipo = 'product' and p.id = c.contenido_id
++     and (c.nombre, c.image, c.cm_lowest) is distinct from (p.name, p.image, p.cm_lowest)
++     and (exists (select 1 from public.tcg_products m where m.id = c.product_id and m.origen = 'mano')
++       or exists (select 1 from public.tcg_correcciones k where k.tabla = 'tcg_products' and k.id = c.product_id::text and k.columna = '__contenido'));
++  get diagnostics n = row_count;
++  perform set_config('pokedoc.mesa', '', true);
++  return n;
++end;
++$$;
++
+ --
+ -- Name: catalogo_corregir(text, text, text, jsonb, boolean); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -3003,6 +3062,26 @@ begin
+ end;
+ $_$;
+ 
++--
++-- Name: catalogo_episodio_de(text, text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.catalogo_episodio_de(p_set text, p_market text) RETURNS bigint
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare v bigint; v_hay boolean;
++begin
++  select tcggo_id, true into v, v_hay from public.tcg_sets where id = p_set and market = p_market for update;
++  if v_hay is null then raise exception 'La colección «%» no existe.', p_set using errcode = 'P0002'; end if;
++  if v is null then
++    v := -nextval('public.tcg_sets_sin_tcggo');
++    update public.tcg_sets set tcggo_id = v where id = p_set and market = p_market;
++  end if;
++  return v;
++end;
++$$;
++
+ --
+ -- Name: catalogo_fundir_codigos(text, text, text); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -3211,6 +3290,162 @@ begin
+ end;
+ $$;
+ 
++--
++-- Name: catalogo_guardar_productos(text, text, jsonb); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.catalogo_guardar_productos(p_set text, p_market text, p_datos jsonb) RETURNS jsonb
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $_$
++declare
++  x jsonb;
++  v_campos jsonb;
++  v_ep bigint;
++  v_id bigint;
++  v_a bigint;
++  v_fila public.tcg_products;
++  v_antes jsonb;
++  v_k text;
++  v_ids jsonb := '[]'::jsonb;
++  v_nuevos int := 0;
++  v_cambiados int := 0;
++  v_borrados int := 0;
++  v_permitidas text[] := array['name', 'tipo', 'image', 'release_date', 'pvp_eur', 'cardmarket_id', 'tcgplayer_id', 'cm_lowest'];
++begin
++  if auth.uid() is null or not public.is_admin() then
++    raise exception 'Solo el admin corrige el catálogo.' using errcode = '42501';
++  end if;
++  if p_market not in ('WEST', 'JP') then raise exception 'Mercado desconocido: %', p_market using errcode = '22023'; end if;
++  if jsonb_typeof(p_datos) <> 'array' or jsonb_array_length(p_datos) = 0 then raise exception 'No hay nada que guardar.' using errcode = '22023'; end if;
++  if jsonb_array_length(p_datos) > 500 then raise exception 'Como mucho 500 productos de una vez.' using errcode = '22023'; end if;
++  perform set_config('pokedoc.mesa', '1', true);
++
++  for x in select * from jsonb_array_elements(p_datos) loop
++    v_campos := coalesce(x->'campos', '{}'::jsonb);
++    for v_k in select jsonb_object_keys(v_campos) loop
++      if not (v_k = any(v_permitidas)) then raise exception 'La columna % no se puede poner desde aquí.', v_k using errcode = '22023'; end if;
++    end loop;
++    if v_campos ? 'name' and coalesce(trim(v_campos->>'name'), '') = '' then raise exception 'Hay un producto sin nombre.' using errcode = '22023'; end if;
++    if v_campos ? 'tipo' and not (coalesce(v_campos->>'tipo', '') in ('etb', 'caja', 'bundle', 'blister', 'lata', 'mazo', 'coleccion', 'sobre', 'otro')) then
++      raise exception 'Ese tipo de producto no existe: %', v_campos->>'tipo' using errcode = '22023';
++    end if;
++    if coalesce(v_campos->>'image', '') <> '' and v_campos->>'image' !~ '^https://' then raise exception 'La foto tiene que ser una dirección https.' using errcode = '22023'; end if;
++    if (v_campos->>'pvp_eur')::numeric < 0 or (v_campos->>'cm_lowest')::numeric < 0 then raise exception 'Un precio no puede ser negativo.' using errcode = '22023'; end if;
++
++    if coalesce((x->>'nueva')::boolean, false) then
++      if not (v_campos ? 'name') then raise exception 'Hay un producto sin nombre.' using errcode = '22023'; end if;
++      if v_ep is null then v_ep := case when coalesce(p_set, '') = '' then -1 else public.catalogo_episodio_de(p_set, p_market) end; end if;
++      v_id := nextval('public.tcg_products_a_mano');
++      v_fila := jsonb_populate_record(null::public.tcg_products, v_campos);
++      insert into public.tcg_products (id, episode_id, lang, name, tipo, image, cardmarket_id, tcgplayer_id, cm_lowest, release_date, pvp_eur, market, origen)
++      values (v_id, v_ep, case when p_market = 'JP' then 'ja' else 'en' end, left(trim(v_fila.name), 300), coalesce(v_fila.tipo, 'otro'), nullif(v_fila.image, ''),
++        v_fila.cardmarket_id, v_fila.tcgplayer_id, v_fila.cm_lowest, v_fila.release_date, v_fila.pvp_eur, p_market, 'mano');
++      v_nuevos := v_nuevos + 1;
++    else
++      v_id := (x->>'id')::bigint;
++      select * into v_fila from public.tcg_products where id = v_id and market = p_market for update;
++      if v_fila.id is null then raise exception 'El producto % ya no está: vuelve a abrir la colección.', v_id using errcode = 'P0002'; end if;
++
++      if coalesce((x->>'borrar')::boolean, false) then
++        v_a := nullif(x->>'pasa_a', '')::bigint;
++        if v_a is not null then
++          if v_a = v_id or not exists (select 1 from public.tcg_products where id = v_a and market = p_market) then
++            raise exception 'El producto al que pasa lo de la gente no existe.' using errcode = 'P0002';
++          end if;
++          update public.user_products d set cantidad = least(999, d.cantidad + o.cantidad), pagado = coalesce(d.pagado, o.pagado)
++            from public.user_products o where o.product_id = v_id and d.product_id = v_a and d.user_id = o.user_id and d.idioma = o.idioma;
++          update public.user_products o set product_id = v_a
++           where o.product_id = v_id and not exists (select 1 from public.user_products d where d.product_id = v_a and d.user_id = o.user_id and d.idioma = o.idioma);
++          foreach v_k in array array['tienda_stock', 'tienda_ventas', 'tienda_compras', 'tienda_ofertas', 'tienda_oferta_lineas'] loop
++            execute format('update public.%I set product_id = $1 where product_id = $2', v_k) using v_a, v_id;
++          end loop;
++          update public.tcg_product_contenido c set contenido_id = v_a
++           where c.contenido_tipo = 'product' and c.contenido_id = v_id and c.product_id <> v_a
++             and not exists (select 1 from public.tcg_product_contenido o where o.product_id = c.product_id and o.contenido_tipo = 'product' and o.contenido_id = v_a);
++        elsif exists (select 1 from public.user_products where product_id = v_id) or exists (select 1 from public.tienda_stock where product_id = v_id)
++           or exists (select 1 from public.tienda_ventas where product_id = v_id) or exists (select 1 from public.tienda_compras where product_id = v_id)
++           or exists (select 1 from public.tienda_ofertas where product_id = v_id) or exists (select 1 from public.tienda_oferta_lineas where product_id = v_id) then
++          raise exception '«%» lo tiene alguien: di a qué producto pasa lo suyo.', v_fila.name using errcode = '23503';
++        end if;
++        delete from public.tcg_product_contenido where contenido_tipo = 'product' and contenido_id = v_id;
++        delete from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text;
++        delete from public.tcg_products where id = v_id;
++        if v_fila.origen is distinct from 'mano' then
++          insert into public.tcg_correcciones (tabla, id, market, columna, valor, anterior, autor)
++          values ('tcg_products', v_id::text, p_market, '__borrada', 'true'::jsonb, to_jsonb(v_fila), auth.uid());
++        end if;
++        v_borrados := v_borrados + 1;
++        continue;
++      end if;
++
++      if coalesce((x->>'devolver')::boolean, false) then
++        select jsonb_object_agg(columna, anterior) into v_antes from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text and columna <> '__contenido';
++        delete from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text;
++        if v_antes is not null then
++          v_fila := jsonb_populate_record(v_fila, v_antes);
++          update public.tcg_products set name = v_fila.name, tipo = v_fila.tipo, image = v_fila.image, release_date = v_fila.release_date, pvp_eur = v_fila.pvp_eur,
++            cardmarket_id = v_fila.cardmarket_id, tcgplayer_id = v_fila.tcgplayer_id, episode_id = v_fila.episode_id where id = v_id;
++        end if;
++        v_cambiados := v_cambiados + 1;
++        continue;
++      end if;
++
++      if coalesce(x->>'mover_a', '') <> '' then
++        v_campos := v_campos || jsonb_build_object('episode_id', public.catalogo_episodio_de(x->>'mover_a', p_market));
++      end if;
++      if v_campos <> '{}'::jsonb then
++        if v_fila.origen is distinct from 'mano' then
++          -- Un precio puesto a mano se quedaria fijo para siempre.
++          if v_campos ? 'cm_lowest' then raise exception 'El precio de «%» lo trae TCGGO cada día: no se pone a mano.', v_fila.name using errcode = '22023'; end if;
++          v_antes := to_jsonb(v_fila);
++          for v_k in select jsonb_object_keys(v_campos) loop
++            insert into public.tcg_correcciones (tabla, id, market, columna, valor, anterior, autor)
++            values ('tcg_products', v_id::text, p_market, v_k, v_campos->v_k, v_antes->v_k, auth.uid())
++            on conflict (tabla, id, market, columna) do update set valor = excluded.valor, autor = excluded.autor, updated_at = now();
++          end loop;
++        end if;
++        v_fila := jsonb_populate_record(v_fila, v_campos);
++        update public.tcg_products set name = left(trim(v_fila.name), 300), tipo = v_fila.tipo, image = nullif(v_fila.image, ''), release_date = v_fila.release_date, pvp_eur = v_fila.pvp_eur,
++          cardmarket_id = v_fila.cardmarket_id, tcgplayer_id = v_fila.tcgplayer_id, cm_lowest = v_fila.cm_lowest, episode_id = v_fila.episode_id, updated_at = now()
++         where id = v_id;
++      end if;
++      v_cambiados := v_cambiados + 1;
++    end if;
++
++    if jsonb_typeof(x->'contenido') = 'array' then
++      if jsonb_array_length(x->'contenido') > 60 then raise exception 'Como mucho 60 cosas distintas dentro de un producto.' using errcode = '22023'; end if;
++      select origen into v_k from public.tcg_products where id = v_id;
++      if v_k is distinct from 'mano' then
++        insert into public.tcg_correcciones (tabla, id, market, columna, valor, autor)
++        values ('tcg_products', v_id::text, p_market, '__contenido', x->'contenido', auth.uid())
++        on conflict (tabla, id, market, columna) do update set valor = excluded.valor, autor = excluded.autor, updated_at = now();
++      end if;
++      -- Lo que no se reconozca (una carta que solo conoce TCGGO) conserva su nombre, su foto y su precio.
++      with antes as (delete from public.tcg_product_contenido where product_id = v_id returning *),
++      puestas as (
++        select distinct on (e->>'tipo', (e->>'id')::bigint) e->>'tipo' as tipo, (e->>'id')::bigint as cid, least(10000, greatest(1, coalesce((e->>'cantidad')::int, 1))) as n
++          from jsonb_array_elements(x->'contenido') e where e->>'tipo' in ('product', 'card') and (e->>'id')::bigint <> 0 and not (e->>'tipo' = 'product' and (e->>'id')::bigint = v_id))
++      select jsonb_agg(jsonb_build_object('contenido_tipo', s.tipo, 'contenido_id', s.cid, 'cantidad', s.n, 'nombre', coalesce(p.name, k.nombre, a.nombre),
++               'image', coalesce(p.image, a.image, k.foto), 'cm_lowest', coalesce(p.cm_lowest, a.cm_lowest), 'tp_market', a.tp_market))
++        into v_antes
++        from puestas s
++        left join public.tcg_products p on s.tipo = 'product' and p.id = s.cid
++        left join lateral (select coalesce(c.name_en, c.name) || ' ' || c.local_id as nombre, coalesce(c.image_tcggo, c.image_scrydex) as foto
++                             from public.tcg_cards c where s.tipo = 'card' and c.tcggo_id = s.cid and c.market = p_market limit 1) k on true
++        left join antes a on a.contenido_tipo = s.tipo and a.contenido_id = s.cid;
++      insert into public.tcg_product_contenido (product_id, contenido_tipo, contenido_id, cantidad, nombre, image, cm_lowest, tp_market)
++      select v_id, r.contenido_tipo, r.contenido_id, r.cantidad, r.nombre, r.image, r.cm_lowest, r.tp_market
++        from jsonb_to_recordset(coalesce(v_antes, '[]'::jsonb)) as r(contenido_tipo text, contenido_id bigint, cantidad int, nombre text, image text, cm_lowest numeric, tp_market numeric)
++       where r.nombre is not null;
++    end if;
++    v_ids := v_ids || to_jsonb(v_id);
++  end loop;
++  perform set_config('pokedoc.mesa', '', true);
++  return jsonb_build_object('nuevos', v_nuevos, 'cambiados', v_cambiados, 'borrados', v_borrados, 'ids', v_ids);
++end;
++$_$;
++
+ --
+ -- Name: catalogo_id_de_version(text); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -3466,6 +3701,52 @@ begin
+ end;
+ $$;
+ 
++--
++-- Name: catalogo_productos_con_su_set(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.catalogo_productos_con_su_set() RETURNS trigger
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++declare v_ep bigint := coalesce(new.tcggo_id, old.tcggo_id);
++begin
++  update public.tcg_correcciones set valor = to_jsonb(v_ep), market = new.market
++   where tabla = 'tcg_products' and columna = 'episode_id' and valor = to_jsonb(old.tcggo_id);
++  update public.tcg_products
++     set episode_id = v_ep, market = new.market,
++         lang = case when new.market = old.market then lang when new.market = 'JP' then 'ja' else 'en' end
++   where episode_id = old.tcggo_id and market = old.market;
++  return null;
++end;
++$$;
++
++--
++-- Name: catalogo_productos_mesa(bigint[]); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.catalogo_productos_mesa(p_ids bigint[]) RETURNS jsonb
++    LANGUAGE plpgsql STABLE SECURITY DEFINER
++    SET search_path TO 'public'
++    AS $$
++begin
++  if auth.uid() is null or not public.is_admin() then
++    raise exception 'Solo el admin corrige el catálogo.' using errcode = '42501';
++  end if;
++  return jsonb_build_object(
++    'gente', (select coalesce(jsonb_object_agg(x.product_id, x.n), '{}'::jsonb) from (
++      select t.product_id, count(distinct t.quien) as n from (
++        select product_id, user_id as quien from public.user_products where product_id = any(p_ids)
++        union all select product_id, tienda_id from public.tienda_stock where product_id = any(p_ids)
++        union all select product_id, tienda_id from public.tienda_ventas where product_id = any(p_ids)
++        union all select product_id, tienda_id from public.tienda_compras where product_id = any(p_ids)) t
++      group by t.product_id) x),
++    'corregido', (select coalesce(jsonb_object_agg(c.id, c.cols), '{}'::jsonb) from (
++      select id, jsonb_agg(columna order by columna) as cols from public.tcg_correcciones
++       where tabla = 'tcg_products' and id = any(select unnest(p_ids)::text) group by id) c));
++end;
++$$;
++
+ --
+ -- Name: catalogo_quien_tiene_carta(text, text); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -18876,7 +19157,7 @@ CREATE TABLE public.tcg_correcciones (
+     anterior jsonb,
+     autor uuid,
+     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+-    CONSTRAINT tcg_correcciones_tabla_check CHECK ((tabla = ANY (ARRAY['tcg_sets'::text, 'tcg_cards'::text])))
++    CONSTRAINT tcg_correcciones_tabla_check CHECK ((tabla = ANY (ARRAY['tcg_sets'::text, 'tcg_cards'::text, 'tcg_products'::text])))
+ );
+ 
+ --
+@@ -18954,9 +19235,21 @@ CREATE TABLE public.tcg_products (
+     cm_lowest_it numeric,
+     historial_at timestamp with time zone,
+     market text DEFAULT 'WEST'::text NOT NULL,
+-    pvp_eur numeric
++    pvp_eur numeric,
++    origen text
+ );
+ 
++--
++-- Name: tcg_products_a_mano; Type: SEQUENCE; Schema: public; Owner: -
++--
++
++CREATE SEQUENCE public.tcg_products_a_mano
++    START WITH 2000000001
++    INCREMENT BY 1
++    NO MINVALUE
++    NO MAXVALUE
++    CACHE 1;
++
+ --
+ -- Name: tcg_repetidas_distintas; Type: TABLE; Schema: public; Owner: -
+ --
+@@ -19097,6 +19390,17 @@ CREATE TABLE public.tcg_sets (
+     CONSTRAINT tcg_sets_market_check CHECK ((market = ANY (ARRAY['WEST'::text, 'JP'::text, 'KO'::text, 'CN'::text, 'TW'::text, 'ID'::text, 'TH'::text])))
+ );
+ 
++--
++-- Name: tcg_sets_sin_tcggo; Type: SEQUENCE; Schema: public; Owner: -
++--
++
++CREATE SEQUENCE public.tcg_sets_sin_tcggo
++    START WITH 2
++    INCREMENT BY 1
++    NO MINVALUE
++    NO MAXVALUE
++    CACHE 1;
++
+ --
+ -- Name: tcg_version_idioma; Type: TABLE; Schema: public; Owner: -
+ --
+@@ -23064,18 +23368,36 @@ CREATE TRIGGER a_codigo_de_hoy BEFORE INSERT ON public.user_collection FOR EACH
+ 
+ CREATE TRIGGER a_codigo_de_hoy BEFORE INSERT ON public.user_wants FOR EACH ROW WHEN ((new.card_id ~ '^swsh(9|10|11|12)\.5tg-'::text)) EXECUTE FUNCTION public.catalogo_codigo_de_hoy();
+ 
++--
++-- Name: tcg_product_contenido catalogo_contenido_a_mano; Type: TRIGGER; Schema: public; Owner: -
++--
++
++CREATE TRIGGER catalogo_contenido_a_mano BEFORE INSERT OR DELETE OR UPDATE ON public.tcg_product_contenido FOR EACH ROW EXECUTE FUNCTION public.catalogo_contenido_a_mano();
++
+ --
+ -- Name: tcg_cards catalogo_correcciones_cards; Type: TRIGGER; Schema: public; Owner: -
+ --
+ 
+ CREATE TRIGGER catalogo_correcciones_cards BEFORE INSERT OR UPDATE ON public.tcg_cards FOR EACH ROW EXECUTE FUNCTION public.catalogo_aplicar_correcciones();
+ 
++--
++-- Name: tcg_products catalogo_correcciones_productos; Type: TRIGGER; Schema: public; Owner: -
++--
++
++CREATE TRIGGER catalogo_correcciones_productos BEFORE INSERT OR UPDATE ON public.tcg_products FOR EACH ROW EXECUTE FUNCTION public.catalogo_aplicar_correcciones_producto();
++
+ --
+ -- Name: tcg_sets catalogo_correcciones_sets; Type: TRIGGER; Schema: public; Owner: -
+ --
+ 
+ CREATE TRIGGER catalogo_correcciones_sets BEFORE INSERT OR UPDATE ON public.tcg_sets FOR EACH ROW EXECUTE FUNCTION public.catalogo_aplicar_correcciones();
+ 
++--
++-- Name: tcg_sets catalogo_productos_con_su_set; Type: TRIGGER; Schema: public; Owner: -
++--
++
++CREATE TRIGGER catalogo_productos_con_su_set AFTER UPDATE ON public.tcg_sets FOR EACH ROW WHEN (((old.tcggo_id < 0) AND ((new.tcggo_id IS DISTINCT FROM old.tcggo_id) OR (new.market <> old.market)))) EXECUTE FUNCTION public.catalogo_productos_con_su_set();
++
+ --
+ -- Name: collab_applications collab_application_aviso; Type: TRIGGER; Schema: public; Owner: -
+ --
+@@ -28952,6 +29274,12 @@ REVOKE ALL ON FUNCTION public.cartas_mas_buscadas(p_limite integer) FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.cartas_mas_buscadas(p_limite integer) TO anon;
+ GRANT ALL ON FUNCTION public.cartas_mas_buscadas(p_limite integer) TO authenticated;
+ 
++--
++-- Name: FUNCTION catalogo_aplicar_correcciones_producto(); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.catalogo_aplicar_correcciones_producto() FROM PUBLIC;
++
+ --
+ -- Name: FUNCTION catalogo_borrar_carta(p_id text, p_market text, p_destino text); Type: ACL; Schema: public; Owner: -
+ --
+@@ -28982,6 +29310,19 @@ GRANT ALL ON FUNCTION public.catalogo_cambiar_de_catalogo(p_set text, p_market t
+ REVOKE ALL ON FUNCTION public.catalogo_conoce(p_nombres text[], p_fecha date) FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.catalogo_conoce(p_nombres text[], p_fecha date) TO authenticated;
+ 
++--
++-- Name: FUNCTION catalogo_contenido_a_mano(); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.catalogo_contenido_a_mano() FROM PUBLIC;
++
++--
++-- Name: FUNCTION catalogo_contenido_al_dia(); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.catalogo_contenido_al_dia() FROM PUBLIC;
++GRANT ALL ON FUNCTION public.catalogo_contenido_al_dia() TO service_role;
++
+ --
+ -- Name: FUNCTION catalogo_corregir(p_tabla text, p_id text, p_market text, p_cambios jsonb, p_crear boolean); Type: ACL; Schema: public; Owner: -
+ --
+@@ -28998,6 +29339,12 @@ REVOKE ALL ON FUNCTION public.catalogo_descorregir(p_tabla text, p_id text, p_ma
+ GRANT ALL ON FUNCTION public.catalogo_descorregir(p_tabla text, p_id text, p_market text, p_columna text) TO authenticated;
+ GRANT ALL ON FUNCTION public.catalogo_descorregir(p_tabla text, p_id text, p_market text, p_columna text) TO service_role;
+ 
++--
++-- Name: FUNCTION catalogo_episodio_de(p_set text, p_market text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.catalogo_episodio_de(p_set text, p_market text) FROM PUBLIC;
++
+ --
+ -- Name: FUNCTION catalogo_fundir_codigos(p_de text, p_a text, p_market text); Type: ACL; Schema: public; Owner: -
+ --
+@@ -29011,6 +29358,14 @@ REVOKE ALL ON FUNCTION public.catalogo_fundir_codigos(p_de text, p_a text, p_mar
+ REVOKE ALL ON FUNCTION public.catalogo_guardar_mesa(p_set text, p_market text, p_datos jsonb) FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.catalogo_guardar_mesa(p_set text, p_market text, p_datos jsonb) TO authenticated;
+ 
++--
++-- Name: FUNCTION catalogo_guardar_productos(p_set text, p_market text, p_datos jsonb); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.catalogo_guardar_productos(p_set text, p_market text, p_datos jsonb) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.catalogo_guardar_productos(p_set text, p_market text, p_datos jsonb) TO authenticated;
++GRANT ALL ON FUNCTION public.catalogo_guardar_productos(p_set text, p_market text, p_datos jsonb) TO service_role;
++
+ --
+ -- Name: FUNCTION catalogo_idioma_de_set(p_set text, p_market text, p_idioma text, p_hay boolean); Type: ACL; Schema: public; Owner: -
+ --
+@@ -29039,6 +29394,20 @@ REVOKE ALL ON FUNCTION public.catalogo_posibles_repetidas(p_market text, p_limit
+ GRANT ALL ON FUNCTION public.catalogo_posibles_repetidas(p_market text, p_limite integer) TO authenticated;
+ GRANT ALL ON FUNCTION public.catalogo_posibles_repetidas(p_market text, p_limite integer) TO service_role;
+ 
++--
++-- Name: FUNCTION catalogo_productos_con_su_set(); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.catalogo_productos_con_su_set() FROM PUBLIC;
++
++--
++-- Name: FUNCTION catalogo_productos_mesa(p_ids bigint[]); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.catalogo_productos_mesa(p_ids bigint[]) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.catalogo_productos_mesa(p_ids bigint[]) TO authenticated;
++GRANT ALL ON FUNCTION public.catalogo_productos_mesa(p_ids bigint[]) TO service_role;
++
+ --
+ -- Name: FUNCTION catalogo_quien_tiene_carta(p_id text, p_market text); Type: ACL; Schema: public; Owner: -
+ --
+diff --git a/supabase-migration-1753-productos-a-mano.sql b/supabase-migration-1753-productos-a-mano.sql
+new file mode 100644
+index 00000000..eba5ee50
+--- /dev/null
++++ b/supabase-migration-1753-productos-a-mano.sql
+@@ -0,0 +1,301 @@
++-- Tanda 1753 - Productos a mano: el panel de /admin (Productos).
++--
++-- Los productos sellados los trae TCGGO y no habia forma de meter uno que
++-- falte ni de corregir uno. Con esto:
++--   - los hechos a mano llevan ids desde el 2.000.000.001 (los de TCGGO van
++--     por decenas de miles; los japoneses, desde el 1.000.000.000);
++--   - lo que se corrige de uno de TCGGO se apunta en tcg_correcciones y manda
++--     sobre lo que traiga la pasada de cada hora, igual que en las cartas;
++--   - una coleccion que TCGGO no conoce recibe un numero propio NEGATIVO en
++--     tcggo_id: la web y las apps casan productos y coleccion por ese numero,
++--     asi que las apps ya instaladas los ensenan sin actualizarse. Cuando
++--     llega el de verdad, sus productos pasan solos a el.
++-- Se puede ejecutar dos veces.
++
++create sequence if not exists public.tcg_products_a_mano start with 2000000001;
++-- El -1 se queda para los que no son de ninguna coleccion.
++create sequence if not exists public.tcg_sets_sin_tcggo start with 2;
++revoke all on sequence public.tcg_products_a_mano, public.tcg_sets_sin_tcggo from public, anon, authenticated;
++
++alter table public.tcg_products add column if not exists origen text;
++comment on column public.tcg_products.origen is 'mano: hecho en /admin. Vacio: lo trae TCGGO.';
++
++alter table public.tcg_correcciones drop constraint if exists tcg_correcciones_tabla_check;
++alter table public.tcg_correcciones add constraint tcg_correcciones_tabla_check check (tabla in ('tcg_sets', 'tcg_cards', 'tcg_products'));
++
++-- Lo corregido manda sobre la pasada, y lo borrado no vuelve a entrar.
++create or replace function public.catalogo_aplicar_correcciones_producto() returns trigger
++language plpgsql security definer set search_path to 'public' as $$
++declare v jsonb;
++begin
++  select jsonb_object_agg(c.columna, c.valor) into v
++    from public.tcg_correcciones c where c.tabla = 'tcg_products' and c.id = new.id::text;
++  if v ? '__borrada' then return null; end if;
++  if v is not null then new := jsonb_populate_record(new, v); end if;
++  return new;
++end;
++$$;
++revoke all on function public.catalogo_aplicar_correcciones_producto() from public, anon, authenticated;
++drop trigger if exists catalogo_correcciones_productos on public.tcg_products;
++create trigger catalogo_correcciones_productos before insert or update on public.tcg_products
++  for each row execute function public.catalogo_aplicar_correcciones_producto();
++
++-- La pasada reescribe entero lo que lleva dentro cada producto: si se ha
++-- puesto a mano, no lo toca. Y lo de uno borrado tampoco entra: colgaria de un
++-- producto que no esta y la pasada se pararia.
++create or replace function public.catalogo_contenido_a_mano() returns trigger
++language plpgsql security definer set search_path to 'public' as $$
++declare v_id bigint := case when tg_op = 'DELETE' then old.product_id else new.product_id end;
++begin
++  if coalesce(current_setting('pokedoc.mesa', true), '') <> '1'
++     and exists (select 1 from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text and columna in ('__contenido', '__borrada')) then
++    return null;
++  end if;
++  return case when tg_op = 'DELETE' then old else new end;
++end;
++$$;
++revoke all on function public.catalogo_contenido_a_mano() from public, anon, authenticated;
++drop trigger if exists catalogo_contenido_a_mano on public.tcg_product_contenido;
++create trigger catalogo_contenido_a_mano before insert or update or delete on public.tcg_product_contenido
++  for each row execute function public.catalogo_contenido_a_mano();
++
++-- Llega el numero de TCGGO de una coleccion que llevaba uno propio, o cambia
++-- de catalogo (1749): sus productos van detras.
++create or replace function public.catalogo_productos_con_su_set() returns trigger
++language plpgsql security definer set search_path to 'public' as $$
++declare v_ep bigint := coalesce(new.tcggo_id, old.tcggo_id);
++begin
++  update public.tcg_correcciones set valor = to_jsonb(v_ep), market = new.market
++   where tabla = 'tcg_products' and columna = 'episode_id' and valor = to_jsonb(old.tcggo_id);
++  update public.tcg_products
++     set episode_id = v_ep, market = new.market,
++         lang = case when new.market = old.market then lang when new.market = 'JP' then 'ja' else 'en' end
++   where episode_id = old.tcggo_id and market = old.market;
++  return null;
++end;
++$$;
++revoke all on function public.catalogo_productos_con_su_set() from public, anon, authenticated;
++drop trigger if exists catalogo_productos_con_su_set on public.tcg_sets;
++create trigger catalogo_productos_con_su_set after update on public.tcg_sets
++  for each row when (old.tcggo_id < 0 and (new.tcggo_id is distinct from old.tcggo_id or new.market <> old.market))
++  execute function public.catalogo_productos_con_su_set();
++
++-- El numero con el que se casan los productos de una coleccion.
++create or replace function public.catalogo_episodio_de(p_set text, p_market text) returns bigint
++language plpgsql security definer set search_path to 'public' as $$
++declare v bigint; v_hay boolean;
++begin
++  select tcggo_id, true into v, v_hay from public.tcg_sets where id = p_set and market = p_market for update;
++  if v_hay is null then raise exception 'La colección «%» no existe.', p_set using errcode = 'P0002'; end if;
++  if v is null then
++    v := -nextval('public.tcg_sets_sin_tcggo');
++    update public.tcg_sets set tcggo_id = v where id = p_set and market = p_market;
++  end if;
++  return v;
++end;
++$$;
++revoke all on function public.catalogo_episodio_de(text, text) from public, anon, authenticated;
++
++-- Lo que la mesa necesita saber y no se lee sin permiso: cuanta gente lo tiene
++-- y que campos estan corregidos.
++create or replace function public.catalogo_productos_mesa(p_ids bigint[]) returns jsonb
++language plpgsql stable security definer set search_path to 'public' as $$
++begin
++  if auth.uid() is null or not public.is_admin() then
++    raise exception 'Solo el admin corrige el catálogo.' using errcode = '42501';
++  end if;
++  return jsonb_build_object(
++    'gente', (select coalesce(jsonb_object_agg(x.product_id, x.n), '{}'::jsonb) from (
++      select t.product_id, count(distinct t.quien) as n from (
++        select product_id, user_id as quien from public.user_products where product_id = any(p_ids)
++        union all select product_id, tienda_id from public.tienda_stock where product_id = any(p_ids)
++        union all select product_id, tienda_id from public.tienda_ventas where product_id = any(p_ids)
++        union all select product_id, tienda_id from public.tienda_compras where product_id = any(p_ids)) t
++      group by t.product_id) x),
++    'corregido', (select coalesce(jsonb_object_agg(c.id, c.cols), '{}'::jsonb) from (
++      select id, jsonb_agg(columna order by columna) as cols from public.tcg_correcciones
++       where tabla = 'tcg_products' and id = any(select unnest(p_ids)::text) group by id) c));
++end;
++$$;
++revoke all on function public.catalogo_productos_mesa(bigint[]) from public, anon;
++grant execute on function public.catalogo_productos_mesa(bigint[]) to authenticated, service_role;
++
++-- Guardar la mesa entera: o todo, o nada.
++--   p_set: la coleccion; vacio, los que no son de ninguna.
++--   p_datos: [{ id, nueva, campos, contenido, mover_a, borrar, pasa_a, devolver }]
++create or replace function public.catalogo_guardar_productos(p_set text, p_market text, p_datos jsonb) returns jsonb
++language plpgsql security definer set search_path to 'public' as $$
++declare
++  x jsonb;
++  v_campos jsonb;
++  v_ep bigint;
++  v_id bigint;
++  v_a bigint;
++  v_fila public.tcg_products;
++  v_antes jsonb;
++  v_k text;
++  v_ids jsonb := '[]'::jsonb;
++  v_nuevos int := 0;
++  v_cambiados int := 0;
++  v_borrados int := 0;
++  v_permitidas text[] := array['name', 'tipo', 'image', 'release_date', 'pvp_eur', 'cardmarket_id', 'tcgplayer_id', 'cm_lowest'];
++begin
++  if auth.uid() is null or not public.is_admin() then
++    raise exception 'Solo el admin corrige el catálogo.' using errcode = '42501';
++  end if;
++  if p_market not in ('WEST', 'JP') then raise exception 'Mercado desconocido: %', p_market using errcode = '22023'; end if;
++  if jsonb_typeof(p_datos) <> 'array' or jsonb_array_length(p_datos) = 0 then raise exception 'No hay nada que guardar.' using errcode = '22023'; end if;
++  if jsonb_array_length(p_datos) > 500 then raise exception 'Como mucho 500 productos de una vez.' using errcode = '22023'; end if;
++  perform set_config('pokedoc.mesa', '1', true);
++
++  for x in select * from jsonb_array_elements(p_datos) loop
++    v_campos := coalesce(x->'campos', '{}'::jsonb);
++    for v_k in select jsonb_object_keys(v_campos) loop
++      if not (v_k = any(v_permitidas)) then raise exception 'La columna % no se puede poner desde aquí.', v_k using errcode = '22023'; end if;
++    end loop;
++    if v_campos ? 'name' and coalesce(trim(v_campos->>'name'), '') = '' then raise exception 'Hay un producto sin nombre.' using errcode = '22023'; end if;
++    if v_campos ? 'tipo' and not (coalesce(v_campos->>'tipo', '') in ('etb', 'caja', 'bundle', 'blister', 'lata', 'mazo', 'coleccion', 'sobre', 'otro')) then
++      raise exception 'Ese tipo de producto no existe: %', v_campos->>'tipo' using errcode = '22023';
++    end if;
++    if coalesce(v_campos->>'image', '') <> '' and v_campos->>'image' !~ '^https://' then raise exception 'La foto tiene que ser una dirección https.' using errcode = '22023'; end if;
++    if (v_campos->>'pvp_eur')::numeric < 0 or (v_campos->>'cm_lowest')::numeric < 0 then raise exception 'Un precio no puede ser negativo.' using errcode = '22023'; end if;
++
++    if coalesce((x->>'nueva')::boolean, false) then
++      if not (v_campos ? 'name') then raise exception 'Hay un producto sin nombre.' using errcode = '22023'; end if;
++      if v_ep is null then v_ep := case when coalesce(p_set, '') = '' then -1 else public.catalogo_episodio_de(p_set, p_market) end; end if;
++      v_id := nextval('public.tcg_products_a_mano');
++      v_fila := jsonb_populate_record(null::public.tcg_products, v_campos);
++      insert into public.tcg_products (id, episode_id, lang, name, tipo, image, cardmarket_id, tcgplayer_id, cm_lowest, release_date, pvp_eur, market, origen)
++      values (v_id, v_ep, case when p_market = 'JP' then 'ja' else 'en' end, left(trim(v_fila.name), 300), coalesce(v_fila.tipo, 'otro'), nullif(v_fila.image, ''),
++        v_fila.cardmarket_id, v_fila.tcgplayer_id, v_fila.cm_lowest, v_fila.release_date, v_fila.pvp_eur, p_market, 'mano');
++      v_nuevos := v_nuevos + 1;
++    else
++      v_id := (x->>'id')::bigint;
++      select * into v_fila from public.tcg_products where id = v_id and market = p_market for update;
++      if v_fila.id is null then raise exception 'El producto % ya no está: vuelve a abrir la colección.', v_id using errcode = 'P0002'; end if;
++
++      if coalesce((x->>'borrar')::boolean, false) then
++        v_a := nullif(x->>'pasa_a', '')::bigint;
++        if v_a is not null then
++          if v_a = v_id or not exists (select 1 from public.tcg_products where id = v_a and market = p_market) then
++            raise exception 'El producto al que pasa lo de la gente no existe.' using errcode = 'P0002';
++          end if;
++          update public.user_products d set cantidad = least(999, d.cantidad + o.cantidad), pagado = coalesce(d.pagado, o.pagado)
++            from public.user_products o where o.product_id = v_id and d.product_id = v_a and d.user_id = o.user_id and d.idioma = o.idioma;
++          update public.user_products o set product_id = v_a
++           where o.product_id = v_id and not exists (select 1 from public.user_products d where d.product_id = v_a and d.user_id = o.user_id and d.idioma = o.idioma);
++          foreach v_k in array array['tienda_stock', 'tienda_ventas', 'tienda_compras', 'tienda_ofertas', 'tienda_oferta_lineas'] loop
++            execute format('update public.%I set product_id = $1 where product_id = $2', v_k) using v_a, v_id;
++          end loop;
++          update public.tcg_product_contenido c set contenido_id = v_a
++           where c.contenido_tipo = 'product' and c.contenido_id = v_id and c.product_id <> v_a
++             and not exists (select 1 from public.tcg_product_contenido o where o.product_id = c.product_id and o.contenido_tipo = 'product' and o.contenido_id = v_a);
++        elsif exists (select 1 from public.user_products where product_id = v_id) or exists (select 1 from public.tienda_stock where product_id = v_id)
++           or exists (select 1 from public.tienda_ventas where product_id = v_id) or exists (select 1 from public.tienda_compras where product_id = v_id)
++           or exists (select 1 from public.tienda_ofertas where product_id = v_id) or exists (select 1 from public.tienda_oferta_lineas where product_id = v_id) then
++          raise exception '«%» lo tiene alguien: di a qué producto pasa lo suyo.', v_fila.name using errcode = '23503';
++        end if;
++        delete from public.tcg_product_contenido where contenido_tipo = 'product' and contenido_id = v_id;
++        delete from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text;
++        delete from public.tcg_products where id = v_id;
++        if v_fila.origen is distinct from 'mano' then
++          insert into public.tcg_correcciones (tabla, id, market, columna, valor, anterior, autor)
++          values ('tcg_products', v_id::text, p_market, '__borrada', 'true'::jsonb, to_jsonb(v_fila), auth.uid());
++        end if;
++        v_borrados := v_borrados + 1;
++        continue;
++      end if;
++
++      if coalesce((x->>'devolver')::boolean, false) then
++        select jsonb_object_agg(columna, anterior) into v_antes from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text and columna <> '__contenido';
++        delete from public.tcg_correcciones where tabla = 'tcg_products' and id = v_id::text;
++        if v_antes is not null then
++          v_fila := jsonb_populate_record(v_fila, v_antes);
++          update public.tcg_products set name = v_fila.name, tipo = v_fila.tipo, image = v_fila.image, release_date = v_fila.release_date, pvp_eur = v_fila.pvp_eur,
++            cardmarket_id = v_fila.cardmarket_id, tcgplayer_id = v_fila.tcgplayer_id, episode_id = v_fila.episode_id where id = v_id;
++        end if;
++        v_cambiados := v_cambiados + 1;
++        continue;
++      end if;
++
++      if coalesce(x->>'mover_a', '') <> '' then
++        v_campos := v_campos || jsonb_build_object('episode_id', public.catalogo_episodio_de(x->>'mover_a', p_market));
++      end if;
++      if v_campos <> '{}'::jsonb then
++        if v_fila.origen is distinct from 'mano' then
++          -- Un precio puesto a mano se quedaria fijo para siempre.
++          if v_campos ? 'cm_lowest' then raise exception 'El precio de «%» lo trae TCGGO cada día: no se pone a mano.', v_fila.name using errcode = '22023'; end if;
++          v_antes := to_jsonb(v_fila);
++          for v_k in select jsonb_object_keys(v_campos) loop
++            insert into public.tcg_correcciones (tabla, id, market, columna, valor, anterior, autor)
++            values ('tcg_products', v_id::text, p_market, v_k, v_campos->v_k, v_antes->v_k, auth.uid())
++            on conflict (tabla, id, market, columna) do update set valor = excluded.valor, autor = excluded.autor, updated_at = now();
++          end loop;
++        end if;
++        v_fila := jsonb_populate_record(v_fila, v_campos);
++        update public.tcg_products set name = left(trim(v_fila.name), 300), tipo = v_fila.tipo, image = nullif(v_fila.image, ''), release_date = v_fila.release_date, pvp_eur = v_fila.pvp_eur,
++          cardmarket_id = v_fila.cardmarket_id, tcgplayer_id = v_fila.tcgplayer_id, cm_lowest = v_fila.cm_lowest, episode_id = v_fila.episode_id, updated_at = now()
++         where id = v_id;
++      end if;
++      v_cambiados := v_cambiados + 1;
++    end if;
++
++    if jsonb_typeof(x->'contenido') = 'array' then
++      if jsonb_array_length(x->'contenido') > 60 then raise exception 'Como mucho 60 cosas distintas dentro de un producto.' using errcode = '22023'; end if;
++      select origen into v_k from public.tcg_products where id = v_id;
++      if v_k is distinct from 'mano' then
++        insert into public.tcg_correcciones (tabla, id, market, columna, valor, autor)
++        values ('tcg_products', v_id::text, p_market, '__contenido', x->'contenido', auth.uid())
++        on conflict (tabla, id, market, columna) do update set valor = excluded.valor, autor = excluded.autor, updated_at = now();
++      end if;
++      -- Lo que no se reconozca (una carta que solo conoce TCGGO) conserva su nombre, su foto y su precio.
++      with antes as (delete from public.tcg_product_contenido where product_id = v_id returning *),
++      puestas as (
++        select distinct on (e->>'tipo', (e->>'id')::bigint) e->>'tipo' as tipo, (e->>'id')::bigint as cid, least(10000, greatest(1, coalesce((e->>'cantidad')::int, 1))) as n
++          from jsonb_array_elements(x->'contenido') e where e->>'tipo' in ('product', 'card') and (e->>'id')::bigint <> 0 and not (e->>'tipo' = 'product' and (e->>'id')::bigint = v_id))
++      select jsonb_agg(jsonb_build_object('contenido_tipo', s.tipo, 'contenido_id', s.cid, 'cantidad', s.n, 'nombre', coalesce(p.name, k.nombre, a.nombre),
++               'image', coalesce(p.image, a.image, k.foto), 'cm_lowest', coalesce(p.cm_lowest, a.cm_lowest), 'tp_market', a.tp_market))
++        into v_antes
++        from puestas s
++        left join public.tcg_products p on s.tipo = 'product' and p.id = s.cid
++        left join lateral (select coalesce(c.name_en, c.name) || ' ' || c.local_id as nombre, coalesce(c.image_tcggo, c.image_scrydex) as foto
++                             from public.tcg_cards c where s.tipo = 'card' and c.tcggo_id = s.cid and c.market = p_market limit 1) k on true
++        left join antes a on a.contenido_tipo = s.tipo and a.contenido_id = s.cid;
++      insert into public.tcg_product_contenido (product_id, contenido_tipo, contenido_id, cantidad, nombre, image, cm_lowest, tp_market)
++      select v_id, r.contenido_tipo, r.contenido_id, r.cantidad, r.nombre, r.image, r.cm_lowest, r.tp_market
++        from jsonb_to_recordset(coalesce(v_antes, '[]'::jsonb)) as r(contenido_tipo text, contenido_id bigint, cantidad int, nombre text, image text, cm_lowest numeric, tp_market numeric)
++       where r.nombre is not null;
++    end if;
++    v_ids := v_ids || to_jsonb(v_id);
++  end loop;
++  perform set_config('pokedoc.mesa', '', true);
++  return jsonb_build_object('nuevos', v_nuevos, 'cambiados', v_cambiados, 'borrados', v_borrados, 'ids', v_ids);
++end;
++$$;
++revoke all on function public.catalogo_guardar_productos(text, text, jsonb) from public, anon;
++grant execute on function public.catalogo_guardar_productos(text, text, jsonb) to authenticated, service_role;
++
++-- Una vez al dia, detras de los precios: lo que va dentro de un producto hecho
++-- o tocado a mano coge el nombre, la foto y el precio que tenga hoy.
++create or replace function public.catalogo_contenido_al_dia() returns integer
++language plpgsql security definer set search_path to 'public' as $$
++declare n int;
++begin
++  perform set_config('pokedoc.mesa', '1', true);
++  update public.tcg_product_contenido c set nombre = p.name, image = p.image, cm_lowest = p.cm_lowest, updated_at = now()
++    from public.tcg_products p
++   where c.contenido_tipo = 'product' and p.id = c.contenido_id
++     and (c.nombre, c.image, c.cm_lowest) is distinct from (p.name, p.image, p.cm_lowest)
++     and (exists (select 1 from public.tcg_products m where m.id = c.product_id and m.origen = 'mano')
++       or exists (select 1 from public.tcg_correcciones k where k.tabla = 'tcg_products' and k.id = c.product_id::text and k.columna = '__contenido'));
++  get diagnostics n = row_count;
++  perform set_config('pokedoc.mesa', '', true);
++  return n;
++end;
++$$;
++revoke all on function public.catalogo_contenido_al_dia() from public, anon, authenticated;
++grant execute on function public.catalogo_contenido_al_dia() to service_role;
++
++select to_regprocedure('public.catalogo_guardar_productos(text, text, jsonb)') is not null as guardar_productos,
++       to_regprocedure('public.catalogo_productos_mesa(bigint[])') is not null as leer_productos,
++       exists (select 1 from information_schema.columns where table_name = 'tcg_products' and column_name = 'origen') as columna_origen;
 -- 
 2.43.0
 
