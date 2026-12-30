@@ -1,0 +1,131 @@
+diff --git a/app-movil/src/pantallas/Tienda.js b/app-movil/src/pantallas/Tienda.js
+index 832c966a..311024c0 100644
+--- a/app-movil/src/pantallas/Tienda.js
++++ b/app-movil/src/pantallas/Tienda.js
+@@ -21,6 +21,7 @@ import { Avatar, Boton, Fallo, Ficha, Siluetas, Vacio, nombreDe } from '../pieza
+ import { ComprarEnTienda } from '../piezas/ComprarEnTienda'
+ import { BarraDePedido, BotonMas, HojaDePedido, usarPedido } from '../piezas/Pedido'
+ import { Chapa } from '../piezas/dinero'
++import { FilaDeNota, HojaDeOpiniones } from '../piezas/OpinionesProto'
+ import { usarSigo } from '../datos/seguir'
+ import { contarVisita } from '../datos/visita-tienda'
+ import { FilaDeAlbumes, usarAlbumesDe } from './AlbumDeTienda'
+@@ -53,10 +54,10 @@ function LaTienda({ route, navigation }) {
+   const suya = useQuery({ queryKey: ['tienda-carta', id, carta], enabled: Boolean(carta), queryFn: async () => { const x = lanzar(await supabase.rpc('tienda_escaparate', { p_tienda: id, p_filtros: { carta }, p_orden: 'precio_asc', p_desde: 0, p_cuantas: 1 })); return x ? (await conSuCarta(x)).filas[0] || null : null } })
+   useEffect(() => { if (suya.data) setToca(suya.data); else if (suya.data === null) avisar('Esa carta ya no la tiene') }, [suya.data])
+   const pedido = usarPedido(id, d?.precios === false); const [verPedido, setVerPedido] = useState(false)
+-  const [toca, setToca] = useState(null); const [sigo, seguir] = usarSigo(id)
++  const [opi, setOpi] = useState(false); const [toca, setToca] = useState(null); const [sigo, seguir] = usarSigo(id)
+   const escribir = async (x) => { if (!yo) return navigation.navigate('Entrar'); try { navigation.navigate('Conversacion', { id: await findOrCreateConversation(yo, id), persona: { ...perfil, id }, texto: x ? `Hola, me interesa ${x.nombre} (${euros(x.precio)}). ` : '' }) } catch { avisar('No se ha podido abrir', 'error') } }
+   const albumes = usarAlbumesDe(id).data
+-  const cab = <View style={{ gap: 14, paddingBottom: 14 }}><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: M }}><Avatar perfil={perfil} tamano={72} /><View style={{ flex: 1, gap: 3 }}><Texto tipo="grande" estilo={{ fontSize: 24 }}>{nombreDe(perfil)}</Texto>{!!(tienda?.ciudad || tienda?.direccion) && <Toque onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent([tienda.direccion, tienda.ciudad].filter(Boolean).join(', '))}`)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre="mapPin" tamano={16} color="medio" /><Texto tipo="chico" color="medio" numberOfLines={1}>{tienda.ciudad || tienda.direccion}</Texto></Toque>}</View></View>{!tb && !sec && <FilaDeAlbumes titulo="Sus álbumes" L={albumes} abrir={(x) => navigation.navigate('AlbumDeTienda', { id: x.id, nombre: x.nombre, username: perfil?.username })} />}<CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en la tienda" />{d && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{[['', 'Todo', d.en_escaparate], ['lista', 'Las que buscas', d.de_tu_lista], ['ofertas', 'Ofertas', d.ofertas], ['nuevas', 'Nuevo', d.nuevas], ['destacadas', 'Destacado', d.destacadas]].filter(([, , n], i) => !i || n).map(([k, x, n]) => <Ficha key={k} texto={x} n={n} puesta={sec === k} onPress={() => setSec(k)} />)}</Deslizable>}</View>
++  const cab = <View style={{ gap: 14, paddingBottom: 14 }}><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: M }}><Avatar perfil={perfil} tamano={72} /><View style={{ flex: 1, gap: 3 }}><Texto tipo="grande" estilo={{ fontSize: 24 }}>{nombreDe(perfil)}</Texto>{!!(tienda?.ciudad || tienda?.direccion) && <Toque onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent([tienda.direccion, tienda.ciudad].filter(Boolean).join(', '))}`)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre="mapPin" tamano={16} color="medio" /><Texto tipo="chico" color="medio" numberOfLines={1}>{tienda.ciudad || tienda.direccion}</Texto></Toque>}</View></View><FilaDeNota onPress={() => setOpi(true)} /><HojaDeOpiniones abierta={opi} cerrar={() => setOpi(false)} />{!tb && !sec && <FilaDeAlbumes titulo="Sus álbumes" L={albumes} abrir={(x) => navigation.navigate('AlbumDeTienda', { id: x.id, nombre: x.nombre, username: perfil?.username })} />}<CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en la tienda" />{d && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{[['', 'Todo', d.en_escaparate], ['lista', 'Las que buscas', d.de_tu_lista], ['ofertas', 'Ofertas', d.ofertas], ['nuevas', 'Nuevo', d.nuevas], ['destacadas', 'Destacado', d.destacadas]].filter(([, , n], i) => !i || n).map(([k, x, n]) => <Ficha key={k} texto={x} n={n} puesta={sec === k} onPress={() => setSec(k)} />)}</Deslizable>}</View>
+   return <Seccion value="Colección"><View style={{ flex: 1 }}><FlashList data={L} numColumns={2} keyExtractor={(x) => x.id} ListHeaderComponent={cab} extraData={pedido.lineas} contentContainerStyle={{ paddingBottom: s.bottom + 100 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<Tirar onRefresh={q.refetch} />} ListEmptyComponent={q.isPending ? <Siluetas n={3} alto={180} /> : <Vacio icono="store" titulo="Nada por aquí ahora" />}
+     renderItem={({ item: x, index }) => <View style={{ width: w, marginLeft: index % 2 ? 6 : M, marginBottom: 18 }}><Toque onPress={() => setToca(x.product_id ? { ...x, producto: pr.data?.get(x.product_id) && { ...pr.data.get(x.product_id), image: pr.data.get(x.product_id).image_tcggo || pr.data.get(x.product_id).image } } : x)} estilo={{ gap: 7 }}>{x.carta ? <Carta carta={x.carta} ancho={w} /> : <View style={{ width: w, height: w * 1.3, borderRadius: 16, backgroundColor: t.caja, padding: 10 }}><Image source={pr.data?.get(x.product_id)?.image_tcggo || pr.data?.get(x.product_id)?.image || pr.data?.get(x.product_id)?.image_url} style={{ flex: 1 }} contentFit="contain" /></View>}{x.gradeo && <View style={{ position: 'absolute', top: 8, left: 8, paddingHorizontal: 9, height: 25, borderRadius: 8, justifyContent: 'center', backgroundColor: '#c8102e' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{x.gradeo}</Texto></View>}<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{x.precio != null && <Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{euros(x.precio)}</Texto>}{x.idioma && <Bandera idioma={x.idioma} alto={13} />}{!x.gradeo && !x.product_id && <Chapa estado={x.estado} />}</View><Texto tipo="chico" color="medio" numberOfLines={1}>{x.nombre}</Texto></Toque><BotonMas x={x} pedido={pedido} estilo={{ position: 'absolute', right: 8, top: (x.carta ? w / 0.716 : w * 1.3) - 48 }} /></View>} />
+     {pedido.lineas.length > 0 && pedido.activo ? <View style={{ position: 'absolute', left: M, right: M, bottom: s.bottom + 12 }}><BarraDePedido pedido={pedido} abrir={() => setVerPedido(true)} /></View> : <View style={{ position: 'absolute', left: M, right: M, bottom: s.bottom + 12, flexDirection: 'row', gap: 10 }}><Boton suave texto={sigo ? 'Siguiendo' : 'Seguir'} icono={sigo ? 'check' : 'plus'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ backgroundColor: t.cajaAlta }} /><Boton texto="Escribir" icono="messageSquare" onPress={() => escribir()} estilo={{ flex: 1 }} /></View>}<ComprarEnTienda x={toca} cerrar={() => setToca(null)} tienda={{ ...perfil, id }} escribir={escribir} pedido={pedido} /><HojaDePedido abierta={verPedido} cerrar={() => setVerPedido(false)} pedido={pedido} tienda={id} nombre={nombreDe(perfil)} escribir={escribir} /></View></Seccion>
+diff --git a/app-movil/src/pantallas/Tiendas.js b/app-movil/src/pantallas/Tiendas.js
+index 77a59db6..b14ba482 100644
+--- a/app-movil/src/pantallas/Tiendas.js
++++ b/app-movil/src/pantallas/Tiendas.js
+@@ -24,6 +24,7 @@ import { euros } from '../../../js/cardmarket.js'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+ 
+ // Las cartas y los productos de una lista de fichas de stock.
++import { Pastilla } from '../piezas/OpinionesProto'
+ const conDibujo = async (F) => { const cs = F.filter((x) => x.card_id), ps = [...new Set(F.map((x) => x.product_id).filter(Boolean))]; const [C, P] = await Promise.all([cs.length ? cartasPorClaves(cs) : new Map(), ps.length ? supabase.from('tcg_products').select('id,name,image').in('id', ps).then((r) => r.data || []) : []]); return F.map((x) => ({ ...x, carta: x.card_id ? C.get(`${x.card_id}|${x.market || 'WEST'}`) : null, producto: P.find((p) => p.id === x.product_id) })).filter((x) => x.carta || x.producto) }
+ const Dibujo = ({ x, ancho }) => x.carta ? <Carta carta={x.carta} ancho={ancho} /> : <FotoProducto src={x.producto?.image} estilo={{ width: ancho, height: ancho / 0.716, borderRadius: 10, padding: 5 }} />
+ const Precio = ({ x }) => { const p = Number(x.precio_antes) > 0; return <View style={{ position: 'absolute', left: 5, bottom: 5, paddingHorizontal: 8, height: 25, borderRadius: 13, justifyContent: 'center', backgroundColor: p ? '#e5484d' : 'rgba(8,16,24,.88)' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{euros(x.precio)}</Texto></View> }
+@@ -58,7 +59,7 @@ function Lista() {
+     <FilaDeFiltros><Desplegable titulo="Dónde" opciones={[{ id: '', texto: 'Toda España', icono: 'mapPin' }, ...ciudades.map((c) => ({ id: c, texto: c, icono: 'mapPin' }))]} elegida={ciudad} alElegir={setCiudad} />{[['lista', 'De tu lista', 'heart'], ['local', 'Con local', 'store'], ['online', 'Online', 'globe']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={como === k} onPress={() => setComo(como === k ? '' : k)} />)}</FilaDeFiltros>
+     {T.map((s) => <Toque key={s.id} hunde={0.985} onPress={() => nav.navigate('Tienda', { id: s.id, perfil: s, tienda: s })} estilo={{ marginHorizontal: M, marginBottom: 16, borderRadius: 24, overflow: 'hidden', backgroundColor: t.caja }}>
+       {s.banner_url ? <Image source={deLaWeb(s.banner_url)} style={{ height: 92 }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ height: 92, backgroundColor: '#2b6a93' }} />}
+-      <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 12, marginTop: -18, alignItems: 'flex-end' }}><Avatar perfil={s} tamano={66} aro={t.caja} /><View style={{ flex: 1, paddingBottom: 2 }}><Texto tipo="titulo" numberOfLines={1}>{nombreDe(s)}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{[s.ciudad || (s.online && 'Online'), `${s.cartas} cartas`, s.productos > 0 && `${s.productos} productos`].filter(Boolean).join(' · ')}</Texto></View></View>
++      <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 12, marginTop: -18, alignItems: 'flex-end' }}><Avatar perfil={s} tamano={66} aro={t.caja} /><View style={{ flex: 1, paddingBottom: 2 }}><Texto tipo="titulo" numberOfLines={1}>{nombreDe(s)}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{[s.ciudad || (s.online && 'Online'), `${s.cartas} cartas`, s.productos > 0 && `${s.productos} productos`].filter(Boolean).join(' · ')}</Texto></View><View style={{ paddingBottom: 4 }}><Pastilla /></View></View>
+       <View style={{ flexDirection: 'row', gap: 8, padding: 12 }}>{s.vista.slice(0, 4).map((x) => <View key={x.id}><Dibujo x={x} ancho={w} /><Precio x={x} /></View>)}</View>
+     </Toque>)}{!T.length && <Vacio icono="store" titulo="Ninguna así" />}</>}</ScrollView>
+ }
+diff --git a/app-movil/src/piezas/ComprarEnTienda.js b/app-movil/src/piezas/ComprarEnTienda.js
+index 99a1b1b0..a3ca5ab4 100644
+--- a/app-movil/src/piezas/ComprarEnTienda.js
++++ b/app-movil/src/piezas/ComprarEnTienda.js
+@@ -18,6 +18,7 @@ import { urlDeFotoDeTienda } from '../tienda/fotos'
+ import { CampoDePrecio, E, Segmento } from './dinero'
+ import { Boton, Siluetas } from './base'
+ import { Hoja } from './Hoja'
++import { Valorar } from './OpinionesProto'
+ import { Icono } from './Icono'
+ import { ContestarPedido, ICONO_PAGO, LineasDePedido, nombreDePedido, quitarDelPedido } from './Pedido'
+ import { Texto } from './Texto'
+@@ -88,6 +89,7 @@ export function OfertaEnHilo({ id, alLlegar }) {
+       : toca ? <View style={{ flexDirection: 'row', gap: 8 }}><Boton suave texto={comprador ? 'Retirar' : 'Rechazar'} desactivado={va} onPress={() => haz(comprador ? 'retirar' : 'rechazar')} estilo={{ flex: 1, paddingHorizontal: 6, backgroundColor: t.cajaAlta }} /><Boton suave texto={pedido ? 'Otro total' : 'Otro precio'} desactivado={va} onPress={() => { setN(null); setOtro(true) }} estilo={{ flex: 1, paddingHorizontal: 6, backgroundColor: t.cajaAlta }} /><Boton texto="Aceptar" desactivado={va} onPress={() => haz('aceptar')} estilo={{ flex: 1, paddingHorizontal: 6 }} /></View>
+       : faltaRecibir(o) ? <View style={{ gap: 8 }}><Boton ancho icono="check" texto={textoDeLlego(o)} desactivado={va} onPress={() => recibir(true)} /><Boton ancho suave texto="Ya lo tenía apuntado" desactivado={va} onPress={() => recibir(false)} estilo={{ backgroundColor: t.cajaAlta }} /></View>
+       : o.estado === 'abierta' && comprador ? <Boton suave texto={pedido ? 'Retirar el pedido' : 'Retirar la oferta'} desactivado={va} onPress={() => haz('retirar')} estilo={{ backgroundColor: t.cajaAlta }} /> : null}
++    {comprador && !!o.recibida_at && <Valorar nombre={o.tienda?.nombre} />}
+     <Hoja abierta={otro} alCerrar={() => setOtro(false)} titulo={pedido ? '¿Cuánto por todas?' : '¿A cuánto?'} pie={<Boton ancho texto={n > 0 ? `Ofrecer ${E(n)}` : 'Escribe tu precio'} desactivado={!(n > 0)} onPress={() => { setOtro(false); haz('contraoferta', n) }} />}><View style={{ alignItems: 'center', paddingVertical: 14, gap: 12 }}><CampoDePrecio grande foco valor={n} pista={String(o.precio).replace('.', ',')} alCambiar={setN} nombre="Tu precio" />{(o.pasos || []).slice(-3).map((s, i) => <Texto key={i} tipo="chico" color="medio">{textoDePaso(s, quienes)}</Texto>)}</View></Hoja>
+   </View>
+ }
+diff --git a/app-movil/src/piezas/OpinionesProto.js b/app-movil/src/piezas/OpinionesProto.js
+new file mode 100644
+index 00000000..1dea276e
+--- /dev/null
++++ b/app-movil/src/piezas/OpinionesProto.js
+@@ -0,0 +1,30 @@
++import { useState } from 'react'
++import { TextInput, View } from 'react-native'
++import { LETRA, M, usarAcento, usarTema } from '../base/tema'
++import { Carita } from '../pantallas/Persona'
++import { Avatar, Boton } from './base'
++import { Hoja } from './Hoja'
++import { Icono } from './Icono'
++import { Texto } from './Texto'
++import { Toque } from './Toque'
++export const NOTA = { pct: 98, clave: 'excelente', texto: 'Excelente', n: 46 }
++const PUNTOS = [['zap', 'Envío rápido', 31], ['shield', 'Bien protegida', 28], ['check', 'Tal como decía', 25], ['messageSquare', 'Buen trato', 17]]
++const OP = [['Brock', 'hace 2 días', 'excelente', 'Llegó en dos días, en toploader y con cartón. Repetiré.', 'La compra: 3 cartas', '¡Gracias, Brock! Aquí nos tienes.'], ['Dawn', 'hace 1 semana', 'excelente', 'Tal como en las fotos.', 'La compra: Sylveon ex', null], ['May', 'hace 3 semanas', 'mal', 'Una venía en peor estado de lo que ponía.', 'La compra: 2 cartas', 'Lo sentimos, May. Te hemos devuelto el dinero de esa carta.']]
++export function Pastilla({ grande }) { const t = usarTema(); return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: grande ? 34 : 28, paddingHorizontal: 9, paddingLeft: 5, borderRadius: 17, backgroundColor: t.oscuro ? '#0f2a22' : '#dcf5ea' }}><Carita clave="excelente" tamano={grande ? 24 : 20} /><Texto tipo="chico" color={t.oscuro ? '#5fdba4' : '#0b6b43'} estilo={{ fontFamily: LETRA.fuerte }}>98 %</Texto></View> }
++export function FilaDeNota({ onPress }) { const t = usarTema(); return <Toque hunde={0.985} onPress={onPress} accessibilityLabel="Excelente, ver las opiniones" estilo={{ marginHorizontal: M, padding: 14, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: '#22b57322' }}><Carita clave="excelente" tamano={46} /><View style={{ flex: 1 }}><Texto tipo="titulo" color={t.oscuro ? '#22b573' : 'texto'}>Excelente · 98 %</Texto><Texto tipo="chico" color="medio">46 compras valoradas</Texto></View><Icono nombre="chevronRight" color="medio" /></Toque> }
++export function Opiniones({ tienda }) { const t = usarTema(); const a = usarAcento()
++  return <View style={{ paddingHorizontal: M, gap: 18, paddingBottom: 16 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}><Carita clave="excelente" tamano={70} /><View style={{ flex: 1 }}><Texto tipo="grande" estilo={{ fontSize: 26 }}>Excelente</Texto><Texto color="medio">98 % de 46 compras fueron bien</Texto></View></View>
++    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{PUNTOS.map(([i, x, n]) => <View key={x} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, height: 38, paddingHorizontal: 13, borderRadius: 19, backgroundColor: t.cajaAlta }}><Icono nombre={i} tamano={16} color="#22b573" /><Texto tipo="chico">{x}</Texto><Texto tipo="chico" color="medio">{n}</Texto></View>)}</View>
++    {OP.map(([q, c, k, x, l, r], i) => <View key={q} style={{ gap: 10, paddingTop: 16, borderTopWidth: 1, borderColor: t.raya }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}><Avatar perfil={{ id: `22222222-2222-4222-8222-22222222222${[1, 5, 6][i]}`, username: q, display_name: q }} tamano={38} /><View style={{ flex: 1 }}><Texto tipo="fuerte">{q}</Texto><Texto tipo="nota" color="medio">{c}</Texto></View><Carita clave={k} tamano={28} /></View><Texto>{x}</Texto>
++      {r ? <View style={{ borderRadius: 18, padding: 13, gap: 3, backgroundColor: t.cajaAlta }}><Texto tipo="nota" color="#3cc8c0" estilo={{ fontFamily: LETRA.fuerte }}>{tienda ? 'Tu respuesta' : 'RyuCards'}</Texto><Texto tipo="chico">{r}</Texto></View> : tienda ? <Toque vibra="toque" estilo={{ alignSelf: 'flex-start', height: 44, paddingHorizontal: 18, borderRadius: 22, flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: t.cajaAlta }}><Icono nombre="messageSquare" tamano={17} color={a.fuerte || 'texto'} /><Texto tipo="fuerte">Contestar</Texto></Toque> : null}</View>)}</View> }
++export function HojaDeOpiniones({ abierta, cerrar, tienda }) { return <Hoja abierta={abierta} alCerrar={cerrar}><Opiniones tienda={tienda} /></Hoja> }
++const BIEN = [['zap', 'Envío rápido'], ['shield', 'Bien protegida'], ['check', 'Tal como decía'], ['messageSquare', 'Buen trato']], MAL = [['clock', 'Tardó mucho'], ['package', 'Mal protegida'], ['x', 'No era como decía'], ['minus', 'Faltaba algo']]
++export function Valorar({ nombre }) { const t = usarTema(); const [v, setV] = useState(null); const [p, setP] = useState([]); const [x, setX] = useState(''); const [ok, setOk] = useState(false)
++  if (ok) return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 14, borderTopWidth: 1, borderColor: t.raya }}><Carita clave={v} tamano={34} /><View style={{ flex: 1 }}><Texto tipo="fuerte">Tu opinión ya está en su tienda</Texto><Texto tipo="chico" color="medio">Puedes cambiarla durante 30 días</Texto></View></View>
++  const abre = (k) => { setV(k); setP([]) }
++  const Dos = ({ alto = 62 }) => <View style={{ flexDirection: 'row', gap: 10 }}>{[['excelente', 'Todo bien'], ['mal', 'Algo falló']].map(([k, y]) => <Toque key={k} vibra="toque" accessibilityLabel={y} onPress={() => abre(k)} estilo={{ flex: 1, height: alto, borderRadius: 20, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: t.cajaAlta, borderWidth: 2, borderColor: v === k ? (k === 'mal' ? '#e5484d' : '#22b573') : 'transparent' }}><Carita clave={k} tamano={30} /><Texto tipo="fuerte">{y}</Texto></Toque>)}</View>
++  return <View style={{ gap: 12, paddingTop: 14, borderTopWidth: 1, borderColor: t.raya }}><Texto tipo="titulo">¿Qué tal con {nombre}?</Texto><Dos />
++    <Hoja abierta={Boolean(v)} alCerrar={() => setV(null)} titulo={`¿Qué tal con ${nombre}?`} pie={<Boton ancho texto="Enviar" onPress={() => setOk(true)} />}><View style={{ paddingHorizontal: M, gap: 18, paddingBottom: 14 }}><Dos alto={70} />
++      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>{(v === 'mal' ? MAL : BIEN).map(([i, y]) => { const si = p.includes(y); return <Toque key={y} vibra="toque" onPress={() => setP(si ? p.filter((z) => z !== y) : [...p, y])} estilo={{ height: 46, paddingHorizontal: 15, borderRadius: 23, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: si ? (v === 'mal' ? '#e5484d' : '#22b573') : t.cajaAlta }}><Icono nombre={i} tamano={17} color={si ? '#06231a' : 'medio'} /><Texto tipo="fuerte" color={si ? '#06231a' : 'texto'}>{y}</Texto></Toque> })}</View>
++      <TextInput value={x} onChangeText={setX} multiline maxLength={300} placeholder={v === 'mal' ? 'Cuenta qué pasó' : 'Cuéntalo si quieres'} placeholderTextColor={t.medio} style={{ minHeight: 92, borderRadius: 20, padding: 15, backgroundColor: t.cajaAlta, color: t.texto, fontFamily: LETRA.normal, fontSize: 17, textAlignVertical: 'top' }} />
++      <Texto tipo="chico" color="medio">Sale en su tienda con tu nombre.</Texto></View></Hoja></View> }
+diff --git a/app-movil/src/tienda/TuTienda.js b/app-movil/src/tienda/TuTienda.js
+index 770bc483..cb2b709d 100644
+--- a/app-movil/src/tienda/TuTienda.js
++++ b/app-movil/src/tienda/TuTienda.js
+@@ -32,6 +32,7 @@ import { PLANES } from '../../../js/tienda-plan-puro.js'
+ import { mensajeDe, releer, usarCobros, usarFicha, usarHacer, usarHoy, usarNovedades, usarPlan, usarVendible } from './datos'
+ import { Dibujo, E, Grande, LineaDe, PAGO, Titulo, dia, hora } from './piezas'
+ import { QR } from './Recibo'
++import { FilaDeNota, HojaDeOpiniones } from '../piezas/OpinionesProto'
+ import { LaLinea } from './Stock'
+ 
+ const enlaceDe = (p) => `https://pokedoc.es/tiendas/${encodeURIComponent(p?.username || '')}`
+@@ -39,7 +40,7 @@ const enlaceDe = (p) => `https://pokedoc.es/tiendas/${encodeURIComponent(p?.user
+ const enlaceDeQR = (p) => `${enlaceDe(p)}?utm_source=qr&utm_medium=mesa`
+ 
+ export function Escaparate() {
+-  const p = usarParte('escaparate'); const t = usarTema(); const nav = useNavigation(); const { perfil } = usarSesion(); const h = usarHoy('hoy'); const n = usarNovedades(); const v = usarVendible(); const [linea, setLinea] = useState(null)
++  const p = usarParte('escaparate'); const t = usarTema(); const nav = useNavigation(); const { perfil } = usarSesion(); const h = usarHoy('hoy'); const n = usarNovedades(); const v = usarVendible(); const [linea, setLinea] = useState(null); const [opi, setOpi] = useState(false)
+   const D = (v.data || []).filter((x) => x.destacada), O = (v.data || []).filter((x) => x.en_oferta); const u = enlaceDe(perfil)
+   const Tira = ({ x, L }) => <><Titulo x={x} /><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((y) => <Toque key={y.id} onPress={() => setLinea(y)} estilo={{ gap: 6 }}><Dibujo x={y} ancho={96} /><Texto tipo="fuerte" color={y.en_oferta ? 'mal' : 'texto'}>{E(y.en_oferta ? y.oferta_precio : y.precio)}</Texto></Toque>)}</Deslizable></>
+   return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo, paddingTop: 6 }} refreshControl={<Tirar onRefresh={releer} />}>
+@@ -48,6 +49,7 @@ export function Escaparate() {
+       <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>{[['share', 'Compartir', () => compartirTexto(`Mira lo que tengo: ${u}`)], ['link', 'Copiar', () => Portapapeles.setStringAsync(u).then(() => avisar('Enlace copiado'))], ['eye', 'Verla', () => // La sección también se llama «Tienda»: sin subir a la pila, te dejaba donde estabas.
+       nav.getParent()?.navigate('Tienda', { id: perfil.id, perfil, tienda: { ...perfil, id: perfil.id } })]].map(([i, x, f]) => <Toque key={x} vibra="toque" onPress={f} estilo={{ flexGrow: 1, height: 48, borderRadius: 24, paddingHorizontal: 12, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,.2)' }}><Icono nombre={i} tamano={17} color="#fff" /><Texto tipo="chico" color="#fff" estilo={{ fontFamily: LETRA.fuerte }}>{x}</Texto></Toque>)}</View></LinearGradient>
+     <FilaDeCifras estilo={{ marginTop: 14 }} datos={[[miles(h.data?.visitas?.actual), 'visitas hoy'], [miles(n.data?.seguidores), 'te siguen'], [miles((h.data?.demanda || []).reduce((a, x) => a + x.quieren, 0)), 'buscan lo tuyo']]} />
++    <View style={{ marginTop: 14 }}><FilaDeNota onPress={() => setOpi(true)} /><HojaDeOpiniones tienda abierta={opi} cerrar={() => setOpi(false)} /></View>
+     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M, marginTop: 14 }}>{[['bell', 'Novedades', 'Avisa a quien te sigue', 'NovedadesDeTienda', '#7cbae4'], ['trophy', 'Torneos', 'Monta uno en tu local', 'TorneosDeTienda', '#9d7bf5'], ['mapPin', 'Tus datos', 'Horario, web y logo', 'DatosDeTienda', '#e4b44a'], ['wallet', 'Cómo cobras', 'Bizum, PayPal, en mano', 'DatosDeTienda:cobros', '#34d399']].map(([i, x, y, r, k]) => <Toque key={x} vibra="toque" onPress={() => { const [n, a] = r.split(':'); nav.navigate(n, a && { [a]: true }) }} estilo={{ width: '48%', flexGrow: 1, borderRadius: 24, padding: 16, gap: 12, backgroundColor: t.caja }}><View style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: `${k}2b` }}><Icono nombre={i} tamano={21} color={t.oscuro ? k : 'texto'} /></View><View><Texto tipo="fuerte">{x}</Texto><Texto tipo="nota" color="medio">{y}</Texto></View></Toque>)}</View>
+     {D.length > 0 ? <Tira x="Destacadas" L={D} /> : v.data?.length > 0 && <View style={{ margin: M, marginTop: 20, padding: 16, borderRadius: 22, backgroundColor: t.caja, flexDirection: 'row', gap: 14, alignItems: 'center' }}><Icono nombre="star" color="medio" /><Texto color="medio" estilo={{ flex: 1 }}>Destaca hasta ocho cartas desde su ficha: salen las primeras en tu escaparate.</Texto></View>}
+     {O.length > 0 && <Tira x="En oferta" L={O} />}<LaLinea linea={linea} cerrar={() => setLinea(null)} />
