@@ -1,7 +1,7 @@
 From 2609fab68eb79843fac7ba447caa30a89b35e924 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 11:28:47 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?1754:=20/admin=20=E2=86=92=20La=20app,=20qu?=
+Subject: [PATCH 1/3] =?UTF-8?q?1754:=20/admin=20=E2=86=92=20La=20app,=20qu?=
  =?UTF-8?q?i=C3=A9n=20la=20usa=20y=20en=20qu=C3=A9=20m=C3=B3vil?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1030,7 +1030,7 @@ index 00000000..9850468d
 From 65f60808d348cf26d6f8d935c21d077e848bd3c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 13:46:00 +0000
-Subject: [PATCH 2/2] =?UTF-8?q?1755:=20Android,=20el=20atr=C3=A1s=20ya=20n?=
+Subject: [PATCH 2/3] =?UTF-8?q?1755:=20Android,=20el=20atr=C3=A1s=20ya=20n?=
  =?UTF-8?q?o=20manda=20al=20escritorio=20(en=20curso)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1091,6 +1091,869 @@ index 98994c4e..5e30fb3c 100644
        "intentFilters": [{ "action": "VIEW", "autoVerify": true, "category": ["DEFAULT", "BROWSABLE"], "data": [
          { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/carta/" },
          { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/guia/" },
+-- 
+2.43.0
+
+
+From 08270a942d1a2a55d57934af084d84c2aae0dc89 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 14:13:32 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?1756:=20el=20orden=20y=20los=20filtros=20se?=
+ =?UTF-8?q?=20recuerdan=20de=20una=20expansi=C3=B3n=20a=20otra=20(web=20y?=
+ =?UTF-8?q?=20app)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                          |  8 +++++
+ SCHEMA.md                            |  8 +++++
+ app-movil/src/base/recordado.js      | 38 +++++++++++++++++++++
+ app-movil/src/pantallas/Aprender.js  |  3 +-
+ app-movil/src/pantallas/Buscar.js    |  3 +-
+ app-movil/src/pantallas/Cambios.js   |  5 +--
+ app-movil/src/pantallas/Cartas.js    |  3 +-
+ app-movil/src/pantallas/Cuenta.js    |  3 +-
+ app-movil/src/pantallas/Expansion.js |  7 ++--
+ app-movil/src/pantallas/Foro.js      |  3 +-
+ app-movil/src/pantallas/Tiendas.js   |  3 +-
+ app-movil/src/pantallas/Vistas.js    |  6 ++--
+ app-movil/src/tienda/Stock.js        |  3 +-
+ js/aprender.js                       | 18 +++++++---
+ js/mi-coleccion.js                   | 49 +++++++++++++++++++++++++---
+ js/mi-coleccion/mercado.js           |  6 +++-
+ js/mi-coleccion/pokedex-ui.js        | 28 +++++++++++-----
+ js/perfil-tienda.js                  |  9 +++--
+ js/recordar.js                       | 18 ++++++++++
+ js/tienda-stock.js                   |  6 ++--
+ normas/coleccion.md                  |  3 ++
+ novedades.json                       |  1 +
+ 22 files changed, 191 insertions(+), 40 deletions(-)
+ create mode 100644 app-movil/src/base/recordado.js
+ create mode 100644 js/recordar.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 91185832..5de26384 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-30 (993) — PINGU-Claude (1756 — El orden y los filtros se recuerdan)
++
++- **PINGU**: «si cambia el filtro una vez, se cambie para todas las expansiones. Misma lógica para los demás sitios donde se apliquen filtros».
++- **Qué**: el ORDEN se recuerda siempre, en cada lista (expansiones, Pokédex, Cartas, Buscar, Mercado, Quiero y Doy, guías, tiendas, stock). Los FILTROS pasan de una expansión a la siguiente, y de un Pokémon al siguiente, mientras dura la visita; lo que ese set no tiene no se aplica, pero espera al que sí.
++- **Ficheros**: `js/recordar.js` (nuevo), `js/mi-coleccion.js`, `js/mi-coleccion/pokedex-ui.js` y `mercado.js`, `js/aprender.js`, `js/perfil-tienda.js`, `js/tienda-stock.js`; app: `src/base/recordado.js` (nuevo) y las pantallas con orden.
++- **Pruebas**: `test-tanda-1756.mjs`. 1372, 1577-pantalla y 770 ya fallaban antes.
++- **Pendiente**: sin subir. Web con el próximo «sube», sin SQL suya; apps, en la 129.
++
+ ## 2026-12-30 (992) — PINGU-Claude (1755 — Android: atrás mandaba al escritorio) · EN CURSO
+ 
+ - **PINGU** (con un vídeo de un tester): en «Cambio con…», el gesto de atrás saca de la app en vez de volver.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 6bc3e65c..cbc3b5e6 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,14 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1756 — El orden y los filtros se recuerdan
++
++- Web: `js/recordar.js`. El orden, en `localStorage` (`pd-orden-<lista>`, con su sentido tras `:`); los filtros, en `sessionStorage` (`pd-filtros-expansion`, `pd-filtros-especie`).
++  Los filtros esconden cartas: encontrarlos puestos otro día parecería que faltan. El orden no esconde nada.
++- Al abrir un set se marca solo lo que ese set tiene; lo demás se queda guardado. «Limpiar» lo olvida en todas. Todas · Tengo · Faltan va igual, con sesión.
++- Hasta aquí la Pokédex vaciaba los filtros al cambiar de especie a propósito (577): cambia por lo que pide PINGU.
++- App: `src/base/recordado.js`, `usarRecordado` (el orden, en el móvil) y `usarFiltros` (en memoria, hasta cerrar la app). `trasTocar` distingue «Quitar todos» porque llega sin campos.
++
+ ## Tanda 1755 — Android: atrás mandaba al escritorio
+ 
+ - `predictiveBackGestureEnabled` va a `false`. Con `true`, Android 13+ ya no llama a `onBackPressed`, y React Native 0.88 solo registra su relevo
+diff --git a/app-movil/src/base/recordado.js b/app-movil/src/base/recordado.js
+new file mode 100644
+index 00000000..a60588df
+--- /dev/null
++++ b/app-movil/src/base/recordado.js
+@@ -0,0 +1,38 @@
++// Lo que se elige en una lista, para la próxima (1756). El ORDEN se guarda en el móvil. Los FILTROS duran lo que la
++// app abierta: esconden cartas, y encontrarlos puestos una semana después parecería que faltan.
++import { useCallback, useMemo, useSyncExternalStore } from 'react'
++import { opcionesDeFiltros } from '../../../js/coleccion-filtros.js'
++import { guardarPreferencia, leerPreferencia } from './preferencias'
++const memoria = new Map(), oyen = new Set()
++const oir = (f) => { oyen.add(f); return () => oyen.delete(f) }
++const poner = (k, v) => { memoria.set(k, v); for (const f of oyen) f() }
++export function usarRecordado(clave, inicial, vale) {
++  const leer = () => { if (!memoria.has(clave)) { const g = leerPreferencia(clave); memoria.set(clave, g != null && (!vale || vale.includes(g)) ? g : inicial) } return memoria.get(clave) }
++  const v = useSyncExternalStore(oir, leer, leer)
++  const cambiar = useCallback((n) => { poner(clave, n); guardarPreferencia(clave, n) }, [clave])
++  return [v, cambiar]
++}
++const NADA = {}
++const CAMPOS = ['rareza', 'tipo', 'impresion', 'ilustrador', 'precio', 'expansion']
++// De un sitio al siguiente solo valen los que aquí existen: una rareza que este set no tiene lo dejaría vacío.
++export function losQueHay(f, cartas, precios) {
++  if (!CAMPOS.some((k) => f[k])) return { ...f, ...Object.fromEntries(CAMPOS.map((k) => [k, null])) }
++  const o = opcionesDeFiltros(cartas, precios), s = new Set(cartas.map((c) => c.set_id))
++  const hay = { rareza: (v) => o.rarezas.includes(v), tipo: (v) => o.tipos.includes(v), impresion: (v) => o.impresiones.some((x) => x.id === v), ilustrador: (v) => o.ilustradores.includes(v), precio: () => o.precios.length > 0, expansion: (v) => s.has(v) }
++  return { ...f, ...Object.fromEntries(CAMPOS.map((k) => [k, f[k] && hay[k](f[k]) ? f[k] : null])) }
++}
++// Lo que se toca cambia; lo que aquí no existe se guarda para el siguiente sitio. «Quitar todos» llega sin campos: se olvida todo.
++export function trasTocar(todo, f, n) {
++  if (!CAMPOS.some((k) => k in n)) return { ver: n.ver }
++  const r = { ...todo, ver: n.ver }
++  for (const k of CAMPOS) if ((n[k] || null) !== (f[k] || null)) r[k] = n[k] || null
++  return r
++}
++export function usarFiltros(donde, ordenInicial, cartas, precios) {
++  const kF = `filtros-${donde}`, [orden, ponerOrden] = usarRecordado(`orden-${donde}`, ordenInicial)
++  const leer = () => memoria.get(kF) || NADA
++  const todo = useSyncExternalStore(oir, leer, leer)
++  const f = useMemo(() => ({ ...losQueHay(todo, cartas, precios), orden }), [todo, cartas, precios, orden])
++  const cambiar = (x) => { const n = typeof x === 'function' ? x(f) : x; if (n.orden && n.orden !== orden) ponerOrden(n.orden); poner(kF, trasTocar(leer(), f, n)) }
++  return [f, cambiar]
++}
+diff --git a/app-movil/src/pantallas/Aprender.js b/app-movil/src/pantallas/Aprender.js
+index 45b3b8f9..eec98bc2 100644
+--- a/app-movil/src/pantallas/Aprender.js
++++ b/app-movil/src/pantallas/Aprender.js
+@@ -21,6 +21,7 @@ import { Boton, Fallo, Fila, Siluetas, Tramo, Vacio } from '../piezas/base'
+ import { prepararRetos, usarRetosDeHoy } from './Retos'
+ import { COLOR_RETO } from '../base/color-reto'
+ import { RetosDeTodos } from '../piezas/RetosDeTodos'
++import { usarRecordado } from '../base/recordado'
+ import { otraLibre } from '../../../js/retos-libre.js'
+ import { RETOS } from '../../../js/retos-xp.js'
+ import { Glosario } from './Glosario'
+@@ -58,7 +59,7 @@ function Guias() {
+   const prog = usarProgreso().data?.p || {}
+   const { guias = [], temas = [] } = q.data || {}
+   const de = useMemo(() => new Map(temas.map((x) => [x.id, x])), [temas])
+-  const [orden, setOrden] = useState('nuevas')
++  const [orden, setOrden] = usarRecordado('orden-guias', 'nuevas', ['nuevas', 'nota', 'leidas', 'cortas'])
+   const notas = useQuery({ queryKey: ['notas-guias'], staleTime: 36e5, queryFn: async () => { const m = new Map(); for (const r of (await supabase.from('guide_reviews').select('guide_id, rating').limit(5000)).data || []) { const x = m.get(r.guide_id) || [0, 0]; m.set(r.guide_id, [x[0] + (Number(r.rating) || 0), x[1] + 1]) } return m } }).data
+   const nota = (g) => { const x = notas?.get(g.id); return x ? x[0] / x[1] + Math.min(x[1], 20) / 100 : 0 }
+   const g0 = guias[0]
+diff --git a/app-movil/src/pantallas/Buscar.js b/app-movil/src/pantallas/Buscar.js
+index 34823b8a..7505bef4 100644
+--- a/app-movil/src/pantallas/Buscar.js
++++ b/app-movil/src/pantallas/Buscar.js
+@@ -34,6 +34,7 @@ import { logosDe, nombreSet, usarSets } from '../datos/coleccion'
+ import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { precioRealDe } from '../datos/precio'
+ import { E } from '../piezas/dinero'
++import { usarRecordado } from '../base/recordado'
+ import { buscarProductos } from '../../../js/productos-valor.js'
+ import { nombreDeTipo, precioDeProducto } from '../../../js/productos.js'
+ 
+@@ -49,7 +50,7 @@ export default function Buscar({ navigation }) {
+   const guardar = (x) => { if (x.trim().length < 3) return; apuntar([x.trim(), ...antes.filter((y) => plano(y) !== plano(x.trim()))].slice(0, 8)) }
+   // 1000, lo que cabe en una petición: con 60 «Pikachu» enseñaba 60 de 247, y con 400 las japonesas eran 360 de 376.
+   const q = usarBusqueda(b, market, 1000, { idioma: true }), dicha = b.trim().length > 1 ? q.version : null
+-  const [f, setF] = useState({}); const [hoja, setHoja] = useState(false); const [separarSi, setSeparar] = useState(() => leerPreferencia('separar') === '1'), separar = separarSi || Boolean(dicha || f.impresion)
++  const [f0, setF0] = useState({}), [ordenB, setOrdenB] = usarRecordado('orden-buscar', ''), f = useMemo(() => ({ ...f0, orden: ordenB || undefined }), [f0, ordenB]), setF = (n) => { setF0(n); if ((n.orden || '') !== ordenB) setOrdenB(n.orden || '') }; const [hoja, setHoja] = useState(false); const [separarSi, setSeparar] = useState(() => leerPreferencia('separar') === '1'), separar = separarSi || Boolean(dicha || f.impresion)
+   const a = usarAcento('Colección')
+   const cartas = useMemo(() => (b.trim().length > 1 ? porNuevas(q.data || []) : []), [q.data, b])
+   const [cuantasVer, setCuantasVer] = useState(60); useEffect(() => setCuantasVer(60), [b, market]); const pistas = b.trim().length > 1 ? q.pistas || [] : [], enJapones = pistas.find((p) => p.tipo === 'idioma'), mirando = enJapones ? 'JP' : market
+diff --git a/app-movil/src/pantallas/Cambios.js b/app-movil/src/pantallas/Cambios.js
+index 96cd8487..3f329de7 100644
+--- a/app-movil/src/pantallas/Cambios.js
++++ b/app-movil/src/pantallas/Cambios.js
+@@ -35,6 +35,7 @@ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+ import { SinCuenta } from './Coleccion'
+ import { EnTiendas } from '../piezas/Encontrar'
+ import { usarListas } from '../piezas/ComoLaQuiero'
++import { usarRecordado } from '../base/recordado'
+ 
+ const VISTAS = [{ id: 'mercado', texto: 'Mercado', icono: 'store' }, { id: 'quiero', texto: 'Quiero', icono: 'heart' }, { id: 'doy', texto: 'Doy', icono: 'gift' }, { id: 'cruces', texto: 'Cruces', icono: 'arrowLeftRight' }]
+ const IDIOMAS = [{ id: '', texto: 'Cualquier idioma', corto: 'Idioma', icono: 'globe' }, ...['es', 'en', 'fr', 'de', 'it', 'pt', 'ja'].map((i) => ({ id: i, texto: idiomaDe(i).nombre, bandera: i }))]
+@@ -74,7 +75,7 @@ const CATALOGO = [{ id: 'WEST', texto: 'Occidental', bandera: 'occ' }, { id: 'JP
+ const ORDEN = [{ id: 'nuevo', texto: 'Más recientes', icono: 'clock' }, { id: 'gente', texto: 'Más gente la da', icono: 'users' }, { id: 'caro', texto: 'Más caras', icono: 'trendingUp' }]
+ const QUIEN = [{ id: 'todos', texto: 'De todos', icono: 'users' }, { id: 'gente', texto: 'De la gente', icono: 'user' }, { id: 'tiendas', texto: 'De las tiendas', icono: 'store' }, { id: 'quiero', texto: 'Las que quiero', icono: 'heart' }]
+ function Mercado({ deseos }) {
+-  const [cat, setCat] = useState('WEST'); const [idioma, setIdioma] = useState(''); const [orden, setOrden] = useState('nuevo'); const [quien, setQuien] = useState('todos'); const [b, setB] = useState('')
++  const [cat, setCat] = useState('WEST'); const [idioma, setIdioma] = useState(''); const [orden, setOrden] = usarRecordado('orden-mercado', 'nuevo', ORDEN.map((x) => x.id)); const [quien, setQuien] = useState('todos'); const [b, setB] = useState('')
+   const q = useQuery({ queryKey: ['mercado', cat, idioma, orden, quien, b.trim()], placeholderData: (x) => x, queryFn: async () => { const F = await mercado({ market: cat, idioma: idioma || null, orden, texto: b.trim(), quien: quien === 'quiero' ? 'todos' : quien, soloMias: quien === 'quiero', limite: 60 }); return { F, ...(await pedirCartas(F)) } } })
+   const quiero = useMemo(() => new Set((deseos || []).map((d) => d.card_id)), [deseos])
+   const filas = (q.data?.F || []).map((f) => { const carta = q.data.C.get(`${f.card_id}|${f.market || 'WEST'}`); return carta && { clave: `${f.card_id}|${f.market}`, carta, gente: f.gente, personas: f.personas + (f.tiendas || 0), idiomas: f.idiomas, busco: quiero.has(f.card_id), precio: vale(q.data.P, carta, f.idiomas?.[0]) } }).filter(Boolean)
+@@ -84,7 +85,7 @@ function Mercado({ deseos }) {
+ }
+ const ORDEN_MIO = [{ id: 'nuevo', texto: 'Últimas', icono: 'clock' }, { id: 'caras', texto: 'Más caras', icono: 'trendingUp' }, { id: 'baratas', texto: 'Más baratas', icono: 'coins' }, { id: 'az', texto: 'De la A a la Z', icono: 'listOrdered' }]
+ function Mias({ L, vacio, extra, filtro, antes, E, que }) {
+-  const [orden, setOrden] = useState('nuevo'); const [cat, setCat] = useState(''); const [cual, setCual] = useState('')
++  const [orden, setOrden] = usarRecordado('orden-deseos', 'nuevo', ORDEN_MIO.map((x) => x.id)); const [cat, setCat] = useState(''); const [cual, setCual] = useState('')
+   const q = useQuery({ queryKey: ['mias', L.map((x) => `${x.card_id}${x.idioma}`).join()], enabled: L.length > 0, queryFn: () => pedirCartas(L) })
+   let filas = L.map((l) => { const carta = q.data?.C.get(claveDeLineaEnMercado(l)); return carta && { clave: String(l.id), l, carta, n: l.cambio || 0, idiomas: l.idioma ? [l.idioma] : [], precio: vale(q.data.P, carta, l.idioma), ...extra?.(l) } }).filter(Boolean)
+   const suma = filas.reduce((a, x) => a + x.precio * (x.n || 1), 0)
+diff --git a/app-movil/src/pantallas/Cartas.js b/app-movil/src/pantallas/Cartas.js
+index 237a57bf..d0cbf29d 100644
+--- a/app-movil/src/pantallas/Cartas.js
++++ b/app-movil/src/pantallas/Cartas.js
+@@ -31,6 +31,7 @@ import { usarMiSellado, usarSellado } from '../datos/sellado'
+ import { buscarProductos } from '../../../js/productos-valor.js'
+ import { anchoDe, num } from '../piezas/bloques'
+ import { logosDe, nombreSet, usarCuantas, usarLineas, usarSets } from '../datos/coleccion'
++import { usarRecordado } from '../base/recordado'
+ import { idsDeColeccion } from '../../../js/catalogo-series.js'
+ import { GENERACIONES } from '../../../js/mi-coleccion/pokedex.js'
+ import { POKEMON_POR_DEX } from '../../../js/pokedex-especies.js'
+@@ -58,7 +59,7 @@ export function usarPorSet(mercado) {
+ export const totalDe = (s) => s.card_count_total || s.card_count_official || 0
+ function Expansiones() {
+   const p = usarParte('cartas'); const nav = useNavigation(); const { width } = useWindowDimensions()
+-  const [mercado, setMercado] = useState('WEST'); const [orden, setOrden] = useState('era'); const [cuales, setCuales] = useState('todas')
++  const [mercado, setMercado] = useState('WEST'); const [orden, setOrden] = usarRecordado('orden-expansiones', 'era', ORDENES.map((x) => x.id)); const [cuales, setCuales] = useState('todas')
+   const { eras, sets, isPending, isError, refetch } = usarSets(mercado)
+   const llevo = usarPorSet(mercado)
+   const w = anchoDe(width, 2, 12)
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index 846b38ed..44a09784 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -37,12 +37,13 @@ import { HAY_AZULEJO, HAY_CASA, pegarWidget, ponerAzulejo } from '../../modules/
+ import { usarLineas, valorDeCopia } from '../datos/coleccion'
+ import { cartasPorClaves, claveDeLineaEnMercado, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { anchoDe } from '../piezas/bloques'
++import { usarRecordado } from '../base/recordado'
+ import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
+ 
+ // Editar tu perfil viéndolo: tocas lo que quieres cambiar y se cambia ahí mismo.
+ export function MisCartas({ navigation }) {
+   const { width } = useWindowDimensions(); const t = usarTema(); const w = (width - 2 * M - 20) / 3; const q = usarLineas(); const yo = usarYo()
+-  const [orden, setOrden] = useState('valor'); const [b, setB] = useState('')
++  const [orden, setOrden] = usarRecordado('orden-mis-cartas', 'valor', ['valor', 'nuevo', 'nombre']); const [b, setB] = useState('')
+   const E = usarEleccion(), activa = usarActiva(E), lista = useRef(null)
+   useLayoutEffect(() => navigation.setOptions(cabeceraDeElegir(E, activa, { title: 'Tus cartas', headerRight: () => <BotonDeElegir E={E} /> })), [activa])
+   const L = q.data || []
+diff --git a/app-movil/src/pantallas/Expansion.js b/app-movil/src/pantallas/Expansion.js
+index a52315e7..9d5f9d28 100644
+--- a/app-movil/src/pantallas/Expansion.js
++++ b/app-movil/src/pantallas/Expansion.js
+@@ -34,6 +34,7 @@ import { Boton, Fila } from '../piezas/base'
+ import { Hoja } from '../piezas/Hoja'
+ import { usarDeseos } from '../datos/coleccion'
+ import { usarProductosDeSet } from '../datos/sellado'
++import { usarFiltros } from '../base/recordado'
+ import { favoritosDeSets, marcarFavorito } from '../../../js/mi-coleccion/datos.js'
+ import { anadirDeseos } from '../../../js/mi-coleccion/cambios.js'
+ import { textoDeLoQueFalta } from '../../../js/mi-coleccion/lo-que-falta.js'
+@@ -47,7 +48,7 @@ export default function Expansion({ route, navigation }) {
+   const set = sets.find((s) => s.id === id) || route.params.set
+   const q = usarCartasDeSet(id, market)
+   const mias = usarCuantas()
+-  const [f, setF] = useState({}); const [hoja, setHoja] = useState(false)
++  const [hoja, setHoja] = useState(false)
+   const [separar, setSeparar] = useState(() => leerPreferencia('separar') === '1')
+   const [i, setI] = useState(0)
+   const cartas = q.data || []
+@@ -58,11 +59,13 @@ export default function Expansion({ route, navigation }) {
+   useEffect(() => { if (!lineas || !cartas.length) return; if (antes.current != null && antes.current < cartas.length && n === cartas.length) celebrar({ arriba: 'Expansión completa', titulo: '¡La tienes entera!', texto: `${n} de ${n} cartas`, logo: set && logosDe(set)[0], color: '#e4b44a' }, 1300); antes.current = n }, [n, lineas, cartas.length])
+   const P = useQuery({ queryKey: ['precios-set', id, market, cartas.length], enabled: cartas.length > 0, staleTime: 36e5, queryFn: () => preciosGuardados(cartas.map((c) => c.id)) }).data
+   const precios = useMemo(() => new Map(P ? cartas.map((c) => [c.id, precioRealDe(P, c) || 0]) : []), [P, cartas])
++  // Lo que filtras en una expansión sigue puesto en la siguiente (1756).
++  const [f, setF] = usarFiltros('expansion', 'numero', cartas, precios)
+   // Separadas (1710): se filtra por carta y luego cada una da sus versiones; Tengo y Faltan miran la versión.
+   const filas = usarVersionesDeSet(id, market, separar).data
+   const S = useMemo(() => (separar && cartas.length ? separarVersiones(cartas, filas, lineas) : null), [separar, cartas, filas, lineas])
+   const cuanto = S ? S.tengo : tengo
+-  const ver = f.ver || 'todas', puestos = cuantosPuestos({ ...f, ver: null })
++  const ver = (yo && f.ver) || 'todas', puestos = cuantosPuestos({ ...f, ver: null })
+   const { L, nada } = useMemo(() => {
+     const base = filtrar(cartas, { ...f, ver: null }, tengo, precios)
+     const T = S ? base.flatMap((c) => S.casillas.get(`${c.id}|${c.market || market}`) || []).filter((c) => !f.impresion || c.__variante === f.impresion) : base
+diff --git a/app-movil/src/pantallas/Foro.js b/app-movil/src/pantallas/Foro.js
+index dad4871a..4189d69a 100644
+--- a/app-movil/src/pantallas/Foro.js
++++ b/app-movil/src/pantallas/Foro.js
+@@ -26,6 +26,7 @@ import { TEMAS as TEMAS_CREADOR } from '../../../js/perfil-redes.js'
+ import { haceCuanto } from '../../../js/foro-comun.js'
+ import { nivelDeXp } from '../../../js/niveles.js'
+ import { textoPlano } from '../base/html'
++import { usarRecordado } from '../base/recordado'
+ 
+ export const PARTES = [
+   { id: 'foro', texto: 'Foro', icono: 'messageSquare', Pantalla: ElForo },
+@@ -120,7 +121,7 @@ const limpio = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().r
+ const COL_GENTE = 'id, username, display_name, avatar_url, banner_url, banner_color, total_xp, current_streak, last_active_date, is_creator'
+ function Gente() {
+   const p = usarParte('gente'); const nav = useNavigation(); const t = usarTema(); const a = usarAcento(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12)
+-  const [b, setB] = useState(''); const [orden, setOrden] = useState('hoy')
++  const [b, setB] = useState(''); const [orden, setOrden] = usarRecordado('orden-gente', 'hoy', ['hoy', 'nivel', 'racha', 'nuevo'])
+   const hoy = new Date().toISOString().slice(0, 10)
+   const c = useQuery({ queryKey: ['gente-cifras'], queryFn: async () => { const n = (f) => f.then((r) => r.count || 0, () => 0), base = () => supabase.from('user_profiles').select('id', { count: 'exact', head: true }); const [m, h, r, on, x] = await Promise.all([n(base()), n(base().eq('last_active_date', hoy)), n(base().gte('current_streak', 2).gte('last_active_date', new Date(Date.now() - 864e5).toISOString().slice(0, 10))), supabase.from('online_now').select('user_id').gte('last_seen', new Date(Date.now() - 15 * 6e4).toISOString()).then((r) => r.data || []), supabase.from('xp_mes').select('user_id, xp_inicio').eq('mes', `${hoy.slice(0, 7)}-01`).limit(2000).then((r) => r.data || [])]); const top = lanzar(await supabase.from('user_profiles').select(COL_GENTE).eq('is_banned', false).order('total_xp', { ascending: false }).limit(80)); const ini = new Map(x.map((y) => [y.user_id, y.xp_inicio || 0])); return { m, h, r, on: new Set(on.map((y) => y.user_id).filter(Boolean)), podio: top.map((y) => ({ ...y, ganado: (y.total_xp || 0) - (ini.get(y.id) ?? 0) })).filter((y) => ini.has(y.id) && y.ganado > 0).sort((y, z) => z.ganado - y.ganado).slice(0, 3) } } })
+   const q = useQuery({ queryKey: ['gente', limpio(b), orden], placeholderData: (x) => x, queryFn: async () => { let c = supabase.from('user_profiles').select(COL_GENTE).is('borrado_at', null).eq('is_banned', false).eq('tipo', 'persona'); if (limpio(b)) c = c.ilike('search_norm', `%${limpio(b)}%`); c = orden === 'hoy' ? c.order('last_active_date', { ascending: false, nullsFirst: false }).order('total_xp', { ascending: false }) : orden === 'racha' ? c.gte('last_active_date', new Date(Date.now() - 864e5).toISOString().slice(0, 10)).order('current_streak', { ascending: false }) : orden === 'nuevo' ? c.order('created_at', { ascending: false }) : c.order('total_xp', { ascending: false }); return lanzar(await c.limit(60)) } })
+diff --git a/app-movil/src/pantallas/Tiendas.js b/app-movil/src/pantallas/Tiendas.js
+index 10146cf0..b0193919 100644
+--- a/app-movil/src/pantallas/Tiendas.js
++++ b/app-movil/src/pantallas/Tiendas.js
+@@ -23,6 +23,7 @@ import { cartasPorClaves } from '../../../js/mi-coleccion/datos.js'
+ import { euros } from '../../../js/cardmarket.js'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+ import { Pastilla, usarNotas } from '../piezas/Valoraciones'
++import { usarRecordado } from '../base/recordado'
+ 
+ // Las cartas y los productos de una lista de fichas de stock.
+ const conDibujo = async (F) => { const cs = F.filter((x) => x.card_id), ps = [...new Set(F.map((x) => x.product_id).filter(Boolean))]; const [C, P] = await Promise.all([cs.length ? cartasPorClaves(cs) : new Map(), ps.length ? supabase.from('tcg_products').select('id,name,image').in('id', ps).then((r) => r.data || []) : []]); return F.map((x) => ({ ...x, carta: x.card_id ? C.get(`${x.card_id}|${x.market || 'WEST'}`) : null, producto: P.find((p) => p.id === x.product_id) })).filter((x) => x.carta || x.producto) }
+@@ -36,7 +37,7 @@ export default function Tiendas() {
+ const ORDEN = [{ id: 'recientes', texto: 'Recién llegado', icono: 'clock' }, { id: 'precio_asc', texto: 'Más baratas', icono: 'coins' }, { id: 'precio_desc', texto: 'Más caras', icono: 'trendingUp' }]
+ function Escaparate() {
+   const p = usarParte('tiendas'); const nav = useNavigation(); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
+-  const A = usarAgenda(); const [b, setB] = useState(''); const [que, setQue] = useState('todo'); const [orden, setOrden] = useState('recientes'); const [de, setDe] = useState('')
++  const A = usarAgenda(); const [b, setB] = useState(''); const [que, setQue] = useState('todo'); const [orden, setOrden] = usarRecordado('orden-tiendas', 'recientes', ORDEN.map((x) => x.id)); const [de, setDe] = useState('')
+   const T = A.data?.tiendas || []
+   const q = useQuery({ queryKey: ['escaparate', T.map((x) => x.id).join(), b.trim(), orden], enabled: T.length > 0, placeholderData: (x) => x, queryFn: async () => { const R = await Promise.all(T.map(async (s) => { const r = await supabase.rpc('tienda_escaparate', { p_tienda: s.id, p_filtros: b.trim() ? { q: b.trim() } : {}, p_orden: 'recientes', p_desde: 0, p_cuantas: 60 }); const L = r.data?.filas || r.data?.lineas || r.data?.stock || []; return L.map((x) => ({ ...x, tienda: s })) })); return conDibujo(R.flat()) } })
+   const L = useMemo(() => { let L = (q.data || []).filter((x) => (que === 'todo' || (que === 'cartas') === Boolean(x.carta)) && (!de || x.tienda.id === de)); L = [...L].sort((x, y) => orden === 'recientes' ? String(y.entro_el || y.created_at || '').localeCompare(String(x.entro_el || x.created_at || '')) : orden === 'precio_asc' ? x.precio - y.precio : y.precio - x.precio); return L }, [q.data, que, de, orden])
+diff --git a/app-movil/src/pantallas/Vistas.js b/app-movil/src/pantallas/Vistas.js
+index bf122d65..b7fc1326 100644
+--- a/app-movil/src/pantallas/Vistas.js
++++ b/app-movil/src/pantallas/Vistas.js
+@@ -35,6 +35,7 @@ import { PreguntarVersiones } from '../piezas/CualVersion'
+ import { mirarVersiones, versionesEn } from '../datos/versiones'
+ import { nombreSet, usarAnadir, usarCuantas, usarDeseos, usarLineas, usarMejores, usarSets, usarValor, valorDeCopia } from '../datos/coleccion'
+ import { precioRealDe } from '../datos/precio'
++import { usarFiltros, usarRecordado } from '../base/recordado'
+ import * as D from '../../../js/mi-coleccion/datos.js'
+ import { frenteAFrente } from '../../../js/mi-coleccion/frente-a-frente.js'
+ import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
+@@ -143,13 +144,14 @@ const Progreso = ({ n, total }) => { const t = usarTema(); const a = usarAcento(
+ const ORDEN_ESPECIE = [{ id: 'nuevas', texto: 'Las más nuevas', icono: 'clock' }, { id: 'viejas', texto: 'Las primeras', icono: 'sprout' }, { id: 'caras', texto: 'Las más caras', icono: 'trendingUp' }]
+ export function Especie({ route, navigation }) {
+   const { dex } = route.params; const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const mias = usarCuantas(); const nombre = POKEMON_POR_DEX[dex - 1]
+-  const [mercado, setMercado] = useState('WEST'); const [ver, setVer] = useState('todas'); const [f, setF] = useState({ orden: 'nuevas' }); const [hoja, setHoja] = useState(false); titulo(navigation, '')
++  const [mercado, setMercado] = useState('WEST'); const [hoja, setHoja] = useState(false); titulo(navigation, '')
+   const q = useQuery({ queryKey: ['especie', dex, mercado], staleTime: 864e5, queryFn: () => D.cartasDeEspecie(dex, 500, mercado) })
+   const P = useQuery({ queryKey: ['precios-especie', dex, mercado, q.data?.length], enabled: Boolean(q.data?.length), queryFn: () => D.preciosGuardados(q.data.map((c) => c.id)) }).data
+   const { sets } = usarSets(mercado); const dia = useMemo(() => new Map(sets.map((s) => [s.id, s.release_date || ''])), [sets])
+   const tengo = (c) => mias.get(D.claveDeCarta(c.id, c.market)) || 0
+   const T = q.data || [], n = T.filter(tengo).length
+   const precios = useMemo(() => new Map(P ? T.map((c) => [c.id, precioRealDe(P, c) || 0]) : []), [P, q.data])
++  const [f, setF] = usarFiltros('especie', 'nuevas', T, precios), ver = f.ver || 'todas', setVer = (v) => setF((x) => ({ ...x, ver: v }))
+   const L = useMemo(() => { const x = filtrar(T, { ...f, ver }, tengo, precios); return f.orden === 'nuevas' ? x.sort((a, b) => String(dia.get(b.set_id) || '').localeCompare(String(dia.get(a.set_id) || ''))) : x }, [q.data, ver, f, precios, dia, mias])
+   return <Seccion value="Colección"><Vecinas L={L}><FlashList data={L} numColumns={3} keyExtractor={(c) => c.id} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }}
+     ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}><View style={{ alignItems: 'center' }}><Pokemon dex={dex} tamano={190} /><Texto tipo="grande">{nombre}</Texto><Texto color="medio">N.º {dex}</Texto></View><View style={{ paddingHorizontal: M, paddingTop: 14, marginRight: -10 }}><Progreso n={n} total={T.length} /></View><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: 14, marginTop: 4 }}><Desplegable titulo="Catálogo" neutra soloIcono opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} /><Trio estilo={{ flex: 1 }} opciones={[['todas', 'Todas'], ['tengo', 'Tengo'], ['faltan', 'Faltan']]} elegida={ver} alElegir={setVer} /><Toque accessibilityLabel="Filtros" vibra="toque" onPress={() => setHoja(true)} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: cuantosPuestos(f) ? '#e4b44a' : t.caja }}><Icono nombre="sliders" tamano={20} color={cuantosPuestos(f) ? '#1a1204' : 'texto'} /></Toque></View><FiltrosDeCartas abierta={hoja} cerrar={() => setHoja(false)} cartas={T} f={f} poner={setF} precios={precios} cuantas={L.length} /></View>}
+@@ -242,7 +244,7 @@ export function AjustesColeccion({ navigation }) {
+ // ── La colección de otra persona, si la deja ver ──
+ // La colección de otra persona, y frente a la tuya (1684): lo que tiene y te falta, lo que tenéis los dos y lo que solo tú.
+ export function SuColeccion({ route, navigation }) {
+-  const { id, nombre } = route.params; const { width } = useWindowDimensions(); const w = anchoDe(width, 3); titulo(navigation, nombre); const [orden, setOrden] = useState('nuevas'); const [ver, setVer] = useState(route.params.ver || 'todas')
++  const { id, nombre } = route.params; const { width } = useWindowDimensions(); const w = anchoDe(width, 3); titulo(navigation, nombre); const [orden, setOrden] = usarRecordado('orden-suya', 'nuevas', ['nuevas', 'caras']); const [ver, setVer] = useState(route.params.ver || 'todas')
+   const yo = usarYo(); const mias = usarLineas(), comparo = Boolean(yo && yo !== id && mias.data?.length)
+   const s = useQuery({ queryKey: ['su-coleccion', id], queryFn: () => D.lineasDeTodo(id) })
+   const F = useMemo(() => (comparo && s.data ? frenteAFrente(s.data, mias.data) : null), [comparo, s.data, mias.data])
+diff --git a/app-movil/src/tienda/Stock.js b/app-movil/src/tienda/Stock.js
+index 40b4f7e8..11f72f61 100644
+--- a/app-movil/src/tienda/Stock.js
++++ b/app-movil/src/tienda/Stock.js
+@@ -31,6 +31,7 @@ import { compartirTexto } from '../piezas/compartir'
+ import { ESTADOS, idiomaDe } from '../../../js/cardmarket.js'
+ import { idiomasDeProducto } from '../../../js/productos.js'
+ import { Bandera, idiomasDe } from '../piezas/Bandera'
++import { usarRecordado } from '../base/recordado'
+ import { nombreDeSet } from '../../../js/catalogo-series.js'
+ import { cadenaDeEscaneo } from '../../../js/escaneo-carta.js'
+ import { nombreDeVariante } from '../../../js/mi-coleccion/variantes.js'
+@@ -50,7 +51,7 @@ const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+ const dias = (x) => Math.floor((Date.now() - new Date(x.entro_el).getTime()) / 864e5)
+ 
+ export function Stock() {
+-  const p = usarParte('stock'); const t = usarTema(); const nav = useNavigation(); const [b, setB] = useState(''); const tb = usarRetardo(b, 260); const [f, setF] = useState({}); const [orden, setOrden] = useState('recientes'); const [linea, setLinea] = useState(null); const a = usarAcento()
++  const p = usarParte('stock'); const t = usarTema(); const nav = useNavigation(); const [b, setB] = useState(''); const tb = usarRetardo(b, 260); const [f, setF] = useState({}); const [orden, setOrden] = usarRecordado('orden-stock', 'recientes', ORDEN.map((x) => x.id)); const [linea, setLinea] = useState(null); const a = usarAcento()
+   // Elegir varias (1732): lo mismo que en tus cartas (1722), también manteniendo una y arrastrando.
+   const Q = usarEleccion(), varias = usarActiva(Q)
+   const campo = useRef(null); const [mete, setMete] = useState(false); const lotes = usarPendientes().data?.lotes || 0
+diff --git a/js/aprender.js b/js/aprender.js
+index 55657019..6dd1987e 100644
+--- a/js/aprender.js
++++ b/js/aprender.js
+@@ -1,3 +1,4 @@
++import { ordenGuardado, guardarOrden } from './recordar.js'
+ import { supabase } from './supabase.js'
+ import { conVueltaAtrasDeTipo } from './articulos.js'
+ import { escapeHtml, getSession, tintClassForKey, categoryIconHtml } from './app.js'
+@@ -21,7 +22,9 @@ try {
+   temaDeLaUrl = new URLSearchParams(location.search).get('tema') || null
+ } catch {}
+ let busqueda = ''
+-let orden = 'recientes'
++// Lo que eliges fuera de un tema se recuerda (1756); dentro manda el orden del tema.
++const suOrden = () => ordenGuardado('guias', 'recientes', ['recientes', 'utiles', 'cortas'])
++let orden = suOrden()
+ let servidoDe = null
+ 
+ const movil = typeof matchMedia === 'function' ? matchMedia('(max-width: 640px)') : { matches: false, addEventListener() {} }
+@@ -141,7 +144,7 @@ async function loadCategories(session) {
+     let tema = temaDeSlug(slugPedido === undefined ? temaDeLaUrl : slugPedido)
+     temaDeLaUrl = null
+     if (tema) orden = 'orden'
+-    else if (orden === 'orden') orden = 'recientes'
++    else if (orden === 'orden') orden = suOrden()
+ 
+     list.innerHTML = `
+     ${temasHtml(categories || [], guias, progreso, session)}
+@@ -250,21 +253,26 @@ async function loadCategories(session) {
+       const b = e.target.closest('[data-ap-orden]')
+       if (!b) return
+       orden = b.dataset.apOrden
++      if (orden !== 'orden') guardarOrden('guias', orden)
+       marcarOrden()
++      await pedirServido()
++      pintar()
++    })
++    const pedirServido = async () => {
+       if (orden === 'utiles' && !servidoDe) {
+         try {
+           const { servidoPorGuia } = await import('./guias-servido.js')
+           servidoDe = (await servidoPorGuia(guias.map((g) => g.id))) || {}
+         } catch { servidoDe = {} }
+       }
+-      pintar()
+-    })
++    }
++    if (orden === 'utiles') void pedirServido().then(() => pintar())
+ 
+     // Elegir o quitar un tema: sin recargar, con la dirección al día.
+     const ponerTema = (nuevo) => {
+       tema = nuevo
+       if (tema && orden === 'recientes') orden = 'orden'
+-      if (!tema && orden === 'orden') orden = 'recientes'
++      if (!tema && orden === 'orden') orden = suOrden()
+       marcarOrden()
+       const url = tema ? `/aprender?tema=${encodeURIComponent(tema.slug)}` : '/aprender'
+       try { history.pushState({ ver: 'guias', tema: tema?.slug || null }, '', url) } catch {}
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index 1ade974e..43da8bcb 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -53,10 +53,11 @@ import { CASAS, OTRA, notasDeCasa, escribirGradeo, leerGradeo } from './mi-colec
+ import { gradeoHtml, engancharGradeo } from './gradeo-elegir.js'
+ import { chapaDeEstadoHtml } from './estado-chapa.js'
+ import { segmentar, elegidosDe } from './mi-coleccion/segmentado.js'
++import { ordenYSentido, guardarOrdenYSentido, filtrosDeLaVisita, guardarFiltros } from './recordar.js'
+ import { mitadTocada, montarFilaDeFiltros, FLECHA } from './mi-coleccion/fila-filtros.js'
+ import { ponerHtml } from './pintar-sin-tirar.js'
+ import { dibujoDeCategoria, dibujoDeOrden, dibujoDeOpcion, dibujoDeEntrenador, filaDeOpcionHtml, EN_FILAS } from './mi-coleccion/iconos-filtro.js'
+-import { ordenGrupoHtml, ordenarLista, rotuloDeOrden, ordenPorExpansion } from './mi-coleccion/orden-hoja.js'
++import { ORDENES_LISTA, ordenGrupoHtml, ordenarLista, rotuloDeOrden, ordenPorExpansion } from './mi-coleccion/orden-hoja.js'
+ import { simboloDeTipoHtml } from './mi-coleccion/energias.js'
+ import { comoDeshacer, avisoConDeshacer } from './mi-coleccion/deshacer.js'
+ import { progresoDeSet, barrasDeSet, porcentaje } from './mi-coleccion/progreso-set.js'
+@@ -1312,8 +1313,9 @@ function lineaHtml(l) {
+ 
+ const filtros = filtrosVacios()
+ const GRUPOS = GRUPOS_FILTRO
+-let ordenElegido = 'valor'
+-let sentidoElegido = sentidoNatural('valor')
++const ordenDeCartas = ordenYSentido('cartas', 'valor', ORDENES_COLECCION.map((o) => o.id))
++let ordenElegido = ordenDeCartas.orden
++let sentidoElegido = ordenDeCartas.sentido || sentidoNatural(ordenElegido)
+ 
+ const AYUDAS = {
+   categoriaEs, tipoEs, rarezaEs, entrenadorEs, varianteDe, estadoDe,
+@@ -2553,6 +2555,7 @@ async function abrirAlbum(setId, { push = true } = {}) {
+   $('mcAlbumCambio')?.closest('[data-hoja="mostrar"]')?.classList.toggle('hidden', !sesion)
+   if ($('mcAlbumLinea')) $('mcAlbumLinea').textContent = ''
+   pintarEstrella()
++  recuperarQueDelAlbum()
+   pintarSoloFaltan()
+   $('mcAlbumMigas').innerHTML = migasHtml([{ texto: 'Expansiones', id: 'mcAlbumVolver' }])
+   pintarPantallaMontada(setId, set)
+@@ -2887,9 +2890,36 @@ function pintarFiltrosDeAlbum() {
+       for (const o of version.options) o.selected = o.value ? antes.includes(o.value) : !antes.some((v) => hay.some((x) => x.nuestro === v))
+       $('mcAlbumGrupoVersion')?.classList.toggle('hidden', hay.length < 2)
+     }
++    recuperarFiltrosDeAlbum()
+   }
+ }
+ 
++// Lo que filtras en una expansión sigue puesto en la siguiente (1756); lo que ese set no tiene se queda esperando.
++const FILTROS_DE_EXPANSION = ['mcAlbumRareza', 'mcAlbumTipo', 'mcAlbumEnergia', 'mcAlbumFase', 'mcAlbumEntrenador', 'mcAlbumVersion']
++function recuperarFiltrosDeAlbum() {
++  const f = filtrosDeLaVisita('expansion')
++  for (const id of FILTROS_DE_EXPANSION) {
++    const s = $(id)
++    const hay = s && (f[id] || []).filter((v) => [...s.options].some((o) => o.value === v))
++    if (!hay?.length) continue
++    for (const o of s.options) o.selected = o.value ? hay.includes(o.value) : false
++    s.dispatchEvent(new Event('pd-repintar'))
++  }
++  for (const id of ['mcAlbumPrecioDesde', 'mcAlbumPrecioHasta']) if ($(id)) $(id).value = f[id] || ''
++}
++function recordarPrecioDelAlbum() {
++  guardarFiltros('expansion', { mcAlbumPrecioDesde: $('mcAlbumPrecioDesde')?.value || '', mcAlbumPrecioHasta: $('mcAlbumPrecioHasta')?.value || '' })
++}
++function recordarQueDelAlbum() {
++  guardarFiltros('expansion', { que: album.soloFaltan ? 'faltan' : album.soloTengo ? 'tengo' : album.paraCambio ? 'cambio' : '' })
++}
++function recuperarQueDelAlbum() {
++  const que = sesion ? filtrosDeLaVisita('expansion').que : ''
++  album.soloFaltan = que === 'faltan'
++  album.soloTengo = que === 'tengo'
++  album.paraCambio = que === 'cambio'
++}
++
+ function precioDeCartaDelAlbum(c, variante = 'normal') {
+   const linea = { card_id: c.id, cantidad: 1, variante }
+   return valorDeLinea(linea, precioDe(linea)) ?? null
+@@ -2952,6 +2982,7 @@ function moverTiradorDelAlbum(cual) {
+   cambioDePrecioDelAlbum()
+ }
+ function cambioDePrecioDelAlbum() {
++  recordarPrecioDelAlbum()
+   pintarTiradoresDelAlbum()
+   album.pagina = 0
+   pintarAlbum()
+@@ -3041,6 +3072,7 @@ function pintarVistaVariantes() {
+ }
+ 
+ function limpiarFiltrosDeAlbum() {
++  guardarFiltros('expansion', null)
+   if ($('mcAlbumPrecioDesde')) $('mcAlbumPrecioDesde').value = ''
+   if ($('mcAlbumPrecioHasta')) $('mcAlbumPrecioHasta').value = ''
+   pintarTiradoresDelAlbum()
+@@ -3331,8 +3363,7 @@ let versionBuscada = null
+ const buscarPorVersiones = () => album.split || Boolean(versionBuscada)
+ const resultadosDe = (c) => (buscarPorVersiones() ? variantesConLasTuyas(c).filter((v) => !versionBuscada || esDeVersion(versionBuscada, v.nuestro)).map((v) => resultadoHtml(c, v)).join('') : resultadoHtml(c))
+ const filtrosCatalogo = filtrosCatalogoVacios()
+-let ordenCatalogo = 'salida'
+-let sentidoCatalogo = null
++let { orden: ordenCatalogo, sentido: sentidoCatalogo } = ordenYSentido('buscar', 'salida', ORDENES_LISTA.map((o) => o.id))
+ 
+ const MAPAS = { CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES, RAREZAS_JP }
+ 
+@@ -4518,6 +4549,7 @@ function enganchar() {
+     const sentido = e.target.closest('[data-sentido]')
+     if (sentido) {
+       sentidoElegido = sentido.dataset.sentido
++      guardarOrdenYSentido('cartas', ordenElegido, sentidoElegido)
+       pintarHojaOrden()
+       pintarCartas()
+       return
+@@ -4526,6 +4558,7 @@ function enganchar() {
+     if (criterio) {
+       ordenElegido = criterio.dataset.orden
+       sentidoElegido = sentidoNatural(ordenElegido)
++      guardarOrdenYSentido('cartas', ordenElegido, sentidoElegido)
+       pintarHojaOrden()
+       pintarCartas()
+       $('mcHojaOrden').close()
+@@ -4744,6 +4777,7 @@ function enganchar() {
+       ordenCatalogo = criterio.dataset.busOrden
+       sentidoCatalogo = null
+     }
++    guardarOrdenYSentido('buscar', ordenCatalogo, sentidoCatalogo)
+     pintarBandejaCatalogo()
+     filaDeBuscar?.actualizar()
+     void buscarEnTodo()
+@@ -4890,6 +4924,7 @@ function enganchar() {
+ 
+   for (const id of ['mcAlbumRareza', 'mcAlbumTipo', 'mcAlbumEnergia', 'mcAlbumFase', 'mcAlbumEntrenador', 'mcAlbumOrden', 'mcAlbumIdioma', 'mcAlbumVersion']) {
+     $(id)?.addEventListener('change', () => {
++      if (FILTROS_DE_EXPANSION.includes(id)) guardarFiltros('expansion', { [id]: elegidosDe($(id)) })
+       album.pagina = 0
+       pintarAlbum()
+     })
+@@ -4897,6 +4932,7 @@ function enganchar() {
+   $('mcAlbumSoloFaltan').addEventListener('click', () => {
+     album.soloFaltan = !album.soloFaltan
+     if (album.soloFaltan) album.soloTengo = album.paraCambio = false
++    recordarQueDelAlbum()
+     pintarSoloFaltan()
+     album.pagina = 0
+     pintarAlbum()
+@@ -4908,6 +4944,7 @@ function enganchar() {
+     album.soloFaltan = false
+     album.soloTengo = false
+     album.paraCambio = false
++    recordarQueDelAlbum()
+     pintarSoloFaltan()
+     album.pagina = 0
+     pintarAlbum()
+@@ -4916,6 +4953,7 @@ function enganchar() {
+   $('mcAlbumSoloTengo')?.addEventListener('click', () => {
+     album.soloTengo = !album.soloTengo
+     if (album.soloTengo) album.soloFaltan = album.paraCambio = false
++    recordarQueDelAlbum()
+     pintarSoloFaltan()
+     album.pagina = 0
+     pintarAlbum()
+@@ -4924,6 +4962,7 @@ function enganchar() {
+   $('mcAlbumCambio')?.addEventListener('click', () => {
+     album.paraCambio = !album.paraCambio
+     if (album.paraCambio) album.soloFaltan = album.soloTengo = false
++    recordarQueDelAlbum()
+     pintarSoloFaltan()
+     album.pagina = 0
+     pintarAlbum()
+diff --git a/js/mi-coleccion/mercado.js b/js/mi-coleccion/mercado.js
+index 1c5bd5d3..767467b9 100644
+--- a/js/mi-coleccion/mercado.js
++++ b/js/mi-coleccion/mercado.js
+@@ -1,3 +1,4 @@
++import { ordenGuardado, guardarOrden } from '../recordar.js'
+ import { escapeHtml, avatarStyle, getInitial, profileUrl } from '../app.js'
+ import { atributosDeRango, ATRIBUTOS_DE_TIENDA } from '../rangos.js'
+ import { icons } from '../icons.js'
+@@ -36,7 +37,7 @@ const MERCADOS = ['WEST', 'JP']
+ let catalogo = 'todas'
+ let lista = null
+ // `quien` (1069): todos, solo personas o solo tiendas.
+-const estado = { idioma: '', orden: 'nuevo', soloMias: false, texto: '', quien: 'todos' }
++const estado = { idioma: '', orden: ordenGuardado('mercado', 'nuevo', ['nuevo', 'gente', 'caro']), soloMias: false, texto: '', quien: 'todos' }
+ let filasPor = { WEST: [], JP: [] }
+ let totalPor = { WEST: 0, JP: 0 }
+ let filas = []
+@@ -374,6 +375,7 @@ function limpiarFiltrosMercado() {
+   estado.soloMias = false
+   estado.quien = 'todos'
+   estado.orden = 'nuevo'
++  guardarOrden('mercado', null)
+   estado.idioma = ''
+   // Sin `change`: cada select recargaría el Mercado por su cuenta.
+   for (const [id, v] of [['mcMercadoOrden', 'nuevo'], ['mcMercadoIdioma', '']]) if ($(id)) $(id).value = v
+@@ -733,6 +735,7 @@ function enganchar() {
+     }, 300)
+   })
+   const marcar = (sel) => sel.closest('.mc-mercado-opcion')?.classList.toggle('cambiada', sel.value !== sel.options[0]?.value)
++  if ($('mcMercadoOrden')) $('mcMercadoOrden').value = estado.orden
+   segmentos.push(segmentar($('mcMercadoOrden'), { etiqueta: 'Cómo se ordena', chips: true }), segmentar($('mcMercadoIdioma'), { etiqueta: 'Idioma', chips: true }))
+   const hoja = $('mcMercadoHoja')
+   // Los botones de Dex (1513): Ordenar (dice el puesto) y Mostrar.
+@@ -755,6 +758,7 @@ function enganchar() {
+   })
+   $('mcMercadoOrden')?.addEventListener('change', (e) => {
+     estado.orden = e.target.value
++    guardarOrden('mercado', estado.orden)
+     marcar(e.target)
+     void deNuevo()
+   })
+diff --git a/js/mi-coleccion/pokedex-ui.js b/js/mi-coleccion/pokedex-ui.js
+index b6b17135..52ffee77 100644
+--- a/js/mi-coleccion/pokedex-ui.js
++++ b/js/mi-coleccion/pokedex-ui.js
+@@ -5,7 +5,8 @@ import * as datos from './datos.js'
+ import { FILTROS_CATALOGO, filtrosCatalogoVacios, valoresDeCartas, pasaFiltrosDeCarta } from './filtros.js'
+ import { variantesDeCarta, pegarVersiones } from './variantes.js'
+ import { porNumero } from './orden.js'
+-import { ordenarLista, rotuloDeOrden } from './orden-hoja.js'
++import { ordenGuardado, guardarOrden, ordenYSentido, guardarOrdenYSentido, filtrosDeLaVisita, guardarFiltros } from '../recordar.js'
++import { ORDENES_LISTA, ordenarLista, rotuloDeOrden } from './orden-hoja.js'
+ import { hojaInyectada } from '../hoja.js'
+ import { meterEnLaHoja } from './hoja-filtros.js'
+ import { mitadTocada, montarFilaDeFiltros } from './fila-filtros.js'
+@@ -53,7 +54,7 @@ export async function abrirPokedex() {
+ let pdxRegion = 0
+ // Lo de la hoja de Filtros de la lista (1370): Mostrar, Ordenar y Tipo.
+ let pdxMostrar = 'todos'
+-let pdxOrden = 'dex'
++let pdxOrden = ordenGuardado('pokedex', 'dex', ['dex', 'cerca', 'mas', 'az'])
+ const pdxTipos = new Set()
+ 
+ export function pintarPokedex() {
+@@ -111,8 +112,7 @@ export function pintarPokedex() {
+ let cartasDeLaEspecie = []
+ const filtrosEspecie = filtrosCatalogoVacios()
+ let textoEspecie = ''
+-let ordenEspecie = 'salida'
+-let sentidoEspecie = null
++let { orden: ordenEspecie, sentido: sentidoEspecie } = ordenYSentido('especie', 'salida', ORDENES_LISTA.map((o) => o.id))
+ function ordenarEspecie(lista) {
+   return ordenarLista(lista, ordenEspecie, sentidoEspecie, { tengo: (id) => ctx.tengoDe(id), nombre: (c) => ctx.nombreDe(c), precio: (c) => ctx.precioDeCarta(c) })
+ }
+@@ -207,11 +207,17 @@ export async function pintarEspecie(dex, { push = true } = {}) {
+   // Otra especie abierta mientras llegaban: esta ya no se pinta.
+   if (ctx.especieAbierta !== dex) return
+   cartasDeLaEspecie = lista
+-  for (const g of FILTROS_CATALOGO) filtrosEspecie[g.id].clear()
++  // Lo que filtras en un Pokémon sigue en el siguiente (1756; hasta entonces no se heredaba). Solo lo que este tiene:
++  // una rareza que no existe aquí lo dejaría vacío.
++  const de = filtrosDeLaVisita('especie')
++  const hay = valoresDeCartas(lista, ctx.AYUDAS)
++  for (const g of FILTROS_CATALOGO) {
++    filtrosEspecie[g.id].clear()
++    for (const v of de[g.id] || []) if (hay.find((x) => x.id === g.id)?.valores.some((x) => x.crudos.includes(v) || x.rotulo === v)) filtrosEspecie[g.id].add(v)
++  }
+   textoEspecie = ''
+-  // Y los de la 577, por lo mismo: una especie no hereda lo de otra.
+-  ctx.pdxSoloFaltan = false
+-  soloTengo = false
++  ctx.pdxSoloFaltan = Boolean(ctx.sesion) && de.que === 'faltan'
++  soloTengo = Boolean(ctx.sesion) && de.que === 'tengo'
+   ctx.pdxIdioma = ''
+   pintarEspecieFiltrada()
+   if (ordenEspecie === 'precio') void ctx.cargarPreciosDe(lista.map((c) => c.id)).then(() => { if (ctx.especieAbierta === dex) pintarEspecieFiltrada() })
+@@ -284,7 +290,7 @@ function enganchar() {
+       if (lista.dataset.pdxlMostrar) {
+         pdxMostrar = lista.dataset.pdxlMostrar
+         ctx.pdxSoloMios = pdxMostrar === 'tengo'
+-      } else if (lista.dataset.pdxlOrden) pdxOrden = lista.dataset.pdxlOrden
++      } else if (lista.dataset.pdxlOrden) { pdxOrden = lista.dataset.pdxlOrden; guardarOrden('pokedex', pdxOrden) }
+       else if (pdxTipos.has(lista.dataset.pdxlTipo)) pdxTipos.delete(lista.dataset.pdxlTipo)
+       else pdxTipos.add(lista.dataset.pdxlTipo)
+       ctx.especieAbierta = null
+@@ -296,6 +302,7 @@ function enganchar() {
+     if (ordenE || sentidoE) {
+       if (sentidoE) sentidoEspecie = sentidoE.dataset.pdxSentido
+       else if (ordenE.dataset.pdxOrden !== ordenEspecie) { ordenEspecie = ordenE.dataset.pdxOrden; sentidoEspecie = null }
++      guardarOrdenYSentido('especie', ordenEspecie, sentidoEspecie)
+       // Por precio, los precios de sus cartas primero (1521).
+       if (ordenEspecie === 'precio') return void ctx.cargarPreciosDe((cartasDeLaEspecie || []).map((c) => c.id)).then(() => pintarEspecieFiltrada())
+       return pintarEspecieFiltrada()
+@@ -304,6 +311,7 @@ function enganchar() {
+     if (que) {
+       ctx.pdxSoloFaltan = que.dataset.pdxQue === 'faltan'
+       soloTengo = que.dataset.pdxQue === 'tengo'
++      guardarFiltros('especie', { que: soloTengo ? 'tengo' : ctx.pdxSoloFaltan ? 'faltan' : '' })
+       return pintarEspecieFiltrada()
+     }
+     // El idioma de tus copias (577), en la hoja desde la 1055.
+@@ -317,6 +325,7 @@ function enganchar() {
+     const conjunto = filtrosEspecie[chip.dataset.egrupo]
+     if (conjunto.has(chip.dataset.evalor)) conjunto.delete(chip.dataset.evalor)
+     else conjunto.add(chip.dataset.evalor)
++    guardarFiltros('especie', { [chip.dataset.egrupo]: [...conjunto] })
+     pintarEspecieFiltrada()
+   })
+   $('mcPdxFiltrosCerrar')?.addEventListener('click', () => $('mcPdxPanelFiltros').close())
+@@ -330,6 +339,7 @@ function enganchar() {
+       return pintarPokedex()
+     }
+     for (const g of FILTROS_CATALOGO) filtrosEspecie[g.id].clear()
++    guardarFiltros('especie', null)
+     ctx.pdxIdioma = ''
+     ctx.pdxSoloFaltan = false
+     soloTengo = false
+diff --git a/js/perfil-tienda.js b/js/perfil-tienda.js
+index 6e482515..01107ac2 100644
+--- a/js/perfil-tienda.js
++++ b/js/perfil-tienda.js
+@@ -7,6 +7,7 @@
+ // la derecha, su stock con precios (`tienda_escaparate`: lo visible, nunca
+ // el coste) y arriba lo que tiene de TU lista. La carta abre su pop-up de
+ // siempre (un enlace a /carta, la 1043) y lleva sus marcas (la 943).
++import { ordenGuardado, guardarOrden } from './recordar.js'
+ import { supabase } from './supabase.js'
+ import { escapeHtml, getInitial, avatarStyle } from './app.js'
+ import { urlParaCss } from './html.js'
+@@ -33,7 +34,7 @@ const POR_PAGINA = 60
+ const COLUMNAS = COLUMNAS_CARTA_DE_SET.replace('tcg_sets(tcg_online_code,serie_id,release_date)', 'tcg_sets(name,name_en,tcg_online_code,serie_id,release_date,oculto)')
+ const NOMBRE_IDIOMA = Object.fromEntries(IDIOMAS.map((i) => [i.id, i.nombre]))
+ 
+-const est = { tienda: null, datos: null, perfil: null, sesion: null, filtros: {}, orden: 'recientes', filas: [], total: 0, tiras: [], cartas: new Map(), productos: new Map(), fotos: new Map(), pedido: 0 }
++const est = { tienda: null, datos: null, perfil: null, sesion: null, filtros: {}, orden: ordenGuardado('escaparate', 'recientes', ['recientes', 'precio_asc', 'precio_desc', 'nombre']), filas: [], total: 0, tiras: [], cartas: new Map(), productos: new Map(), fotos: new Map(), pedido: 0 }
+ 
+ // Las tiras de arriba (1079, y las ofertas de la 1082): lo que la tienda
+ // destaca, lo rebajado y lo que acaba de entrar. Solo en «Todo» sin buscar
+@@ -252,10 +253,7 @@ function cabeceraHtml() {
+         <input type="search" class="pt-busca" data-pt-q placeholder="Busca en la tienda" aria-label="Buscar en la tienda" />
+         <select class="pt-select" data-pt-idioma aria-label="Idioma" hidden><option value="">Todos los idiomas</option></select>
+         <select class="pt-select" data-pt-orden aria-label="Orden">
+-          <option value="recientes">Lo último</option>
+-          <option value="precio_asc">Más baratas</option>
+-          <option value="precio_desc">Más caras</option>
+-          <option value="nombre">Nombre</option>
++          ${[['recientes', 'Lo último'], ['precio_asc', 'Más baratas'], ['precio_desc', 'Más caras'], ['nombre', 'Nombre']].map(([v, x]) => `<option value="${v}"${v === est.orden ? ' selected' : ''}>${x}</option>`).join('')}
+         </select>
+         <span class="pt-cuenta"></span>
+       </div>
+@@ -472,6 +470,7 @@ export async function montarPerfilTienda(destino, perfil, sesion, { previa = fal
+   caja.addEventListener('change', (e) => {
+     if (e.target.matches('[data-pt-orden]')) {
+       est.orden = e.target.value
++      guardarOrden('escaparate', est.orden)
+       pedir()
+     }
+     if (e.target.matches('[data-pt-idioma]')) {
+diff --git a/js/recordar.js b/js/recordar.js
+new file mode 100644
+index 00000000..959ff508
+--- /dev/null
++++ b/js/recordar.js
+@@ -0,0 +1,18 @@
++// Lo que se elige en una lista, para la próxima (1756): el orden, para siempre; los filtros, lo que dura la visita.
++const leer = (caja, k) => { try { return caja().getItem(k) } catch { return null } }
++const poner = (caja, k, v) => { try { v == null ? caja().removeItem(k) : caja().setItem(k, v) } catch { /* sin memoria, vale para esta vez */ } }
++const fija = () => localStorage
++const visita = () => sessionStorage
++export const ordenGuardado = (donde, inicial, vale) => { const v = leer(fija, `pd-orden-${donde}`); return v && (!vale || vale.includes(v)) ? v : inicial }
++export const guardarOrden = (donde, v) => poner(fija, `pd-orden-${donde}`, v)
++// Los que tienen sentido («Precio, las más caras»): `{ orden, sentido }`.
++export const ordenYSentido = (donde, inicial, vale) => {
++  const [orden, sentido] = (leer(fija, `pd-orden-${donde}`) || '').split(':')
++  return vale.includes(orden) ? { orden, sentido: sentido === 'asc' || sentido === 'desc' ? sentido : null } : { orden: inicial, sentido: null }
++}
++export const guardarOrdenYSentido = (donde, orden, sentido) => guardarOrden(donde, sentido ? `${orden}:${sentido}` : orden)
++export const filtrosDeLaVisita = (donde) => { try { return JSON.parse(leer(visita, `pd-filtros-${donde}`)) || {} } catch { return {} } }
++export const guardarFiltros = (donde, cambios) => {
++  const f = cambios && Object.entries({ ...filtrosDeLaVisita(donde), ...cambios }).filter(([, v]) => (Array.isArray(v) ? v.length : v))
++  poner(visita, `pd-filtros-${donde}`, f?.length ? JSON.stringify(Object.fromEntries(f)) : null)
++}
+diff --git a/js/tienda-stock.js b/js/tienda-stock.js
+index 9b732329..d7a1fa88 100644
+--- a/js/tienda-stock.js
++++ b/js/tienda-stock.js
+@@ -6,6 +6,7 @@
+ // corta cada respuesta a 1.000 (la 808). Aquí se pinta una página y se
+ // piden las fotos de esas cartas, con las mismas columnas y la misma cadena
+ // de escaneos que el resto de la web.
++import { ordenGuardado, guardarOrden } from './recordar.js'
+ import { supabase } from './supabase.js'
+ import { escapeHtml } from './html.js'
+ import { showToast } from './toast.js'
+@@ -57,7 +58,7 @@ const ETIQUETAS = {
+ 
+ const est = {
+   filtros: {},
+-  orden: 'recientes',
++  orden: ordenGuardado('stock', 'recientes', ORDENES.map(([v]) => v)),
+   filas: [],
+   total: 0,
+   enStock: 0,
+@@ -1271,7 +1272,7 @@ export function montarStock(destino, { perfil: p }) {
+             </span>
+           </span>
+           <button type="button" class="btn-secondary tds-boton tds-ver-filtros" data-tds="abrir-filtros">${ICONOS_COLECCION.sliders(18)}<span>Filtros</span><span class="tds-n-filtros" data-tds-n-filtros></span></button>
+-          <label class="tds-orden-caja" title="Ordenar"><span class="tds-orden-icono" aria-hidden="true">${icons.listOrdered(18)}</span><select class="tds-orden" data-tds-orden aria-label="Orden">${ORDENES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
++          <label class="tds-orden-caja" title="Ordenar"><span class="tds-orden-icono" aria-hidden="true">${icons.listOrdered(18)}</span><select class="tds-orden" data-tds-orden aria-label="Orden">${ORDENES.map(([v, t]) => `<option value="${v}"${v === est.orden ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+           <span class="tds-menu-caja">
+             <button type="button" class="btn-secondary tds-boton tds-boton-icono" data-tds-menu="mas" aria-haspopup="menu" aria-expanded="false" aria-label="Más" title="Seleccionar, vista y exportar">${icons.moreHorizontal(18)}</button>
+             <span class="tds-menu tds-menu-derecha" role="menu" data-menu="mas" hidden>
+@@ -1438,6 +1439,7 @@ export function montarStock(destino, { perfil: p }) {
+     if (e.target.matches('[data-en-linea]')) return guardarEnLinea(e.target)
+     if (e.target.matches('[data-tds-orden]')) {
+       est.orden = e.target.value
++      guardarOrden('stock', est.orden)
+       pedir()
+     }
+   })
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index c21ca307..e2e758a8 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -414,6 +414,9 @@
+   orden y con el nombre de `js/mi-coleccion/hoja-filtros.js` (lo que pinta
+   la pantalla entra con `meterEnLaHoja`), lo propio detrás de la raya, y
+   abajo «Limpiar» y «Ver N cartas».
++- **Lo que se elige en una lista se recuerda** (1756): el orden siempre (`js/recordar.js` en la web, `usarRecordado` en la app); los filtros, de una
++  expansión o un Pokémon al siguiente y solo durante la visita. Una lista nueva con orden usa esas piezas, con sus valores válidos. Al recuperar un filtro se
++  comprueba que ese sitio lo tiene: si no, la expansión saldría vacía.
+ - **Ordenar es el MISMO en toda lista de cartas** (tanda 1521, PINGU: «tiene
+   que ser para todo»): una expansión con `ORDENES_DEX`; lo que mezcla
+   expansiones (Buscar, un Pokémon) con `ORDENES_LISTA` y `ordenGrupoHtml` de
+diff --git a/novedades.json b/novedades.json
+index aef2f7a4..bd825918 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-30", "tipo": "mejora", "titulo": "Tu orden y tus filtros, en todas", "texto": "Ordena una expansión por precio o filtra por rareza y la siguiente se abre igual. El orden que elijas también se recuerda en tus cartas, la Pokédex, el buscador, el mercado y las guías.", "enlace": "/cartas" },
+     { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "Las Trainer Gallery, sin repetir", "texto": "Las cartas TG de Brilliant Stars, Astral Radiance, Lost Origin y Silver Tempest salían dos veces. Ya sale una, con todo lo que tuvieras apuntado en ella.", "enlace": "/cartas" },
+     { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "Valora a las tiendas y a la gente", "texto": "Cuando te llegue una compra o cierres un cambio, di cómo ha ido: todo bien o algo falló, qué destacas y un comentario si quieres. Las opiniones salen en cada tienda y en cada perfil.", "enlace": "/tiendas" },
+     { "fecha": "2026-12-29", "tipo": "arreglo", "titulo": "Confirma lo que compras a una tienda", "texto": "Cuando te llegue, pulsa «Me ha llegado» en la conversación: las cartas pasan a tu colección con lo que pagaste y la tienda lo sabe al momento.", "enlace": "/mensajes" },
 -- 
 2.43.0
 
