@@ -108572,6 +108572,22 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1760 — Los cameos: quién más sale en cada carta
+
+**Los datos.** `tcg_cameos (card_id, market, dex, leve)`, con clave ajena a `tcg_cards` (si una carta cambia de
+catálogo o se borra, van con ella). Solo se lee. Salen de la lista de un coleccionista: cada fila se casó con
+nuestra carta por set y número, comprobando el nombre, y luego pasó a las otras cartas con el MISMO dibujo
+(la japonesa, la reimpresión), que se encontraron comparando las fotos. Dos cartas del mismo nombre con
+dibujos distintos no lo heredan, y las que comparten un patrón (Eevee con poncho, las «Memory», las hojas de
+mazo de las vending) se dejaron fuera a mano. Lo que no se pudo casar (concursos, promos sin número) no está.
+
+**`leve`.** Es un muñeco, un dibujo, una silueta, un fósil o solo una parte: sale al final y más apagado.
+
+**La web.** `js/cameos.js` pinta «También salen» en tres sitios: `#cartaCameos` (sección de /carta, que en el
+móvil es de la pestaña Resumen), `#cmCameos` (pop-up de toda la web) y `#mcEdCameos` (Mi colección). En un
+Pokémon, `?ver=pokedex&dex=6&cameos=1`. Un Pokémon sin cameos no enseña la pestaña, y sin la tabla la carta y
+el Pokémon se ven como siempre. En la app, `TambienSalen` y `Especie` con `cameos: true`.
+
 ## Tanda 1759 — La Pokédex, también por mecánica
 
 **La regla.** Ninguna fuente dice la mecánica de una carta (la columna `suffix` está vacía en más de la

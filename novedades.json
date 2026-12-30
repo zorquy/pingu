@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "Los cameos de cada carta", "texto": "Cada carta te dice qué otros Pokémon salen en su ilustración. Y en la Pokédex, dentro de cada Pokémon, «Cameos» te enseña las cartas de otros en las que aparece.", "enlace": "/mi-coleccion?ver=pokedex&dex=6&cameos=1" },
     { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "La Pokédex, también por mecánica", "texto": "En la Pokédex puedes elegir «Por mecánica» y ver todas las ex, VMAX, GX, TAG TEAM… con cuántas llevas de cada una. Y dentro de un Pokémon, filtrar solo las suyas.", "enlace": "/mi-coleccion?ver=pokedex&por=mecanica" },
     { "fecha": "2026-12-30", "tipo": "mejora", "titulo": "La carta, a la vista mientras buscas", "texto": "En «¿Qué carta es?», al buscar ya no desaparece la carta: se queda en pequeño arriba, con lo que ya sabes de ella. Si la tocas, se ve más grande.", "enlace": "/carta-del-dia" },
     { "fecha": "2026-12-30", "tipo": "arreglo", "titulo": "El valor de tu colección, cada día", "texto": "Desde el 3 de diciembre no se guardaba el valor diario y la gráfica salía como una recta. Ya se vuelve a guardar cada noche.", "enlace": "/mi-coleccion" },

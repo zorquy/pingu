@@ -1040,7 +1040,7 @@ html.en-app .nav-user-dropdown .tu-lista { max-height: none; }
   html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdAlbumes, #mcEdEntrarBloque) { order: 4; }
   html.en-app .mc-editor .mc-ficha-datos > .app-ficha-plegado { order: 8; }
   html.en-app .mc-editor .mc-ficha-datos > :has(> #mcEdTabla) { order: 6; }
-  html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdQuienBloque, #mcEdTiendas) { order: 7; }
+  html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdQuienBloque, #mcEdTiendas, #mcEdCameos) { order: 7; }
   html.en-app .mc-editor .mc-ficha-datos > #mcEdFicha { display: none; }
   html.en-app .mc-editor #mcEdPrecioSeccion > h3 { display: none; }
   html.en-app .mc-editor .mc-ficha-mini { justify-content: center; text-align: center; }

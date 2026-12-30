@@ -505,6 +505,7 @@
 /* ── 1759: por mecánica (SCHEMA 1759) ── */
 .pdx-modo { display: flex; width: fit-content; margin-bottom: var(--e-md); }
 .pdx-modo.hidden { display: none; }
+.pdx-cameos-pie { margin: 0 0 var(--e-md); }
 .pdx-modo .seg-btn { flex: 1 1 0; justify-content: center; white-space: nowrap; }
 /* Por mecánica no hay región ni Pokémon que buscar: de la fila queda el catálogo. */
 .pdx-solo-catalogo :is(.mc-buscador, #mcPdxRegionAbrir, #mcPdxBotones) { display: none; }

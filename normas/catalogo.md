@@ -716,6 +716,8 @@
   columna PROPIA de la tabla sí funciona; sobre una embebida, ordena tú
   en dos pasos y no le confíes la prioridad a una sintaxis que puede
   ignorarse en silencio.
+- **Un cameo es de la ILUSTRACIÓN, no del nombre** (tanda 1760): `tcg_cameos` va carta a carta. Al crear
+  una carta con un dibujo que ya existe se copian los suyos; por el nombre, nunca. No cuentan para la Pokédex.
 - **La mecánica de una carta (ex, VMAX, GX…) sale del NOMBRE y del día del set, y la regla está
   escrita DOS veces** (tanda 1759): `js/mecanicas.js` y `tcg_mecanicas_de` en la base. Si cambia
   una, cambia la otra: `test-tanda-1759.mjs` las compara con el catálogo entero.

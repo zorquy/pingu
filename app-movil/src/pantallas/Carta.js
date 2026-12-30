@@ -17,7 +17,7 @@ import { WEB } from '../base/arranque'
 import { avisar } from '../base/avisar'
 import { Copia, EditarCopia, deCopia } from '../piezas/Copia'
 import { ComoLaQuiero } from '../piezas/ComoLaQuiero'
-import { DeLaCarta, EnTiendas, LoQueHace, PreciosPorIdioma, enCardmarket } from '../piezas/DeLaCarta'
+import { DeLaCarta, EnTiendas, LoQueHace, PreciosPorIdioma, TambienSalen, enCardmarket } from '../piezas/DeLaCarta'
 import { Chapa, E } from '../piezas/dinero'
 import { Image } from 'expo-image'
 import { Texto } from '../piezas/Texto'
@@ -206,6 +206,7 @@ function Contenido({ carta, market, versiones, ponerVersion }) {
         derecha={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 24, backgroundColor: t.caja }}><Paso icono={l.cantidad > 1 ? 'minus' : 'trash'} nombre="Quitar una" onPress={() => cambiar.mutate({ id: l.id, cantidad: l.cantidad - 1 })} /><Texto tipo="fuerte" estilo={{ minWidth: 20, textAlign: 'center' }}>{l.cantidad}</Texto><Paso icono="plus" nombre="Añadir otra" onPress={() => cambiar.mutate({ id: l.id, cantidad: l.cantidad + 1 })} /></View>} /> })}</>}
       <EnTiendas carta={carta} />
       {dan.data?.length > 0 && <><Tramo titulo="Quién la da" />{dan.data.slice(0, 8).map((f, i) => <QuienDa key={i} f={f} />)}</>}
+      <TambienSalen carta={carta} market={market} />
       <Tramo titulo="La carta" />
       <View style={{ marginHorizontal: M, borderRadius: 24, overflow: 'hidden', backgroundColor: t.caja }}>
         <Toque hunde={0.985} onPress={() => nav.navigate('Expansion', { id: carta.set_id, market, set: setSuyo })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, height: 76 }}>{setSuyo && <Image source={logosDe(setSuyo)[0]} style={{ width: 92, height: 46 }} contentFit="contain" cachePolicy="memory-disk" />}<View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{carta.tcg_sets ? nombreSet(carta.tcg_sets) : carta.set_id}</Texto><Texto tipo="nota" color="medio">{[carta.tcg_sets?.tcg_online_code, (carta.tcg_sets?.release_date || '').slice(0, 4)].filter(Boolean).join(' · ')}</Texto></View><Icono nombre="chevronRight" tamano={18} color="tenue" /></Toque>

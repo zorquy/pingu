@@ -107,6 +107,8 @@ export async function pintarMercado(carta) {
       <p class="carta-mercado-aviso" id="cmAvisoSitio"></p>
       <!-- Comparar con otra (735): un diálogo, js/carta-comparar.js. -->
       <button type="button" class="link-btn carta-comparar-abrir" id="cmComparar">${icons.layers(16)}<span>Comparar con otra carta</span></button>
+      <!-- También salen (1760): js/cameos.js. En /carta va en su sección, que en el móvil el precio es otra pestaña. -->
+      <section class="cameo-caja hidden" id="cmCameos" aria-label="También salen"></section>
       <!-- En tus álbumes (1052): js/en-tus-albumes.js, con sesión. -->
       <section class="carta-albumes eta-caja hidden" id="cmAlbumes" aria-label="En tus álbumes"></section>
       <!-- El histórico (643): lo pinta js/carta-historial.js por import()
@@ -118,6 +120,7 @@ export async function pintarMercado(carta) {
     </div>`
   caja.classList.remove('hidden')
   colocarPrecioAlLado(caja)
+  import('./cameos.js').then((m) => m.pintarCameos($('cartaCameos') || $('cmCameos'), carta)).catch(() => {})
 
   const pintarPrecio = () => {
     const reverse = estado.variante === 'reverse'

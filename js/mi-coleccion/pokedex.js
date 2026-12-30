@@ -330,6 +330,13 @@ function filaDeMecanicasHtml(mecanicas, puesta) {
   return `<div class="pdx-mecs" role="group" aria-label="Mecánica">${boton('', 'Todas')}${mecanicas.map((m) => boton(m.id, m.nombre, m.n)).join('')}</div>`
 }
 
+// Sus cartas, o las de otros en las que sale (1760). Sin cameos no hay nada que elegir.
+function trioDeCameosHtml(suyas, cameos, viendo) {
+  if (!cameos) return ''
+  const boton = (id, texto, n) => `<button type="button" class="seg-btn" data-pdx-cameos="${id}" aria-pressed="${viendo === Boolean(id)}">${texto} <small>${n}</small></button>`
+  return `<div class="seg pdx-modo pdx-cameos" role="group" aria-label="Qué cartas ver">${boton(0, 'Sus cartas', suyas)}${boton(1, 'Cameos', cameos)}</div>`
+}
+
 // La Pokédex por mecánica: un cuadro por cada una, por épocas, con cuántas llevas.
 export function mecanicasHtml({ totales = null, mias = new Map(), tuya = true } = {}) {
   const miles = (n) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(n)
@@ -348,10 +355,10 @@ export function mecanicasHtml({ totales = null, mias = new Map(), tuya = true } 
     .join('')
 }
 
-export function especieHtml({ dex, mecanica = null, mecanicas = [], mecanicaPuesta = '', tope = Infinity, cartas, tuyas, sinCatalogo = false, grupos = [], puestos = null, deCuantas = null, texto = '', que = 'todas', puedeMarcar = false, idioma = '', idiomas = [], separadas = false, versionesDe = null, tengoVersion = null, masDe = null, marcasDe = null, quiereDe = null }) {
+export function especieHtml({ dex, mecanica = null, mecanicas = [], mecanicaPuesta = '', cameos = 0, suyas = 0, viendoCameos = false, tope = Infinity, cartas, tuyas, sinCatalogo = false, grupos = [], puestos = null, deCuantas = null, texto = '', que = 'todas', puedeMarcar = false, idioma = '', idiomas = [], separadas = false, versionesDe = null, tengoVersion = null, masDe = null, marcasDe = null, quiereDe = null }) {
   const nombre = mecanica ? mecanica.nombre : especiePorDex(dex) || `N.º ${dex}`
   const sprite = mecanica ? '' : urlDeSprite(dex)
-  const queSon = mecanica ? `carta ${mecanica.nombre}` : 'carta de este Pokémon'
+  const queSon = mecanica ? `carta ${mecanica.nombre}` : viendoCameos ? 'carta en la que sale' : 'carta de este Pokémon'
   const tengo = cartas.filter((c) => tuyas.has(c.id)).length
   const conVersiones = separadas && typeof versionesDe === 'function' && typeof tengoVersion === 'function'
   const cuerpo = cartas.length
@@ -396,6 +403,8 @@ export function especieHtml({ dex, mecanica = null, mecanicas = [], mecanicaPues
         }</p>
       </div>
     </div>
+    ${trioDeCameosHtml(suyas, cameos, viendoCameos)}
+    ${viendoCameos ? '<p class="subtext pdx-cameos-pie">Cartas de otros en las que sale. No cuentan para completarlo.</p>' : ''}
     ${filaDeMecanicasHtml(mecanicas, mecanicaPuesta)}
     ${barraDeEspecie(grupos, (puestos ? Object.values(puestos).reduce((n, s) => n + s.size, 0) : 0) + (idioma ? 1 : 0) + (que !== 'todas' ? 1 : 0), texto, { separadas, puedeMarcar })}
     ${cuerpo}`

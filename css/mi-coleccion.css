@@ -10008,6 +10008,12 @@ button.mc-fila:hover {
     grid-column: 1 / -1;
   }
 
+  /* Los cameos (1760), debajo del precio y antes de los atributos. */
+  .mc-editor .mc-ficha-datos > #mcEdCameos {
+    grid-column: 1 / -1;
+    order: 2;
+  }
+
   .mc-editor .mc-ficha-datos > :has(> #mcEdTabla) {
     order: 3;
   }

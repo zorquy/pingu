@@ -22,7 +22,10 @@ import { Toque } from './Toque'
 import { meterEnAlbum } from '../datos/meterEnAlbum'
 import { enlaceCardmarket, enlaceTcgplayer, idiomaDe } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
-import { precioDeLinea } from '../../../js/mi-coleccion/datos.js'
+import { cameosDeCarta, precioDeLinea } from '../../../js/mi-coleccion/datos.js'
+import { especiePorDex } from '../../../js/pokedex-especies.js'
+import { Deslizable } from './Deslizable'
+import { Pokemon } from './Pokemon'
 import { faseEs, tipoEs } from '../../../js/carta-traducciones.js'
 
 export const abrirFuera = (u) => Linking.openURL(u).catch(() => avisar('No se ha podido abrir', 'error'))
@@ -95,6 +98,15 @@ export function LoQueHace({ carta, market }) {
 }
 
 // Las tiendas de PokeDoc que la tienen a la venta ahora.
+// Quién más sale en la ilustración (1760). Tocarlo lleva a todas las cartas en las que sale ese Pokémon.
+export function TambienSalen({ carta, market }) {
+  const nav = useNavigation(); const t = usarTema()
+  const q = useQuery({ queryKey: ['cameos', carta.id, market], staleTime: 864e5, queryFn: () => cameosDeCarta(carta.id, market) })
+  const L = (q.data || []).filter((x) => especiePorDex(x.dex))
+  if (!L.length) return null
+  return <><Tramo titulo="También salen" /><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map(({ dex, leve }) => <Toque key={dex} accessibilityLabel={`${especiePorDex(dex)}${leve ? ', como dibujo, muñeco o solo en parte' : ''}. Ver sus cameos`} onPress={() => nav.navigate('Especie', { dex, market, cameos: true })} estilo={{ width: 96, height: 112, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6, backgroundColor: t.caja }}>
+    <View style={{ opacity: leve ? 0.55 : 1 }}><Pokemon dex={dex} tamano={66} /></View><Texto tipo="nota" color={leve ? 'medio' : 'texto'} numberOfLines={1}>{especiePorDex(dex)}</Texto></Toque>)}</Deslizable></>
+}
 export function EnTiendas({ carta }) {
   const nav = useNavigation(); const q = useQuery({ queryKey: ['en-tiendas', carta.id], staleTime: 60_000, retry: false, queryFn: async () => { const r = await supabase.rpc('tiendas_con_la_carta', { p_card_id: carta.id, p_limite: 24 }); return r.error ? [] : r.data || [] } })
   if (!q.data?.length) return null

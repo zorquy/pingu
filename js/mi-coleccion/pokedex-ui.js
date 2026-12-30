@@ -24,7 +24,7 @@ export function montar(c) {
   enganchar()
 }
 
-export const cartasDeLaEspecieAhora = () => cartasDeLaEspecie
+export const cartasDeLaEspecieAhora = () => [...cartasDeLaEspecie, ...cameos]
 
 export async function abrirPokedex() {
   const caja = $('mcPokedexPanel')
@@ -136,6 +136,9 @@ let cartasDeLaEspecie = []
 // La mecánica que se filtra dentro de un Pokémon (1759), y cuántas cartas van pintadas: una
 // mecánica pasa de ochocientas y pintarlas todas de golpe atasca un móvil.
 let mecEspecie = ''
+// Las cartas de otros en las que sale (1760), y si es lo que se está mirando.
+let cameos = []
+let viendoCameos = false
 const TANDA = 150
 let tope = TANDA
 let vigia = null
@@ -159,13 +162,14 @@ function pintarEspecieFiltrada() {
   for (const l of mias) tuyasPorVersion.set(l.card_id, (tuyasPorVersion.get(l.card_id) || new Map()).set(l.variante || 'normal', (tuyasPorVersion.get(l.card_id)?.get(l.variante || 'normal') || 0) + (Number(l.cantidad) || 1)))
   const versionesDe = (c) => variantesDeCarta(c).map((v) => ({ id: v.nuestro, nombre: v.nombre, corto: v.corto }))
   const tengoVersion = (c, id) => tuyasPorVersion.get(c.id)?.get(id) || 0
-  const grupos = valoresDeCartas(cartasDeLaEspecie, ctx.AYUDAS)
+  const deDonde = viendoCameos ? cameos : cartasDeLaEspecie
+  const grupos = valoresDeCartas(deDonde, ctx.AYUDAS)
   const texto = normalizeSearch(textoEspecie).trim()
-  const lista = cartasDeLaEspecie.filter((c) => {
+  const lista = deDonde.filter((c) => {
     const laTengo = ctx.album.split ? versionesDe(c).some((v) => tengoVersion(c, v.id) > 0) : tuyas.has(c.id)
     if (ctx.pdxSoloFaltan && (ctx.album.split ? versionesDe(c).every((v) => tengoVersion(c, v.id) > 0) : tuyas.has(c.id))) return false
     if (soloTengo && !laTengo) return false
-    if (mecEspecie && !mecanicasDe(c).includes(mecEspecie)) return false
+    if (mecEspecie && !viendoCameos && !mecanicasDe(c).includes(mecEspecie)) return false
     if (!pasaFiltrosDeCarta(c, filtrosEspecie, ctx.AYUDAS)) return false
     if (!texto) return true
     return normalizeSearch(`${nombresDeCartaParaBuscar(c)} ${c.local_id || ''} ${c.illustrator || ''} ${nombreDeSet(c.tcg_sets)}`).includes(texto)
@@ -186,15 +190,18 @@ function pintarEspecieFiltrada() {
   caja.innerHTML = ctx.pokedex.especieHtml({
     dex: ctx.especieAbierta,
     mecanica,
-    mecanicas: mecanica ? [] : cuentaDeMecanicas(cartasDeLaEspecie),
+    mecanicas: mecanica || viendoCameos ? [] : cuentaDeMecanicas(cartasDeLaEspecie),
+    cameos: cameos.length,
+    suyas: cartasDeLaEspecie.length,
+    viendoCameos,
     mecanicaPuesta: mecEspecie,
     cartas: ordenarEspecie(lista),
     tope,
     tuyas,
-    sinCatalogo: cartasDeLaEspecie.length === 0,
+    sinCatalogo: deDonde.length === 0,
     grupos,
     puestos: filtrosEspecie,
-    deCuantas: cartasDeLaEspecie.length,
+    deCuantas: deDonde.length,
     texto: textoEspecie,
     que: ctx.pdxSoloFaltan ? 'faltan' : soloTengo ? 'tengo' : 'todas',
     puedeMarcar: Boolean(ctx.esMia && ctx.sesion),
@@ -228,7 +235,9 @@ export async function pintarEspecie(dex, { push = true } = {}) {
   const caja = $('mcPokedexPanel')
   await hojaLista
   const mecanica = mecanicaPorId(dex)
-  if (push) ctx.irA(mecanica ? { ver: 'pokedex', por: 'mecanica', mec: dex, dex: null } : { ver: 'pokedex', dex, mec: null })
+  // Al recargar se vuelve a pintar el mismo: la pestaña de cameos de la dirección se respeta.
+  if (push && ctx.especieAbierta === dex) push = false
+  if (push) ctx.irA(mecanica ? { ver: 'pokedex', por: 'mecanica', mec: dex, dex: null, cameos: null } : { ver: 'pokedex', dex, mec: null, cameos: null })
   ctx.especieAbierta = dex
   $('mcPdxMandos').classList.add('hidden')
   $('mcPdxModo').classList.add('hidden')
@@ -236,6 +245,9 @@ export async function pintarEspecie(dex, { push = true } = {}) {
   if ($('mcPdxEncabezado')) $('mcPdxEncabezado').innerHTML = ''
   caja.innerHTML = '<div class="skeleton" style="height:240px"></div>'
   let delCatalogo = []
+  const pideCameos = new URLSearchParams(location.search).get('cameos') === '1'
+  // Las cartas de otros en las que sale (1760): si no llegan, el Pokémon se ve como siempre.
+  const deOtros = mecanica ? Promise.resolve([]) : datos.cameosDeEspecie(dex, ctx.mercado).catch(() => [])
   try {
     delCatalogo = mecanica ? await datos.cartasDeMecanica(dex, ctx.mercado) : await datos.cartasDeEspecie(dex, 300, ctx.mercado)
   } catch {
@@ -247,15 +259,19 @@ export async function pintarEspecie(dex, { push = true } = {}) {
     if (c && !porId.has(id) && (mecanica ? mecanicasDe(c).includes(dex) : ctx.pokedex.esDeLaEspecie(c, dex))) porId.set(id, c)
   }
   const lista = [...porId.values()].sort(porSetYNumero)
-  pegarVersiones(lista, await datos.versionesDeCartas(lista.map((c) => c.id)).catch(() => []))
-  ctx.corregirConVersiones(lista)
+  const otras = (await deOtros).filter((c) => esDelTCG(c.tcg_sets || { id: c.set_id }) && !porId.has(c.id)).sort((a, b) => a.cameo - b.cameo || porSetYNumero(a, b))
+  const todas = [...lista, ...otras]
+  pegarVersiones(todas, await datos.versionesDeCartas(todas.map((c) => c.id)).catch(() => []))
+  ctx.corregirConVersiones(todas)
   // Otra especie abierta mientras llegaban: esta ya no se pinta.
   if (ctx.especieAbierta !== dex) return
   cartasDeLaEspecie = lista
+  cameos = otras
+  viendoCameos = pideCameos && otras.length > 0
   // Lo que filtras en un Pokémon sigue en el siguiente (1756; hasta entonces no se heredaba). Solo lo que este tiene:
   // una rareza que no existe aquí lo dejaría vacío.
   const de = filtrosDeLaVisita('especie')
-  const hay = valoresDeCartas(lista, ctx.AYUDAS)
+  const hay = valoresDeCartas(viendoCameos ? otras : lista, ctx.AYUDAS)
   for (const g of FILTROS_CATALOGO) {
     filtrosEspecie[g.id].clear()
     for (const v of de[g.id] || []) if (hay.find((x) => x.id === g.id)?.valores.some((x) => x.crudos.includes(v) || x.rotulo === v)) filtrosEspecie[g.id].add(v)
@@ -267,7 +283,7 @@ export async function pintarEspecie(dex, { push = true } = {}) {
   soloTengo = Boolean(ctx.sesion) && de.que === 'tengo'
   ctx.pdxIdioma = ''
   pintarEspecieFiltrada()
-  if (ordenEspecie === 'precio') void ctx.cargarPreciosDe(lista.map((c) => c.id)).then(() => { if (ctx.especieAbierta === dex) pintarEspecieFiltrada() })
+  if (ordenEspecie === 'precio') void ctx.cargarPreciosDe(todas.map((c) => c.id)).then(() => { if (ctx.especieAbierta === dex) pintarEspecieFiltrada() })
 }
 
 function porSetYNumero(a, b) {
@@ -318,6 +334,17 @@ function enganchar() {
     if (e.target.closest('#pdxVolver')) ctx.subirNivel()
   })
   $('mcPokedexPanel')?.addEventListener('click', (e) => {
+    const ver = e.target.closest('[data-pdx-cameos]')
+    if (ver) {
+      viendoCameos = ver.dataset.pdxCameos === '1'
+      ctx.irA({ cameos: viendoCameos ? 1 : null }, { push: false })
+      tope = TANDA
+      textoEspecie = ''
+      // Una rareza que aquí no hay la dejaría vacía sin que se viera por qué.
+      for (const g of FILTROS_CATALOGO) filtrosEspecie[g.id].clear()
+      pintarEspecieFiltrada()
+      return void document.querySelector(`[data-pdx-cameos="${viendoCameos ? 1 : 0}"]`)?.focus({ preventScroll: true })
+    }
     const suMec = e.target.closest('[data-pdx-mec]')
     if (suMec) {
       mecEspecie = suMec.dataset.pdxMec
@@ -374,7 +401,7 @@ function enganchar() {
       else if (ordenE.dataset.pdxOrden !== ordenEspecie) { ordenEspecie = ordenE.dataset.pdxOrden; sentidoEspecie = null }
       guardarOrdenYSentido('especie', ordenEspecie, sentidoEspecie)
       // Por precio, los precios de sus cartas primero (1521).
-      if (ordenEspecie === 'precio') return void ctx.cargarPreciosDe((cartasDeLaEspecie || []).map((c) => c.id)).then(() => pintarEspecieFiltrada())
+      if (ordenEspecie === 'precio') return void ctx.cargarPreciosDe(cartasDeLaEspecieAhora().map((c) => c.id)).then(() => pintarEspecieFiltrada())
       return pintarEspecieFiltrada()
     }
     const que = e.target.closest('[data-pdx-que]')

@@ -1337,6 +1337,7 @@
   /* Qué enseña cada pestaña. */
   main[data-pestana]:not([data-pestana='resumen']) .carta-datos,
   main[data-pestana]:not([data-pestana='resumen']) #cartaMenciones,
+  main[data-pestana]:not([data-pestana='resumen']) #cartaCameos,
   main[data-pestana='resumen'] #cartaMercado,
   main[data-pestana]:not([data-pestana='versiones']) #cartaVersiones,
   main[data-pestana='versiones'] #cartaMercado,

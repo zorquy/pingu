@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (997) — PINGU-Claude (1760 — Los cameos: quién más sale en cada carta)
+
+- **Qué**: en la carta, «También salen» con los otros Pokémon de la ilustración (Chansey de TWM: Psyduck, Bellsprout, Ditto, Snorlax, Blissey). En cada Pokémon, «Sus cartas | Cameos» con las cartas de otros en las que sale; no cuentan para completarlo. 5.220 apariciones, 2.911 cartas (occidental y japonés), 723 Pokémon.
+- **De dónde**: la lista de un coleccionista, con su permiso (lo tiene PINGU; no hace falta nombrarlo en la web).
+- **Ficheros**: `supabase-migration-1760-cameos.sql` (tabla `tcg_cameos` con los datos), `js/cameos.js` y `css/cameos.css` (nuevos), `js/carta-mercado.js`, `js/mi-coleccion.js`, `js/mi-coleccion/{datos,pokedex,pokedex-ui}.js`, `carta.html`, `mi-coleccion.html`, `cartas.html`, `css/{carta,carta-al-lado,mi-coleccion,app-nativa,mc-pokedex}.css`; app: `Vistas.js`, `Carta.js`, `DeLaCarta.js`, `enlaces.js`.
+- **Pruebas**: `test-tanda-1760.mjs` (la SQL, con el catálogo de verdad) y `test-tanda-1760-pantalla.mjs` (móvil y PC); la app, mirada en su versión de ordenador.
+- **Pendiente**: ejecutar la SQL 1760 ANTES de subir (sin ella no falla: el apartado no sale). Web con el próximo «sube»; Android y iPhone, en la 129.
+
 ## 2026-12-30 (996) — PINGU-Claude (1759 — La Pokédex, también por mecánica)
 
 - **Qué**: arriba de la Pokédex, «Por región | Por mecánica». Por mecánica salen ex, V, VMAX, GX, TAG TEAM… por épocas, con cuántas llevas; tocas una y ves todas sus cartas. Dentro de un Pokémon, una fila «Todas · Mega ex · ex · VMAX…» solo con las que tiene.

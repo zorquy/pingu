@@ -158,7 +158,7 @@ function subirNivel() {
   }
   if (pestania === 'pokedex' && especieAbierta != null) {
     especieAbierta = null
-    irA({ dex: null, mec: null })
+    irA({ dex: null, mec: null, cameos: null })
     pintarPokedex()
     return true
   }
@@ -1732,6 +1732,7 @@ function abrirEditor(l) {
   $('mcEdChapas').classList.toggle('hidden', tuya || !l.user_id)
   $('mcEdTabla').innerHTML = tablaDeCarta(c, l.variante)
   void completarDatosDeFicha(c, l)
+  pintarCameosDeLaFicha(c)
   pintarAlbumesDeLaFicha(c, l)
   pintarQuienLaTiene(l.card_id)
   const mercadoDeFicha = c?.market || l.market || (vista === 'ja' ? 'JP' : 'WEST')
@@ -3883,7 +3884,7 @@ function cambiarPestania(nueva, { push = true } = {}) {
   else url.searchParams.set('ver', nueva)
   if (nueva !== 'carpetas') url.searchParams.delete('album')
   if (nueva !== 'album') url.searchParams.delete('set')
-  if (nueva !== 'pokedex') for (const k of ['dex', 'mec', 'por']) url.searchParams.delete(k)
+  if (nueva !== 'pokedex') for (const k of ['dex', 'mec', 'por', 'cameos']) url.searchParams.delete(k)
   if (nueva !== 'anadidas') url.searchParams.delete('sin')
   history.replaceState(null, '', url)
   // La campanita mira si algún aviso apuntaba a esta vista (1262).
@@ -3973,6 +3974,11 @@ let carpetasMod = null
 const carpetasModulo = () => carpetasMod ? Promise.resolve(carpetasMod) : import('./mi-coleccion/carpetas-ui.js').then((m) => { m.montar(ctxCarpetas); carpetasMod = m; return m })
 function abrirCarpetas() { return carpetasModulo().then((m) => m.abrirCarpetas()).catch((err) => { const caja = $('mcCarpetasPanel'); if (caja) caja.innerHTML = `<p class="empty-state">${escapeHtml(err.message)}</p>` }) }
 function recargarCarpetas() { return carpetasModulo().then((m) => m.recargarCarpetas()) }
+function pintarCameosDeLaFicha(c) {
+  const caja = $('mcEdCameos')
+  caja?.classList.add('hidden')
+  if (caja && c?.id) import('./cameos.js').then((m) => m.pintarCameos(caja, c)).catch(() => {})
+}
 function pintarAlbumesDeLaFicha(c, l) {
   const caja = $('mcEdAlbumes')
   if (!caja) return

@@ -705,6 +705,22 @@ export async function cartasDeMecanica(id, mercado = 'WEST') {
   }
 }
 
+// Quién más sale en la ilustración de una carta (1760): [{ dex, leve }]: primero los que están de verdad; `leve` es un muñeco, un dibujo, una silueta…
+export async function cameosDeCarta(id, mercado = 'WEST') {
+  const { data, error } = await supabase.from('tcg_cameos').select('dex,leve').eq('card_id', id).eq('market', mercado || 'WEST').limit(60)
+  // Sin la tabla (o sin red) la carta se enseña igual, sin este apartado.
+  if (error) return []
+  return (data || []).sort((a, b) => Number(a.leve) - Number(b.leve) || a.dex - b.dex)
+}
+
+// Las cartas de OTROS en las que sale este Pokémon (1760): primero donde está de verdad (`cameo: 1`)
+// y luego donde es un dibujo, un muñeco o una silueta (`cameo: 2`). Sin la tabla, ninguna.
+export async function cameosDeEspecie(dex, mercado = 'WEST') {
+  const { data, error } = await supabase.from('tcg_cameos').select(`leve,tcg_cards!inner(${COLUMNAS_CARTA})`).eq('dex', dex).eq('market', mercado).order('card_id').limit(1000)
+  if (error) return []
+  return (data || []).filter((x) => x.tcg_cards).map((x) => ({ ...x.tcg_cards, cameo: x.leve ? 2 : 1 })).filter(deSetVisible)
+}
+
 export async function valorHistorico(userId, dias = 730) {
   const desde = new Date(Date.now() - dias * 86400000).toISOString().slice(0, 10)
   const { data, error } = await supabase

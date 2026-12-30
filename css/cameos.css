@@ -1,0 +1,28 @@
+/* «También salen» en la ficha de una carta (1760): js/cameos.js. */
+.cameo-caja > h3 {
+  margin: 0 0 var(--e-sm);
+  color: var(--text-mid);
+  font-size: var(--t-2xs);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.cameo-fila { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
+.cameo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-xs);
+  min-height: 44px;
+  padding: 0 14px 0 var(--e-sm);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--white);
+  color: var(--text);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+.cameo:hover { border-color: var(--text-mid); }
+.cameo img { width: 40px; height: 35px; object-fit: contain; image-rendering: pixelated; }
+.cameo-leve { border-style: dashed; color: var(--text-mid); }
+.cameo-leve img { opacity: 0.7; }

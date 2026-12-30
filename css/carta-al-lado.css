@@ -55,6 +55,7 @@
 .mc-editor.mc-al-lado .mc-ficha-datos > * ,
 .mc-editor.mc-al-lado .mc-ficha-datos > #mcEdVersiones,
 .mc-editor.mc-al-lado .mc-ficha-datos > #mcEdAcciones,
+.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdCameos,
 .mc-editor.mc-al-lado .mc-ficha-datos > #mcEdAlbumes,
 .mc-editor.mc-al-lado .mc-ficha-datos > #mcEdQuienBloque {
   grid-column: 1 / -1;

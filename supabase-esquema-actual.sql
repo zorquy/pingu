@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 376 migraciones en el orden en que
+-- (rama pruebas), aplicando las 377 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -19271,6 +19271,18 @@ CREATE TABLE public.tcg_archetypes (
 );
 
 --
+-- Name: tcg_cameos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tcg_cameos (
+    card_id text NOT NULL,
+    market text NOT NULL,
+    dex integer NOT NULL,
+    leve boolean DEFAULT false NOT NULL,
+    CONSTRAINT tcg_cameos_dex_check CHECK (((dex >= 1) AND (dex <= 2000)))
+);
+
+--
 -- Name: tcg_card_colores; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -21696,6 +21708,13 @@ ALTER TABLE ONLY public.tcg_archetypes
     ADD CONSTRAINT tcg_archetypes_pkey PRIMARY KEY (id);
 
 --
+-- Name: tcg_cameos tcg_cameos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tcg_cameos
+    ADD CONSTRAINT tcg_cameos_pkey PRIMARY KEY (card_id, market, dex);
+
+--
 -- Name: tcg_card_colores tcg_card_colores_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -22917,6 +22936,12 @@ CREATE INDEX rounds_torneo_estado ON public.rounds USING btree (tournament_id, s
 --
 
 CREATE INDEX sets_codigo_live ON public.tcg_sets USING btree (tcg_online_code, market) WHERE (tcg_online_code IS NOT NULL);
+
+--
+-- Name: tcg_cameos_por_dex; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX tcg_cameos_por_dex ON public.tcg_cameos USING btree (dex, market);
 
 --
 -- Name: tcg_card_play_decks_idx; Type: INDEX; Schema: public; Owner: -
@@ -25189,6 +25214,13 @@ ALTER TABLE ONLY public.retos_resultados
 
 ALTER TABLE ONLY public.rounds
     ADD CONSTRAINT rounds_tournament_id_fkey FOREIGN KEY (tournament_id) REFERENCES public.tournaments(id) ON DELETE CASCADE;
+
+--
+-- Name: tcg_cameos tcg_cameos_carta_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tcg_cameos
+    ADD CONSTRAINT tcg_cameos_carta_fk FOREIGN KEY (card_id, market) REFERENCES public.tcg_cards(id, market) ON UPDATE CASCADE ON DELETE CASCADE;
 
 --
 -- Name: tcg_cards tcg_cards_set_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -27788,6 +27820,18 @@ CREATE POLICY tablon_leer ON public.tournament_updates FOR SELECT TO anon, authe
 --
 
 ALTER TABLE public.tcg_archetypes ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: tcg_cameos; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.tcg_cameos ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: tcg_cameos tcg_cameos_leer; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tcg_cameos_leer ON public.tcg_cameos FOR SELECT USING (true);
 
 --
 -- Name: tcg_card_colores; Type: ROW SECURITY; Schema: public; Owner: -
@@ -32030,6 +32074,13 @@ GRANT SELECT ON TABLE public.retos_bonos TO authenticated;
 --
 
 GRANT SELECT ON TABLE public.retos_resultados TO authenticated;
+
+--
+-- Name: TABLE tcg_cameos; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.tcg_cameos TO anon;
+GRANT SELECT ON TABLE public.tcg_cameos TO authenticated;
 
 --
 -- Name: TABLE tcg_card_colores; Type: ACL; Schema: public; Owner: -
