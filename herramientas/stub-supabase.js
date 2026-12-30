@@ -2121,6 +2121,16 @@ export const supabase = {
       }
       return { data: { cartas: cartasL.length, nuevas, ya, copias }, error: null }
     }
+    // Pasar una colección a mano al otro catálogo (1749).
+    if (nombre === 'catalogo_cambiar_de_catalogo') {
+      if (window.__SIN_1749__) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } }
+      const s = T.tcg_sets.find((x) => x.id === args.p_set && (x.market || 'WEST') === args.p_market)
+      if (s?.origen !== 'mano') return { data: null, error: { code: '22023', message: 'Solo se cambian de catálogo las colecciones hechas a mano' } }
+      const ids = T.tcg_cards.filter((c) => c.set_id === s.id && (c.market || 'WEST') === args.p_market).map((c) => c.id)
+      s.market = args.p_destino; s.serie_id = args.p_serie || null
+      for (const t of ['tcg_cards', 'tcg_card_versions', 'user_collection']) for (const x of T[t] || []) if (ids.includes(t === 'tcg_cards' ? x.id : x.card_id)) x.market = args.p_destino
+      return { data: { cartas: ids.length, copias: 0 }, error: null }
+    }
     // La mesa de cartas (1748), con las reglas de la base: quitar una de TCGGO
     // la esconde, una nuestra se borra, y si algo falla no entra nada.
     if (['catalogo_mesa', 'catalogo_conoce', 'catalogo_guardar_mesa'].includes(nombre)) {
