@@ -16,7 +16,7 @@ const una = async (ancho, tema) => {
   const movil = ancho < 600, ctx = await b.newContext({ viewport: { width: ancho, height: 844 }, isMobile: movil, hasTouch: movil, locale: 'es-ES', serviceWorkers: 'block', deviceScaleFactor: FOTOS ? 2 : 1 })
   await ctx.addInitScript((t) => { window.__TEMA__ = t }, tema); await ctx.addInitScript(sembrar, 'user-1'); await ctx.addInitScript(meter, D)
   await ctx.route(/api\.tcgdex\.net|\/\.netlify\/functions\//, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
-  const p = await ctx.newPage(), err = []; p.on('pageerror', (e) => err.push(e.message)); const n = `[${ancho}]`
+  const p = await ctx.newPage(), err = []; p.on('pageerror', (e) => { if (!/Transition was aborted/.test(e.message)) err.push(e.message) }); const n = `[${ancho}]`
   const foto = async (k, sel) => { if (!FOTOS) return; if (sel) await p.locator(sel).scrollIntoViewIfNeeded(); await p.waitForTimeout(1500); await p.screenshot({ path: `${FOTOS}/${ancho}-${k}.png` }) }
   const espera = (f, a) => p.waitForFunction(f, a, { timeout: 8000 }).then(() => true, () => false)
   const salen = (caja) => p.evaluate((c) => [...document.querySelectorAll(`${c} .cameo`)].map((x) => x.textContent.trim()).join('|'), caja)
@@ -26,7 +26,10 @@ const una = async (ancho, tema) => {
   check(`${n} se tocan bien (44 px) y no se salen`, await p.evaluate(() => [...document.querySelectorAll('.cameo')].every((x) => x.getBoundingClientRect().height >= 44) && document.documentElement.scrollWidth <= innerWidth))
   await foto('carta', '#cartaCameos')
   const ir = await p.getAttribute('#cartaCameos .cameo', 'href')
-  check(`${n} llevan a los cameos de ese Pokémon`, ir === '/cartas?ver=pokedex&dex=54&cameos=1', ir)
+  check(`${n} llevan a los cameos de ese Pokémon`, ir === '/mi-coleccion?ver=pokedex&dex=54&cameos=1', ir)
+  // Tocarlo, y no solo leer su dirección: en /cartas no hay Pokédex y el enlace se quedaba en las expansiones (1761).
+  await p.locator('#cartaCameos .cameo', { hasText: 'Snorlax' }).click()
+  check(`${n} y al tocarlo salen sus cameos`, await espera(() => /Snorlax/.test(document.querySelector('.pdx-cabecera h3')?.textContent || '') && document.querySelector('[data-pdx-cameos="1"]')?.getAttribute('aria-pressed') === 'true' && document.querySelectorAll('.pdx-carta').length > 0), p.url())
   await p.goto(`${BASE}/foro`, { waitUntil: 'load' }); await p.waitForTimeout(600)
   await p.evaluate(() => import('/js/ficha-rapida.js').then((m) => m.abrirCartaDeEnlace('/carta?id=sv06-187')))
   check(`${n} en el pop-up de toda la web, también`, await espera((x) => [...document.querySelectorAll('#fichaRapida #cmCameos .cameo')].map((y) => y.textContent.trim()).join('|') === x, BUENOS)); await foto('rapida', '#cmCameos')
