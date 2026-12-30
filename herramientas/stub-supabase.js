@@ -107,6 +107,8 @@ const T = {
   // Los avisos de precio (665).
   user_price_alerts: [],
   tcg_cards: [],
+  // Los cameos (1760).
+  tcg_cameos: [],
   tcg_archetypes: [],
   tcg_sets: [],
   // Lo corregido a mano en el catálogo (885).
@@ -663,6 +665,7 @@ sembrar('__FAKE_VERSIONES__', 'tcg_card_versions', (i) => ({
 sembrar('__FAKE_ERAS__', 'tcg_eras', (i) => ({
   market: 'WEST', id: `era-${i}`, nombre: `Era ${i}`, orden: 0,
 }))
+sembrar('__FAKE_CAMEOS__', 'tcg_cameos', () => ({ market: 'WEST', leve: false }))
 sembrar('__FAKE_CARTAS__', 'tcg_cards', (i) => ({
   id: `carta-${i}`, set_id: 'set-0', market: 'WEST', local_id: String(i), name: `Carta ${i}`, image_path: `x/y/${i}`,
   // Los dos ids de producto (587 y 589): null hasta que los decida TCGGO.
@@ -1099,6 +1102,10 @@ function consulta(tabla, estado = {}) {
   }
 
   const conEmbebidos = (filas) => {
+    // Un cameo trae SU carta, y ella su set (1760): dos saltos, que lo de abajo no sabe dar.
+    if (tabla === 'tcg_cameos' && /tcg_cards!inner/.test(st.columnas)) {
+      return filas.map((f) => { const c = T.tcg_cards.find((x) => x.id === f.card_id && (x.market || 'WEST') === f.market); return c && { leve: f.leve, tcg_cards: { ...c, tcg_sets: T.tcg_sets.find((x) => x.id === c.set_id && (x.market || 'WEST') === f.market) || null } } }).filter(Boolean)
+    }
     const embebidos = embebidosDe(st.columnas)
     if (!embebidos.length) return filas
     return filas.map((fila) => {
