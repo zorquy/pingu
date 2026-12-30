@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (985) — PINGU-Claude (1749 — Pasar una colección hecha a mano de un catálogo al otro)
+
+- **Lo que pasó**: PINGU creó los dos mazos de Giratina vs Dialga en el catálogo occidental y son japoneses. No había forma de moverlos.
+- **«Pasar al japonés» / «Pasar al occidental»**, junto al nombre en la mesa y en la hoja de la colección. Pregunta antes, con la era gemela ya
+  elegida, y mueve todo de una vez: cartas, fotos, versiones, correcciones y lo que alguien tenga apuntado. Los identificadores no cambian.
+  Al pasar al japonés propone los nombres japoneses que conoce el catálogo (se guardan aparte). Solo en las hechas a mano.
+- **Al crear una**, lo primero es «¿De qué catálogo es?», y cambiarlo a mitad no pierde nada.
+- Ficheros: `admin/js/mesa-cartas.js`, `mesa-puro.js`, `colecciones.js`, `admin/css/mesa.css`, `supabase-migration-1749-cambiar-de-catalogo.sql`.
+- Solo web (PC y móvil): las apps no llevan /admin y verán los mazos en su catálogo nuevo sin versión nueva.
+- Pruebas: `test-tanda-1749.mjs` (base) y `-pantalla`.
+- **Pendiente**: ejecutar la 1749 y subir. Las pegatinas NFC pasan a la siguiente tanda libre.
+
 ## 2026-12-30 (984) — PINGU-Claude (1748 — La mesa de cartas de /admin → Colecciones)
 
 - **Lo que pidió PINGU**: crear colecciones pegando la tabla de Bulbapedia tal cual, poner y quitar versiones sin rarezas ni «desde/hasta», y quitar

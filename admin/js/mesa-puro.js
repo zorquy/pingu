@@ -225,6 +225,19 @@ export function planDeGuardar({ set, cartas }) {
   return { datos: { ...(set.nueva || Object.keys(campos).length ? { set: { crear: Boolean(set.nueva), campos } } : {}), cartas: van }, cuantas: van.length }
 }
 
+// ── Al cambiar de catálogo (1749) ──
+//
+// Las eras de los dos catálogos no comparten identificador («dp» y
+// «diamond-pearl»), pero sí el nombre: por él se busca la pareja.
+const claveDeEra = (t) => clave(String(t || '').replace(/\bseries\b/i, ''))
+export const eraGemela = (nombre, eras) => (nombre && eras.find((e) => claveDeEra(e.nombre) === claveDeEra(nombre))?.id) || ''
+
+// Los nombres, al estilo del catálogo nuevo: en el japonés manda el japonés, si
+// se conoce; en el occidental, el occidental.
+export const nombresParaPedir = (cartas) => [...new Set(cartas.filter((c) => !c.borrar && !JAPONES.test(c.name)).map(nombreParaPreguntar).filter(Boolean))]
+export const enJapones = (c, sabe) => { const s = sabe?.[nombreParaPreguntar(c)]; return s?.name_ja && !JAPONES.test(c.name) ? { ...c, name: s.name_ja, en: c.en || c.name } : c }
+export const enOccidental = (c) => (JAPONES.test(c.name) && c.en ? { ...c, name: c.en } : c)
+
 // El identificador de una colección nueva: del nombre, sin repetir otra.
 export function idDeColeccion(nombre, mercado, hay = new Set()) {
   const base = String(nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)

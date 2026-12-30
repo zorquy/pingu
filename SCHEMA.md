@@ -108572,6 +108572,20 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1749 — Pasar una colección hecha a mano de un catálogo al otro
+
+`catalogo_cambiar_de_catalogo(p_set, p_market, p_destino, p_serie)` (solo admin, solo WEST ↔ JP, solo `origen = 'mano'`). El orden importa:
+
+1. Las correcciones (`tcg_correcciones`) se mueven ANTES que las filas: el disparador `catalogo_aplicar_correcciones` las busca por el catálogo de la
+   fila nueva. Las de era y sitio se olvidan, que son del catálogo de antes; y los restos en el destino se borran, o una lápida `__borrada` haría
+   desaparecer la carta sin decir nada.
+2. `tcg_sets`: `tcg_cards` va detrás por su clave ajena (`on update cascade`).
+3. Lo demás que lleva `market`: versiones, colores, idiomas, valor, copias, stock, avisos, vitrina, tratos, compras y ventas; y los álbumes, que
+   guardan el catálogo en cada carta (`m`, ausente en el occidental) y en `set_market`.
+4. Los idiomas que no existen en el destino pasan al suyo (`ja`, o `en`), sin dejar deseos dobles.
+
+Una tabla nueva con `card_id` y `market` tiene que entrar aquí, o sus filas se quedan en el catálogo de antes.
+
 ## Tanda 1748 — La mesa de cartas de /admin → Colecciones
 
 `supabase-migration-1748-mesa-de-cartas.sql`. Una tabla para las cartas de una colección, nueva o no: `admin/js/mesa-cartas.js` pinta, `mesa-lector.js`

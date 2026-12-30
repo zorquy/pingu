@@ -118,6 +118,8 @@ function opcionesDeEra(actual) {
     lista.filter((g) => g.id).map((g) => `<option value="${escapeHtml(g.id)}"${g.id === actual ? ' selected' : ''}>${escapeHtml(g.nombre)}</option>`).join('')
 }
 
+const nombreDeEra = (id) => (id && (eras.get(id)?.nombre || porEras().find((g) => g.id === id)?.nombre)) || ''
+
 let abiertas = new Set()
 const claveAbiertas = () => `pd-col-abiertas-${mercado}`
 function leerAbiertas() {
@@ -669,7 +671,7 @@ function abrirEditor(id) {
     <h3>${escapeHtml(nombreDeSet(s) || s.id)}</h3>
     <p class="admin-note"><code>${escapeHtml(s.id)}</code> · ${escapeHtml(mercado)}${s.tcggo_id ? ` · TCGGO ${escapeHtml(String(s.tcggo_id))}` : ''}${s.origen === 'mano' ? ' · escrita a mano' : ''}${corr.size ? ` · ${corr.size} ${corr.size === 1 ? 'corrección' : 'correcciones'}` : ''}</p>
     ${notaDePadre(s)}
-    <p><button class="btn-secondary btn-small" id="colCartas">Ver y editar sus cartas →</button></p>
+    <p><button class="btn-secondary btn-small" id="colCartas">Ver y editar sus cartas →</button>${s.origen === 'mano' ? ` <button class="btn-secondary btn-small" id="colMudar">Pasarla al catálogo ${mercado === 'JP' ? 'occidental' : 'japonés'}</button>` : ''}</p>
     <div class="col-relleno"><p class="admin-note">Las pasadas de TCGGO lo traen solas, cada una a su ritmo. Esto lo hace ahora para este set: casarlo, sus cartas, sus precios (y con ellos los idiomas), su logo, fecha y cuenta, y sus productos.</p>
       <p><button class="btn-secondary btn-small" id="colTcggoAhora">Actualizar desde TCGGO</button></p>
       <ol class="admin-note col-tcggo-pasos" id="colTcggoRes" aria-live="polite" hidden></ol></div>
@@ -789,6 +791,7 @@ function abrirEditor(id) {
     cerrarHoja()
     void abrirLaMesa({ set: s })
   })
+  $('colMudar')?.addEventListener('click', () => { cerrarHoja(); void abrirLaMesa({ set: s, mudar: true }) })
 
   document.querySelectorAll('[data-quitar-set]').forEach((b) =>
     b.addEventListener('click', async () => {
@@ -916,12 +919,25 @@ function alternarLista(ver) {
   $('repetidasCaja').hidden = !ver
   if (!ver) $('section-colecciones').scrollIntoView({ block: 'start' })
 }
-async function abrirLaMesa({ set = null } = {}) {
+// Cambiar de catálogo: la lista, sus eras y lo que estaba marcado.
+async function irAlCatalogo(m) {
+  mercado = m
+  if ($('coleccionesMercado')) $('coleccionesMercado').value = m
+  marcadas.clear(); leerAbiertas()
+  await cargar()
+  pintarColecciones()
+}
+async function abrirLaMesa({ set = null, mudar = false } = {}) {
   const { abrirMesa } = await import('./mesa-cartas.js')
   alternarLista(false)
   await abrirMesa({
-    caja: $('coleccionesMesa'), set, nueva: !set, mercado, ids: new Set(sets.map((x) => x.id)), eras: opcionesDeEra(''),
+    caja: $('coleccionesMesa'), set, nueva: !set, mercado, ids: new Set(sets.map((x) => x.id)), eras: opcionesDeEra(''), era: nombreDeEra(set?.serie_id), mudar,
     hoja: { abrir: abrirHoja, cerrar: cerrarHoja },
+    alCatalogo: async (m, id) => {
+      await irAlCatalogo(m)
+      const s = sets.find((x) => x.id === id) || null
+      return { ids: new Set(sets.map((x) => x.id)), eras: opcionesDeEra(''), lista: porEras().filter((g) => g.id), set: s, era: nombreDeEra(s?.serie_id) }
+    },
     // Al guardar puede haber una colección más, o una cuenta distinta.
     alGuardar: async (id) => { await cargar(); return sets.find((x) => x.id === id) || null },
     alSalir: (id) => { alternarLista(true); cerrarHoja(); pintarColecciones(); if (id) abrirEditor(id) },
@@ -954,12 +970,7 @@ export async function iniciarColecciones() {
     sel.dataset.montado = '1'
     sel.innerHTML = MERCADOS_VISIBLES.map((m) => `<option value="${m}">${escapeHtml(NOMBRE_MERCADO[m] || m)}</option>`).join('')
     sel.value = mercado
-    sel.addEventListener('change', async () => {
-      mercado = sel.value
-      marcadas.clear(); leerAbiertas()
-      await cargar()
-      pintarColecciones()
-    })
+    sel.addEventListener('change', () => irAlCatalogo(sel.value))
   }
   $('coleccionesFiltro')?.addEventListener('input', (e) => { filtro = e.target.value.trim(); pintarColecciones() })
   $('coleccionesRecargar')?.addEventListener('click', async () => { await cargar(); pintarColecciones(); showToast('Recargado') })

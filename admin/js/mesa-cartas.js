@@ -22,8 +22,8 @@ import { rarezaEs } from '../../js/rarezas-nombres.js'
 import { casarFicheros, urlDePatron } from './fotos-lote-puro.js'
 import { leerLista, USOS } from './mesa-lector.js'
 import {
-  VERSIONES, TIPOS, CLASES_DE_ENTRENADOR, cartaDeFila, cartaDeLeida, claveNueva, faltaTipo, idDeColeccion, juntar, nombreDe, personasEn,
-  planDeGuardar, porNumero, porPreguntar, problemas, rellenar, siguienteNumero, sinDestino,
+  VERSIONES, TIPOS, CLASES_DE_ENTRENADOR, cartaDeFila, cartaDeLeida, claveNueva, enJapones, enOccidental, eraGemela, faltaTipo, idDeColeccion, juntar, nombreDe, personasEn,
+  nombresParaPedir, planDeGuardar, porNumero, porPreguntar, problemas, rellenar, siguienteNumero, sinDestino,
 } from './mesa-puro.js'
 
 export const LETRA_DE_TIPO = { Grass: 'G', Fire: 'R', Water: 'W', Lightning: 'L', Psychic: 'P', Fighting: 'F', Darkness: 'D', Metal: 'M', Fairy: 'Y', Dragon: 'N', Colorless: 'C' }
@@ -32,6 +32,8 @@ const CLASE_ES = { Item: 'Objeto', Supporter: 'Partidario', Stadium: 'Estadio', 
 const USO_ES = { numero: 'Número', nombre: 'Nombre', ingles: 'Otro nombre', tipo: 'Tipo', rareza: 'Rareza', cantidad: 'Cantidad (no se usa)', nada: 'No se usa' }
 const RAREZAS = ['Common', 'Uncommon', 'Rare', 'Rare Holo', 'Double rare', 'Ultra Rare', 'Illustration rare', 'Special illustration rare', 'Hyper rare', 'Promo']
 export const FALTA_LA_1748 = 'Falta ejecutar supabase-migration-1748-mesa-de-cartas.sql en el SQL Editor: hasta entonces se puede mirar, pero no guardar.'
+const NOMBRE_CATALOGO = { WEST: 'occidental', JP: 'japonés' }
+const otroCatalogo = (m) => (m === 'JP' ? 'WEST' : 'JP')
 const esSinFuncion = (e) => /PGRST202|42883/.test(String(e?.code || '')) || /could not find the function/i.test(String(e?.message || ''))
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
 
@@ -57,7 +59,9 @@ export async function abrirMesa(ctx) {
   return mesa
 }
 
-function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), eras = '', hoja, alSalir, alGuardar }) {
+// `alCatalogo(m)` cambia de catálogo toda la pantalla y devuelve lo de ese:
+// { ids, eras, set }. `mudar`: se abre ya preguntando a qué catálogo pasa.
+function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), eras = '', hoja, alSalir, alGuardar, alCatalogo, era = '', mudar = false }) {
   const set = {
     nueva, id: fila?.id || '', name: nueva ? '' : fila.name || '', en: '', fecha: String(fila?.release_date || '').slice(0, 10), codigo: '', era: '',
     origen: fila?.origen || null, cuenta: fila?.card_count_total ?? null, idAMano: false,
@@ -65,7 +69,7 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
   const rotulo = () => fila?.name_en || fila?.name || 'Nueva colección'
   const st = {
     cartas: [], vista: 'lista', abierta: null, marcadas: new Set(), ultima: null, leido: null, pegando: nueva, alta: false, columnas: [], poniendoColumna: false,
-    filtro: '', texto: '', historia: [], sinBase: false, ocupado: '', salir: false, cargando: true,
+    filtro: '', texto: '', historia: [], sinBase: false, ocupado: '', salir: false, cargando: true, mudar: null,
   }
   caja.hidden = false
   caja.innerHTML = '<div class="mesa"><p class="m-nada">Cargando las cartas…</p></div>'
@@ -118,6 +122,7 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
     raiz.innerHTML = '<header id="mCab"></header><div id="mAlta1"></div><div id="mAvisos"></div><div id="mPegarCaja"></div><div id="mLeido"></div><div class="m-cuerpo"><div class="m-izq"><div id="mFiltros"></div><div id="mCartas"></div></div><div id="mPanel"></div></div><div id="mBarra"></div>'
     pintar()
     if (st.pegando) enfocarPegar()
+    if (mudar) { mudar = false; await preguntarMudar() }
   }
 
   // ── Deshacer ──
@@ -181,7 +186,7 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
     const fallos = problemas(st.cartas, set)
     const hay = n > 0 || (set.nueva && st.cartas.length)
     return `<button type="button" class="m-x" data-salir aria-label="Volver a Colecciones" title="Volver a Colecciones">${icons.chevronLeft(20)}</button>
-      <div class="m-tit"><h2>${esc(set.nueva ? set.en || set.name || 'Nueva colección' : rotulo())}</h2><small>${mercado === 'JP' ? 'Japonés' : 'Occidental'}${set.fecha ? ` · ${set.fecha.slice(0, 4)}` : ''} · ${plural(vivas().length, 'carta', 'cartas')}${st.ocupado ? ` · <b>${esc(st.ocupado)}</b>` : ''}</small></div>
+      <div class="m-tit"><h2>${esc(set.nueva ? set.en || set.name || 'Nueva colección' : rotulo())}</h2><small>${mercado === 'JP' ? 'Japonés' : 'Occidental'}${!set.nueva && set.origen === 'mano' ? ` <button type="button" class="m-mudar" data-mudar aria-expanded="${Boolean(st.mudar)}">Pasar al ${NOMBRE_CATALOGO[otroCatalogo(mercado)]}</button>` : ''}${set.fecha ? ` · ${set.fecha.slice(0, 4)}` : ''} · ${plural(vivas().length, 'carta', 'cartas')}${st.ocupado ? ` · <b>${esc(st.ocupado)}</b>` : ''}</small></div>
       <div class="m-vista" role="group" aria-label="Cómo verlas"><button type="button" data-vista="lista" aria-pressed="${st.vista === 'lista'}">${icons.listOrdered(18)}Lista</button><button type="button" data-vista="fotos" aria-pressed="${st.vista === 'fotos'}">${icons.image(18)}Fotos</button></div>
       <button type="button" class="m-b" data-pegar aria-expanded="${st.pegando}">Pegar lista</button>
       ${set.nueva ? '' : '<button type="button" class="m-b" data-colores title="El color de cada ilustración, para «Tus colores»">Colores</button>'}
@@ -189,6 +194,7 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
       <button type="button" class="m-b m-si" data-guardar${hay && !st.sinBase && !st.ocupado ? '' : ' disabled'}${fallos.length && hay ? ' aria-describedby="mFallos"' : ''}>${set.nueva ? 'Crear colección' : 'Guardar'}</button>`
   }
   const datosDelSet = () => !set.nueva ? '' : `<section class="m-datos">
+      <div class="m-catalogo" role="group" aria-labelledby="mCatalogoQue"><span id="mCatalogoQue">¿De qué catálogo es?</span><span class="m-vista">${['WEST', 'JP'].map((m) => `<button type="button" data-catalogo="${m}" aria-pressed="${m === mercado}">${m === 'JP' ? 'Japonés' : 'Occidental'}</button>`).join('')}</span></div>
       <label class="m-ancha">Nombre${mercado === 'JP' ? ' (japonés, si lo tienes)' : ''}<input id="mNombre" value="${esc(set.name)}" autocomplete="off"></label>
       <label class="m-ancha">Nombre occidental<input id="mEn" value="${esc(set.en)}" autocomplete="off"></label>
       <label>Salió el<input id="mFecha" type="date" value="${esc(set.fecha)}"></label>
@@ -200,6 +206,13 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
     const trozos = []
     if (st.sinBase) trozos.push(`<div class="m-tira m-tira-mal" role="alert">${esc(FALTA_LA_1748)}</div>`)
     if (st.salir) trozos.push(`<div class="m-tira m-tira-mal" role="alert"><b>Tienes cambios sin guardar.</b> <button type="button" class="m-b" data-seguir>Seguir aquí</button><button type="button" class="m-b" data-salir-ya>Salir sin guardar</button></div>`)
+    if (st.mudar) {
+      const a = NOMBRE_CATALOGO[otroCatalogo(mercado)], gente = st.cartas.filter((c) => c.apuntada).length
+      trozos.push(`<div class="m-tira m-tira-ojo" id="mMudar" role="group" aria-label="Pasar al catálogo ${a}"><span><b>${st.cartas.length ? `Sus ${plural(st.cartas.length, 'carta', 'cartas')} pasan` : 'Pasa'} al catálogo ${a}, con sus fotos y versiones.</b></span>
+        ${gente ? `<span>${gente === 1 ? 'Alguien tiene apuntada 1 de ellas: también pasa' : `Alguien tiene apuntadas ${gente} de ellas: también pasan`}, y en otro idioma ${mercado === 'JP' ? 'que no sea japonés quedarán en inglés' : 'quedarán en japonés'}.</span>` : ''}
+        <label>Era<select id="mMudarEra"><option value="">Sin era</option>${st.mudar.eras.map((x) => `<option value="${esc(x.id)}"${x.id === st.mudar.era ? ' selected' : ''}>${esc(x.nombre || x.id)}</option>`).join('')}</select></label>
+        <button type="button" class="m-b m-si" data-mudar-ya>Pasarla al ${a}</button><button type="button" class="m-b" data-mudar-no>Cancelar</button></div>`)
+    }
     // Las copias de una versión quitada: se pregunta por versión, no carta a carta.
     const por = new Map()
     for (const c of st.cartas) for (const v of sinDestino(c)) por.set(v, (por.get(v) || []).concat([c]))
@@ -370,6 +383,70 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
     pintar()
   }
 
+  // ── De un catálogo al otro (1749) ──
+  async function preguntarMudar() {
+    if (pendiente()) return showToast('Guarda antes los cambios de la tabla (o deshazlos).', 'error')
+    const { data, error } = await supabase.from('tcg_eras').select('id,nombre,orden').eq('market', otroCatalogo(mercado)).order('orden')
+    if (control.signal.aborted) return
+    if (error) return showToast(`No se han podido leer las eras: ${error.message.slice(0, 100)}`, 'error')
+    st.mudar = { eras: data || [], era: eraGemela(era, data || []) }
+    pintar()
+    $('#mMudar')?.scrollIntoView({ block: 'nearest' })
+  }
+  async function mudarYa() {
+    if (st.ocupado) return
+    if (pendiente()) return showToast('Guarda antes los cambios de la tabla (o deshazlos).', 'error')
+    const destino = otroCatalogo(mercado)
+    ocupar(`Pasándola al ${NOMBRE_CATALOGO[destino]}…`)
+    const { error } = await supabase.rpc('catalogo_cambiar_de_catalogo', { p_set: set.id, p_market: mercado, p_destino: destino, p_serie: st.mudar?.era || null })
+    if (error) {
+      st.ocupado = ''; pintar()
+      return showToast(esSinFuncion(error) ? 'Falta ejecutar supabase-migration-1749-cambiar-de-catalogo.sql en el SQL Editor.' : `No se ha movido nada: ${error.message.slice(0, 160)}`, 'error')
+    }
+    avisarALaWeb()
+    showToast(`«${rotulo()}» ya está en el catálogo ${NOMBRE_CATALOGO[destino]}`, 'success')
+    mercado = destino
+    const alli = await alCatalogo?.(destino, set.id)
+    if (control.signal.aborted) return
+    if (alli) { ids = alli.ids; eras = alli.eras; era = alli.era; fila = alli.set || fila }
+    Object.assign(st, { ocupado: '', mudar: null, abierta: null })
+    await cargar()
+    // Se crearon con el nombre occidental: el japonés, si el catálogo lo sabe,
+    // se propone en la tabla y se guarda (o se deshace) como otro cambio.
+    if (mercado === 'JP' && !control.signal.aborted && await ponerNombresJaponeses()) showToast('He puesto los nombres en japonés que conoce el catálogo: repásalos y dale a Guardar.')
+  }
+  async function ponerNombresJaponeses() {
+    const nombres = nombresParaPedir(st.cartas).slice(0, 1000)
+    if (!nombres.length || st.sinBase) return false
+    const { data, error } = await supabase.rpc('catalogo_conoce', { p_nombres: nombres, p_fecha: set.fecha || null })
+    if (error || control.signal.aborted) return false
+    const antes = st.historia.length
+    hacer('poner los nombres en japonés', () => { st.cartas = st.cartas.map((c) => enJapones(c, data)) })
+    return st.historia.length > antes
+  }
+  // En una que aún no se ha creado no hay nada que mover: se cambia y ya.
+  async function elegirCatalogo(m) {
+    if (m === mercado || st.ocupado) return
+    ocupar('Cambiando de catálogo…')
+    const eraAntes = $('#mEra')?.selectedOptions[0]?.textContent || ''
+    const alli = await alCatalogo?.(m)
+    if (control.signal.aborted) return
+    mercado = m
+    if (alli) { ids = alli.ids; eras = alli.eras }
+    set.era = eraGemela(set.era && eraAntes, alli?.lista || [])
+    st.ocupado = ''
+    st.historia = []
+    st.cartas = st.cartas.map((c) => (m === 'JP' ? c : enOccidental(c)))
+    if (m === 'WEST' && set.en) set.name = set.en
+    else if (m === 'JP' && !set.en) set.en = set.name
+    renombrar()
+    puesto.delete('mAlta1')
+    pintar()
+    if ($('#mEra')) $('#mEra').value = set.era
+    $(`[data-catalogo="${m}"]`)?.focus()
+    if (m === 'JP') void preguntarAlCatalogo()
+  }
+
   // ── Una carta nueva, con lo que el catálogo conoce ──
   let turno = 0
   async function sugerir(q) {
@@ -488,6 +565,10 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
     if ('borrar' in d) return borrar(st.cartas.filter((x) => st.marcadas.has(x.k)))
     if (d.borrarUna) { const x = carta(d.borrarUna); return x.borrar ? hacer('no borrar la carta', () => { x.borrar = false }) : borrar([x]) }
     if (d.abrir || d.tipo) { const k = d.abrir || d.tipo; return abrirCarta(st.abierta === k && d.abrir ? null : k) }
+    if (d.catalogo) return void elegirCatalogo(d.catalogo)
+    if ('mudar' in d) { if (!st.mudar) return void preguntarMudar(); st.mudar = null; return pintar() }
+    if ('mudarNo' in d) { st.mudar = null; return pintar() }
+    if ('mudarYa' in d) return void mudarYa()
     if (d.vista) { st.vista = d.vista; puesto.delete('mCartas'); return pintar() }
     if ('pegar' in d) { st.pegando = !st.pegando; pintar(); return enfocarPegar() }
     if ('leer' in d) { const t = $('#mTexto').value; return t.trim() ? recibirLista({ texto: t }) : enfocarPegar() }
@@ -577,6 +658,7 @@ function crearMesa({ caja, set: fila, mercado, nueva = false, ids = new Set(), e
     if (d.uso) { const u = [...st.leido.usos]; u.forEach((x, i) => { if (x === t.value && !/nada|cantidad/.test(x)) u[i] = 'nada' }); u[Number(d.uso)] = t.value; return recibirLista(st.leido.dato, u) }
     if (d.campo && c) return hacer('cambiar la carta', () => { const v = t.value.trim(); if (d.campo === 'name' && mercado !== 'JP' && c.en === c.name) c.en = v; c[d.campo] = v; if (d.campo === 'n') st.cartas.sort(porNumero) })
     if (t.id === 'mFiltro') { st.filtro = t.value; return pintar() }
+    if (t.id === 'mMudarEra') { st.mudar.era = t.value; return }
     if (t.id === 'mEra') { set.era = t.value; return }
     if (t.id === 'mFich') return void soltarFotos(t.files)
     if (d.fotoDe) return void soltarFotos(t.files, d.fotoDe)

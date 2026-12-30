@@ -19,6 +19,8 @@
 .m-tit { flex: 1 1 200px; min-width: 0; }
 .m-tit h2 { margin: 0; font-size: var(--t-xl); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
 .m-tit small { color: var(--text-mid); font-size: var(--t-sm); }
+.m-mudar { margin-left: var(--e-xs); padding: 2px var(--e-md); min-height: 28px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: none; color: var(--text); font-size: var(--t-sm); font-weight: 600; cursor: pointer; }
+.m-mudar:hover { background: var(--ice); }
 .mesa .m-x { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; }
 .mesa .m-x:hover { background: var(--ice); }
 .m-b, .m-vista button { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-xs); min-height: 40px; padding: 0 var(--e-lg); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--white); font-weight: 600 !important; white-space: nowrap; cursor: pointer; }
@@ -35,6 +37,7 @@
 .m-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--e-md); padding: var(--e-lg); border-bottom: 1px solid var(--border); }
 .m-datos label, .m-otra label { display: grid; gap: var(--e-xs); min-width: 0; font-size: var(--t-sm); color: var(--text-mid); }
 .m-datos .m-ancha { grid-column: span 2; }
+.m-catalogo { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--e-sm) var(--e-md); align-items: center; font-weight: 600; }
 .m-datos input, .m-datos select { width: 100%; color: var(--text); }
 
 /* Avisos: lo que hay que decidir antes de guardar. */

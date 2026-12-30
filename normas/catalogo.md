@@ -829,6 +829,9 @@
   calco japonés solo SUBE la cuenta (`cuentaQueSube`, con las sueltas que
   acaba de escribir). Una pantalla nueva que enseñe «tienes N de M» de una
   expansión pasa por `totalCon`, no por `totalDe` a secas.
+- **Una colección hecha a mano se cambia de catálogo con `catalogo_cambiar_de_catalogo`** (tanda 1749), nunca borrándola y haciéndola otra vez:
+  mueve también lo que la gente tiene apuntado y no cambia los identificadores. Una tabla nueva que guarde `card_id` con `market` se añade a esa
+  función.
 - **Las cartas de una colección se editan en la mesa** (tanda 1748, `admin/js/mesa-cartas.js`), y todo entra por `catalogo_guardar_mesa`: una
   transacción, con la lista ENTERA de versiones que debe ofrecer cada carta tocada. Una herramienta nueva para varias cartas es un botón de la mesa,
   no otra hoja: había cinco y ninguna enseñaba el resultado. Una versión de una API no se borra, se marca `quitada` (la RLS la esconde; con la clave
