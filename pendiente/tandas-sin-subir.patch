@@ -1,7 +1,7 @@
 From 2609fab68eb79843fac7ba447caa30a89b35e924 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 11:28:47 +0000
-Subject: [PATCH 1/7] =?UTF-8?q?1754:=20/admin=20=E2=86=92=20La=20app,=20qu?=
+Subject: [PATCH 1/8] =?UTF-8?q?1754:=20/admin=20=E2=86=92=20La=20app,=20qu?=
  =?UTF-8?q?i=C3=A9n=20la=20usa=20y=20en=20qu=C3=A9=20m=C3=B3vil?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1030,7 +1030,7 @@ index 00000000..9850468d
 From 65f60808d348cf26d6f8d935c21d077e848bd3c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 13:46:00 +0000
-Subject: [PATCH 2/7] =?UTF-8?q?1755:=20Android,=20el=20atr=C3=A1s=20ya=20n?=
+Subject: [PATCH 2/8] =?UTF-8?q?1755:=20Android,=20el=20atr=C3=A1s=20ya=20n?=
  =?UTF-8?q?o=20manda=20al=20escritorio=20(en=20curso)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1098,7 +1098,7 @@ index 98994c4e..5e30fb3c 100644
 From 08270a942d1a2a55d57934af084d84c2aae0dc89 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 14:13:32 +0000
-Subject: [PATCH 3/7] =?UTF-8?q?1756:=20el=20orden=20y=20los=20filtros=20se?=
+Subject: [PATCH 3/8] =?UTF-8?q?1756:=20el=20orden=20y=20los=20filtros=20se?=
  =?UTF-8?q?=20recuerdan=20de=20una=20expansi=C3=B3n=20a=20otra=20(web=20y?=
  =?UTF-8?q?=20app)?=
 MIME-Version: 1.0
@@ -1961,7 +1961,7 @@ index aef2f7a4..bd825918 100644
 From 8297cb5623dd2e44a9f969b7fe51aa8b1460fdd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 19:24:24 +0000
-Subject: [PATCH 4/7] 1757: el valor de las colecciones lo guarda la propia
+Subject: [PATCH 4/8] 1757: el valor de las colecciones lo guarda la propia
  base cada noche
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -2293,7 +2293,7 @@ index 00000000..68abb195
 From 8c6e4d6d5c1c7406ed1649929d889399e427feb5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 20:22:17 +0000
-Subject: [PATCH 5/7] =?UTF-8?q?1758:=20=C2=BFQu=C3=A9=20carta=20es=3F,=20l?=
+Subject: [PATCH 5/8] =?UTF-8?q?1758:=20=C2=BFQu=C3=A9=20carta=20es=3F,=20l?=
  =?UTF-8?q?a=20carta=20sigue=20a=20la=20vista=20al=20buscar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2567,7 +2567,7 @@ index 92634034..9c4005a5 100644
 From f81e051c70f42054d71c8c2fb83e5741b321fd62 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 20:58:31 +0000
-Subject: [PATCH 6/7] =?UTF-8?q?1759:=20la=20Pok=C3=A9dex,=20tambi=C3=A9n?=
+Subject: [PATCH 6/8] =?UTF-8?q?1759:=20la=20Pok=C3=A9dex,=20tambi=C3=A9n?=
  =?UTF-8?q?=20por=20mec=C3=A1nica?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3676,7 +3676,7 @@ index 00000000..d4e76916
 From 67a376add0ec1f2d8d9b980ef9b21c757ac9e2bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 21:16:04 +0000
-Subject: [PATCH 7/7] =?UTF-8?q?1760:=20Los=20cameos,=20qui=C3=A9n=20m?=
+Subject: [PATCH 7/8] =?UTF-8?q?1760:=20Los=20cameos,=20qui=C3=A9n=20m?=
  =?UTF-8?q?=C3=A1s=20sale=20en=20cada=20carta?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -4863,6 +4863,38 @@ index 00000000..8f383c3e
 +select (select count(*) from public.tcg_cameos) > 5000 as cameos_puestos,
 +       (select count(distinct dex) from public.tcg_cameos) > 700 as de_casi_todos,
 +       has_table_privilege('anon', 'public.tcg_cameos', 'select') and not has_table_privilege('anon', 'public.tcg_cameos', 'insert') as solo_lectura;
+-- 
+2.43.0
+
+
+From 411ef77e2b2ac4b050520b3a4c537d06e575350d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:34:03 +0000
+Subject: [PATCH 8/8] =?UTF-8?q?1760b:=20un=20t=C3=ADtulo=20de=20novedad=20?=
+ =?UTF-8?q?m=C3=A1s=20corto?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ novedades.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/novedades.json b/novedades.json
+index afe7e915..9d135c29 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -56,7 +56,7 @@
+     { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Tiendas: el sellado, a tu precio e idioma", "texto": "Al meter una caja o un sobre eliges si está en español, inglés u otro idioma, y al ponerle precio sale a la venta.", "enlace": "/para-tiendas" },
+     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Busca una carta por su versión", "texto": "Escribe «charizard metal» o «charizard 1.ª edición» y sale justo esa versión, con su foto.", "enlace": "/cartas" },
+     { "fecha": "2026-12-28", "tipo": "mejora", "titulo": "Las cartas japonesas cargan mucho antes", "texto": "Las fotos de 81 expansiones japonesas pesan ahora mucho menos, así que salen antes y gastan menos datos.", "enlace": "/cartas?catalogo=JP" },
+-    { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Las versiones de una carta, otra vez a la vista", "texto": "En el ordenador, el botón de añadir tapaba las versiones de la carta (1.ª edición, Metal…). Ya se ven y puedes elegir.", "enlace": "/mi-coleccion?ver=cartas" },
++    { "fecha": "2026-12-28", "tipo": "arreglo", "titulo": "Las versiones de una carta vuelven a verse", "texto": "En el ordenador, el botón de añadir tapaba las versiones de la carta (1.ª edición, Metal…). Ya se ven y puedes elegir.", "enlace": "/mi-coleccion?ver=cartas" },
+     { "fecha": "2026-12-28", "tipo": "nuevo", "titulo": "Marca varias cartas arrastrando", "texto": "En el móvil, mantén una carta y arrastra el dedo. En el ordenador, pulsa Seleccionar y dibuja un rectángulo, o usa Mayúsculas y clic.", "enlace": "/mi-coleccion?ver=cartas" },
+     {
+       "fecha": "2026-12-28",
 -- 
 2.43.0
 
