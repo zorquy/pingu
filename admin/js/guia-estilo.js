@@ -15,6 +15,9 @@ import { banderaHtml } from '../../js/precio-vista.js'
 import { atributosDeRango } from '../../js/rangos.js'
 import { vacioHtml } from '../../js/vacio.js'
 import { franjaHtml, filaHtml } from '../../js/lo-nuevo.js'
+import { valorarHtml, valoradoHtml } from '../../js/cambios-hechos.js'
+import { notaHtml, pastillaHtml, opinionesHtml } from '../../js/valoraciones.js'
+import { notaDe, yaValorado } from '../../js/valoraciones-puro.js'
 import { chapaTipoHtml, TIPOS_DE_TORNEO } from '../../js/chapa-tipo.js'
 import { showToast } from '../../js/toast.js'
 import { datoHtml, barrasDeNivel } from '../../js/datos-icono.js'
@@ -61,6 +64,7 @@ export const APARTADOS = [
   { id: 'vacio', titulo: 'Una pantalla vacía', donde: 'js/vacio.js, `vacioHtml` (1325)' },
   { id: 'avisos', titulo: 'Avisos y pop-ups', donde: 'js/toast.js, `showToast`; `.modal-overlay` en components.css' },
   { id: 'lo-nuevo', titulo: 'Lo nuevo desde tu última visita', donde: 'js/lo-nuevo.js (1510): la ponen solos los avisos que se leen al llegar; una página la coloca con `data-lo-nuevo-sitio` y señala con `data-ancla`' },
+  { id: 'valorar', titulo: 'Valorar y las opiniones', donde: 'js/cambios-hechos.js, `valorarHtml` + `engancharValorar` (la pregunta); js/valoraciones.js, `notaHtml`, `pastillaHtml` y `opinionesHtml`; los motivos, en js/valoraciones-puro.js (1750)' },
   { id: 'iconos', titulo: 'Iconos', donde: 'js/icons.js: nunca un emoji suelto' },
 ]
 
@@ -136,6 +140,13 @@ const nombresHtml = () => `<div class="gde-fila-libre">${[
 // El escenario de Jugar (1404): el molde y sus fichas. Oscuro en los dos temas.
 const juegoHtml = (tokens) => `<div class="panel-juego gde-juego"><small>RONDA 2 · MESA 3</small><b>Tú <span>VS</span> marina</b></div>${coloresHtml(tokens)}`
 
+const valorarDemo = () => {
+  const guardada = { a_quien: 'persona', puede: true, mia: { valor: 'bien', visible: false } }
+  const nota = notaDe({ total: 46, bien: 45 })
+  return `<link rel="stylesheet" href="/css/cambios-hechos.css"><link rel="stylesheet" href="/css/valoraciones.css"><div class="gde-marco">${valorarHtml('demo', 'Kanto Cards', { que: 'oferta' })}${valoradoHtml('demo2', 'Misty', guardada, yaValorado(guardada, 'Misty'))}</div>
+    <p>${notaHtml(nota)} ${notaHtml(notaDe())} ${pastillaHtml(nota)} ${pastillaHtml(notaDe())}</p>
+    <div class="gde-marco">${opinionesHtml({ total: 1, motivos: { rapido: 31, protegida: 28 }, lista: [{ id: 'd', valor: 'bien', motivos: ['rapido'], texto: 'Llegó en dos días.', cuando: new Date().toISOString(), quien: { username: 'brock', nombre: 'Brock' }, respuesta: '¡Gracias!' }] }, { nombre: 'Kanto Cards' })}</div>`
+}
 const vacioDemo = () => `<div class="gde-marco">${vacioHtml({ titulo: 'Aún no hay nada aquí', texto: 'Qué irá aquí, en una frase.', salidas: [{ texto: 'La salida buena', href: '#gde-vacio' }, { texto: 'Otra', href: '#gde-vacio' }] })}</div>`
 
 const avisosHtml = () => `<div class="gde-fila-libre">
@@ -176,6 +187,7 @@ export function guiaHtml(tokens) {
     vacio: vacioDemo(),
     avisos: avisosHtml(),
     'lo-nuevo': loNuevoHtml(),
+    valorar: valorarDemo(),
     iconos: iconosHtml(),
   }
   const indice = APARTADOS.map((a) => `<a href="#gde-${a.id}">${escapeHtml(a.titulo)}</a>`).join('')

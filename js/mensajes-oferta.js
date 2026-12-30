@@ -23,6 +23,8 @@ import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
 import { chapaDeGradeoHtml } from './gradeo-elegir.js'
 import { hojaInyectada } from './hoja.js'
 import { NOMBRE_PAGO, faltaRecibir, textoDeLlego, puntoDeOferta, textoDePaso, totalDeOferta, margenDe } from './tiendas-puro.js'
+import { valorarHtml, valoradoHtml, engancharValorar } from './cambios-hechos.js'
+import { puedeNoLlega, seValora, textoDeNoLlego, yaValorado } from './valoraciones-puro.js'
 import { icons } from './icons.js'
 
 const ofertas = new Map()
@@ -42,6 +44,7 @@ export const TITULO_DE_OFERTA = {
   oferta_recibida: 'Compra recibida',
   oferta_cancelada: 'Venta cancelada',
   oferta_quitada: 'Falta algo del pedido',
+  oferta_no_llega: 'No ha llegado',
 }
 
 // Lo que lleva cada oferta: ella misma o, en un pedido (1693), sus líneas.
@@ -49,9 +52,16 @@ export const piezasDe = (o) => (Array.isArray(o.lineas) ? o.lineas : [o])
 
 export async function cargarOfertas(ids) {
   hojaInyectada('css/mensajes-oferta.css')
+  hojaInyectada('css/cambios-hechos.css')
   const unicos = [...new Set(ids)]
   const leidas = await Promise.all(unicos.map((id) => supabase.rpc('tienda_oferta_ver', { p_oferta: id }).then((r) => (r.error ? null : r.data), () => null)))
   unicos.forEach((id, i) => (leidas[i] ? ofertas.set(id, leidas[i]) : ofertas.delete(id)))
+  // Las que ya puedes valorar (1750): qué has dicho y si aún se puede cambiar. Sin la migración, nada.
+  const porValorar = leidas.filter((o) => o && seValora(o))
+  if (porValorar.length) {
+    const est = await import('./valoraciones.js').then((m) => m.estadoDeValoraciones(porValorar.map((o) => o.id))).catch(() => null)
+    for (const o of porValorar) o.valoracion = est?.[o.id] || null
+  }
   // La foto y el nombre, del catálogo (no del adjunto, que lo escribe quien manda).
   const vivas = leidas.filter(Boolean).flatMap(piezasDe)
   for (const market of ['WEST', 'JP']) {
@@ -111,7 +121,7 @@ export function accionesDeOferta(o) {
   }
   if (o.estado === 'abierta') return yo === 'comprador' ? boton('retirar', n ? 'Retirar mi pedido' : 'Retirar mi oferta') : ''
   // Entre personas se confirma y las cartas se mueven solas; en una compra a una tienda, igual (1747).
-  if (faltaRecibir(o)) return `${boton('recibida', textoDeLlego(o), 'btn-primary')}${boton('recibida-ya', 'Ya lo tenía apuntado')}`
+  if (faltaRecibir(o)) return `${boton('recibida', textoDeLlego(o), 'btn-primary')}${boton('recibida-ya', 'Ya lo tenía apuntado')}${puedeNoLlega(o) ? boton('no-llega', textoDeNoLlego(o)) : ''}`
   if (yo === 'tienda' && (o.estado === 'aceptada' || o.estado === 'pagada')) {
     return `${o.estado === 'aceptada' ? boton('pagada', 'Ya me ha pagado', 'btn-primary') : ''}${boton('hecha', o.envio === 'correo' ? (n ? 'Lo he enviado' : 'La he enviado') : n ? 'Entregado' : 'Entregada', o.estado === 'pagada' ? 'btn-primary' : 'btn-secondary')}${boton('alargar', '+7 días')}${boton('cancelar', 'Cancelar venta')}`
   }
@@ -125,6 +135,15 @@ function cobroHtml(o) {
   if (o.pago === 'efectivo') return `<p class="msg-oft-cobro">Págale <b>${escapeHtml(total)}</b> en efectivo al ${o.cartas ? 'recogerlo' : 'recogerla'}.</p>`
   if (!o.cobro) return `<p class="msg-oft-cobro">Págale <b>${escapeHtml(total)}</b> por ${escapeHtml(NOMBRE_PAGO[o.pago] || o.pago)}: pídele los datos por aquí.</p>`
   return `<p class="msg-oft-cobro">Págale <b>${escapeHtml(total)}</b> por ${escapeHtml(NOMBRE_PAGO[o.pago])}: <span class="msg-oft-dato">${escapeHtml(o.cobro)}</span> <button type="button" class="link-btn" data-oferta-copiar="${escapeHtml(o.cobro)}">Copiar</button></p>`
+}
+
+// «¿Qué tal con Kanto Cards?» cuando ya la tienes (1750), o lo que dijiste.
+function valoracionHtml(o) {
+  const e = o.valoracion
+  if (!e) return ''
+  const nombre = o.tienda?.nombre || 'la tienda'
+  if (e.mia) return valoradoHtml(o.id, nombre, e, yaValorado(e, nombre), { que: 'oferta' })
+  return e.puede ? valorarHtml(o.id, nombre, { que: 'oferta' }) : ''
 }
 
 function tarjetaHtml(o) {
@@ -158,6 +177,7 @@ function tarjetaHtml(o) {
     <div class="msg-oft-acciones">${accionesDeOferta(o)}</div>
     <div class="msg-oft-mas" hidden></div>
     <p class="msg-oft-error" role="alert"></p>
+    ${valoracionHtml(o)}
   </div>`
 }
 
@@ -215,15 +235,17 @@ const RPC = {
   'faltan-ok': (o, t) => ['tienda_pedido_quitar', { p_oferta: o.id, p_lineas: [...t.querySelectorAll('.msg-oft-mas input:checked')].map((x) => x.value) }],
   recibida: (o) => ['tienda_oferta_recibida', { p_oferta: o.id, p_guardar: true }],
   'recibida-ya': (o) => ['tienda_oferta_recibida', { p_oferta: o.id, p_guardar: false }],
+  'no-llega': (o) => ['tienda_oferta_no_llega', { p_oferta: o.id }],
   alargar: (o) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'alargar' }],
   'cancelar-ok': (o) => ['tienda_oferta_paso', { p_oferta: o.id, p_paso: 'cancelar' }],
 }
-const HECHO = { recibida: '¡Hecho! Ya está en tu colección.', 'recibida-ya': 'Confirmado. Tu colección se queda como estaba.', aceptar: 'Aceptada: queda reservada 7 días.', rechazar: 'Rechazada.', retirar: 'Oferta retirada.', 'contra-ok': 'Contraoferta enviada.', pagada: 'Apuntado: ya te ha pagado.', 'hecha-ok': '¡Venta hecha!', alargar: 'Reserva alargada 7 días.', 'cancelar-ok': 'Venta cancelada: la carta vuelve a tu stock.', 'faltan-ok': 'Quitado del pedido: se lo hemos dicho.' }
+const HECHO = { 'no-llega': 'Se lo hemos dicho a la tienda. Ya puedes valorarla.', recibida: '¡Hecho! Ya está en tu colección.', 'recibida-ya': 'Confirmado. Tu colección se queda como estaba.', aceptar: 'Aceptada: queda reservada 7 días.', rechazar: 'Rechazada.', retirar: 'Oferta retirada.', 'contra-ok': 'Contraoferta enviada.', pagada: 'Apuntado: ya te ha pagado.', 'hecha-ok': '¡Venta hecha!', alargar: 'Reserva alargada 7 días.', 'cancelar-ok': 'Venta cancelada: la carta vuelve a tu stock.', 'faltan-ok': 'Quitado del pedido: se lo hemos dicho.' }
 const HECHO_PEDIDO = { recibida: '¡Hecho! Ya están en tu colección.', aceptar: 'Aceptado: queda todo reservado 7 días.', rechazar: 'Rechazado.', retirar: 'Pedido retirado.', 'contra-ok': 'Tu total, enviado.', 'cancelar-ok': 'Venta cancelada: las cartas vuelven a tu stock.' }
 
 // Un oyente para todo el hilo: los botones de las tarjetas. `alCambiar`
 // vuelve a pedir el hilo (el paso deja su mensaje y la tarjeta se mueve).
 export function engancharOfertas(raiz, { alCambiar, miId = null }) {
+  engancharValorar(raiz)
   raiz.addEventListener('click', async (e) => {
     const subir = e.target.closest('[data-fotos-subir]')
     const ver = e.target.closest('[data-fotos-ver]')

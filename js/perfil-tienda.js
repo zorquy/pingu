@@ -188,6 +188,21 @@ function pintar() {
 // logo, el nombre, lo que tiene en el escaparate y quién le sigue, y los
 // botones; debajo, sus datos como chapas con su icono. En el móvil, en poco
 // alto (1040).
+// LA NOTA de la tienda (1750): lo que dicen quienes ya le han comprado. Al tocarla, sus opiniones; un aviso de valoraciones
+// trae aquí con ellas abiertas (`?opiniones=1`). Sin la migración, nada.
+async function pintarNota(perfil, sesion, abierta) {
+  const m = await import('./valoraciones.js').catch(() => null)
+  const notas = await m?.notasDeTiendas([perfil.id]).catch(() => null)
+  const caja = $('.pt-nota')
+  if (!notas || !caja) return
+  hojaInyectada('css/valoraciones.css')
+  const { notaDe } = await import('./valoraciones-puro.js')
+  caja.innerHTML = m.notaHtml(notas.get(perfil.id) || notaDe())
+  const abrir = () => m.abrirOpiniones({ userId: perfil.id, nombre: perfil.display_name || perfil.username || 'la tienda', propia: sesion?.user?.id === perfil.id })
+  caja.querySelector('button').addEventListener('click', abrir)
+  if (abierta) void abrir()
+}
+
 function cabeceraHtml() {
   const p = est.perfil
   const t = est.tienda || {}
@@ -213,7 +228,7 @@ function cabeceraHtml() {
     <header class="pt-cab${portada ? ' pt-cab-portada' : ''}">
       <div class="pt-quien">
         <span class="pt-logo" style="${p.avatar_url ? avatarStyle(p) : ''}">${p.avatar_url ? '' : escapeHtml(getInitial(nombre))}</span>
-        <span class="pt-quien-texto"><span class="pt-chapa">Tienda</span><h1${ATRIBUTOS_DE_TIENDA}>${escapeHtml(nombre)}</h1><small>@${escapeHtml(p.username || '')}${t.ciudad ? ` · ${escapeHtml(t.ciudad)}` : ''}</small></span>
+        <span class="pt-quien-texto"><span class="pt-chapa">Tienda</span><h1${ATRIBUTOS_DE_TIENDA}>${escapeHtml(nombre)}</h1><small>@${escapeHtml(p.username || '')}${t.ciudad ? ` · ${escapeHtml(t.ciudad)}` : ''}</small><span class="pt-nota"></span></span>
       </div>
       <dl class="pt-cifras">
         <div><dt>En el escaparate</dt><dd data-pt-en-escaparate>—</dd></div>
@@ -400,6 +415,7 @@ export async function montarPerfilTienda(destino, perfil, sesion, { previa = fal
   })).catch(() => {})
   void pintarTorneos(perfil)
   void pintarNoticias(perfil)
+  if (!previa) void pintarNota(perfil, sesion, params.has('opiniones'))
   caja.addEventListener('click', (e) => {
     const deNoticia = e.target.closest('[data-pt-noticia-carta]')
     if (deNoticia && !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) {

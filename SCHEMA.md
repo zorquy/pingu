@@ -108572,6 +108572,22 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1750 — Valorar a las tiendas y a las personas
+
+**Por qué una tabla nueva** (`valoraciones`) y no más columnas en `trade_confirmations`: entre personas nadie debe ver lo del otro hasta haber valorado,
+y la RLS esconde filas, no columnas. Una fila por quien valora y trato; la leen quien la escribió y la moderación, y todo lo demás pasa por funciones.
+
+- `valoraciones_estado(ids)`: por oferta o confirmación, qué puedo hacer y qué dije (`a_quien`, `puede`, `el_otro_ya`, `hasta`, `en_mano`, `sin_llegar`,
+  `nombre`, `mia`). La web no decide plazos: los pregunta.
+- `valorar(...)`: entre personas, la fila se destapa (`visible_at`) cuando están las dos y entonces se copia a `trade_confirmations`, de donde siguen
+  saliendo la carita y los logros. A una tienda, al momento.
+- `valoraciones_de(user)`: la lista. `quien` solo viene en las tiendas; entre personas es null y va `tipo` (cambio, venta o compra).
+- `valoraciones_al_dia()`: cada hora desde `avisos-recordatorio.mjs`, de 10 a 21 h. Recuerda a los 3 días (una vez) y destapa a los 14.
+- `cambio_valorar` sigue para las apps de antes de la 128: guarda en la tabla nueva y su nota queda como `texto_privado`, que no se enseña nunca.
+- Las valoraciones de antes se copian como `antigua`, sin sus notas: quien las escribió no sabía que se iban a leer.
+- `tienda_oferta_no_llega`: a los 14 días de mandarla. Avisa a la tienda y deja valorar sin haber confirmado.
+- Avisos `valoracion` (te han valorado, contestado o quitado una) y `valorar` (te toca).
+
 ## Tanda 1749 — Pasar una colección hecha a mano de un catálogo al otro
 
 `catalogo_cambiar_de_catalogo(p_set, p_market, p_destino, p_serie)` (solo admin, solo WEST ↔ JP, solo `origen = 'mano'`). El orden importa:

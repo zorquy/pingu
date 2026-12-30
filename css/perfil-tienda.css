@@ -636,3 +636,7 @@
 /* Con un álbum abierto (1745, su QR), la tienda en una línea y lo demás a un toque: se ha venido a hojearlo. */
 .pt-albumes { scroll-margin-top: calc(var(--nav-alto, 68px) + var(--e-lg)); }
 .pt-con-album .pt-portada, .pt-con-album .pt-cifras, .pt-con-album .pt-datos, .pt-con-album .pt-stock { display: none; }
+
+/* La nota de la tienda (1750, js/valoraciones.js): su sitio está desde el principio, para que no baje lo demás al llegar. */
+.pt-nota { display: block; min-height: 52px; margin-top: var(--e-xs); }
+.pt-previa .pt-nota { display: none; }

@@ -1,11 +1,16 @@
 /* Los cambios hechos (tanda 1105): «¿Qué tal fue?» en el trato de «En curso»
    y en «Tus últimos cambios» (el sello del perfil se fue a la tarjeta de cambios, 1270). La mete js/cambios-hechos.js. */
-.cv-valorar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-sm); padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--success-bg); }
-.cv-pregunta { font-size: var(--t-sm); font-weight: 700; }
-.cv-botones { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
-.cv-botones .btn-secondary { min-height: 36px; padding: 0 var(--e-md); background: var(--white); }
-@media (pointer: coarse) { .cv-botones .btn-secondary { min-height: 44px; } }
-.cv-error { flex-basis: 100%; color: var(--danger); font-size: var(--t-xs); }
+.cv-valorar { display: grid; gap: var(--e-sm); padding-top: var(--e-md); border-top: 1px solid var(--border); }
+.cv-pregunta { font-family: var(--font-display); font-size: var(--t-md); font-weight: 700; }
+.cv-botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm); max-width: 420px; }
+.cv-botones button { display: flex; align-items: center; justify-content: center; gap: var(--e-sm); min-height: 48px; padding: 0 var(--e-sm); border: 2px solid transparent; border-radius: var(--radius-lg); background: var(--ice); color: var(--text); font: inherit; font-size: var(--t-sm); font-weight: 700; cursor: pointer; }
+.cv-botones button:hover { border-color: var(--border); }
+.cv-hecho { display: flex; align-items: center; gap: var(--e-sm); }
+.cv-hecho-t { display: grid; flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+.cv-hecho-t b { font-size: var(--t-sm); }
+.cv-hecho .link-btn { flex: none; font-size: var(--t-sm); }
+.cv-hecho-t small { color: var(--text-mid); font-size: var(--t-xs); }
+@media (pointer: coarse) { .cv-hecho .link-btn { min-height: 44px; } }
 
 /* LA REPUTACIÓN (1224): el color del rótulo y del sello va por nivel; «De
    fiar» en verde y «Muy de fiar» en el dorado de Colección. */

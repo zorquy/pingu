@@ -1858,10 +1858,13 @@ export async function pintarMisCambios(caja, { sesion, tarjetas = false } = {}) 
   if (!ofertas.length) { caja.innerHTML = tarjetas ? sinTratosHtml() : ''; caja.hidden = !tarjetas; caja.dataset.vivas = '0'; return }
   // «¿Qué tal fue?» en los hechos que no has valorado (1105): la valoración
   // vive en su cambio hecho (`trade_confirmations`, 795).
-  const confs = await confirmacionesPorId(ofertas.filter((o) => o.estado === 'hecha' && o.confirmacion).map((o) => o.confirmacion))
+  const idsHechas = ofertas.filter((o) => o.estado === 'hecha' && o.confirmacion).map((o) => o.confirmacion)
+  // Lo que has dicho tú vive en `valoraciones` (1750) y no se ve en su fila hasta que valoran los dos.
+  const [confs, dichas] = await Promise.all([confirmacionesPorId(idsHechas), idsHechas.length ? import('./valoraciones.js').then((m) => m.estadoDeValoraciones(idsHechas)).catch(() => null) : null])
   for (const o of ofertas) {
     const c = confs.get(o.confirmacion)
-    o.porValorar = Boolean(c && c.hecho_a_at && c.hecho_b_at && !miValoracion(c, yo))
+    const e = dichas?.[o.confirmacion]
+    o.porValorar = Boolean(c && c.hecho_a_at && c.hecho_b_at && (e ? e.puede && !e.mia : !miValoracion(c, yo)))
   }
   estado.ofertas = ofertas
   estado.todas = ofertas

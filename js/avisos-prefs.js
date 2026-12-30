@@ -21,6 +21,7 @@ export const GRUPOS_CAMPANITA = [
   { id: 'tiendas', titulo: 'Cuando una tienda tiene una carta que buscas', tipos: ['tienda_la_tiene'] },
   { id: 'tiendas-seguidas', titulo: 'Novedades de las tiendas que sigues', tipos: ['tienda_novedad'] },
   { id: 'compras', titulo: 'Tus compras a tiendas: ofertas, respuestas y envíos', tipos: ['tienda_oferta', 'tienda_fotos'] },
+  { id: 'valoraciones', titulo: 'Valoraciones: lo que dicen de ti, y cuando te toca valorar', tipos: ['valoracion', 'valorar'] },
   { id: 'evento', titulo: 'La víspera de un evento al que vas: quién lleva lo que buscas', tipos: ['evento_vispera'] },
   { id: 'lunes', titulo: 'El resumen de tu semana, los lunes', tipos: ['resumen_lunes'] },
   { id: 'equipo', titulo: 'Novedades y avisos del equipo de PokeDoc', tipos: ['aviso_equipo'] },
@@ -103,6 +104,7 @@ export const SECCIONES_AVISOS = [
     { id: 'tiendas', titulo: 'Cuando una tienda tiene una carta que buscas', tipos: ['tienda_la_tiene'] },
     { id: 'tiendas-seguidas', titulo: 'Novedades de las tiendas que sigues', tipos: ['tienda_novedad'] },
     { id: 'compras', titulo: 'Tus compras a tiendas: ofertas, respuestas y envíos', tipos: ['tienda_oferta', 'tienda_fotos'] },
+    { id: 'valoraciones', titulo: 'Valoraciones: lo que dicen de ti, y cuando te toca valorar', tipos: ['valoracion', 'valorar'] },
     { id: 'evento', titulo: 'La víspera de un evento al que vas: quién lleva lo que buscas', tipos: ['evento_vispera'] },
   ] },
   { id: 'pokedoc', titulo: 'De PokeDoc', filas: [

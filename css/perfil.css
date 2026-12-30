@@ -2981,14 +2981,6 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
 /* ── 1567: la carita de los tratos y su hoja ──
    De verde a rojo según el tanto por ciento de tratos que fueron bien. */
 .carita { flex: none; }
-.carita circle:not(.ojo) { fill: var(--text-dim); }
-.carita .ojo { fill: #0b1219; }
-.carita .boca { fill: none; stroke: #0b1219; stroke-width: 2.4; stroke-linecap: round; }
-.carita[data-carita='excelente'] circle:not(.ojo) { fill: #16a34a; }
-.carita[data-carita='muybien'] circle:not(.ojo) { fill: #4ade80; }
-.carita[data-carita='bien'] circle:not(.ojo) { fill: #facc15; }
-.carita[data-carita='regular'] circle:not(.ojo) { fill: #fb923c; }
-.carita[data-carita='mal'] circle:not(.ojo) { fill: #ef4444; }
 .pt-rep-boton > svg:last-child:not(.carita) { margin-left: auto; color: var(--text-mid); }
 .pt-hoja-cab { padding: var(--e-lg) var(--e-lg) var(--e-md); border-bottom: 1px solid var(--border); }
 .pt-hoja-quien { display: flex; align-items: center; gap: var(--e-md); margin-right: 52px; }
@@ -3016,6 +3008,11 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
 .pt-hoja-dicho { font-size: var(--t-xs); font-weight: 700; color: var(--success); }
 .pt-hoja-dicho[data-dicho='problema'] { color: var(--danger); }
 .pt-hoja-fila .cv-valorar { flex-basis: 100%; }
+.pt-hoja-fila .cv-hecho { padding: 0 0 0 40px; border: 0; }
+.pt-hoja-fila .cv-hecho .carita { display: none; }
+.pt-hoja-fila .btn-secondary { min-height: 40px; }
+.pt-hoja:focus-visible { outline: none; }
+.pt-hoja-dicen { display: grid; gap: var(--e-sm); margin: var(--e-md) 0; }
 /* 1569: en el móvil «Nuevo en los cambios» se metía debajo de «Tus cambios»
    (la 1233 lo cazaba): el texto parte en su caja en vez de salirse. */
 .pt-rep-t { grid-template-columns: minmax(0, 1fr); }

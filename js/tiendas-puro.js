@@ -628,6 +628,8 @@ export function puntoDeOferta(o, soy) {
     case 'pagada': return { chapa: 'Pagada', clase: 'ok', frase: soy === 'tienda' ? (o.envio === 'correo' ? (o.cartas ? 'Mándalo y apunta el seguimiento.' : 'Mándala y apunta el seguimiento.') : (o.cartas ? 'Entrégalo cuando quedéis.' : 'Entrégala cuando quedéis.')) : (o.envio === 'correo' ? (o.cartas ? 'La tienda te lo manda.' : 'La tienda te la manda.') : (o.cartas ? 'Ya solo queda recogerlo.' : 'Ya solo queda recogerla.')) }
     case 'hecha':
       if (o.recibida_at) return { chapa: 'Recibida', clase: 'ok', frase: '' }
+      // A los 14 días sin llegar, quien compra lo dice (1750); si luego llega, se confirma igual.
+      if (o.no_llega_at) return { chapa: 'No ha llegado', clase: 'toca', frase: `${o.seguimiento ? `Seguimiento: ${o.seguimiento}. ` : ''}${soy === 'tienda' ? 'Dice que no le ha llegado. Míralo y contéstale por aquí.' : 'Se lo hemos dicho a la tienda. Si al final te llega, confírmalo.'}` }
       if (faltaRecibir(o, soy)) {
         const varias = Number(o.cartas) > 1 || Number(o.unidades) > 1
         return { chapa: o.envio === 'correo' ? 'De camino' : 'Te toca', clase: 'toca', frase: `${o.seguimiento ? `Seguimiento: ${o.seguimiento}. ` : ''}${varias ? 'Cuando las tengas, confírmalo y pasan' : 'Cuando la tengas, confírmalo y pasa'} a tu colección.` }

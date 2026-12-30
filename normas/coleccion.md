@@ -214,6 +214,9 @@
   suelta. La franja de la primera vez sale a quien no tiene ningún trato hecho
   (`tocaPrimeraVez`) hasta «Entendido». Y las tarjetas de «En curso» miden lo
   mismo: las cartas van en abanico (tres y «+N»), nunca en fila que crece.
+- **Valorar es una sola cosa, a una persona o a una tienda** (tanda 1750): la pregunta con `valorarHtml` + `engancharValorar`, los motivos en
+  `js/valoraciones-puro.js` (y en la base, que rechaza los que no conoce) y el estado con `valoraciones_estado`. Entre personas no se enseña lo que
+  ha dicho el otro hasta que valoran los dos, ni con QUIÉN fue el trato: solo «Un cambio», «Una venta» o «Una compra».
 - **Cómo le han ido los tratos a alguien se dice con UNA carita** (tanda 1567,
   `caritaDe` + `caritaSvg` en `js/cambios-hechos.js`): Excelente ≥98 %, Muy
   bien ≥95, Bien ≥85, Regular ≥70, Mal; sin tratos, «Nuevo» en gris; sin

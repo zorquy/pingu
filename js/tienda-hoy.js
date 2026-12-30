@@ -117,7 +117,14 @@ async function pintarPendientes() {
   ].join('')
   // La caja de hoy (1256): siempre a mano, al final; la abre el Mostrador sin navegar.
   const cajaHoy = $('.tdh-caja-hoy')
-  if (cajaHoy) cajaHoy.innerHTML = `<a class="tdh-aviso" href="/tienda?caja=1" data-ver="caja">${icons.receipt(14)}<span>Caja de hoy</span>${icons.chevronRight(14)}</a>`
+  if (cajaHoy) cajaHoy.innerHTML = `<a class="tdh-aviso" href="/tienda?caja=1" data-ver="caja">${icons.receipt(14)}<span>Caja de hoy</span>${icons.chevronRight(14)}</a><span class="tdh-nota"></span>`
+  // Lo que dicen quienes le han comprado (1750), a un toque: ahí se contesta.
+  const v = await import('./valoraciones.js').catch(() => null)
+  const nota = (await v?.notasDeTiendas([yo]).catch(() => null))?.get(yo)
+  const sitio = $('.tdh-nota')
+  if (!nota || !sitio) return
+  sitio.innerHTML = `<button type="button" class="tdh-aviso">${nota.nueva ? icons.star(14) : (await import('./cambios-hechos.js')).caritaSvg(nota.clave, 22)}<span>${escapeHtml(nota.nueva ? (nota.total === 1 ? '1 opinión' : `${nota.total} opiniones`) : `${nota.texto} · ${nota.pct} %`)}</span>${icons.chevronRight(14)}</button>`
+  sitio.firstElementChild.addEventListener('click', () => v.abrirOpiniones({ userId: yo, nombre: 'tu tienda', propia: true }))
 }
 
 function pintar(d, ultimas) {

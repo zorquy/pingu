@@ -236,6 +236,8 @@
   donde salga el sellado (escaparate, pedido, oferta).
 - **Lo que vale un sellado sale de `valor_de_sellado(producto, idioma)`** (1732) en la base y de `precioDeProductoEnIdioma` en el cliente: nunca
   un `coalesce(cm_lowest_es, …)` suelto, que da el precio de España a una caja inglesa.
+- **La nota de una tienda sale de compras hechas en PokeDoc** (1750), nunca de una venta del mostrador. Se pinta con `notaHtml` o `pastillaHtml`
+  (`js/valoraciones.js`), con menos de tres pone «Nueva», y la tienda contesta y reporta pero no borra.
 - **Un hueco de un álbum de tienda es una línea del stock** (1745): nadie lo «vacía» al vender, se vacía porque la línea se queda sin unidades. Una
   forma nueva de vender no tiene que tocar los álbumes, pero sí llamar a `avisarSacar` (`js/tienda-albumes-sacar.js`) con las líneas que se van,
   para que la tienda sepa de qué página cogerlas. Al partir una línea en dos, el hueco se queda con la de siempre.

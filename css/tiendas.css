@@ -112,3 +112,9 @@
 @media (prefers-reduced-motion: reduce) {
   .tag-mandos { transition: none; }
 }
+
+/* La nota (1750), a la altura del logo y a la derecha: sin empujar el nombre. */
+/* El nombre le deja sitio (si es largo, se corta antes de llegar a ella). */
+.tag-nota { position: absolute; top: calc(120px + var(--e-sm)); right: var(--e-lg); }
+.tag-tarjeta .tag-nombre-enlace { margin-right: 84px; }
+.tag-nota .vl-pastilla { height: 24px; }

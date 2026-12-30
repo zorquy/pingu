@@ -10,6 +10,7 @@ import { nombreDeCarta } from './catalogo-series.js'
 import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
 import { enlaceDeTienda } from './en-tiendas.js'
 import { chapaDeEstado, filtrarTiendas } from './tiendas-puro.js'
+import { hojaInyectada } from './hoja.js'
 
 const TODAS = 100
 const A_LA_VISTA = 12
@@ -21,6 +22,8 @@ const est = {
   texto: '', ciudad: '', filtro: { lista: false, local: false, online: false, abiertas: false },
   tiendas: [], total: 0, pedido: 0, vistas: A_LA_VISTA, ciudadesPuestas: false,
   cartas: new Map(), productos: new Map(), sesion: null, recien: [], recienMas: false,
+  // La nota de cada una (1750), una función que da su pastilla; null sin la migración: entonces no se dice nada.
+  notas: null,
 }
 
 function cartaDeEscaparateHtml(d, t) {
@@ -60,6 +63,7 @@ export function tarjetaDeAgendaHtml(t, { sesion = null, ahora = new Date() } = {
     <span class="tag-logo"${logo ? ` style="background-image:url('${logo}')"` : ''} aria-hidden="true">${logo ? '' : escapeHtml(nombre.slice(0, 1).toUpperCase())}</span>
     <div class="tag-dentro">
       <a class="tag-nombre-enlace" href="${escapeHtml(enlace)}"><strong class="tag-nombre"${ATRIBUTOS_DE_TIENDA}>${escapeHtml(nombre)}</strong><span class="sr-only"> · ${tipo}${estado ? ` · ${escapeHtml(estado.texto)}` : ''}</span></a>
+      <span class="tag-nota">${est.notas?.(t.user_id) || ''}</span>
       <p class="tag-datos">${datos}</p>
       <div class="tag-cartas">${escaparate.map((d) => cartaDeEscaparateHtml(d, t)).join('')}${HUECO.repeat(4 - escaparate.length)}</div>
       <div class="tag-botones"><a class="btn-primary" href="${escapeHtml(enlace)}">Ver escaparate</a>${escribir}</div>
@@ -97,6 +101,13 @@ async function completar(filas) {
   }
 }
 
+// Se bajan al pedir la lista (no antes: son ocho módulos más en una página que se abre sin cuenta).
+async function pedirNotas(ids) {
+  const [m, { notaDe }] = await Promise.all([import('./valoraciones.js'), import('./valoraciones-puro.js')])
+  const notas = await m.notasDeTiendas(ids)
+  return notas && ((id) => m.pastillaHtml(notas.get(id) || notaDe()))
+}
+
 async function pedir({ mas = false } = {}) {
   const n = ++est.pedido
   const { data, error } = await supabase.rpc('tiendas_agenda', {
@@ -126,8 +137,9 @@ async function pedir({ mas = false } = {}) {
   }
   // «Abiertas ahora» solo si alguna tiene un horario que se entiende.
   $('tiendasAgenda').querySelector('[data-tag-filtro="abiertas"]').hidden = !est.tiendas.some((t) => chapaDeEstado(t))
-  await completar(est.tiendas.flatMap((t) => t.destacadas || []))
+  const [, notas] = await Promise.all([completar(est.tiendas.flatMap((t) => t.destacadas || [])), pedirNotas(est.tiendas.map((t) => t.user_id).filter(Boolean)).catch(() => null)])
   if (n !== est.pedido) return
+  est.notas = notas
   pintar()
 }
 
@@ -189,6 +201,7 @@ function ponerChips() {
 
 export async function montarAgenda() {
   if (!$('tiendasAgenda')) return
+  hojaInyectada('css/valoraciones.css')
   const lupa = $('tiendasAgenda').querySelector('.tag-lupa')
   if (lupa) lupa.innerHTML = icons.search(18)
   const { data } = await supabase.auth.getSession().catch(() => ({ data: null }))

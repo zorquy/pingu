@@ -1,0 +1,66 @@
+/* VALORAR Y LAS OPINIONES (1750, js/valoraciones.js): la hoja (centrada en el PC, desde abajo en el móvil), los motivos, la
+   lista de lo que dicen y la nota de una tienda. La pregunta de dos caritas vive en css/cambios-hechos.css. */
+.vl-hoja[open] { position: fixed; inset: 0; width: min(540px, calc(100vw - var(--e-xl) * 2)); max-height: calc(100dvh - var(--e-xl) * 2); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); color: var(--text); display: flex; flex-direction: column; }
+.vl-hoja::backdrop { background: rgb(0 0 0 / 55%); }
+html:has(.vl-hoja[open]) { overflow: hidden; }
+.vl-cuerpo { display: grid; align-content: start; gap: var(--e-lg); overflow-y: auto; padding: var(--e-xl); overscroll-behavior: contain; }
+.vl-hoja h2 { margin: 0; font-size: var(--t-xl); }
+.vl-form h2 { margin-right: 48px; }
+.vl-cerrar { position: absolute; top: var(--e-md); right: var(--e-md); z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ice); color: var(--text); cursor: pointer; }
+.vl-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm); }
+.vl-dos button { display: flex; align-items: center; justify-content: center; gap: var(--e-sm); min-height: 64px; border: 2px solid transparent; border-radius: var(--radius-lg); background: var(--ice); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.vl-dos button[aria-pressed='true'] { border-color: var(--success); }
+.vl-dos button[data-vl-valor='problema'][aria-pressed='true'] { border-color: var(--danger); }
+.vl-chips { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
+.vl-chips:empty { display: none; }
+.vl-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 var(--e-md); border: 0; border-radius: var(--radius-pill); background: var(--ice); color: var(--text); font: inherit; font-size: var(--t-sm); font-weight: 600; }
+.vl-chip > svg { color: var(--text-mid); }
+.vl-chip small { color: var(--text-mid); font-weight: 600; }
+button.vl-chip { min-height: 44px; cursor: pointer; }
+button.vl-chip[aria-pressed='true'] { background: var(--success-solid); color: var(--blanco-fijo); }
+.vl-form[data-valor='problema'] button.vl-chip[aria-pressed='true'] { background: var(--danger-solid); }
+button.vl-chip[aria-pressed='true'] > svg { color: inherit; }
+.vl-hoja textarea, .pt-hoja .vl-op-form textarea { width: 100%; padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); color: var(--text); font: inherit; font-size: 1rem; resize: vertical; }
+.vl-donde { margin: 0; color: var(--text-mid); font-size: var(--t-sm); }
+.vl-error { margin: 0; color: var(--danger); font-size: var(--t-sm); }
+.vl-error:empty { display: none; }
+.vl-form [type='submit'] { justify-content: center; min-height: 48px; }
+
+.vl-cab { display: flex; align-items: center; gap: var(--e-md); margin-right: 48px; }
+.vl-cab p { margin: 2px 0 0; color: var(--text-mid); }
+.vl-vacio { margin: 0; color: var(--text-mid); }
+.vl-ops { display: grid; margin: 0; padding: 0; list-style: none; }
+.vl-op { display: grid; gap: var(--e-sm); padding: var(--e-md) 0; border-top: 1px solid var(--border); }
+.vl-op-cab { display: flex; align-items: center; gap: var(--e-sm); }
+.vl-op-ico { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--ice); color: var(--text-mid); }
+.vl-op-quien { display: grid; flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+.vl-op-quien b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-op-quien small { color: var(--text-mid); font-size: var(--t-xs); }
+.vl-op-mas { display: grid; place-items: center; width: 44px; height: 44px; margin-block: -4px; border: 0; background: none; color: var(--text-dim); cursor: pointer; }
+.vl-op-mas:hover { color: var(--text); }
+.vl-op p { margin: 0; overflow-wrap: anywhere; }
+.vl-op-motivos { color: var(--text-mid); font-size: var(--t-xs); }
+.vl-op-resp { display: grid; gap: 2px; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-lg); background: var(--ice); font-size: var(--t-sm); }
+.vl-op-resp b { color: var(--text-mid); font-size: var(--t-xs); }
+.vl-op-contestar { justify-self: start; }
+.vl-op-form { display: grid; justify-items: start; gap: var(--e-sm); }
+.vl-op-form label { width: 100%; }
+.vl-mas { justify-self: center; }
+
+/* La nota de una tienda: en su página y en su panel, y la pastilla de la lista. */
+.vl-nota { display: inline-flex; align-items: center; gap: var(--e-sm); min-height: 52px; padding: 6px var(--e-md) 6px 9px; border: 0; border-radius: var(--radius-pill); background: var(--success-bg); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.vl-nota span { display: grid; line-height: 1.25; }
+.vl-nota b { font-family: var(--font-display); font-size: var(--t-md); }
+.vl-nota small { color: var(--text-mid); font-size: var(--t-xs); }
+.vl-nota-nueva { padding-left: var(--e-md); background: var(--ice); }
+.vl-pastilla { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 28px; padding: 0 10px 0 5px; border-radius: var(--radius-pill); background: var(--success-bg); color: var(--text); font-size: var(--t-xs); font-weight: 700; }
+.vl-pastilla-nueva { padding: 0 10px; background: var(--ice); color: var(--text-mid); }
+
+@media (max-width: 599px) {
+  .vl-hoja[open] { width: 100vw; max-width: none; max-height: 92dvh; margin: auto 0 0; border: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+  .vl-cuerpo { padding: var(--e-lg) var(--e-lg) calc(var(--e-lg) + var(--seguro-abajo, 0px)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vl-hoja[open] { animation: vl-sube 0.24s var(--ease); }
+  @keyframes vl-sube { from { opacity: 0; transform: translateY(16px); } }
+}

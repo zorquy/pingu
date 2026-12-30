@@ -23,7 +23,7 @@ export const TABLAS_MIAS = [
   ['trade_confirmations', 'user_a'], ['trade_confirmations', 'user_b'],
   ['tournament_registrations', 'user_id'], ['tournament_decklists', 'user_id'],
   ['retos_partidas', 'user_id'], ['daily_challenge_results', 'user_id'], ['course_attempts', 'user_id'],
-  ['evento_asistentes', 'user_id'], ['user_notifications', 'recipient_id'], ['content_reports', 'reporter_id'],
+  ['evento_asistentes', 'user_id'], ['user_notifications', 'recipient_id'], ['content_reports', 'reporter_id'], ['valoraciones', 'de'],
   ['account_deletion_requests', 'user_id'],
 ]
 

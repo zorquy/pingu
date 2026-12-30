@@ -67,6 +67,18 @@ export async function procesar({ env = process.env, fetchImpl = fetch, ahora = n
       return String(e?.message || e).slice(0, 160)
     }
   }
+  // Las valoraciones (1750): el recordatorio de los tres días y lo que se destapa a los catorce.
+  const lasValoraciones = async () => {
+    try {
+      const r = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/valoraciones_al_dia`, { method: 'POST', headers: cabeceras, body: '{}' })
+      const t = await r.text()
+      if (!r.ok) return /PGRST202|Could not find/.test(t) ? 'falta ejecutar supabase-migration-1750-valoraciones.sql' : `Supabase ${r.status}: ${t.slice(0, 160)}`
+      const v = Number(JSON.parse(t))
+      return Number.isFinite(v) ? v : 0
+    } catch (e) {
+      return String(e?.message || e).slice(0, 160)
+    }
+  }
   // Los que te hacen volver (1706): con algo tuyo y uno al día. La base elige a quién le toca a esta hora, de cincuenta en cincuenta; se
   // para cuando no queda nadie o a los quince segundos, y lo que falte sale en la pasada siguiente.
   const losDeVolver = async () => {
@@ -104,9 +116,10 @@ export async function procesar({ env = process.env, fetchImpl = fetch, ahora = n
     const vispera = await laVispera()
     const planes = await losPlanes()
     const parados = await losParados()
+    const valoraciones = await lasValoraciones()
     const volver = await losDeVolver()
-    await apuntar({ hecho: true, avisadas, vispera, planes, parados, volver })
-    return { ok: true, avisadas, vispera, planes, parados, volver }
+    await apuntar({ hecho: true, avisadas, vispera, planes, parados, valoraciones, volver })
+    return { ok: true, avisadas, vispera, planes, parados, valoraciones, volver }
   } catch (e) {
     const error = String(e?.message || e)
     await apuntar({ ultimoError: { error, fecha: ahora.toISOString() } })

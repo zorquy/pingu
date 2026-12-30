@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 370 migraciones en el orden en que
+-- (rama pruebas), aplicando las 371 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -1985,6 +1985,7 @@ CREATE TABLE public.trade_confirmations (
     nota_a text,
     nota_b text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
+    valorar_recordado_at timestamp with time zone,
     CONSTRAINT trade_confirmations_check CHECK ((user_a < user_b)),
     CONSTRAINT trade_confirmations_nota_a_check CHECK ((char_length(nota_a) <= 500)),
     CONSTRAINT trade_confirmations_nota_b_check CHECK ((char_length(nota_b) <= 500)),
@@ -2372,19 +2373,14 @@ CREATE FUNCTION public.cambio_valorar(p_id uuid, p_valor text, p_nota text DEFAU
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
-declare
-  yo uuid := auth.uid();
-  fila public.trade_confirmations;
 begin
-  if p_valor not in ('bien', 'problema') then raise exception 'La valoración es «bien» o «problema».'; end if;
-  select * into fila from public.trade_confirmations where id = p_id;
-  if fila.id is null or yo not in (fila.user_a, fila.user_b) then raise exception 'Ese cambio no es tuyo.'; end if;
-  if fila.hecho_a_at is null or fila.hecho_b_at is null then raise exception 'Primero tenéis que marcarlo los dos como hecho.'; end if;
-  if yo = fila.user_a then
-    update public.trade_confirmations set valoracion_a = p_valor, nota_a = left(p_nota, 500) where id = p_id;
-  else
-    update public.trade_confirmations set valoracion_b = p_valor, nota_b = left(p_nota, 500) where id = p_id;
+  if exists (
+    select 1 from valoraciones v where v.confirmacion_id = p_id and not v.antigua and v.visible_at <= now()
+       and auth.uid() in (v.de, v.para)
+  ) then
+    return;
   end if;
+  perform public.valorar(p_trato => p_id, p_valor => p_valor, p_privado => p_nota);
 end
 $$;
 
@@ -2396,11 +2392,7 @@ CREATE FUNCTION public.cambios_de(p_user uuid) RETURNS TABLE(hechos bigint, bien
     LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO 'public'
     AS $$
-  select
-    count(*) filter (where hecho_a_at is not null and hecho_b_at is not null),
-    count(*) filter (where (user_a = p_user and valoracion_b = 'bien') or (user_b = p_user and valoracion_a = 'bien'))
-  from public.trade_confirmations
-  where p_user in (user_a, user_b)
+  select r.hechos, r.bien from public.reputacion_de(p_user) r
 $$;
 
 --
@@ -7334,6 +7326,17 @@ CREATE FUNCTION public.nivel_de_xp(p_xp integer) RETURNS text
 $$;
 
 --
+-- Name: nombre_de_persona(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.nombre_de_persona(p_user uuid) RETURNS text
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select coalesce((select coalesce(nullif(p.display_name, ''), p.username) from user_profiles p where p.id = p_user), 'Alguien')
+$$;
+
+--
 -- Name: on_collab_application(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9212,31 +9215,17 @@ CREATE FUNCTION public.reputacion_de(p_user uuid) RETURNS TABLE(hechos bigint, b
     SET search_path TO 'public'
     AS $$
   with mias as (
-    select
-      c.id,
-      greatest(c.hecho_a_at, c.hecho_b_at) as cuando,
-      -- Lo que dijo EL OTRO de este trato.
-      case when c.user_a = p_user then c.valoracion_b else c.valoracion_a end as suya
+    select c.id, greatest(c.hecho_a_at, c.hecho_b_at) as cuando,
+      -- Lo que dijo EL OTRO de este trato, si ya se ve.
+      (select v.valor from public.valoraciones v
+        where v.confirmacion_id = c.id and v.para = p_user and v.visible_at <= now() and v.oculta_at is null limit 1) as suya
     from public.trade_confirmations c
     where p_user in (c.user_a, c.user_b)
       and c.hecho_a_at is not null
       and c.hecho_b_at is not null
   ),
   con_tipo as (
-    select
-      m.cuando,
-      m.suya,
-      (
-        select case
-          when bool_or(i.quien = p_user) and bool_or(i.quien <> p_user) then 'cambio'
-          when bool_or(i.quien = p_user) then 'venta'
-          when bool_or(i.quien <> p_user) then 'compra'
-        end
-        from public.trade_offers o
-        join public.trade_offer_items i on i.oferta = o.id
-        where o.confirmacion = m.id
-      ) as tipo
-    from mias m
+    select m.cuando, m.suya, public.tipo_de_trato(m.id, p_user) as tipo from mias m
   )
   select
     count(*),
@@ -12399,6 +12388,48 @@ end;
 $$;
 
 --
+-- Name: tienda_oferta_mandada_at(jsonb, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_oferta_mandada_at(p_pasos jsonb, p_si_no timestamp with time zone) RETURNS timestamp with time zone
+    LANGUAGE sql STABLE
+    SET search_path TO 'public'
+    AS $$
+  select coalesce((select max((x ->> 'at')::timestamptz) from jsonb_array_elements(coalesce(p_pasos, '[]'::jsonb)) x where x ->> 'que' in ('enviada', 'entregada')), p_si_no)
+$$;
+
+--
+-- Name: tienda_oferta_no_llega(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_oferta_no_llega(p_oferta uuid) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_uid uuid := auth.uid();
+  v_o tienda_ofertas%rowtype;
+begin
+  select * into v_o from tienda_ofertas where id = p_oferta and comprador_id = v_uid for update;
+  if v_uid is null or not found then
+    raise exception 'Esa compra no es tuya.' using errcode = '42501';
+  end if;
+  if v_o.estado <> 'hecha' or v_o.recibida_at is not null then
+    raise exception 'Esa compra no está pendiente de llegar.' using errcode = '22023';
+  end if;
+  if tienda_oferta_mandada_at(v_o.pasos, v_o.updated_at) > now() - interval '14 days' then
+    raise exception 'Espera a que pasen 14 días desde que la mandó.' using errcode = '22023';
+  end if;
+  if v_o.no_llega_at is null then
+    update tienda_ofertas set no_llega_at = now() where id = v_o.id returning * into v_o;
+    perform public.tienda_oferta_avisar(v_o.id, v_uid, v_o.tienda_id, 'oferta_no_llega', 'Una compra no ha llegado',
+      case when v_o.envio = 'correo' then 'Han pasado más de 14 días y no me ha llegado. ¿Puedes mirarlo?' else 'Han pasado más de 14 días y todavía no la tengo. ¿Puedes mirarlo?' end);
+  end if;
+  return jsonb_build_object('id', v_o.id, 'no_llega_at', v_o.no_llega_at);
+end;
+$$;
+
+--
 -- Name: tienda_oferta_paso(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -14487,6 +14518,24 @@ exception when others then
 end $$;
 
 --
+-- Name: tipo_de_trato(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tipo_de_trato(p_trato uuid, p_user uuid) RETURNS text
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select case
+      when bool_or(i.quien = p_user) and bool_or(i.quien <> p_user) then 'cambio'
+      when bool_or(i.quien = p_user) then 'venta'
+      when bool_or(i.quien <> p_user) then 'compra'
+    end
+    from public.trade_offers o
+    join public.trade_offer_items i on i.oferta = o.id
+   where o.confirmacion = p_trato
+$$;
+
+--
 -- Name: torneo_ciclo(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -16370,6 +16419,344 @@ CREATE FUNCTION public.valor_gradeado(p_gradeo text, p_cm jsonb, p_ebay jsonb) R
     (select round(v * public.eur_por_usd(), 2) from eb where v > 0 order by key limit 1)
   );
 $_$;
+
+--
+-- Name: valoracion_ocultar(uuid, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.valoracion_ocultar(p_id uuid, p_ocultar boolean DEFAULT true) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_v valoraciones%rowtype;
+begin
+  if not is_admin() then
+    raise exception 'Solo el equipo.' using errcode = '42501';
+  end if;
+  select * into v_v from valoraciones where id = p_id for update;
+  if not found then
+    raise exception 'Esa opinión ya no está.' using errcode = '22023';
+  end if;
+  update valoraciones set oculta_at = case when p_ocultar then coalesce(oculta_at, now()) end where id = p_id;
+  update content_reports set status = 'reviewed' where content_type = 'valoracion' and content_id = p_id and status = 'pending';
+  if p_ocultar and v_v.oculta_at is null then
+    insert into user_notifications (recipient_id, type, title, body, link)
+    values (v_v.de, 'valoracion', 'Hemos quitado tu opinión sobre ' || nombre_de_persona(v_v.para),
+      'La hemos revisado y no cumple las normas. Si crees que es un error, escríbenos a info@pokedoc.es.', '/terminos.html');
+  end if;
+end;
+$$;
+
+--
+-- Name: valoracion_responder(uuid, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.valoracion_responder(p_id uuid, p_texto text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_texto text := nullif(left(btrim(coalesce(p_texto, '')), 300), '');
+  v_v valoraciones%rowtype;
+begin
+  if v_texto is null then
+    raise exception 'Escribe tu respuesta.' using errcode = '22023';
+  end if;
+  select * into v_v from valoraciones where id = p_id and para = auth.uid() and visible_at <= now() and oculta_at is null for update;
+  if not found then
+    raise exception 'Esa opinión no es para ti.' using errcode = '42501';
+  end if;
+  if v_v.respuesta is not null then
+    raise exception 'Ya le habías contestado.' using errcode = '22023';
+  end if;
+  update valoraciones set respuesta = v_texto, respuesta_at = now() where id = p_id;
+  if not hay_bloqueo(v_v.de, v_v.para) then
+    insert into user_notifications (recipient_id, type, title, body, link)
+    values (v_v.de, 'valoracion', nombre_de_persona(v_v.para) || ' ha contestado a tu opinión', v_texto, valoraciones_enlace(v_v.para));
+  end if;
+end;
+$$;
+
+--
+-- Name: valoraciones_al_dia(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.valoraciones_al_dia() RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  r record;
+  n integer := 0;
+begin
+  -- De 10 a 21 de Madrid: un aviso de madrugada no lo lee nadie.
+  if extract(hour from (now() at time zone 'Europe/Madrid')) not between 10 and 21 then return 0; end if;
+  for r in
+    select o.id, o.comprador_id, o.tienda_id from tienda_ofertas o
+     where o.recibida_at < now() - interval '3 days' and o.valorar_recordado_at is null
+       and not exists (select 1 from valoraciones v where v.oferta_id = o.id)
+     order by o.recibida_at limit 200 for update skip locked
+  loop
+    update tienda_ofertas set valorar_recordado_at = now() where id = r.id;
+    insert into user_notifications (recipient_id, type, title, body, link)
+    values (r.comprador_id, 'valorar', '¿Qué tal tu compra en ' || nombre_de_persona(r.tienda_id) || '?', 'Valórala en un momento: ayuda a quien venga detrás.',
+      '/mensajes.html?c=' || cambio_conversacion(r.comprador_id, r.tienda_id));
+    n := n + 1;
+  end loop;
+  for r in
+    select c.id, x.yo, x.otro, exists (select 1 from valoraciones v where v.confirmacion_id = c.id) as el_otro_ya
+      from trade_confirmations c, lateral (values (c.user_a, c.user_b), (c.user_b, c.user_a)) x(yo, otro)
+     where greatest(c.hecho_a_at, c.hecho_b_at) < now() - interval '3 days' and c.hecho_a_at is not null and c.hecho_b_at is not null
+       and c.valorar_recordado_at is null
+     order by c.created_at, c.id limit 400
+  loop
+    update trade_confirmations set valorar_recordado_at = now() where id = r.id;
+    -- Ni a quien ya ha valorado, ni a quien ya no puede porque lo del otro se ve.
+    if exists (select 1 from valoraciones v where v.confirmacion_id = r.id and (v.de = r.yo or (v.visible_at <= now() and not v.antigua))) or hay_bloqueo(r.yo, r.otro) then continue; end if;
+    insert into user_notifications (recipient_id, type, title, body, link)
+    values (r.yo, 'valorar', '¿Qué tal tu trato con ' || nombre_de_persona(r.otro) || '?',
+      case when r.el_otro_ya then 'Ya ha valorado. Cuando valores tú, veréis lo que habéis dicho.' else 'Valóralo en un momento: ayuda a quien venga detrás.' end,
+      valoraciones_enlace(r.yo));
+    n := n + 1;
+  end loop;
+  for r in
+    select v.id, v.de, v.para from valoraciones v
+     where v.avisada_at is null and v.visible_at <= now() and v.oculta_at is null
+     order by v.visible_at limit 200 for update skip locked
+  loop
+    update valoraciones set avisada_at = now() where id = r.id;
+    insert into user_notifications (recipient_id, type, title, body, link)
+    values (r.para, 'valoracion', 'Tienes una valoración nueva', 'Ya puedes ver qué tal fue uno de tus tratos.', valoraciones_enlace(r.para));
+    n := n + 1;
+  end loop;
+  return n;
+end;
+$$;
+
+--
+-- Name: valoraciones_de(uuid, integer, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.valoraciones_de(p_user uuid, p_desde integer DEFAULT 0, p_cuantas integer DEFAULT 20) RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  with quien as (
+    select p.id, p.tipo = 'tienda' as tienda from user_profiles p
+    where p.id = p_user and p.borrado_at is null and (p.tipo is distinct from 'tienda' or tienda_publica(p.id))
+  ),
+  suyas as (
+    select v.* from valoraciones v join quien q on q.id = v.para
+    where v.visible_at <= now() and v.oculta_at is null
+      and case when q.tienda then v.oferta_id is not null else v.confirmacion_id is not null end
+  ),
+  pagina as (
+    -- Primero lo escrito: una lista de caritas sin nada que leer no ayuda.
+    select s.* from suyas s order by (s.texto is not null) desc, s.created_at desc, s.id
+    offset greatest(coalesce(p_desde, 0), 0) limit least(greatest(coalesce(p_cuantas, 20), 1), 50)
+  )
+  select case when not exists (select 1 from quien) then null else jsonb_build_object(
+    'tienda', (select tienda from quien),
+    'total', (select count(*) from suyas),
+    'bien', (select count(*) from suyas where valor = 'bien'),
+    'motivos', (select coalesce(jsonb_object_agg(x.m, x.n), '{}'::jsonb) from (select m, count(*) as n from suyas, unnest(motivos) m group by m) x),
+    'lista', (select coalesce(jsonb_agg(jsonb_build_object(
+        'id', s.id, 'valor', s.valor, 'motivos', to_jsonb(s.motivos), 'texto', s.texto, 'cuando', s.created_at,
+        'respuesta', s.respuesta, 'respuesta_at', s.respuesta_at,
+        'mia', coalesce(s.de = auth.uid(), false),
+        'puedo_contestar', coalesce(s.para = auth.uid(), false) and s.respuesta is null,
+        'tipo', case when s.confirmacion_id is not null then coalesce(tipo_de_trato(s.confirmacion_id, p_user), 'cambio') end,
+        'quien', case when s.oferta_id is not null then (select jsonb_build_object('id', p.id, 'username', p.username, 'nombre', coalesce(nullif(p.display_name, ''), p.username), 'avatar_url', p.avatar_url) from user_profiles p where p.id = s.de) end
+      ) order by (s.texto is not null) desc, s.created_at desc, s.id), '[]'::jsonb) from pagina s)
+  ) end
+$$;
+
+--
+-- Name: valoraciones_enlace(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.valoraciones_enlace(p_user uuid) RETURNS text
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select case when p.tipo = 'tienda' then '/tiendas/' else '/usuario/' end || p.username || '?opiniones=1' from user_profiles p where p.id = p_user
+$$;
+
+--
+-- Name: valoraciones_estado(uuid[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.valoraciones_estado(p_ids uuid[]) RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  with compras as (
+    select o.id, v.id as v_id, v.valor, v.motivos, v.texto, v.visible_at, v.created_at, v.oculta_at,
+           (o.estado = 'hecha' and (o.recibida_at is not null or o.no_llega_at is not null)) as toca,
+           case when v.id is not null then v.created_at + interval '30 days' end as hasta, o.envio = 'mano' as en_mano, o.no_llega_at is not null and o.recibida_at is null as sin_llegar, o.tienda_id as otro
+      from tienda_ofertas o
+      left join valoraciones v on v.oferta_id = o.id and v.de = auth.uid()
+     where o.comprador_id = auth.uid() and o.id = any (p_ids)
+  ),
+  tratos as (
+    select c.id, v.id as v_id, v.valor, v.motivos, v.texto, v.visible_at, v.created_at, v.oculta_at, v.antigua,
+           (c.hecho_a_at is not null and c.hecho_b_at is not null) as toca,
+           s.id is not null as el_otro_ya,
+           -- Lo que dijo el otro ya se ve: valorar ahora seria contestarle.
+           coalesce(s.visible_at <= now() and not s.antigua, false) as tarde,
+           coalesce((select t.envio = 'mano' from trade_offers t where t.confirmacion = c.id limit 1), false) as en_mano,
+           case when c.user_a = auth.uid() then c.user_b else c.user_a end as otro
+      from trade_confirmations c
+      left join valoraciones v on v.confirmacion_id = c.id and v.de = auth.uid()
+      left join valoraciones s on s.confirmacion_id = c.id and s.para = auth.uid()
+     where auth.uid() in (c.user_a, c.user_b) and c.id = any (p_ids)
+  ),
+  todo as (
+    select id, 'tienda' as a_quien, v_id, valor, motivos, texto, visible_at, oculta_at, hasta, false as el_otro_ya, en_mano, sin_llegar, otro,
+           toca and (v_id is null or (hasta > now() and oculta_at is null)) as puede
+      from compras
+    union all
+    select id, 'persona', v_id, valor, motivos, texto, visible_at, oculta_at, case when v_id is not null then visible_at end, el_otro_ya, en_mano, false, otro,
+           toca and not tarde and (v_id is null or antigua or visible_at > now())
+      from tratos
+  )
+  select coalesce(jsonb_object_agg(t.id, jsonb_build_object(
+    'a_quien', t.a_quien, 'puede', t.puede, 'el_otro_ya', t.el_otro_ya, 'hasta', t.hasta, 'en_mano', t.en_mano, 'sin_llegar', t.sin_llegar, 'nombre', nombre_de_persona(t.otro),
+    'mia', case when t.v_id is not null then jsonb_build_object('id', t.v_id, 'valor', t.valor, 'motivos', to_jsonb(t.motivos), 'texto', t.texto, 'visible', t.visible_at <= now() and t.oculta_at is null) end
+  )), '{}'::jsonb) from todo t
+$$;
+
+--
+-- Name: valoraciones_notas(uuid[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.valoraciones_notas(p_ids uuid[]) RETURNS TABLE(id uuid, total bigint, bien bigint)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select v.para, count(*), count(*) filter (where v.valor = 'bien')
+    from valoraciones v
+   where v.para = any (p_ids[1:300]) and v.oferta_id is not null and v.visible_at <= now() and v.oculta_at is null and tienda_publica(v.para)
+   group by v.para
+$$;
+
+--
+-- Name: valoraciones_sin_su_autor(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.valoraciones_sin_su_autor() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if new.borrado_at is not null and old.borrado_at is null then
+    update valoraciones set texto = null, texto_privado = null where de = new.id;
+    update valoraciones set respuesta = null, respuesta_at = null where para = new.id;
+  end if;
+  return new;
+end;
+$$;
+
+--
+-- Name: valorar(uuid, uuid, text, text[], text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.valorar(p_oferta uuid DEFAULT NULL::uuid, p_trato uuid DEFAULT NULL::uuid, p_valor text DEFAULT NULL::text, p_motivos text[] DEFAULT '{}'::text[], p_texto text DEFAULT NULL::text, p_privado text DEFAULT NULL::text) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_uid uuid := auth.uid();
+  v_o tienda_ofertas%rowtype;
+  v_c trade_confirmations%rowtype;
+  v_mia valoraciones%rowtype;
+  v_suya valoraciones%rowtype;
+  v_para uuid;
+  v_buenos text[] := array['rapido', 'protegida', 'como_decia', 'trato', 'puntual'];
+  v_malos text[] := array['tardo', 'mal_protegida', 'no_era', 'faltaba', 'no_llego', 'no_vino', 'mal_trato'];
+  v_motivos text[];
+  v_texto text := nullif(left(btrim(coalesce(p_texto, '')), 300), '');
+  v_nueva boolean;
+begin
+  if v_uid is null then
+    raise exception 'Hace falta entrar.' using errcode = '42501';
+  end if;
+  if p_valor is null or p_valor not in ('bien', 'problema') or num_nonnulls(p_oferta, p_trato) <> 1 then
+    raise exception 'Elige si fue bien o si algo falló.' using errcode = '22023';
+  end if;
+  -- Solo motivos que existen y que pegan con lo que se ha elegido, sin repetir.
+  select coalesce(array_agg(distinct m), '{}') into v_motivos from unnest(coalesce(p_motivos, '{}')) m
+   where m = any (case when p_valor = 'bien' then v_buenos else v_malos end);
+
+  if p_oferta is not null then
+    select * into v_o from tienda_ofertas where id = p_oferta and comprador_id = v_uid for update;
+    if not found then
+      raise exception 'Esa compra no es tuya.' using errcode = '42501';
+    end if;
+    if v_o.estado <> 'hecha' or (v_o.recibida_at is null and v_o.no_llega_at is null) then
+      raise exception 'Podrás valorarla cuando confirmes que te ha llegado.' using errcode = '22023';
+    end if;
+    v_para := v_o.tienda_id;
+    select * into v_mia from valoraciones where oferta_id = p_oferta and de = v_uid;
+    if v_mia.id is not null and (v_mia.oculta_at is not null or v_mia.created_at < now() - interval '30 days') then
+      raise exception 'Esa opinión ya no se puede cambiar.' using errcode = '22023';
+    end if;
+  else
+    select * into v_c from trade_confirmations where id = p_trato and v_uid in (user_a, user_b) for update;
+    if not found then
+      raise exception 'Ese trato no es tuyo.' using errcode = '42501';
+    end if;
+    if v_c.hecho_a_at is null or v_c.hecho_b_at is null then
+      raise exception 'Primero tenéis que marcarlo los dos como hecho.' using errcode = '22023';
+    end if;
+    v_para := case when v_uid = v_c.user_a then v_c.user_b else v_c.user_a end;
+    select * into v_mia from valoraciones where confirmacion_id = p_trato and de = v_uid;
+    select * into v_suya from valoraciones where confirmacion_id = p_trato and de = v_para;
+    -- Lo del otro ya se ve: contestarle con una valoración es lo que se quiere evitar.
+    if v_suya.id is not null and not v_suya.antigua and v_suya.visible_at <= now() then
+      raise exception 'Ya no se puede: lo que ha dicho la otra persona ya se ve.' using errcode = '22023';
+    end if;
+    if v_mia.id is not null and not v_mia.antigua and v_mia.visible_at <= now() then
+      raise exception 'Esa valoración ya no se puede cambiar.' using errcode = '22023';
+    end if;
+  end if;
+
+  v_nueva := v_mia.id is null;
+  if v_nueva then
+    insert into valoraciones (de, para, oferta_id, confirmacion_id, valor, motivos, texto, texto_privado, visible_at)
+    values (v_uid, v_para, p_oferta, p_trato, p_valor, v_motivos, v_texto, left(p_privado, 500),
+            -- La primera de un trato espera a la otra, y como mucho 14 dias.
+            case when p_trato is null or v_suya.id is not null then now() else now() + interval '14 days' end)
+    returning * into v_mia;
+  else
+    update valoraciones set valor = p_valor, motivos = v_motivos, texto = v_texto, texto_privado = left(p_privado, 500), updated_at = now()
+     where id = v_mia.id returning * into v_mia;
+  end if;
+
+  if p_oferta is not null then
+    if v_nueva then
+      update valoraciones set avisada_at = now() where id = v_mia.id;
+      insert into user_notifications (recipient_id, type, title, body, link)
+      values (v_para, 'valoracion',
+        nombre_de_persona(v_uid) || case when p_valor = 'bien' then ' ha valorado su compra: todo bien' else ' ha valorado su compra: algo falló' end,
+        coalesce(v_texto, 'Mira lo que dice. Puedes contestarle.'), valoraciones_enlace(v_para));
+    end if;
+  elsif v_suya.id is not null and v_nueva then
+    -- Ya estan las dos: se ven a la vez y se avisa a quien estaba esperando.
+    update valoraciones set visible_at = least(visible_at, now()), avisada_at = coalesce(avisada_at, now()) where confirmacion_id = p_trato;
+    update trade_confirmations set
+      valoracion_a = case when v_uid = user_a then p_valor else v_suya.valor end,
+      valoracion_b = case when v_uid = user_b then p_valor else v_suya.valor end
+     where id = p_trato;
+    if not hay_bloqueo(v_uid, v_para) then
+      insert into user_notifications (recipient_id, type, title, body, link)
+      values (v_para, 'valoracion', nombre_de_persona(v_uid) || ' también ha valorado vuestro trato', 'Ya puedes ver lo que ha dicho de ti.', valoraciones_enlace(v_para));
+    end if;
+  end if;
+  return valoraciones_estado(array[coalesce(p_oferta, p_trato)]) -> (coalesce(p_oferta, p_trato))::text;
+end;
+$$;
 
 --
 -- Name: vitales_comparar(integer, boolean); Type: FUNCTION; Schema: public; Owner: -
@@ -18849,6 +19236,8 @@ CREATE TABLE public.tienda_ofertas (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     cartas integer,
     recibida_at timestamp with time zone,
+    no_llega_at timestamp with time zone,
+    valorar_recordado_at timestamp with time zone,
     CONSTRAINT tienda_ofertas_efectivo CHECK (((pago <> 'efectivo'::text) OR (envio = 'mano'::text))),
     CONSTRAINT tienda_ofertas_envio CHECK ((envio = ANY (ARRAY['mano'::text, 'correo'::text]))),
     CONSTRAINT tienda_ofertas_estado CHECK ((estado = ANY (ARRAY['abierta'::text, 'aceptada'::text, 'pagada'::text, 'hecha'::text, 'rechazada'::text, 'retirada'::text, 'caducada'::text, 'cancelada'::text]))),
@@ -19767,6 +20156,35 @@ CREATE TABLE public.user_wants (
 );
 
 --
+-- Name: valoraciones; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.valoraciones (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    de uuid NOT NULL,
+    para uuid NOT NULL,
+    oferta_id uuid,
+    confirmacion_id uuid,
+    valor text NOT NULL,
+    motivos text[] DEFAULT '{}'::text[] NOT NULL,
+    texto text,
+    texto_privado text,
+    respuesta text,
+    respuesta_at timestamp with time zone,
+    visible_at timestamp with time zone DEFAULT now() NOT NULL,
+    avisada_at timestamp with time zone,
+    oculta_at timestamp with time zone,
+    antigua boolean DEFAULT false NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT valoraciones_check CHECK ((num_nonnulls(oferta_id, confirmacion_id) = 1)),
+    CONSTRAINT valoraciones_check1 CHECK ((de <> para)),
+    CONSTRAINT valoraciones_respuesta_check CHECK ((char_length(respuesta) <= 300)),
+    CONSTRAINT valoraciones_texto_check CHECK ((char_length(texto) <= 300)),
+    CONSTRAINT valoraciones_valor_check CHECK ((valor = ANY (ARRAY['bien'::text, 'problema'::text])))
+);
+
+--
 -- Name: xp_diario; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -19951,7 +20369,7 @@ ALTER TABLE ONLY public.collection_folders
 --
 
 ALTER TABLE public.content_reports
-    ADD CONSTRAINT content_reports_content_type_check CHECK ((content_type = ANY (ARRAY['guide'::text, 'profile_comment'::text, 'guide_comment'::text, 'profile_review'::text, 'private_message'::text, 'forum_post'::text, 'trade_offer'::text]))) NOT VALID;
+    ADD CONSTRAINT content_reports_content_type_check CHECK ((content_type = ANY (ARRAY['guide'::text, 'profile_comment'::text, 'guide_comment'::text, 'profile_review'::text, 'private_message'::text, 'forum_post'::text, 'trade_offer'::text, 'user'::text, 'valoracion'::text]))) NOT VALID;
 
 --
 -- Name: content_reports content_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -21256,6 +21674,13 @@ ALTER TABLE ONLY public.user_wants
     ADD CONSTRAINT user_wants_pkey PRIMARY KEY (id);
 
 --
+-- Name: valoraciones valoraciones_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.valoraciones
+    ADD CONSTRAINT valoraciones_pkey PRIMARY KEY (id);
+
+--
 -- Name: xp_diario xp_diario_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -22446,6 +22871,42 @@ CREATE INDEX user_wants_carta_idx ON public.user_wants USING btree (card_id);
 CREATE UNIQUE INDEX user_wants_unico ON public.user_wants USING btree (user_id, card_id, COALESCE(idioma, '*'::text), COALESCE(variante, '*'::text));
 
 --
+-- Name: valoraciones_oferta_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX valoraciones_oferta_idx ON public.valoraciones USING btree (oferta_id);
+
+--
+-- Name: valoraciones_oferta_una; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX valoraciones_oferta_una ON public.valoraciones USING btree (de, oferta_id) WHERE (oferta_id IS NOT NULL);
+
+--
+-- Name: valoraciones_para_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX valoraciones_para_idx ON public.valoraciones USING btree (para, visible_at DESC);
+
+--
+-- Name: valoraciones_por_avisar_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX valoraciones_por_avisar_idx ON public.valoraciones USING btree (visible_at) WHERE (avisada_at IS NULL);
+
+--
+-- Name: valoraciones_trato_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX valoraciones_trato_idx ON public.valoraciones USING btree (confirmacion_id);
+
+--
+-- Name: valoraciones_trato_una; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX valoraciones_trato_una ON public.valoraciones USING btree (de, confirmacion_id) WHERE (confirmacion_id IS NOT NULL);
+
+--
 -- Name: xp_mes_por_mes; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -22948,6 +23409,12 @@ CREATE TRIGGER trg_torneos_repetir AFTER UPDATE OF status ON public.tournaments 
 --
 
 CREATE TRIGGER trg_torneos_solo_admin_marca_oficial BEFORE INSERT OR UPDATE ON public.tournaments FOR EACH ROW EXECUTE FUNCTION public.torneos_solo_admin_marca_oficial();
+
+--
+-- Name: user_profiles trg_valoraciones_sin_su_autor; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_valoraciones_sin_su_autor AFTER UPDATE OF borrado_at ON public.user_profiles FOR EACH ROW EXECUTE FUNCTION public.valoraciones_sin_su_autor();
 
 --
 -- Name: guide_helpful trg_xp_autor_por_agradecimiento; Type: TRIGGER; Schema: public; Owner: -
@@ -24769,6 +25236,34 @@ ALTER TABLE ONLY public.user_want_lists
 
 ALTER TABLE ONLY public.user_wants
     ADD CONSTRAINT user_wants_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
+-- Name: valoraciones valoraciones_confirmacion_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.valoraciones
+    ADD CONSTRAINT valoraciones_confirmacion_id_fkey FOREIGN KEY (confirmacion_id) REFERENCES public.trade_confirmations(id) ON DELETE CASCADE;
+
+--
+-- Name: valoraciones valoraciones_de_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.valoraciones
+    ADD CONSTRAINT valoraciones_de_fkey FOREIGN KEY (de) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
+-- Name: valoraciones valoraciones_oferta_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.valoraciones
+    ADD CONSTRAINT valoraciones_oferta_id_fkey FOREIGN KEY (oferta_id) REFERENCES public.tienda_ofertas(id) ON DELETE CASCADE;
+
+--
+-- Name: valoraciones valoraciones_para_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.valoraciones
+    ADD CONSTRAINT valoraciones_para_fkey FOREIGN KEY (para) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 --
 -- Name: xp_mes xp_mes_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -27783,6 +28278,18 @@ CREATE POLICY user_wants_editar ON public.user_wants FOR UPDATE USING ((auth.uid
 CREATE POLICY user_wants_ver ON public.user_wants FOR SELECT USING (true);
 
 --
+-- Name: valoraciones; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.valoraciones ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: valoraciones valoraciones_las_mias; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY valoraciones_las_mias ON public.valoraciones FOR SELECT TO authenticated USING (((de = auth.uid()) OR public.is_admin()));
+
+--
 -- Name: xp_diario; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -28247,6 +28754,7 @@ GRANT ALL ON FUNCTION public.cambio_toque(p_oferta uuid) TO authenticated;
 -- Name: FUNCTION cambio_valorar(p_id uuid, p_valor text, p_nota text); Type: ACL; Schema: public; Owner: -
 --
 
+REVOKE ALL ON FUNCTION public.cambio_valorar(p_id uuid, p_valor text, p_nota text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.cambio_valorar(p_id uuid, p_valor text, p_nota text) TO authenticated;
 
 --
@@ -28981,6 +29489,12 @@ GRANT ALL ON FUNCTION public.mis_sesiones() TO authenticated;
 REVOKE ALL ON FUNCTION public.moderacion_al_dia() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.moderacion_al_dia() TO authenticated;
 GRANT ALL ON FUNCTION public.moderacion_al_dia() TO service_role;
+
+--
+-- Name: FUNCTION nombre_de_persona(p_user uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.nombre_de_persona(p_user uuid) FROM PUBLIC;
 
 --
 -- Name: FUNCTION on_collab_application(); Type: ACL; Schema: public; Owner: -
@@ -29750,6 +30264,19 @@ REVOKE ALL ON FUNCTION public.tienda_oferta_enviar(p_stock uuid, p_precio numeri
 GRANT ALL ON FUNCTION public.tienda_oferta_enviar(p_stock uuid, p_precio numeric, p_envio text, p_pago text, p_unidades integer) TO authenticated;
 
 --
+-- Name: FUNCTION tienda_oferta_mandada_at(p_pasos jsonb, p_si_no timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tienda_oferta_mandada_at(p_pasos jsonb, p_si_no timestamp with time zone) FROM PUBLIC;
+
+--
+-- Name: FUNCTION tienda_oferta_no_llega(p_oferta uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tienda_oferta_no_llega(p_oferta uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.tienda_oferta_no_llega(p_oferta uuid) TO authenticated;
+
+--
 -- Name: FUNCTION tienda_oferta_paso(p_oferta uuid, p_paso text, p_seguimiento text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -30058,6 +30585,12 @@ REVOKE ALL ON FUNCTION public.timbre_ya(p_que text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.timbre_ya_push() FROM PUBLIC;
 
 --
+-- Name: FUNCTION tipo_de_trato(p_trato uuid, p_user uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tipo_de_trato(p_trato uuid, p_user uuid) FROM PUBLIC;
+
+--
 -- Name: FUNCTION torneo_ciclo(p_torneo uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -30312,6 +30845,69 @@ REVOKE ALL ON FUNCTION public.user_collection_guardar_privado() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) TO authenticated;
 GRANT ALL ON FUNCTION public.valor_de_sellado(p_producto bigint, p_idioma text) TO service_role;
+
+--
+-- Name: FUNCTION valoracion_ocultar(p_id uuid, p_ocultar boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.valoracion_ocultar(p_id uuid, p_ocultar boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.valoracion_ocultar(p_id uuid, p_ocultar boolean) TO authenticated;
+
+--
+-- Name: FUNCTION valoracion_responder(p_id uuid, p_texto text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.valoracion_responder(p_id uuid, p_texto text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.valoracion_responder(p_id uuid, p_texto text) TO authenticated;
+
+--
+-- Name: FUNCTION valoraciones_al_dia(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.valoraciones_al_dia() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.valoraciones_al_dia() TO service_role;
+
+--
+-- Name: FUNCTION valoraciones_de(p_user uuid, p_desde integer, p_cuantas integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.valoraciones_de(p_user uuid, p_desde integer, p_cuantas integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.valoraciones_de(p_user uuid, p_desde integer, p_cuantas integer) TO anon;
+GRANT ALL ON FUNCTION public.valoraciones_de(p_user uuid, p_desde integer, p_cuantas integer) TO authenticated;
+
+--
+-- Name: FUNCTION valoraciones_enlace(p_user uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.valoraciones_enlace(p_user uuid) FROM PUBLIC;
+
+--
+-- Name: FUNCTION valoraciones_estado(p_ids uuid[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.valoraciones_estado(p_ids uuid[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.valoraciones_estado(p_ids uuid[]) TO authenticated;
+
+--
+-- Name: FUNCTION valoraciones_notas(p_ids uuid[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.valoraciones_notas(p_ids uuid[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.valoraciones_notas(p_ids uuid[]) TO anon;
+GRANT ALL ON FUNCTION public.valoraciones_notas(p_ids uuid[]) TO authenticated;
+
+--
+-- Name: FUNCTION valoraciones_sin_su_autor(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.valoraciones_sin_su_autor() FROM PUBLIC;
+
+--
+-- Name: FUNCTION valorar(p_oferta uuid, p_trato uuid, p_valor text, p_motivos text[], p_texto text, p_privado text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.valorar(p_oferta uuid, p_trato uuid, p_valor text, p_motivos text[], p_texto text, p_privado text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.valorar(p_oferta uuid, p_trato uuid, p_valor text, p_motivos text[], p_texto text, p_privado text) TO authenticated;
 
 --
 -- Name: FUNCTION vitales_comparar(p_dias integer, p_movil boolean); Type: ACL; Schema: public; Owner: -
@@ -31032,6 +31628,12 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.user_want_lists TO authenticat
 
 GRANT SELECT ON TABLE public.user_wants TO anon;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.user_wants TO authenticated;
+
+--
+-- Name: TABLE valoraciones; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.valoraciones TO authenticated;
 
 --
 -- PostgreSQL database dump complete

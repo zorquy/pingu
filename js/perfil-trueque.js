@@ -127,6 +127,10 @@ export async function montarTrueque(caja, { persona, sesion = null, propia = fal
       import('./cambio-propuesta.js').then((m) => m.abrirPropuesta({ sesion, otro: persona })).catch(() => {})
     }
   })
+  // Un aviso de valoraciones (1750) trae aquí con la hoja abierta; también al perfil público de uno mismo.
+  if (new URLSearchParams(location.search).has('opiniones')) {
+    import('./perfil-tratos.js').then((m) => m.abrirTratos({ userId: persona.id, propia: propia || sesion?.user?.id === persona.id, nombre: persona.display_name || persona.username || '' })).catch(() => {})
+  }
   pintar()
   if (adelanto) return
   estado.rep = await reputacionDe(persona.id).catch(() => null)

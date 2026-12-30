@@ -52,6 +52,9 @@ export const NOTIFICATION_TYPES = {
   tienda_oferta: 'Tus compras a tiendas: ofertas, respuestas y envíos',
   // «Pedir fotos» (1251): te las piden, o ya están.
   tienda_fotos: 'Tus compras a tiendas: ofertas, respuestas y envíos',
+  // Te han valorado o te han contestado (1750), y el recordatorio de los tres días.
+  valoracion: 'Valoraciones: lo que dicen de ti, y cuando te toca valorar',
+  valorar: 'Valoraciones: lo que dicen de ti, y cuando te toca valorar',
   // El lunes de PokeDoc (794): lo manda netlify/functions/lunes.mjs.
   resumen_lunes: 'El resumen de tu semana, los lunes',
   // Lo que el equipo manda a todo el mundo desde /admin → Avisos (1120).

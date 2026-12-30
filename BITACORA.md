@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (986) — PINGU-Claude (1750 — Valorar a las tiendas y a las personas)
+
+- **Lo que pidió PINGU**: quien compraba a una tienda no podía valorarla, y entre personas solo se decía «bien» o «mal». Aprobó la propuesta: la misma
+  valoración para las dos, con caritas, motivos y comentario.
+- **Una hoja para todo** (`js/valoraciones.js`, `js/valoraciones-puro.js`, `css/valoraciones.css`): «Todo bien» o «Algo falló», los motivos y «Cuéntalo si
+  quieres». La pregunta sigue en `valorarHtml` (`js/cambios-hechos.js`), que la abre.
+- **A una tienda**: al confirmar que ha llegado, en su conversación. Sale al momento con tu nombre; se cambia durante 30 días. A los 14 días sin llegar,
+  «No me ha llegado». La nota, en su página, en /tiendas y en su Panel, con menos de tres «Nueva».
+- **A una persona**: valoran los dos y ninguna se ve hasta que estén las dos, o a los 14 días. Sin nombre. En la hoja de la carita del perfil.
+- Quien la recibe contesta una vez y puede reportarla; se quita en /admin → Reportes. Un recordatorio a los 3 días, uno solo.
+- **De paso, un fallo**: reportar a una PERSONA (1674) no se guardaba nunca, porque la base no admitía ese tipo. Lo arregla la 1750.
+- Ficheros: los tres de arriba, `cambios-hechos.js/css`, `mensajes-oferta.js`, `perfil-tratos.js`, `perfil-trueque.js`, `perfil-tienda.js/css`,
+  `tiendas-agenda.js`, `tiendas.css`, `tienda-hoy.js`, `tiendas-puro.js`, `cambio-propuesta.js`, los de avisos, `admin.js`, `guia-estilo.js`,
+  `avisos-recordatorio.mjs` y `supabase-migration-1750-valoraciones.sql`.
+- Pruebas: `test-tanda-1750.mjs` (base) y `-pantalla`. Ya fallaban antes de esta tanda, sin tener que ver: 335, 352 y 798.
+- **Pendiente**: ejecutar la 1750 y subir (con la 1749, ya ejecutada). Las apps van en la 1751.
+
 ## 2026-12-30 (985) — PINGU-Claude (1749 — Pasar una colección hecha a mano de un catálogo al otro)
 
 - **Lo que pasó**: PINGU creó los dos mazos de Giratina vs Dialga en el catálogo occidental y son japoneses. No había forma de moverlos.

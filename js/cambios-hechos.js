@@ -149,13 +149,22 @@ export async function confirmacionesPorId(ids) {
 export const miValoracion = (fila, yo) => (fila?.user_a === yo ? fila?.valoracion_a : fila?.valoracion_b) || null
 export const elOtroDe = (fila, yo) => (fila?.user_a === yo ? fila?.user_b : fila?.user_a)
 
-// «¿Qué tal fue?» con sus dos botones. Lo engancha `engancharValorar`.
-export const valorarHtml = (id, nombre = '') => `<div class="cv-valorar" data-cv-conf="${escapeHtml(id)}">
-    <span class="cv-pregunta">¿Qué tal fue${nombre ? ` con ${escapeHtml(nombre)}` : ''}?</span>
-    <span class="cv-botones"><button type="button" class="btn-secondary" data-cv="bien">Todo bien</button><button type="button" class="btn-secondary" data-cv="problema">Hubo un problema</button></span>
+// «¿Qué tal con…?» con sus dos caritas (1750): `que` es 'trato' (entre personas) u 'oferta' (una compra a una tienda). Al tocar
+// una se abre la hoja con los motivos (js/valoraciones.js), que se baja entonces.
+export const valorarHtml = (id, nombre = '', { que = 'trato' } = {}) => `<div class="cv-valorar" data-cv-conf="${escapeHtml(id)}" data-cv-que="${que}" data-cv-nombre="${escapeHtml(nombre)}">
+    <span class="cv-pregunta">¿Qué tal${nombre ? ` con ${escapeHtml(nombre)}` : ' fue'}?</span>
+    <span class="cv-botones"><button type="button" data-cv="bien">${caritaSvg('excelente', 26)}<span>Todo bien</span></button><button type="button" data-cv="problema">${caritaSvg('mal', 26)}<span>Algo falló</span></button></span>
   </div>`
 
-// Un oyente por caja. Cambia ya y, si la base dice que no, vuelve (896).
+// Lo que se ve cuando ya está valorado. `e`: su estado (`valoraciones_estado`); `dicho`: [título, frase] de `yaValorado`.
+export function valoradoHtml(id, nombre, e, dicho, { que = 'trato' } = {}) {
+  if (!dicho) return ''
+  return `<div class="cv-valorar cv-hecho" data-cv-conf="${escapeHtml(id)}" data-cv-que="${que}" data-cv-nombre="${escapeHtml(nombre)}">
+    ${caritaSvg(e.mia.valor === 'bien' ? 'excelente' : 'mal', 30)}<span class="cv-hecho-t"><b>${escapeHtml(dicho[0])}</b>${dicho[1] ? `<small>${escapeHtml(dicho[1])}</small>` : ''}</span>
+    ${e.puede ? '<button type="button" class="link-btn" data-cv="cambiar">Cambiar</button>' : ''}</div>`
+}
+
+// Un oyente por caja: abre la hoja y, al enviar, deja dicho lo que has dicho.
 export function engancharValorar(caja, alAcabar = null) {
   if (!caja) return
   hojaInyectada('css/cambios-hechos.css')
@@ -165,17 +174,14 @@ export function engancharValorar(caja, alAcabar = null) {
     const b = ev.target.closest('[data-cv]')
     const bloque = b?.closest('[data-cv-conf]')
     if (!bloque) return
-    const valor = b.dataset.cv
-    const nota = valor === 'problema' ? window.prompt('Cuéntale a la moderación qué pasó (no lo verá nadie más):', '') : null
-    if (valor === 'problema' && nota === null) return
-    const antes = bloque.innerHTML
-    bloque.innerHTML = `<span class="cv-pregunta">${valor === 'bien' ? 'Dijiste que fue bien. ¡Gracias!' : 'Lo verá la moderación.'}</span>`
+    const { cvConf: id, cvQue: que = 'trato', cvNombre: nombre = '' } = bloque.dataset
     try {
-      await valorarCambio(bloque.dataset.cvConf, valor, nota)
-      alAcabar?.()
-    } catch (err) {
-      bloque.innerHTML = `${antes}<span class="cv-error" role="alert">${escapeHtml(err.message)}</span>`
-    }
+      const [{ abrirValorar }, { yaValorado }] = await Promise.all([import('./valoraciones.js'), import('./valoraciones-puro.js')])
+      await abrirValorar({ que, id, nombre, valor: b.dataset.cv === 'cambiar' ? null : b.dataset.cv, alAcabar: (e) => {
+        if (bloque.isConnected && e?.mia) bloque.outerHTML = valoradoHtml(id, nombre, e, yaValorado(e, nombre), { que })
+        alAcabar?.(id, e)
+      } })
+    } catch { import('./toast.js').then((m) => m.showToast('No se ha podido abrir. Prueba otra vez.', 'error')).catch(() => {}) }
   })
 }
 
@@ -210,5 +216,7 @@ const BOCAS = {
   mal: 'M12 25c3-4.2 9-4.2 12 0',
   nuevo: 'M12.5 22h11',
 }
+// Con su color dentro (1750): sale también donde no llega perfil.css (Mensajes, las tiendas).
+export const COLOR_DE_CARITA = { excelente: '#16a34a', muybien: '#4ade80', bien: '#facc15', regular: '#fb923c', mal: '#ef4444', nuevo: '#8394a0' }
 export const caritaSvg = (clave, tam = 36) =>
-  `<svg class="carita" data-carita="${clave}" width="${tam}" height="${tam}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17"/><circle class="ojo" cx="12.5" cy="14" r="2.2"/><circle class="ojo" cx="23.5" cy="14" r="2.2"/><path class="boca" d="${BOCAS[clave] || BOCAS.nuevo}"/></svg>`
+  `<svg class="carita" data-carita="${clave}" width="${tam}" height="${tam}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="${COLOR_DE_CARITA[clave] || COLOR_DE_CARITA.nuevo}"/><circle class="ojo" cx="12.5" cy="14" r="2.2" fill="#0b1219"/><circle class="ojo" cx="23.5" cy="14" r="2.2" fill="#0b1219"/><path class="boca" fill="none" stroke="#0b1219" stroke-width="2.4" stroke-linecap="round" d="${BOCAS[clave] || BOCAS.nuevo}"/></svg>`

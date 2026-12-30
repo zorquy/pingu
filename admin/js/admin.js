@@ -700,6 +700,7 @@ const REPORT_TYPE_LABELS = {
   trade_offer: `${icons.triangleAlert(14)} Trato`,
   forum_post: `${icons.messageSquare(14)} Mensaje del foro`,
   user: `${icons.user(14)} Persona`,
+  valoracion: `${icons.star(14)} Valoración`,
 }
 
 function snippet(text, len = 90) {
@@ -727,6 +728,22 @@ async function loadContentPreviews(reports) {
   if (idsByType.user?.length > 0) {
     const { data } = await supabase.from('user_profiles').select('id, username, display_name').in('id', idsByType.user)
     ;(data || []).forEach((p) => { previews[p.id] = { text: p.display_name || p.username || 'Usuario', url: profileUrl(p) } })
+  }
+
+  // Una valoración a una tienda o a una persona (1750), con quién la escribió.
+  if (idsByType.valoracion?.length > 0) {
+    const { data: vs } = await supabase.from('valoraciones').select('id, de, para, valor, texto, respuesta, oculta_at').in('id', idsByType.valoracion)
+    const gente = [...new Set((vs || []).flatMap((v) => [v.de, v.para]))]
+    const { data: perfiles } = gente.length > 0 ? await supabase.from('user_profiles').select('id, display_name, username, tipo').in('id', gente) : { data: [] }
+    const de = (id) => (perfiles || []).find((p) => p.id === id)
+    const nombre = (id) => de(id)?.display_name || de(id)?.username || 'Usuario'
+    ;(vs || []).forEach((v) => {
+      previews[v.id] = {
+        text: `${nombre(v.de)} sobre ${nombre(v.para)} · ${v.valor === 'bien' ? 'Todo bien' : 'Algo falló'}: ${snippet(v.texto, 300)}${v.respuesta ? ` — Le contestó: ${snippet(v.respuesta, 160)}` : ''}`,
+        url: de(v.para) ? `${profileUrl(de(v.para))}?opiniones=1` : null,
+        quitable: !v.oculta_at,
+      }
+    })
   }
 
   if (idsByType.guide_comment?.length > 0) {
@@ -995,6 +1012,7 @@ async function loadReports() {
             <td>${new Date(r.created_at).toLocaleDateString('es-ES')}</td>
             <td class="admin-row-actions">
               ${r.content_type === 'trade_offer' && preview?.enRevision ? `<button data-trato-resolver="${r.content_id}" title="Lo vuelve a dejar cerrar y marca revisados sus reportes">Quitar la revisión</button>` : ''}
+              ${r.content_type === 'valoracion' && preview?.quitable ? `<button data-valoracion-quitar="${r.content_id}" title="Deja de verse y de contar, y se le dice a quien la escribió">Quitar la opinión</button>` : ''}
               <button data-report-reviewed="${r.id}">Marcar revisado</button>
               <button data-report-dismiss="${r.id}">Descartar</button>
             </td>
@@ -1016,6 +1034,16 @@ async function loadReports() {
       const { error } = await supabase.rpc('cambio_problema_resolver', { p_oferta: btn.dataset.tratoResolver })
       if (error) return showToast('No se ha podido: ' + error.message)
       showToast('Trato fuera de revisión.', 'success')
+      loadReports()
+    })
+  )
+  // Quitar una opinión (1750): dos toques, que se le avisa a quien la escribió.
+  container.querySelectorAll('[data-valoracion-quitar]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      if (!btn.dataset.seguro) { btn.dataset.seguro = '1'; btn.textContent = '¿Seguro? Quitarla'; return }
+      const { error } = await supabase.rpc('valoracion_ocultar', { p_id: btn.dataset.valoracionQuitar })
+      if (error) return showToast('No se ha podido: ' + error.message)
+      showToast('Opinión quitada. Se lo hemos dicho a quien la escribió.', 'success')
       loadReports()
     })
   )
