@@ -716,6 +716,8 @@
   columna PROPIA de la tabla sí funciona; sobre una embebida, ordena tú
   en dos pasos y no le confíes la prioridad a una sintaxis que puede
   ignorarse en silencio.
+- **La Pokédex solo está en `/mi-coleccion`** (tanda 1761): `/cartas?ver=pokedex` acaba en las expansiones, sin
+  avisar. Y la prueba de un enlace lo TOCA y mira dónde acaba: leer su `href` no dice si existe.
 - **Un cameo es de la ILUSTRACIÓN, no del nombre** (tanda 1760): `tcg_cameos` va carta a carta. Al crear
   una carta con un dibujo que ya existe se copian los suyos; por el nombre, nunca. No cuentan para la Pokédex.
 - **La mecánica de una carta (ex, VMAX, GX…) sale del NOMBRE y del día del set, y la regla está

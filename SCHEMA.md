@@ -108572,6 +108572,11 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1761 — Tocar un cameo desde la ficha de una carta
+
+`/cartas` no tiene Pokédex: `?ver=pokedex` allí cae en las expansiones. Todo enlace a un Pokémon va a
+`/mi-coleccion?ver=pokedex&dex=N`, como el de «Todas las cartas de X». La prueba lo toca, no lo lee.
+
 ## Tanda 1760 — Los cameos: quién más sale en cada carta
 
 **Los datos.** `tcg_cameos (card_id, market, dex, leve)`, con clave ajena a `tcg_cards` (si una carta cambia de

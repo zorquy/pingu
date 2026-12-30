@@ -4,6 +4,13 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (998) — PINGU-Claude (1761 — Arreglo: tocar un cameo desde la ficha de una carta)
+
+- **Qué**: en /carta y en el pop-up de toda la web, tocar un Pokémon de «También salen» llevaba a `/cartas?ver=pokedex`, que no existe (la Pokédex solo está en Mi colección) y dejaba en la lista de expansiones. Ahora va a `/mi-coleccion`. Visto mirando la 1760 en producción.
+- **Ficheros**: `js/cameos.js`.
+- **Pruebas**: `test-tanda-1760-pantalla.mjs` ahora TOCA el botón; antes solo leía su dirección.
+- **Pendiente**: subirlo con el próximo «sube». La app no lo tiene: navega por dentro.
+
 ## 2026-12-30 (997) — PINGU-Claude (1760 — Los cameos: quién más sale en cada carta)
 
 - **Qué**: en la carta, «También salen» con los otros Pokémon de la ilustración (Chansey de TWM: Psyduck, Bellsprout, Ditto, Snorlax, Blissey). En cada Pokémon, «Sus cartas | Cameos» con las cartas de otros en las que sale; no cuentan para completarlo. 5.220 apariciones, 2.911 cartas (occidental y japonés), 723 Pokémon.
