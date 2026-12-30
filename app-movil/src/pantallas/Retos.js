@@ -279,22 +279,25 @@ export function Reaccion({ r, clave }) {
 // Un intento: la carta que dijiste y sus cuatro puntos (nombre, era, tipo y rareza).
 const PUNTO = { si: '#4ade80', casi: '#fbbf24', no: '#ffffff40' }
 const Ranura = ({ it, carta, toca, ancho, mirada, alTocar }) => <Toque disabled={!it} onPress={alTocar} accessibilityLabel={it ? `Tu intento: ${carta ? nombreDeCarta(carta) : ''}` : 'Intento sin gastar'} estilo={{ alignItems: 'center', gap: 5, paddingVertical: 2 }}><View style={{ width: ancho, height: ancho / PROPORCION, borderRadius: 5, borderWidth: toca || mirada ? 2 : 1, borderColor: toca || mirada ? '#fff' : it ? 'transparent' : '#ffffff40', backgroundColor: it ? 'transparent' : '#ffffff14' }}>{carta && <Animated.View entering={FadeIn.duration(220)}><Carta carta={carta} ancho={ancho} /></Animated.View>}</View><View style={{ flexDirection: 'row', gap: 3, height: 7 }}>{it && ['nombre', 'era', 'tipo', 'rareza'].map((k) => <View key={k} style={{ width: 7, height: 7, borderRadius: 3.5, backgroundColor: PUNTO[it.det[k].estado] }} />)}</View></Toque>
+// Lo que dice un dato ya abierto: acertado (el de tu carta) o contado por su pista.
+const valorDelDato = (d, carta) => (d.estado === 'bien' ? { era: carta?.tcg_sets?.serie_id, tipo: carta?.types?.[0], rareza: carta }[d.k] : d.valor)
+const textoDelDato = (d, carta, eras) => { const v = valorDelDato(d, carta); return String((d.k === 'era' ? eras[String(v).toLowerCase()] || carta?.tcg_sets?.serie_name || v : d.k === 'tipo' ? tipoEs(v) : d.k === 'rareza' ? rarezaDeCarta(v || {}) : v) ?? '') }
 function Dato({ d, carta, ancho, espera, eras }) {
   const g = useSharedValue(1)
   const bien = d.estado === 'bien'
   useEffect(() => { if (bien) g.value = withDelay(espera, latido(1.05)) }, [bien])
   const st = useAnimatedStyle(() => ({ transform: [{ scale: g.value }] }))
-  const v = bien ? { era: carta?.tcg_sets?.serie_id, tipo: carta?.types?.[0], rareza: carta }[d.k] : d.valor
+  const v = valorDelDato(d, carta)
   const abierta = d.estado !== 'cerrada'
   const dibujo = !abierta ? <Icono nombre={d.flecha ? (/nueva|rara/.test(d.flecha) ? 'arrowUp' : 'arrowDown') : 'lock'} tamano={15} color={d.flecha ? '#fde68a' : '#ffffff80'} /> : d.k === 'tipo' ? <Energia tipo={v} tamano={17} /> : d.k === 'rareza' ? <Rareza valor={rarezaDeCarta(v || {})} tamano={15} /> : null
-  const texto = !abierta ? (d.flecha ? FLECHA[d.flecha] : `Al fallar ${d.al}`) : d.k === 'era' ? eras[String(v).toLowerCase()] || carta?.tcg_sets?.serie_name || v : d.k === 'tipo' ? tipoEs(v) : d.k === 'rareza' ? rarezaDeCarta(v || {}) : v
+  const texto = !abierta ? (d.flecha ? FLECHA[d.flecha] : `Al fallar ${d.al}`) : textoDelDato(d, carta, eras)
   return <Animated.View style={[{ width: ancho, height: 56, borderRadius: 16, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: bien ? VERDE : abierta ? '#ffffff30' : d.flecha ? 'rgba(180,83,9,.55)' : 'rgba(6,12,20,.28)' }, st]}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{bien && <Icono nombre="check" tamano={13} color="#fff" />}<Texto tipo="nota" color={abierta ? '#ffffffd9' : '#ffffff99'}>{PISTA[d.k]}</Texto></View><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: ancho - 14 }}>{dibujo}<Texto tipo={abierta ? 'fuerte' : 'chico'} color={abierta ? '#fff' : d.flecha ? '#fde68a' : '#ffffff99'} numberOfLines={1} estilo={{ flexShrink: 1 }}>{String(texto ?? '')}</Texto></View></Animated.View>
 }
 const usarNombresDeEra = () => useQuery({ queryKey: ['eras-nombres'], staleTime: Infinity, queryFn: async () => Object.fromEntries((lanzar(await supabase.from('tcg_eras').select('id,nombre').eq('market', 'WEST')) || []).map((e) => [String(e.id).toLowerCase(), e.nombre])) }).data || {}
 const usarCartas = (ids) => useQuery({ queryKey: ['cartas-reto', ids.join()], enabled: ids.length > 0, placeholderData: (y) => y, queryFn: async () => Object.fromEntries((lanzar(await supabase.from('tcg_cards').select(COLUMNAS).eq('market', 'WEST').in('id', ids)) || []).map((c) => [c.id, c])) }).data || {}
 function CartaDia({ E, pub, mandar, conXP }) {
   const { width } = useWindowDimensions()
-  const [b, setB] = useState(''); const [set, setSet] = useState(null); const [elegir, setElegir] = useState(false)
+  const [b, setB] = useState(''); const [set, setSet] = useState(null); const [elegir, setElegir] = useState(false); const [grande, setGrande] = useState(false)
   const dichas = useRef({}), eras = usarNombresDeEra()
   const dice = async (c) => { dichas.current[c.id] = c; setB(''); setSet(null); await mandar({ carta: c.id }, 0) }
   const C = { ...usarCartas(E.intentos.map((x) => x.id)), ...dichas.current }, n = E.intentos.length
@@ -308,7 +311,16 @@ function CartaDia({ E, pub, mandar, conXP }) {
   return <View style={{ flex: 1 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingBottom: 10 }}><View style={{ flex: 1 }}><CampoDeBuscar valor={b} alCambiar={setB} pista={set ? `En ${nombreSet(set)}` : '¿Qué carta es?'} /></View><Toque vibra="toque" accessibilityLabel={set ? `Quitar ${nombreSet(set)}` : 'Elegir su expansión'} onPress={() => (set ? setSet(null) : setElegir(true))} estilo={{ width: 48, height: 48, marginRight: 16, marginLeft: -6, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: set ? '#fff' : '#ffffff26' }}><Icono nombre={set ? 'x' : 'layers'} tamano={21} color={set ? '#10202c' : '#fff'} /></Toque></View>
     <ElegirSet abierta={elegir} cerrar={() => setElegir(false)} elegir={(s) => { setSet(s); setElegir(false) }} />
-    {b.trim().length > 1 || set ? <Posibles b={b} set={set} dice={dice} /> : <>
+    {b.trim().length > 1 || set ? <>
+      {/* 1758: la carta y lo que ya sabes de ella siguen a la vista mientras buscas; tocándola, crece. */}
+      <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12 }}>
+        <Toque vibra="toque" accessibilityLabel={grande ? 'Ver la carta más pequeña' : 'Ver la carta más grande'} onPress={() => setGrande(!grande)}><FotoReto src={E.foto || pub.foto} ancho={grande ? Math.min(180, width * 0.45) : 84} /></Toque>
+        <View style={{ flex: 1, gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{conXP && <Icono nombre="zap" tamano={16} color="#fde047" />}<Texto tipo="fuerte" color="#fff">{conXP ? `Ahora vale ${xpSiAciertasCarta(n)} XP` : `Intento ${n + 1} de 6`}</Texto></View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{D.filter((d) => d.estado !== 'cerrada').map((d) => <View key={d.k} style={{ minHeight: 28, paddingHorizontal: 11, borderRadius: 14, justifyContent: 'center', backgroundColor: d.estado === 'bien' ? VERDE : '#ffffff30' }}><Texto tipo="nota" color="#fff" numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{(d.k === 'inicial' ? 'Empieza por ' : '') + textoDelDato(d, C[E.intentos[d.de]?.id], eras)}</Texto></View>)}</View>
+        </View>
+      </View>
+      <Posibles b={b} set={set} dice={dice} /></> : <>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12 }}>{Array.from({ length: 6 }, (_, i) => <Ranura key={i} it={E.intentos[i]} carta={C[E.intentos[i]?.id]} toca={i === n} mirada={mira === i} alTocar={() => setMira(i)} ancho={ran} />)}</View>
       <Hueco>{({ w, h }) => { const a = Math.min(w * 0.7, (h - 10) * PROPORCION); return <View><FotoReto src={E.foto || pub.foto} ancho={a} /><View style={{ position: 'absolute', alignSelf: 'center', bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: 'rgba(6,12,20,.78)' }}>{conXP && <Icono nombre="zap" tamano={15} color="#fde047" />}<Texto tipo="chico" color="#fff" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{conXP ? `Ahora vale ${xpSiAciertasCarta(n)} XP` : `Intento ${n + 1} de 6`}</Texto></View></View> }}</Hueco>
       <Reaccion clave={`${n}${mira ?? ''}`} r={n ? reaccionDeCarta(ult.det, quien ? nombreDeCarta(quien) : 'la que has dicho') : reaccionDeCarta()} />

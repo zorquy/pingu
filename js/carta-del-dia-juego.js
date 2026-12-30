@@ -119,6 +119,10 @@ function pintarFoto() {
   const bote = $('cdBote')
   bote.classList.toggle('hidden', terminado() || Boolean(libre))
   bote.innerHTML = `${icons.zap(14)} ${sesion ? 'Ahora vale' : 'Con cuenta, ahora vale'} <b>+${xpSiAciertasCarta(n)} XP</b>`
+  // Y en pequeño dentro del buscador, que tapa la grande (1758).
+  if (foto && $('cdMirarImg').getAttribute('src') !== foto) $('cdMirarImg').src = foto
+  $('cdMirar').classList.toggle('hidden', !foto || terminado())
+  $('cdMirarBote').textContent = libre ? `Intento ${n + 1} de ${INTENTOS}` : `${sesion ? 'Ahora vale' : 'Con cuenta, ahora vale'} ${xpSiAciertasCarta(n)} XP`
   $('cdGastados').innerHTML = Array.from({ length: INTENTOS }, (_, i) => `<i${i < n ? ' class="gastado"' : ''}></i>`).join('')
 }
 
@@ -146,6 +150,12 @@ function pintarPistas() {
     const texto = bien ? estado.intentos[d.de].valores?.[d.k] || 'Acertado' : !cerrada ? valorDePista(d.k, d.valor) : RUMBO[d.flecha] || `al fallar ${d.al}`
     const dibujo = bien ? icons.checkCircle(14) : !cerrada ? '' : d.flecha ? (/nueva|rara/.test(d.flecha) ? giro(14) : icons.arrowDown(14)) : icons.lock(14)
     return `<li class="cd-pista${clase}"><span>${(icons[icono] || icons.lightbulb)(14)}${escapeHtml(rotulo)}</span><b title="${escapeHtml(texto)}">${dibujo}<i>${escapeHtml(texto)}</i></b></li>`
+  }).join('')
+  // Lo que ya sabes, también al buscar (1758): solo lo abierto.
+  $('cdMirarPistas').innerHTML = datos.filter((d) => d.estado !== 'cerrada').map((d) => {
+    const bien = d.estado === 'bien'
+    const texto = bien ? estado.intentos[d.de].valores?.[d.k] || 'Acertado' : valorDePista(d.k, d.valor)
+    return `<span${bien ? ' class="bien"' : ''}>${d.k === 'inicial' ? 'Empieza por ' : ''}${escapeHtml(texto)}</span>`
   }).join('')
   enVerde = verdes
 }
@@ -509,6 +519,11 @@ async function init() {
     if (!b) return
     mirando = Number(b.dataset.intento)
     pintarRanuras()
+  })
+  $('cdMirarFoto').addEventListener('click', () => {
+    const grande = $('cdMirar').classList.toggle('grande')
+    $('cdMirarFoto').setAttribute('aria-expanded', String(grande))
+    $('cdMirarFoto').setAttribute('aria-label', grande ? 'Ver la carta más pequeña' : 'Ver la carta más grande')
   })
   $('cdAdivinar').addEventListener('click', () => {
     $('nvElegir').showModal()

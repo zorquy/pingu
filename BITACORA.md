@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (995) — PINGU-Claude (1758 — ¿Qué carta es?: la carta sigue a la vista al buscar)
+
+- **Un tester**: al escribir en «¿Qué carta es?» la carta desaparece y hay que adivinar de memoria. En la web pasaba igual (la ventana la tapa).
+- **Qué**: la carta borrosa se queda en pequeño encima de los resultados, con lo que vale acertar y lo que ya sabes de ella. Tocándola, crece.
+- **Ficheros**: `carta-del-dia.html`, `js/carta-del-dia-juego.js`, `css/carta-del-dia.css`; app: `src/pantallas/Retos.js`.
+- **Pruebas**: `test-tanda-1758.mjs` (móvil, PC y partida libre); la app, mirada en su versión de ordenador.
+- **Pendiente**: sin subir. Web con el próximo «sube», sin SQL; Android y iPhone, en la 129. Mecánicas y cameos: propuesta hecha, falta la lista de cameos y que PINGU confirme lo de la Pokédex.
+
 ## 2026-12-30 (994) — PINGU-Claude (1757 — El valor de las colecciones se guarda solo)
 
 - **Un tester**: desde el 2 de diciembre la gráfica del valor hacía una recta. Cierto: no se guardaba el de NADIE desde el 3.

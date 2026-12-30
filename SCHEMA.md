@@ -108572,6 +108572,15 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1758 — ¿Qué carta es?: la carta sigue a la vista al buscar
+
+El buscador del reto tapaba la carta: en la web es un diálogo a pantalla completa (móvil) o encima
+(PC), y en la app los resultados ocupaban su sitio. `#cdMirar`, dentro de `#nvElegir` y fuera de la
+lista que se desplaza, repite la foto que manda el servidor en ese intento (`foto`, ya borrosa: no
+enseña nada nuevo), lo que vale acertar y las pistas abiertas (`loQueSeSabe`, sin las cerradas). En
+la app, lo mismo encima de `Posibles`; `textoDelDato` dice cada dato en los dos sitios. Tocar la foto
+la agranda, con tope por alto (`34dvh`) para que siempre queden resultados debajo.
+
 ## Tanda 1757 — El valor de las colecciones se guarda solo
 
 - `valor_coleccion_guardar()` (pg_cron, `21 4 * * *`) llama a `coleccion_foto_diaria()` y apunta en `scrydex_estado` (`valor_coleccion`): colecciones, milisegundos y, si falla, `ultimoError`. También cuando la corta el tiempo (`query_canceled` no entra en `others`).

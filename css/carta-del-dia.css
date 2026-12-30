@@ -77,6 +77,87 @@
   }
 }
 
+/* La carta, en pequeño, dentro del buscador (1758): el diálogo tapa la grande y
+   había que adivinar de memoria. No se desplaza con los resultados. */
+.cd-mirar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--e-md);
+  padding: 0 var(--e-lg) var(--e-md);
+}
+
+.cd-mirar-foto {
+  flex: none;
+  width: 84px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  cursor: zoom-in;
+  aspect-ratio: 245 / 342;
+  transition: width 0.2s ease;
+}
+
+.cd-mirar-foto:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.cd-mirar.grande .cd-mirar-foto {
+  width: min(200px, 46vw, 34dvh);
+  cursor: zoom-out;
+}
+
+.cd-mirar-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.08);
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.cd-mirar-texto {
+  display: grid;
+  gap: var(--e-sm);
+  min-width: 0;
+}
+
+.cd-mirar-texto p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-xs);
+  margin: 0;
+}
+
+.cd-mirar-texto p:empty {
+  display: none;
+}
+
+.cd-mirar-texto span {
+  padding: var(--e-xs) var(--e-sm);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.cd-mirar-texto span.bien {
+  background: #17805a;
+  color: var(--blanco-fijo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-mirar-foto {
+    transition: none;
+  }
+}
+
 /* Lo que vale acertar ahora, encima de la carta. */
 .cd-bote {
   position: absolute;
