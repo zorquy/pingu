@@ -13,6 +13,8 @@ globalThis.window = globalThis.window || { location: { href: '' }, addEventListe
 const vacio = () => new Proxy(function () {}, { get: (_, k) => (k === 'length' ? 0 : k === Symbol.iterator ? function* () {} : k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : vacio()), set: () => true, apply: () => null })
 globalThis.document = new Proxy({}, { get: (_, k) => (k === 'querySelectorAll' ? () => [] : /^(querySelector|getElementById)$/.test(k) ? () => null : k === 'readyState' ? 'loading' : k === 'cookie' ? '' : vacio()), set: () => true })
 for (const k of ['localStorage', 'sessionStorage']) globalThis[k] = { getItem: () => null, setItem() {}, removeItem() {} }
+globalThis.location ||= { href: 'https://pokedoc.es/', pathname: '/', search: '', hash: '', origin: 'https://pokedoc.es' }
+window.location = globalThis.location
 globalThis.MutationObserver ||= class { observe() {} disconnect() {} }
 globalThis.matchMedia ||= () => ({ matches: false, addEventListener() {} })
 window.matchMedia ||= globalThis.matchMedia
