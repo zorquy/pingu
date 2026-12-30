@@ -34,6 +34,7 @@ import { conCerrojo } from './piezas/Cerrojo'
 import { DejarWidgets } from './datos/widgets'
 import { AlEntrar } from './datos/alEntrar'
 import { AvisosDelMovil } from './datos/avisos-movil'
+import { EnQueMovil } from './datos/en-que-movil'
 import { abrirAviso } from './datos/abrir-aviso'
 import { OfrecerAvisos } from './piezas/OfrecerAvisos'
 import Inicio from './pantallas/Inicio'
@@ -245,6 +246,7 @@ function Todo() {
       {!tienda && <BuscadorDelIphone />}
       <AlEntrar />
       <AvisosDelMovil ir={irAlAviso} />
+      <EnQueMovil />
       <OfrecerAvisos />
       <LoCompartido nav={nav} ir={irAvisado} />
       <PideCodigo />

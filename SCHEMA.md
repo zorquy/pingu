@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1754 — Quién usa la app
+
+PINGU: «quiero saber quiénes se la han descargado y… ¿en qué móviles?». Play Console no lo dice por persona.
+
+- `app_moviles (user_id, sistema, modelo, so, numero)`: una fila por persona y modelo, sin identificador del móvil ni el nombre que le puso su dueño. La
+  escribe la app con `app_movil_apuntar` (como mucho cada 15 minutos) y se va con `cuenta_borrar`. Diez por cuenta.
+- `panel_de_la_app()` (solo equipo): esa tabla y, de quien va aún con una anterior a la 129, lo que ya se sabía: la seña de sus avisos
+  (`android_avisos`, `iphone_avisos`) dice sistema y última vez; su último fallo en `client_errors`, el modelo y la versión de ese día.
+- Quien no la dice lleva la 128 o antes, porque de la 129 en adelante lo dicen todas. Por eso «127–128» y no «127»: pudo actualizar tras el fallo.
+- El número de las tiendas es `PAQUETE + 102` (`NUMERO` en `version.js`): los fallos viejos solo llevan el PAQUETE.
+- Los nombres de tienda («iPhone 15 Pro», «Samsung Galaxy S23») los pone /admin (`nombreDeMovil`), no la app: un modelo nuevo se añade sin sacar versión.
+  En Android se pide el nombre de fábrica (`ro.product.marketname` y parecidos), que Xiaomi u Oppo solo dan un código en `Build.MODEL`.
+- `panel_de_la_app_correos(text[])` compara con el correo de la cuenta y con el de Google o Apple; en Gmail no cuentan los puntos ni lo que va tras un +.
+- Pruebas: `test-tanda-1754.mjs` (PostgreSQL), `-puro` y `-pantalla`.
+
 ## Tanda 1753 — Los productos, también a mano
 
 PINGU: «mira cómo se construyen los productos y hazme un panel igual que para las cartas, pero para los productos».

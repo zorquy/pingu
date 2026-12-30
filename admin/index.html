@@ -90,6 +90,7 @@
   <link rel="stylesheet" href="/admin/css/admin.css" />
   <link rel="stylesheet" href="/admin/css/mesa.css" />
   <link rel="stylesheet" href="/admin/css/mesa-productos.css" />
+  <link rel="stylesheet" href="/admin/css/la-app.css" />
 </head>
 <body>
   <div id="adminGate" class="admin-gate">
@@ -112,6 +113,7 @@
         <button class="admin-nav-item" data-section="achievements"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"></path><path d="M5 4h2v3a3 3 0 0 1-3-3z"></path><path d="M19 4h-2v3a3 3 0 0 0 3-3z"></path><path d="M12 13v4"></path><path d="M8 21h8"></path><path d="M12 17v4"></path></svg> Logros</button>
         <span class="admin-nav-grupo">Comunidad</span>
         <button class="admin-nav-item" data-section="users"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> Usuarios</button>
+        <button class="admin-nav-item" data-section="la-app"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg> La app</button>
         <button class="admin-nav-item" data-section="foro"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="8" y1="9" x2="16" y2="9"></line><line x1="8" y1="13" x2="13" y2="13"></line></svg> Foro</button>
         <button class="admin-nav-item" data-section="eventos"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> Eventos</button>
         <button class="admin-nav-item" data-section="reports"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg> Reportes</button>
@@ -526,6 +528,25 @@
           </p>
           <button class="btn-secondary" id="btnSinCatalogar">Ver lo que falta</button>
           <div id="arquetiposSinCatalogar"></div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="section-la-app">
+        <h1>La app</h1>
+        <div class="qa-cifras" id="qaCifras"></div>
+        <div class="admin-card qa-versiones" id="qaVersiones" hidden></div>
+        <div class="admin-card">
+          <div class="qa-mandos">
+            <input type="search" enterkeyhint="search" id="qaBuscar" placeholder="Buscar por nombre o por móvil" aria-label="Buscar por nombre o por móvil">
+            <div id="qaFiltros" role="group" aria-label="Qué móviles"></div>
+          </div>
+          <div id="qaLista"><p class="qa-nada">Cargando…</p></div>
+        </div>
+        <div class="admin-card">
+          <h2>Tus testers</h2>
+          <p class="admin-note">Pega los correos de la lista de Google Play. Solo se comparan: no se guardan.</p>
+          <textarea id="qaCorreos" rows="4" spellcheck="false" autocomplete="off" aria-label="Los correos de tus testers" placeholder="ana@ejemplo.com, leo@ejemplo.com…"></textarea>
+          <div class="qa-montones" id="qaMontones" aria-live="polite"></div>
         </div>
       </section>
 

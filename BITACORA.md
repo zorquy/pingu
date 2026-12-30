@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (991) — PINGU-Claude (1754 — /admin → La app: quién la usa y en qué móvil)
+
+- **PINGU**: «no puedo ver qué usuarios están participando en el test… quiénes se la han descargado… ¿y en qué móviles?». Propuesta aprobada: guardar el modelo sí, la lista de testers no.
+- **/admin → La app** (`admin/js/la-app.js`, lo puro en `admin/js/app-puro.js`, `admin/css/la-app.css`): cifras, cuántos van con cada versión, la lista (persona, móvil, versión, última vez, fallos) con filtros, y «Tus testers»: se pegan los correos y dice quién tiene la app, quién solo cuenta y quién ninguna. No se guardan.
+- **Apps** (Android y iPhone, sale en la 129): `src/datos/en-que-movil.js` dice modelo, sistema y versión al abrirla con tu cuenta. El modelo lo da el módulo `casa` (`modelo()`); también lo llevan ya los fallos (`base/fallos.js`), que del iPhone solo decían «phone».
+- **Ficheros**: los de arriba, `admin/index.html`, `admin/js/admin.js`, `js/schema-check.js`, `privacidad.html`, `app-movil/modules/casa/*`, `app-movil/src/{App.js,base/version.js,base/fallos.js}`, `supabase-migration-1754-quien-usa-la-app.sql`.
+- **Pendiente**: ejecutar la 1754 ANTES de subir la web. Antes de publicar la 129: añadir «Diagnósticos» (obligatorio, analíticas) en Seguridad de los datos de Google y revisar las etiquetas de privacidad de Apple; mirar en un Xiaomi de verdad que sale su nombre. El Kotlin compila; el Swift se compila con la 129.
+
 ## 2026-12-30 (990) — PINGU-Claude (1753 — /admin → Productos: meterlos a mano)
 
 - **PINGU**: «lo que no podemos hacer es añadir productos manualmente… hazme un panel igual que para las cartas, pero para los productos».

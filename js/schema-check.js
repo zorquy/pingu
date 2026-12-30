@@ -84,6 +84,7 @@ export const REQUISITOS = [
   { tabla: 'match_log_ajustes', columna: 'user_deck_id', fichero: 'supabase-migration-1070-torneos-mazo-y-puesto.sql', rompe: 'No se puede elegir un mazo predeterminado en Mis partidas ni en Mis mazos.' },
   // Tanda 1446: torneos en persona.
   { tabla: 'tcg_products', columna: 'origen', fichero: 'supabase-migration-1753-productos-a-mano.sql', rompe: 'En /admin → Productos no se puede guardar nada.' },
+  { rpc: 'panel_de_la_app', fichero: 'supabase-migration-1754-quien-usa-la-app.sql', rompe: 'En /admin → La app no sale nadie.' },
   { tabla: 'valoraciones', columna: 'visible_at', fichero: 'supabase-migration-1750-valoraciones.sql', rompe: 'No se puede valorar a las tiendas ni decir qué falló en un trato.' },
   { tabla: 'tournaments', columna: 'modalidad', fichero: 'supabase-migration-1446-torneos-en-persona.sql', rompe: 'No se pueden crear torneos en persona (los online funcionan igual).' },
   { tabla: 'tournament_registrations', columna: 'entrada_at', fichero: 'supabase-migration-1446-torneos-en-persona.sql', rompe: 'La puerta de un torneo en persona no puede dar entrada.' },

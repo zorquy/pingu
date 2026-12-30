@@ -71,6 +71,7 @@ function initSidebar() {
       document.getElementById(`section-${btn.dataset.section}`).classList.add('active')
       if (btn.dataset.section === 'colecciones') iniciarColecciones()
       if (btn.dataset.section === 'productos') { const ir = irAProductos; import('./productos.js').then((m) => m.iniciarProductos(ir)) }
+      if (btn.dataset.section === 'la-app') import('./la-app.js').then((m) => m.iniciarLaApp())
       if (btn.dataset.section === 'tiendas') iniciarTiendas()
       if (btn.dataset.section === 'users') loadUsers()
       if (btn.dataset.section === 'correos') pintarCorreos()

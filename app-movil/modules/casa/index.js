@@ -13,6 +13,8 @@ export const quitarRonda = () => { nativo?.quitarRonda?.().catch(() => {}) }
 export const indexar = (L) => nativo?.indexar(JSON.stringify(L))
 // Lo que han pedido Siri, el centro de control o el buscador del iPhone: una ruta, una vez.
 export const loQueAbre = () => { try { return nativo?.loQueAbre?.() || '' } catch { return '' } }
+// Qué móvil es (1754): la marca y el modelo en Android, «iPhone16,1» en el iPhone. Vacío si no se sabe.
+export const modelo = () => { try { return nativo?.modelo?.() || '' } catch { return '' } }
 // Los widgets no piden nada por su cuenta: enseñan lo último que les deja la app.
 export const dejarWidgets = (datos) => { try { nativo?.dejarWidgets(JSON.stringify(datos)) } catch {} }
 export const pegarWidget = (cual) => { try { return Boolean(nativo?.pegarWidget(cual)) } catch { return false } }

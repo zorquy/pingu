@@ -505,6 +505,9 @@
   1275b: precios sí, ids no) no para el emparejador: se apunta `sinCm` y los
   precios casan por el `tcggo_id` de nuestras cartas, como el japonés. Nunca
   se inventa un id de Cardmarket para ella.
+- **Quién usa la app sale en /admin → La app** (tanda 1754, `panel_de_la_app`): la app dice modelo, sistema y versión, y NADA que identifique
+  al móvil ni el nombre que le puso su dueño. Guardar algo más obliga a cambiar `privacidad.html` y lo declarado en Google y Apple. Un modelo que
+  salga con su código se añade en `nombreDeMovil` (`admin/js/app-puro.js`), sin sacar otra app. Los correos de los testers se comparan y no se guardan.
 - **Los textos de los correos los cambia el equipo** (tanda 1122,
   `correo_textos`): asunto como plantilla con `{asunto}`, texto de arriba,
   botón y pie, por tipo. Lo que pinte un correo pasa por `renderFilaDeCola` /

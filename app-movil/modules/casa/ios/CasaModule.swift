@@ -17,6 +17,12 @@ public class CasaModule: Module {
     Name("PokeDocCasa")
 
     Function("dejarWidgets") { (datos: String) -> Void in Grupo.sitio.set(datos, forKey: "datos"); WidgetCenter.shared.reloadAllTimelines() }
+    // Qué iPhone es (1754): «iPhone16,1». El nombre de tienda lo pone /admin, que así conoce los nuevos sin sacar otra app.
+    Function("modelo") { () -> String in
+      if let s = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] { return s }
+      var u = utsname(); uname(&u)
+      return withUnsafePointer(to: &u.machine) { p in p.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: u.machine)) { String(cString: $0) } }
+    }
     // Lo que ha pedido Siri, el centro de control o el buscador del iPhone, una vez.
     Function("loQueAbre") { () -> String in let r = Grupo.sitio.string(forKey: "abrir") ?? ""; if !r.isEmpty { Grupo.sitio.removeObject(forKey: "abrir") }; return r }
 

@@ -3,9 +3,10 @@ import { Platform } from 'react-native'
 import { supabase } from './supabase'
 import { avisar } from './avisar'
 import { PAQUETE } from './version'
+import { modelo } from '../../modules/casa'
 
 // «motorola moto g22 android 12»: para arreglar un fallo hay que saber en qué móvil pasa.
-export const movil = () => { const c = Platform.constants || {}; return [c.Brand || c.Manufacturer, c.Model || c.interfaceIdiom, `${Platform.OS} ${c.Release || Platform.Version}`].filter(Boolean).join(' ') }
+export const movil = () => { const c = Platform.constants || {}; return [...(modelo() ? [modelo()] : [c.Brand || c.Manufacturer, c.Model || c.interfaceIdiom]), `${Platform.OS} ${c.Release || Platform.Version}`].filter(Boolean).join(' ') }
 const vistos = new Set()
 // La pantalla en la que se está y la de antes: la pone App.js al moverse.
 export const donde = { pantalla: 'Inicio', antes: '' }

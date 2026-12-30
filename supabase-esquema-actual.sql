@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 373 migraciones en el orden en que
+-- (rama pruebas), aplicando las 374 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -778,6 +778,34 @@ CREATE FUNCTION public.android_avisos_quitar(p_token text) RETURNS boolean
 begin
   delete from public.android_avisos where token = p_token and user_id = auth.uid();
   return found;
+end $$;
+
+--
+-- Name: app_movil_apuntar(text, text, text, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.app_movil_apuntar(p_sistema text, p_modelo text, p_so text, p_numero integer) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+declare
+  v_uid uuid := auth.uid();
+  v_modelo text := left(btrim(regexp_replace(coalesce(p_modelo, ''), '[^[:alnum:] ._,()+/-]', '', 'g')), 80);
+  v_so text := left(btrim(regexp_replace(coalesce(p_so, ''), '[^[:alnum:] ._]', '', 'g')), 20);
+begin
+  if v_uid is null then
+    raise exception 'Hace falta entrar.' using errcode = '42501';
+  end if;
+  if p_sistema is null or p_sistema not in ('android', 'iphone') or p_numero is null or p_numero not between 1 and 99999 then
+    raise exception 'Eso no lo manda la app.' using errcode = '22023';
+  end if;
+  insert into public.app_moviles (user_id, sistema, modelo, so, numero)
+  values (v_uid, p_sistema, coalesce(nullif(v_modelo, ''), 'Sin nombre'), nullif(v_so, ''), p_numero)
+  on conflict (user_id, sistema, modelo) do update set so = excluded.so, numero = excluded.numero, updated_at = now();
+  -- Como mucho diez por cuenta: los más viejos, fuera.
+  delete from public.app_moviles a where a.user_id = v_uid and (a.sistema, a.modelo) in (
+    select b.sistema, b.modelo from public.app_moviles b where b.user_id = v_uid order by b.updated_at desc, b.modelo offset 10);
+  return true;
 end $$;
 
 --
@@ -4560,6 +4588,19 @@ begin
 end $$;
 
 --
+-- Name: correo_llano(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.correo_llano(p_correo text) RETURNS text
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO 'pg_catalog'
+    AS $_$
+  select case when c ~ '@(gmail|googlemail)\.com$'
+    then replace(split_part(split_part(c, '@', 1), '+', 1), '.', '') || '@gmail.com' else c end
+  from (select lower(btrim(coalesce(p_correo, ''))) as c) x
+$_$;
+
+--
 -- Name: course_attempt_medalla(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -4667,7 +4708,7 @@ declare
     array['user_products', 'user_id'], array['user_albums', 'user_id'], array['user_decks', 'user_id'],
     array['user_direcciones', 'user_id'], array['user_cobros', 'user_id'], array['user_cumple', 'user_id'],
     array['user_privado', 'user_id'], array['user_follows', 'follower_id'], array['user_follows', 'following_id'],
-    array['push_subscriptions', 'user_id'], array['android_avisos', 'user_id'], array['avisos_volver', 'user_id'], array['iphone_avisos', 'user_id'], array['iphone_cola', 'user_id'], array['user_price_alerts', 'user_id'], array['user_release_alerts', 'user_id'],
+    array['push_subscriptions', 'user_id'], array['app_moviles', 'user_id'], array['android_avisos', 'user_id'], array['avisos_volver', 'user_id'], array['iphone_avisos', 'user_id'], array['iphone_cola', 'user_id'], array['user_price_alerts', 'user_id'], array['user_release_alerts', 'user_id'],
     array['user_showcase', 'user_id'], array['user_play_pokemon', 'user_id'],
     array['match_log', 'user_id'], array['match_log_ajustes', 'user_id'], array['match_log_torneos', 'user_id'],
     array['user_notifications', 'recipient_id'], array['forum_subscriptions', 'user_id'], array['forum_thread_reads', 'user_id'],
@@ -8177,6 +8218,79 @@ begin
     and coalesce(g.kind, 'guide') = 'guide';
 end;
 $$;
+
+--
+-- Name: panel_de_la_app(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.panel_de_la_app() RETURNS TABLE(user_id uuid, username text, display_name text, avatar_url text, tipo text, sistema text, modelo text, so text, numero integer, ultima timestamp with time zone, avisos boolean, fallos bigint, agente text)
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $_$
+begin
+  if not public.is_admin() then
+    raise exception 'Solo para el equipo' using errcode = '42501';
+  end if;
+  return query
+  with fallo as (
+    select e.user_id as quien, case when e.user_agent ~* '(ios|ipados) [0-9.]+$' then 'iphone' else 'android' end as sis,
+           e.user_agent as ua, e.created_at as cuando, e.message as que, e.status as estado
+      from public.client_errors e
+     where e.user_id is not null and e.page_url like '/app/%' and e.user_agent like 'PokeDoc app %'
+  ), senas as (
+    select a.user_id as quien, 'android'::text as sis, max(a.updated_at) as cuando from public.android_avisos a group by a.user_id
+    union all
+    select i.user_id, 'iphone'::text, max(i.updated_at) from public.iphone_avisos i group by i.user_id
+  ), moviles as (
+    select m.user_id as quien, m.sistema as sis, m.modelo as mod, m.so as vers, m.numero as num, m.updated_at as cuando from public.app_moviles m
+    union all
+    select x.quien, x.sis, null::text, null::text, null::integer, max(x.cuando)
+      from (select s.quien, s.sis, s.cuando from senas s union all select f.quien, f.sis, f.cuando from fallo f) x
+     where not exists (select 1 from public.app_moviles m where m.user_id = x.quien and m.sistema = x.sis)
+     group by x.quien, x.sis
+  )
+  select p.id, p.username, p.display_name, p.avatar_url, p.tipo, v.sis, v.mod, v.vers, v.num, v.cuando,
+         exists (select 1 from senas s where s.quien = v.quien and s.sis = v.sis),
+         (select count(*) from fallo f where f.quien = v.quien and f.sis = v.sis and f.estado <> 'dismissed'
+             and f.cuando > now() - interval '30 days' and f.que not like 'IDEA (app)%'),
+         (select f.ua from fallo f where f.quien = v.quien and f.sis = v.sis order by f.cuando desc limit 1)
+    from moviles v
+    join public.user_profiles p on p.id = v.quien
+   where p.borrado_at is null
+   order by v.cuando desc;
+end $_$;
+
+--
+-- Name: panel_de_la_app_correos(text[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.panel_de_la_app_correos(p_correos text[]) RETURNS TABLE(correo text, user_id uuid, username text, display_name text)
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+begin
+  if not public.is_admin() then
+    raise exception 'Solo para el equipo' using errcode = '42501';
+  end if;
+  if coalesce(array_length(p_correos, 1), 0) > 500 then
+    raise exception 'Como mucho 500 correos de una vez.' using errcode = '22023';
+  end if;
+  return query
+  with pegados as (
+    select distinct on (public.correo_llano(c)) btrim(c) as dicho, public.correo_llano(c) as llano
+      from unnest(p_correos) as c where c like '%@%'
+  ), cuentas as (
+    -- También el correo con el que entra (Google o Apple), que puede ser otro.
+    select public.correo_llano(u.email::text) as llano, u.id as quien from auth.users u where u.email is not null
+    union
+    select public.correo_llano(i.identity_data ->> 'email'), i.user_id from auth.identities i where i.identity_data ->> 'email' is not null
+  )
+  select distinct on (g.llano) g.dicho, p.id, p.username, p.display_name
+    from pegados g
+    left join cuentas c on c.llano = g.llano
+    left join public.user_profiles p on p.id = c.quien and p.borrado_at is null
+   order by g.llano, p.id nulls last;
+end $$;
 
 --
 -- Name: para_ti_carta(text, text); Type: FUNCTION; Schema: public; Owner: -
@@ -17439,6 +17553,21 @@ CREATE TABLE public.app_feedback (
 );
 
 --
+-- Name: app_moviles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.app_moviles (
+    user_id uuid NOT NULL,
+    sistema text NOT NULL,
+    modelo text NOT NULL,
+    so text,
+    numero integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT app_moviles_sistema_check CHECK ((sistema = ANY (ARRAY['android'::text, 'iphone'::text])))
+);
+
+--
 -- Name: aviso_cifras; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -20689,6 +20818,13 @@ ALTER TABLE ONLY public.android_avisos
 
 ALTER TABLE ONLY public.app_feedback
     ADD CONSTRAINT app_feedback_pkey PRIMARY KEY (id);
+
+--
+-- Name: app_moviles app_moviles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_moviles
+    ADD CONSTRAINT app_moviles_pkey PRIMARY KEY (user_id, sistema, modelo);
 
 --
 -- Name: aviso_cifras aviso_cifras_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -23997,6 +24133,13 @@ ALTER TABLE ONLY public.app_feedback
     ADD CONSTRAINT app_feedback_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 --
+-- Name: app_moviles app_moviles_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_moviles
+    ADD CONSTRAINT app_moviles_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
 -- Name: aviso_cifras aviso_cifras_aviso_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -25841,6 +25984,12 @@ CREATE POLICY app_feedback_admin_update ON public.app_feedback FOR UPDATE USING 
 --
 
 CREATE POLICY app_feedback_insert_own ON public.app_feedback FOR INSERT WITH CHECK ((auth.uid() = user_id));
+
+--
+-- Name: app_moviles; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.app_moviles ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: tcg_archetypes arquetipos_escribir; Type: POLICY; Schema: public; Owner: -
@@ -28924,6 +29073,13 @@ REVOKE ALL ON FUNCTION public.android_avisos_quitar(p_token text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.android_avisos_quitar(p_token text) TO authenticated;
 
 --
+-- Name: FUNCTION app_movil_apuntar(p_sistema text, p_modelo text, p_so text, p_numero integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.app_movil_apuntar(p_sistema text, p_modelo text, p_so text, p_numero integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.app_movil_apuntar(p_sistema text, p_modelo text, p_so text, p_numero integer) TO authenticated;
+
+--
 -- Name: FUNCTION aviso_apuntarme(p_aviso uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -29547,6 +29703,12 @@ GRANT ALL ON FUNCTION public.coleccion_valor_de(p_user uuid) TO authenticated;
 REVOKE ALL ON FUNCTION public.comentario_mencion_avisar() FROM PUBLIC;
 
 --
+-- Name: FUNCTION correo_llano(p_correo text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.correo_llano(p_correo text) FROM PUBLIC;
+
+--
 -- Name: FUNCTION course_leaderboard(p_guide_id uuid, p_limit integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -30065,6 +30227,20 @@ REVOKE ALL ON FUNCTION public.on_private_message_email() FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public.panel_de_cursos() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.panel_de_cursos() TO authenticated;
+
+--
+-- Name: FUNCTION panel_de_la_app(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.panel_de_la_app() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.panel_de_la_app() TO authenticated;
+
+--
+-- Name: FUNCTION panel_de_la_app_correos(p_correos text[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.panel_de_la_app_correos(p_correos text[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.panel_de_la_app_correos(p_correos text[]) TO authenticated;
 
 --
 -- Name: FUNCTION para_ti_carta(p_id text, p_market text); Type: ACL; Schema: public; Owner: -
@@ -31467,6 +31643,12 @@ GRANT SELECT ON TABLE public.adviento_casillas TO authenticated;
 --
 
 GRANT ALL ON TABLE public.android_avisos TO service_role;
+
+--
+-- Name: TABLE app_moviles; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.app_moviles TO service_role;
 
 --
 -- Name: TABLE aviso_cifras; Type: ACL; Schema: public; Owner: -

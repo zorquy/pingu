@@ -1,0 +1,53 @@
+/* /admin → La app (tanda 1754). */
+#section-la-app .admin-card { margin-bottom: var(--e-lg); }
+#section-la-app h2 { margin: 0 0 var(--e-xs); font-size: var(--t-xl); }
+.qa-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-md); margin-bottom: var(--e-lg); }
+.qa-cifras div { padding: var(--e-md) var(--e-lg); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
+.qa-cifras b { display: block; font-family: var(--font-display); font-size: var(--t-2xl); line-height: 1.15; }
+.qa-cifras small { color: var(--text-mid); font-size: var(--t-sm); }
+.qa-versiones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm) var(--e-xl); }
+.qa-barra { display: grid; grid-template-columns: 176px minmax(0, 1fr) 28px; gap: var(--e-sm); align-items: center; font-size: var(--t-md); }
+.qa-barra i { height: 8px; border-radius: var(--radius-pill); background: var(--ice); }
+.qa-barra em { display: block; height: 100%; border-radius: inherit; background: var(--navy); }
+.qa-barra b { text-align: right; }
+.qa-mandos { display: flex; flex-wrap: wrap; gap: var(--e-sm); align-items: center; margin-bottom: var(--e-sm); }
+.qa-mandos input { flex: 1 1 240px; min-width: 0; min-height: 42px; }
+.qa-mandos input, #qaCorreos { padding: var(--e-sm) var(--e-md); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--white); color: var(--text); font: inherit; }
+#qaFiltros { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
+.qa-lista { margin: 0 0 var(--e-sm); padding: 0; list-style: none; }
+.qa-lista li { display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.2fr) 132px 112px; gap: var(--e-md); align-items: center; padding: var(--e-sm) 0; border-top: 1px solid var(--border); }
+.qa-cara { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background-size: cover; background-position: center; color: #fff; font-weight: 700; }
+.qa-quien { display: block; min-width: 0; color: var(--text); text-decoration: none; }
+.qa-quien:hover b { text-decoration: underline; }
+.qa-lista b { display: block; overflow: hidden; font-size: var(--t-md); text-overflow: ellipsis; white-space: nowrap; }
+.qa-lista small { display: block; color: var(--text-mid); font-size: var(--t-sm); }
+.qa-movil { display: flex; gap: var(--e-sm); align-items: center; min-width: 0; }
+.qa-movil svg { flex: none; color: var(--text-mid); }
+.qa-movil > span { min-width: 0; }
+.qa-chapa { display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--ice); color: var(--text); font-size: var(--t-sm); font-weight: 600; white-space: nowrap; }
+.qa-chapa.al-dia { background: var(--success-bg); }
+.qa-chapa.vieja { background: var(--warning-bg); }
+.qa-cuando { text-align: right; }
+.qa-fallos { color: var(--danger); font-weight: 600; }
+.qa-nada { margin: var(--e-lg) 0; color: var(--text-mid); }
+#qaCorreos { display: block; width: 100%; min-height: 96px; margin-top: var(--e-sm); resize: vertical; }
+.qa-montones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-md); }
+.qa-montones:not(:empty) { margin-top: var(--e-md); }
+.qa-montones > div { display: flex; flex-direction: column; gap: var(--e-xs); align-items: flex-start; min-width: 0; padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.qa-montones h3 { margin: 0; font-size: var(--t-lg); }
+.qa-montones p { max-width: 100%; margin: 0; color: var(--text); line-height: 1.5; overflow-wrap: anywhere; }
+.qa-montones .qa-nota { color: var(--text-mid); font-size: var(--t-sm); }
+.qa-montones button { margin-top: auto; }
+
+@media (max-width: 760px) {
+  .qa-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qa-versiones, .qa-montones { grid-template-columns: minmax(0, 1fr); }
+  .qa-mandos input { flex-basis: 100%; }
+  .qa-lista li { grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--e-xs) var(--e-md); padding: var(--e-md) 0; }
+  .qa-cara { grid-row: 1 / 3; align-self: start; }
+  .qa-movil { grid-column: 2; grid-row: 2; }
+  .qa-movil svg { display: none; }
+  .qa-movil b { white-space: normal; }
+  .qa-ver { grid-column: 3; grid-row: 2; align-self: start; text-align: right; }
+  .qa-cuando { grid-column: 3; grid-row: 1; }
+}

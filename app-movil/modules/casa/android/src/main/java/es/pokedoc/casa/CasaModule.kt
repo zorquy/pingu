@@ -13,10 +13,23 @@ import expo.modules.kotlin.modules.ModuleDefinition
 class CasaModule : Module() {
   private val ctx get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
 
+  @android.annotation.SuppressLint("PrivateApi")
+  private fun deFabrica(clave: String): String? = try {
+    (Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, clave) as? String)?.trim()?.takeIf { it.isNotEmpty() }
+  } catch (e: Throwable) { null }
+
   override fun definition() = ModuleDefinition {
     Name("PokeDocCasa")
 
     Function("dejarWidgets") { datos: String -> Widgets.guardar(ctx.applicationContext, datos) }
+
+    // Qué móvil es (1754), con el nombre que le da su marca si lo dice: «Redmi Note 12» se entiende y «23021RAA2Y» no.
+    // Nunca el que le ha puesto su dueño («Móvil de Ana»).
+    Function("modelo") {
+      val suyo = listOf("ro.product.marketname", "ro.vendor.oplus.market.name", "ro.config.marketing_name", "ro.vivo.market.name").firstNotNullOfOrNull { deFabrica(it) }
+      val marca = Build.MANUFACTURER.orEmpty().trim(); val m = suyo ?: Build.MODEL.orEmpty().trim()
+      if (m.startsWith(marca, true)) m else "$marca $m".trim()
+    }
 
     // El móvil pregunta dónde ponerlo. Falso si su pantalla de inicio no deja.
     Function("pegarWidget") { cual: String ->
