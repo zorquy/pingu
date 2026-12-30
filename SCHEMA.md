@@ -108572,6 +108572,17 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1751 — Las valoraciones en las apps
+
+Solo apps (Android y iPhone, el mismo código); la web, en la 1750. Sin SQL propia: usa las funciones de la 1750.
+
+- `piezas/Valoraciones.js`: `usarEstados(ids)` (`valoraciones_estado`), `usarNotas(ids)` (`valoraciones_notas`), `Valorar`, `HojaDeValorar`, `Opiniones`
+  (`valoraciones_de`, de veinte en veinte), `HojaDeOpiniones`, `FilaDeNota` y `Pastilla`. Al enviar se refrescan los tres.
+- Un fallo de la base (la SQL sin ejecutar) no reintenta ni avisa: no hay estado, no hay pregunta.
+- `MasDePersona` acepta `soloReportar`: abre directamente los motivos, para la bandera de una opinión.
+- `Persona` y `Tienda` aceptan `opiniones` en sus parámetros.
+- Prueba: `test-tanda-1751.mjs`. Recorrido con capturas en la versión de ordenador; falta abrirla en el emulador con la 128.
+
 ## Tanda 1750 — Valorar a las tiendas y a las personas
 
 **Por qué una tabla nueva** (`valoraciones`) y no más columnas en `trade_confirmations`: entre personas nadie debe ver lo del otro hasta haber valorado,

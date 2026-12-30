@@ -27,6 +27,7 @@ import { Toque, vibrar } from '../piezas/Toque'
 import { compartirTexto } from '../piezas/compartir'
 import { elegirFoto, subirFoto } from '../piezas/foto'
 import { normalizeSearch } from '../../../js/texto.js'
+import { FilaDeNota, HojaDeOpiniones, usarNotas } from '../piezas/Valoraciones'
 import { instagramDe } from '../../../js/tiendas-puro.js'
 import { PLANES } from '../../../js/tienda-plan-puro.js'
 import { mensajeDe, releer, usarCobros, usarFicha, usarHacer, usarHoy, usarNovedades, usarPlan, usarVendible } from './datos'
@@ -39,7 +40,7 @@ const enlaceDe = (p) => `https://pokedoc.es/tiendas/${encodeURIComponent(p?.user
 const enlaceDeQR = (p) => `${enlaceDe(p)}?utm_source=qr&utm_medium=mesa`
 
 export function Escaparate() {
-  const p = usarParte('escaparate'); const t = usarTema(); const nav = useNavigation(); const { perfil } = usarSesion(); const h = usarHoy('hoy'); const n = usarNovedades(); const v = usarVendible(); const [linea, setLinea] = useState(null)
+  const p = usarParte('escaparate'); const t = usarTema(); const nav = useNavigation(); const { perfil } = usarSesion(); const h = usarHoy('hoy'); const n = usarNovedades(); const v = usarVendible(); const [linea, setLinea] = useState(null); const nota = usarNotas([perfil?.id])?.(perfil?.id); const [opi, setOpi] = useState(false)
   const D = (v.data || []).filter((x) => x.destacada), O = (v.data || []).filter((x) => x.en_oferta); const u = enlaceDe(perfil)
   const Tira = ({ x, L }) => <><Titulo x={x} /><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((y) => <Toque key={y.id} onPress={() => setLinea(y)} estilo={{ gap: 6 }}><Dibujo x={y} ancho={96} /><Texto tipo="fuerte" color={y.en_oferta ? 'mal' : 'texto'}>{E(y.en_oferta ? y.oferta_precio : y.precio)}</Texto></Toque>)}</Deslizable></>
   return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo, paddingTop: 6 }} refreshControl={<Tirar onRefresh={releer} />}>
@@ -48,6 +49,7 @@ export function Escaparate() {
       <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>{[['share', 'Compartir', () => compartirTexto(`Mira lo que tengo: ${u}`)], ['link', 'Copiar', () => Portapapeles.setStringAsync(u).then(() => avisar('Enlace copiado'))], ['eye', 'Verla', () => // La sección también se llama «Tienda»: sin subir a la pila, te dejaba donde estabas.
       nav.getParent()?.navigate('Tienda', { id: perfil.id, perfil, tienda: { ...perfil, id: perfil.id } })]].map(([i, x, f]) => <Toque key={x} vibra="toque" onPress={f} estilo={{ flexGrow: 1, height: 48, borderRadius: 24, paddingHorizontal: 12, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,.2)' }}><Icono nombre={i} tamano={17} color="#fff" /><Texto tipo="chico" color="#fff" estilo={{ fontFamily: LETRA.fuerte }}>{x}</Texto></Toque>)}</View></LinearGradient>
     <FilaDeCifras estilo={{ marginTop: 14 }} datos={[[miles(h.data?.visitas?.actual), 'visitas hoy'], [miles(n.data?.seguidores), 'te siguen'], [miles((h.data?.demanda || []).reduce((a, x) => a + x.quieren, 0)), 'buscan lo tuyo']]} />
+    {nota && <View style={{ marginTop: 14 }}><FilaDeNota n={nota} onPress={() => setOpi(true)} /><HojaDeOpiniones propia abierta={opi} cerrar={() => setOpi(false)} id={perfil.id} nombre={perfil.display_name} /></View>}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M, marginTop: 14 }}>{[['bell', 'Novedades', 'Avisa a quien te sigue', 'NovedadesDeTienda', '#7cbae4'], ['trophy', 'Torneos', 'Monta uno en tu local', 'TorneosDeTienda', '#9d7bf5'], ['mapPin', 'Tus datos', 'Horario, web y logo', 'DatosDeTienda', '#e4b44a'], ['wallet', 'Cómo cobras', 'Bizum, PayPal, en mano', 'DatosDeTienda:cobros', '#34d399']].map(([i, x, y, r, k]) => <Toque key={x} vibra="toque" onPress={() => { const [n, a] = r.split(':'); nav.navigate(n, a && { [a]: true }) }} estilo={{ width: '48%', flexGrow: 1, borderRadius: 24, padding: 16, gap: 12, backgroundColor: t.caja }}><View style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: `${k}2b` }}><Icono nombre={i} tamano={21} color={t.oscuro ? k : 'texto'} /></View><View><Texto tipo="fuerte">{x}</Texto><Texto tipo="nota" color="medio">{y}</Texto></View></Toque>)}</View>
     {D.length > 0 ? <Tira x="Destacadas" L={D} /> : v.data?.length > 0 && <View style={{ margin: M, marginTop: 20, padding: 16, borderRadius: 22, backgroundColor: t.caja, flexDirection: 'row', gap: 14, alignItems: 'center' }}><Icono nombre="star" color="medio" /><Texto color="medio" estilo={{ flex: 1 }}>Destaca hasta ocho cartas desde su ficha: salen las primeras en tu escaparate.</Texto></View>}
     {O.length > 0 && <Tira x="En oferta" L={O} />}<LaLinea linea={linea} cerrar={() => setLinea(null)} />

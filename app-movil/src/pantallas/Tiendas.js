@@ -22,6 +22,7 @@ import { Cifras, anchoDe } from '../piezas/bloques'
 import { cartasPorClaves } from '../../../js/mi-coleccion/datos.js'
 import { euros } from '../../../js/cardmarket.js'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+import { Pastilla, usarNotas } from '../piezas/Valoraciones'
 
 // Las cartas y los productos de una lista de fichas de stock.
 const conDibujo = async (F) => { const cs = F.filter((x) => x.card_id), ps = [...new Set(F.map((x) => x.product_id).filter(Boolean))]; const [C, P] = await Promise.all([cs.length ? cartasPorClaves(cs) : new Map(), ps.length ? supabase.from('tcg_products').select('id,name,image').in('id', ps).then((r) => r.data || []) : []]); return F.map((x) => ({ ...x, carta: x.card_id ? C.get(`${x.card_id}|${x.market || 'WEST'}`) : null, producto: P.find((p) => p.id === x.product_id) })).filter((x) => x.carta || x.producto) }
@@ -51,6 +52,7 @@ function Lista() {
   const p = usarParte('tiendas'); const nav = useNavigation(); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width - 24, 4, 8)
   const q = usarAgenda(); const [ciudad, setCiudad] = useState(''); const [como, setComo] = useState('')
   const T = (q.data?.tiendas || []).filter((s) => (!ciudad || s.ciudad === ciudad) && (!como || (como === 'local' ? s.con_local : como === 'online' ? s.online : s.de_tu_lista > 0)))
+  const nota = usarNotas((q.data?.tiendas || []).map((s) => s.id))
   const ciudades = [...new Set((q.data?.tiendas || []).map((s) => s.ciudad).filter(Boolean))]
   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
   return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo, paddingTop: 14 }}>{q.isPending ? <Siluetas n={3} alto={220} /> : <>
@@ -58,7 +60,7 @@ function Lista() {
     <FilaDeFiltros><Desplegable titulo="Dónde" opciones={[{ id: '', texto: 'Toda España', icono: 'mapPin' }, ...ciudades.map((c) => ({ id: c, texto: c, icono: 'mapPin' }))]} elegida={ciudad} alElegir={setCiudad} />{[['lista', 'De tu lista', 'heart'], ['local', 'Con local', 'store'], ['online', 'Online', 'globe']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={como === k} onPress={() => setComo(como === k ? '' : k)} />)}</FilaDeFiltros>
     {T.map((s) => <Toque key={s.id} hunde={0.985} onPress={() => nav.navigate('Tienda', { id: s.id, perfil: s, tienda: s })} estilo={{ marginHorizontal: M, marginBottom: 16, borderRadius: 24, overflow: 'hidden', backgroundColor: t.caja }}>
       {s.banner_url ? <Image source={deLaWeb(s.banner_url)} style={{ height: 92 }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ height: 92, backgroundColor: '#2b6a93' }} />}
-      <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 12, marginTop: -18, alignItems: 'flex-end' }}><Avatar perfil={s} tamano={66} aro={t.caja} /><View style={{ flex: 1, paddingBottom: 2 }}><Texto tipo="titulo" numberOfLines={1}>{nombreDe(s)}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{[s.ciudad || (s.online && 'Online'), `${s.cartas} cartas`, s.productos > 0 && `${s.productos} productos`].filter(Boolean).join(' · ')}</Texto></View></View>
+      <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 12, marginTop: -18, alignItems: 'flex-end' }}><Avatar perfil={s} tamano={66} aro={t.caja} /><View style={{ flex: 1, paddingBottom: 2 }}><Texto tipo="titulo" numberOfLines={1}>{nombreDe(s)}</Texto><Texto tipo="chico" color="medio" numberOfLines={1}>{[s.ciudad || (s.online && 'Online'), `${s.cartas} cartas`, s.productos > 0 && `${s.productos} productos`].filter(Boolean).join(' · ')}</Texto></View><View style={{ paddingBottom: 4 }}><Pastilla n={nota?.(s.id)} /></View></View>
       <View style={{ flexDirection: 'row', gap: 8, padding: 12 }}>{s.vista.slice(0, 4).map((x) => <View key={x.id}><Dibujo x={x} ancho={w} /><Precio x={x} /></View>)}</View>
     </Toque>)}{!T.length && <Vacio icono="store" titulo="Ninguna así" />}</>}</ScrollView>
 }

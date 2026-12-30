@@ -13,11 +13,11 @@ import { Icono } from './Icono'
 import { Texto } from './Texto'
 import { Toque, vibrar } from './Toque'
 
-// `reporte` es lo que se reporta: por defecto la persona; en el foro, ese mensaje.
-export function MasDePersona({ abierta, cerrar, persona, compartir = true, reporte }) {
+// `reporte` es lo que se reporta: por defecto la persona; en el foro, ese mensaje. `soloReportar` va directa a los motivos.
+export function MasDePersona({ abierta, cerrar, persona, compartir = true, reporte, soloReportar }) {
   const t = usarTema(); const yo = usarYo(); const B = usarBloqueados(); const bloqueada = B?.includes(persona?.id)
   const [paso, setPaso] = useState('menu'); const [motivo, setMotivo] = useState('acoso'); const [detalle, setDetalle] = useState(''); const [va, setVa] = useState(false)
-  useEffect(() => { if (abierta) { setPaso('menu'); setMotivo('acoso'); setDetalle('') } }, [abierta, persona?.id])
+  useEffect(() => { if (abierta) { setPaso(soloReportar ? 'reportar' : 'menu'); setMotivo('acoso'); setDetalle('') } }, [abierta, persona?.id])
   const hacer = async (f, dicho) => { setVa(true); try { await f(); vibrar('bien'); cerrar(); avisar(dicho) } catch { vibrar('mal'); avisar('No se ha podido. Prueba otra vez', 'error') } setVa(false) }
   const poner = (si) => hacer(() => bloquear(yo, persona.id, si), si ? `Has bloqueado a ${nombreDe(persona)}` : 'Desbloqueada')
   const pie = paso === 'reportar' ? <Boton texto={va ? 'Enviando…' : 'Enviar'} desactivado={va} onPress={() => hacer(() => reportar(yo, ...(reporte || ['user', persona.id]), motivo, detalle), 'Gracias, lo revisa el equipo')} />

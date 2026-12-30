@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-30 (987) — PINGU-Claude (1751 — Valorar a las tiendas y a las personas, en las apps)
+
+- **Lo mismo que la 1750, en Android y iPhone** (sale en la 128). Los motivos y los textos salen de `js/valoraciones-puro.js`, que comparten.
+- **Una pieza para todo** (`app-movil/src/piezas/Valoraciones.js`): la pregunta de dos caritas y su hoja, las opiniones con «Contestar» y reportar, y la nota.
+  La carita pasa a `piezas/Carita.js`.
+- **Dónde sale**: en la compra (con «No me ha llegado» a los 14 días), al acabar un trato, en la hoja de tratos del perfil, en la página de una tienda, en la
+  lista de tiendas y en «Tu tienda». `?opiniones=1` de los avisos la abre.
+- **Sin la SQL 1750 no se pinta nada** de esto.
+- **Pendiente**: ejecutar `supabase-migration-1750-valoraciones.sql` (tres `true`), subir la 1749, la 1750 y esta, y preparar la 128 abriéndola en el emulador.
+
 ## 2026-12-30 (986) — PINGU-Claude (1750 — Valorar a las tiendas y a las personas)
 
 - **Lo que pidió PINGU**: quien compraba a una tienda no podía valorarla, y entre personas solo se decía «bien» o «mal». Aprobó la propuesta: la misma

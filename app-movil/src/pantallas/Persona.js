@@ -7,7 +7,7 @@ import { useNavigation } from '@react-navigation/native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BotonDeCabecera } from '../navegacion'
 import { M, Seccion, usarAcento, usarTema } from '../base/tema'
-import { usarYo } from '../base/sesion'
+import { usarSesion, usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
@@ -21,6 +21,10 @@ import { Bandera } from '../piezas/Bandera'
 import { Senas } from '../piezas/Senas'
 import { Hoja } from '../piezas/Hoja'
 import { ColgarPost } from '../piezas/ColgarPost'
+import { CARA, Carita } from '../piezas/Carita'
+import { HojaDeValorar, Opiniones, usarEstados } from '../piezas/Valoraciones'
+import { yaValorado } from '../../../js/valoraciones-puro.js'
+import { mirarLogrosDeColeccion } from '../datos/logros-de-coleccion'
 import { AvisoDeBloqueo, MasDePersona } from '../piezas/MasDePersona'
 import { usarBloqueados } from '../datos/bloqueos'
 import { PestanasArriba } from '../piezas/PestanasArriba'
@@ -31,9 +35,9 @@ import { FilaDeGuia } from './Aprender'
 import { Redondo } from './Guia'
 import { FondoDeTorneo } from './Jugar'
 import { LinearGradient } from 'expo-linear-gradient'
-import Svg, { Circle, Path } from 'react-native-svg'
+import Svg, { Circle } from 'react-native-svg'
 import { Cifras, anchoDe, num } from '../piezas/bloques'
-import { caritaDe, elOtroDe, miValoracion, ultimosHechos, valorarCambio } from '../../../js/cambios-hechos.js'
+import { caritaDe, elOtroDe, ultimosHechos } from '../../../js/cambios-hechos.js'
 import { cartasPorClaves, claveDeCarta, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
 import { precioRealDe } from '../datos/precio'
 import { nivelDeXp } from '../../../js/niveles.js'
@@ -66,7 +70,7 @@ export default function Persona({ route, navigation }) {
       {id !== yo && bloqueados?.includes(id) ? <AvisoDeBloqueo persona={p} estilo={{ marginTop: 8, marginHorizontal: M }} /> : id !== yo && <View style={{ flexDirection: 'row', gap: 10, paddingTop: 8, paddingHorizontal: M }}><Boton texto={width < 350 ? 'Proponer' : 'Proponer cambio'} icono="arrowLeftRight" onPress={() => navigation.navigate(...(yo ? ['Proponer', { otro: p }] : ['Entrar']))} estilo={{ flex: 1, paddingHorizontal: 12 }} /><Boton suave icono="messageSquare" onPress={escribir} estilo={{ width: 54, paddingHorizontal: 0 }} /><Boton suave texto={sigo.data ? 'Siguiendo' : 'Seguir'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ paddingHorizontal: 18 }} /></View>}
     </View>
     <View>{pestanias}</View>
-    {!q.data ? <Siluetas n={3} alto={140} /> : ver === 'cambios' ? <DeColeccion id={id} d={q.data} nombre={nombreDe(p)} /> : ver === 'juega' ? <DeJugar id={id} p={p} /> : <Escribe id={id} que={ver} p={p} />}
+    {!q.data ? <Siluetas n={3} alto={140} /> : ver === 'cambios' ? <DeColeccion id={id} d={q.data} nombre={nombreDe(p)} abierta={Boolean(route.params.opiniones)} /> : ver === 'juega' ? <DeJugar id={id} p={p} /> : <Escribe id={id} que={ver} p={p} />}
   </ScrollView>
     {pegada ? <View style={{ position: 'absolute', left: 0, right: 0, top: 0, paddingTop: s.top, backgroundColor: t.fondo }}><View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 6, paddingRight: 6 }}><BotonDeCabecera icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><Avatar perfil={p} tamano={34} /><Texto tipo="titulo" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(p)}</Texto><BotonDeCabecera icono={id === yo ? 'share' : 'moreHorizontal'} nombre={id === yo ? 'Compartir' : 'Más opciones'} onPress={abrirMas} /></View>{pestanias}</View> :
     <View style={{ position: 'absolute', top: s.top + 6, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between' }}><Redondo icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><Redondo icono={id === yo ? 'share' : 'moreHorizontal'} nombre={id === yo ? 'Compartir' : 'Más opciones'} onPress={abrirMas} /></View>}
@@ -86,12 +90,10 @@ export function CabezaDePersona({ p, arriba = 0, alto = 150, tocar }) {
     {!!p?.bio && <Texto estilo={{ paddingHorizontal: M, paddingTop: 10 }}>{p.bio}</Texto>}
   </View>
 }
-const CARA = { excelente: ['#22b573', 'M12 21c3 3.4 9 3.4 12 0'], muybien: ['#7cc04b', 'M12.5 21c2.6 2.4 8.4 2.4 11 0'], bien: ['#e4b44a', 'M12.5 22h11'], regular: ['#f0894a', 'M12 24c3-3.2 9-3.2 12 0'], mal: ['#e5484d', 'M12 25c3-4.2 9-4.2 12 0'], nuevo: ['#8394a0', 'M12.5 22h11'] }
-export const Carita = ({ clave, tamano = 48 }) => <Svg width={tamano} height={tamano} viewBox="0 0 36 36"><Circle cx={18} cy={18} r={17} fill={CARA[clave][0]} /><Circle cx={12.5} cy={14} r={2.2} fill="#06231a" /><Circle cx={23.5} cy={14} r={2.2} fill="#06231a" /><Path d={CARA[clave][1]} stroke="#06231a" strokeWidth={2.4} strokeLinecap="round" fill="none" /></Svg>
 // ── Colección: si es de fiar, qué da y qué busca, su vitrina y lo último que ha metido ──
-function DeColeccion({ id, d, nombre }) {
+function DeColeccion({ id, d, nombre, abierta }) {
   const { width } = useWindowDimensions(); const t = usarTema(); const nav = useNavigation()
-  const yo = usarYo(); const [todo, setTodo] = useState(false); const [tratos, setTratos] = useState(false)
+  const yo = usarYo(); const [todo, setTodo] = useState(false); const [tratos, setTratos] = useState(Boolean(abierta))
   const v = useQuery({ queryKey: ['de-coleccion', id], queryFn: async () => { const [s, c, n] = await Promise.all([supabase.from('user_showcase').select('*').eq('user_id', id).order('posicion'), supabase.from('user_collection').select('card_id, market, idioma, created_at').eq('user_id', id).order('created_at', { ascending: false }).limit(18), supabase.from('user_collection').select('card_id', { count: 'exact', head: true }).eq('user_id', id)]); const F = [...(s.data || []), ...(c.data || [])]; const C = F.length ? await cartasPorClaves(F) : new Map(); const de = (L) => L.map((x) => C.get(claveDeCarta(x.card_id, x.market || 'WEST'))).filter(Boolean); return { vitrina: de(s.data || []), ultimas: de(c.data || []), n: n.count || 0 } } })
   const c = caritaDe(d.rep), color = CARA[c.clave][0], h = Number(d.rep?.hechos) || 0
   const wv = Math.floor((width - 2 * M - 28 - 20) / 3)
@@ -107,13 +109,16 @@ function DeColeccion({ id, d, nombre }) {
 }
 // Sus tratos: la carita, cuántos y de qué clase. Con quién, solo en tu propio perfil.
 function Tratos({ abierta, cerrar, r, id, nombre }) {
-  const yo = usarYo(); const t = usarTema(); const nav = useNavigation(); const mio = id === yo; const c = caritaDe(r), h = Number(r?.hechos) || 0
+  const yo = usarYo(); const { releer } = usarSesion(); const t = usarTema(); const nav = useNavigation(); const mio = id === yo; const c = caritaDe(r), h = Number(r?.hechos) || 0
   const q = useQuery({ queryKey: ['mis-hechos', id], enabled: Boolean(abierta && mio), queryFn: async () => { const F = (await ultimosHechos(id, 50)) || []; const ids = [...new Set(F.map((f) => elOtroDe(f, id)))]; const G = ids.length ? lanzar(await supabase.from('user_profiles').select('id, username, display_name, avatar_url').in('id', ids)) : []; return F.map((f) => ({ f, p: G.find((x) => x.id === elOtroDe(f, id)) })) } })
-  const valorar = async (f, v) => { vibrar(v === 'bien' ? 'bien' : 'golpe'); try { await valorarCambio(f.id, v); q.refetch() } catch { avisar('No se ha podido guardar', 'error') } }
+  const E = usarEstados(abierta && mio ? (q.data || []).map(({ f }) => f.id) : []); const [abre, setAbre] = useState(null)
   return <Hoja abierta={abierta} alCerrar={cerrar}><View style={{ paddingHorizontal: M, gap: 18, paddingBottom: 16 }}><View style={{ alignItems: 'center', gap: 8 }}><Carita clave={c.clave} tamano={86} /><Texto tipo="grande">{c.texto}</Texto><Texto color="medio">{h ? `El ${c.pct} % de sus tratos fue bien` : 'Aún sin tratos'}</Texto></View>
     {h > 0 && <View style={{ marginHorizontal: -M }}><Cifras datos={[[r.cambios || 0, 'cambios', 'arrowLeftRight', '#9d7bf5'], [r.ventas || 0, 'ventas', 'coins', '#e4b44a'], [r.compras || 0, 'compras', 'arrowDown', '#34b67f']]} /></View>}
     {r?.primero && <Texto tipo="chico" color="medio" centro>Cambia en PokeDoc desde {new Date(r.primero).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</Texto>}
-    {mio && (q.data || []).map(({ f, p }) => { const v = miValoracion(f, id); return <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Toque onPress={() => { cerrar(); if (p?.username) nav.push('Persona', { username: p.username, id: p.id, perfil: p }) }}><Avatar perfil={p} tamano={42} /></Toque><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDe(p)}</Texto><Texto tipo="nota" color="medio">{haceCuanto(f.hecho_b_at > f.hecho_a_at ? f.hecho_b_at : f.hecho_a_at)}</Texto></View>{v ? <Carita clave={v === 'bien' ? 'excelente' : 'mal'} tamano={34} /> : <View style={{ flexDirection: 'row', gap: 8 }}>{[['bien', 'excelente', 'Fue bien'], ['problema', 'mal', 'Fue mal']].map(([k, y, x]) => <Toque key={k} accessibilityLabel={x} hunde={0.86} onPress={() => valorar(f, k)}><Carita clave={y} tamano={40} /></Toque>)}</View>}</View> })}
+    {mio && q.data?.length > 0 && <Texto tipo="titulo">Tus tratos</Texto>}
+    {mio && (q.data || []).map(({ f, p }) => { const e = E.data?.[f.id], v = e ? e.mia?.valor : f.user_a === id ? f.valoracion_a : f.valoracion_b; return <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Toque onPress={() => { cerrar(); if (p?.username) nav.push('Persona', { username: p.username, id: p.id, perfil: p }) }}><Avatar perfil={p} tamano={42} /></Toque><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDe(p)}</Texto><Texto tipo="nota" color="medio">{e?.mia && !e.mia.visible ? yaValorado(e, nombreDe(p))[1] : haceCuanto(f.hecho_b_at > f.hecho_a_at ? f.hecho_b_at : f.hecho_a_at)}</Texto></View>{e?.puede ? <Boton suave texto={v ? 'Cambiar' : 'Valorar'} onPress={() => setAbre({ id: f.id, nombre: nombreDe(p), e })} /> : null}{!!v && <Carita clave={v === 'bien' ? 'excelente' : 'mal'} tamano={34} />}</View> })}
+    <HojaDeValorar abierta={Boolean(abre)} cerrar={() => setAbre(null)} id={abre?.id} nombre={abre?.nombre || ''} e={abre?.e} alAcabar={() => { q.refetch(); mirarLogrosDeColeccion(yo, releer, 1500) }} />
+    {(h > 0 || mio) && abierta && <Opiniones id={id} nombre={nombre} propia={mio} alCerrar={cerrar} cabecera={(d) => (d?.total ? <Texto tipo="titulo">{mio ? 'Lo que dicen de ti' : 'Lo que dicen'}</Texto> : null)} />}
     {!mio && h > 0 && <Texto tipo="nota" color="tenue" centro>Con quién cambia {nombre} no se enseña</Texto>}</View></Hoja>
 }
 // ── Jugar: sus torneos y sus logros ──

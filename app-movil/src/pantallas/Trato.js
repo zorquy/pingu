@@ -34,7 +34,7 @@ import { usarLineas, valorDeCopia } from '../datos/coleccion'
 import { cartasPorClaves, claveDeCarta, claveDeLineaEnMercado, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
 import { CAMPOS_DIRECCION, COMOS, COMOS_CON_DATO, MOTIVOS_DE_PROBLEMA, balanceDe, cambiosDesde, cuandoCorto, datoBonito, dineroDeOferta, dineroQueCuadra, envioAutomatico, estadoDe, estaViva, euros, faltaCobro, faltaComoCobrar, faltaDireccion, faltaMandar, faltaPagar, lineasDeDireccion, necesitaDireccion, nombreDeComo, pasosDelTrato, puedeAvisarProblema, puedeRecordar, quienCobra, tipoDe, validarCobro, validarDireccion } from '../../../js/cambio-propuesta-puro.js'
 import { guardarMiCobro, guardarMiDireccion, miCobro, miDireccion, ponerCobroEnTrato, ponerEnTrato } from '../../../js/cambio-direccion.js'
-import { confirmacionesPorId, miValoracion } from '../../../js/cambios-hechos.js'
+import { Valorar, usarEstados } from '../piezas/Valoraciones'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { Desglose, Envios, TIPO } from '../piezas/DatosDelTrato'
 import { enviosDelTrato, fraseDeMercado, loQuePaga, pagadoDe, pagaElEnvio, vaPorCorreo } from '../../../js/cambio-propuesta-puro.js'
@@ -226,7 +226,7 @@ export default function Trato({ route, navigation }) {
     <Toque hunde={0.985} onPress={() => navigation.navigate('Persona', { username: o.otro?.username, id: otro, perfil: o.otro })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: M }}><Avatar perfil={o.otro} tamano={58} /><View style={{ flex: 1 }}><Texto tipo="chico" color="medio">{TITULO[tipo]}</Texto><Texto tipo="grande" numberOfLines={1}>{nombre}</Texto></View></Toque>
     {hecha ? <View style={{ marginHorizontal: M, height: 150, borderRadius: 28, overflow: 'hidden', justifyContent: 'center', padding: 20, backgroundColor: '#1a7f56' }}><Pokemon dex={25} tamano={170} estilo={{ position: 'absolute', right: -14, bottom: -24 }} /><Texto tipo="grande" color="#fff">{e.texto}</Texto><Texto color="#d5f3e4" estilo={{ maxWidth: '62%' }}>Las cartas ya están en su sitio</Texto></View>
       : e.frase ? <View style={{ marginHorizontal: M, padding: 18, borderRadius: 26, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: e.tono === 'toca' ? `${a.color}2b` : t.caja }}><Icono nombre={e.tono === 'toca' ? 'zap' : 'clock'} tamano={28} color={e.tono === 'toca' ? a.color : 'medio'} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="titulo">{e.corto || e.texto}</Texto>{fraseDe(e) !== `${e.corto || e.texto}.` && <Texto tipo="chico" color="medio">{fraseDe(e)}</Texto>}</View></View> : <View style={{ marginHorizontal: M, padding: 18, borderRadius: 26, backgroundColor: t.caja }}><Texto tipo="titulo">{e.texto}</Texto></View>}
-    {hecha && <Valorar o={o} nombre={nombre} />}
+    {hecha && <TuOpinion o={o} nombre={nombre} />}
     {cambia.length > 0 && <View style={{ marginHorizontal: M, padding: 14, borderRadius: 20, gap: 4, backgroundColor: `${t.ambar}22` }}><Texto tipo="fuerte">Ha cambiado</Texto>{cambia.map((c, i) => <Texto key={i} tipo="chico" color="medio">{c.texto || `${c.antes} → ${c.ahora}`}</Texto>)}</View>}
     <Envios o={o} yo={yo} />
     <View style={{ gap: 12, paddingHorizontal: M }}>{suyas.length > 0 && <Bandeja titulo="Recibes" L={suyas} suma={suma(suyas)} color={t.bien} />}{mias.length > 0 && <Bandeja titulo="Das" L={mias} suma={suma(mias)} color={t.ambar} />}{d.cantidad > 0 && <Dato icono={ICONO_COMO[o.dinero_como] || 'wallet'} titulo={`${d.pagaYo ? 'Y pagas' : 'Y te paga'} ${euros(d.cantidad)}`} debajo={tipo === 'cambio' ? `Quedáis en ${euros(suma(suyas) + (d.pagaYo ? 0 : d.cantidad))} y ${euros(suma(mias) + (d.pagaYo ? d.cantidad : 0))}` : ''} />}</View>
@@ -282,12 +282,8 @@ function Datos({ hoja, o, yo, cerrar, hacer, nombre }) {
     <Hoja abierta={hoja === 'problema'} alCerrar={cerrar} titulo="¿Qué ha pasado?" pie={<Boton texto="Avisar al equipo" icono="flag" onPress={() => hacer('problema', { motivo, texto: texto.trim() }, 'Lo miramos y os escribimos')} />}><View style={{ paddingHorizontal: M, gap: 14 }}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{MOTIVOS_DE_PROBLEMA.map(([k, x]) => <Ficha key={k} texto={x} puesta={motivo === k} onPress={() => setMotivo(k)} />)}</View><TextInput style={[campo, { height: 100, paddingTop: 15, textAlignVertical: 'top' }]} multiline value={texto} onChangeText={setTexto} placeholder="Cuéntanoslo" placeholderTextColor={t.medio} /></View></Hoja>
   </>
 }
-// Al acabar: ¿ha ido bien? Es lo que sale en su perfil.
-function Valorar({ o, nombre }) {
-  const yo = usarYo(); const { releer } = usarSesion(); const t = usarTema()
-  const q = useQuery({ queryKey: ['confirmacion', o.confirmacion], enabled: Boolean(o.confirmacion), queryFn: async () => (await confirmacionesPorId([o.confirmacion])) })
-  const c = q.data?.get?.(o.confirmacion) || (Array.isArray(q.data) ? q.data[0] : null)
-  if (!c || miValoracion(c, yo)) return null
-  const dar = async (v) => { vibrar('bien'); const { error } = await supabase.rpc('cambio_valorar', { p_id: o.confirmacion, p_valor: v }); if (error) return avisar(error.message, 'error'); avisar('¡Gracias!', 'bien'); q.refetch(); mirarLogrosDeColeccion(yo, releer, 1500) }
-  return <View style={{ marginHorizontal: M, padding: 18, borderRadius: 26, gap: 14, backgroundColor: t.caja }}><Texto tipo="titulo" centro>¿Ha ido bien con {nombre}?</Texto><View style={{ flexDirection: 'row', gap: 10 }}><Boton texto="Todo bien" icono="smile" color="#0b8a60" tinta="#fff" onPress={() => dar('bien')} estilo={{ flex: 1 }} /><Boton suave texto="No" onPress={() => dar('problema')} estilo={{ flex: 1, backgroundColor: t.cajaAlta }} /></View></View>
+// Al acabar: «¿Qué tal con…?» (1751). Es lo que sale en su perfil cuando valoráis los dos.
+function TuOpinion({ o, nombre }) {
+  const yo = usarYo(); const { releer } = usarSesion(); const t = usarTema(); const e = usarEstados([o.confirmacion]).data?.[o.confirmacion]
+  return e && (e.mia || e.puede) ? <Valorar id={o.confirmacion} nombre={nombre} e={e} alAcabar={() => mirarLogrosDeColeccion(yo, releer, 1500)} estilo={{ marginHorizontal: M, padding: 18, borderRadius: 26, backgroundColor: t.caja }} /> : null
 }

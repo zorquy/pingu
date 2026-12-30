@@ -60,10 +60,10 @@ export function pantallaDe(url, tienda = esTienda) {
   // Una carta en el enlace de alguien es siempre la de una tienda (`tienda_la_tiene`).
   // El QR de un álbum de tienda (1745): directo al álbum.
   if ((p[0] === 'usuario' || p[0] === 'tiendas') && p[1] && /^[0-9a-f-]{36}$/i.test(q.get('album') || '')) return ['AlbumDeTienda', { id: q.get('album'), username: p[1], ...(q.get('utm_source') === 'qr' && { qr: true }) }]
-  if ((p[0] === 'usuario' && p[1] && q.get('carta')) || (p[0] === 'tiendas' && p[1])) return ['Tienda', { username: p[1], ...(q.get('carta') && { carta: q.get('carta') }), ...(q.get('utm_source') === 'qr' && { qr: true }) }]
+  if ((p[0] === 'usuario' && p[1] && q.get('carta')) || (p[0] === 'tiendas' && p[1])) return ['Tienda', { username: p[1], ...(q.has('opiniones') && { opiniones: true }), ...(q.get('carta') && { carta: q.get('carta') }), ...(q.get('utm_source') === 'qr' && { qr: true }) }]
   if (p[0] === 'perfil' && q.get('ver') === 'logros') return ['Logros']
   if (p[0] === 'perfil') return miUsuario && !q.get('sugerencias') ? ['Persona', { username: miUsuario }] : null
-  if (p[0] === 'usuario' && p[1]) return ['Persona', { username: p[1] }]
+  if (p[0] === 'usuario' && p[1]) return ['Persona', { username: p[1], ...(q.has('opiniones') && { opiniones: true }) }]
   if (p[0] === 'carta' && p[1]) return ['Carta', { ruta: p[1] }]
   if (p[0] === 'carta' && q.get('id')) return ['Carta', { id: q.get('id') }]
   if (p[0] === 'cartas' && q.get('set')) return ['Expansion', { id: q.get('set') }]
