@@ -2131,6 +2131,12 @@ export const supabase = {
       for (const t of ['tcg_cards', 'tcg_card_versions', 'user_collection']) for (const x of T[t] || []) if (ids.includes(t === 'tcg_cards' ? x.id : x.card_id)) x.market = args.p_destino
       return { data: { cartas: ids.length, copias: 0 }, error: null }
     }
+    // Quién usa la app (1754).
+    if (nombre === 'panel_de_la_app' || nombre === 'panel_de_la_app_correos') {
+      if (window.__SIN_1754__) return { data: null, error: { code: 'PGRST202', message: `Could not find the function public.${nombre}` } }
+      if (nombre === 'panel_de_la_app') return { data: window.__FAKE_APP__ || [], error: null }
+      return { data: args.p_correos.map((c) => ({ correo: c, user_id: null, ...(window.__FAKE_TESTERS__ || {})[c] })), error: null }
+    }
     // Los productos a mano (1753).
     if (['catalogo_productos_mesa', 'catalogo_guardar_productos'].includes(nombre)) {
       const mal = (code, message) => ({ data: null, error: { code, message } })

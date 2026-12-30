@@ -1,0 +1,1028 @@
+From 2609fab68eb79843fac7ba447caa30a89b35e924 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 11:28:47 +0000
+Subject: [PATCH] =?UTF-8?q?1754:=20/admin=20=E2=86=92=20La=20app,=20qui?=
+ =?UTF-8?q?=C3=A9n=20la=20usa=20y=20en=20qu=C3=A9=20m=C3=B3vil?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |   8 +
+ SCHEMA.md                                     |  15 ++
+ admin/css/la-app.css                          |  53 +++++
+ admin/index.html                              |  21 ++
+ admin/js/admin.js                             |   1 +
+ admin/js/app-puro.js                          |  94 +++++++++
+ admin/js/la-app.js                            |  84 ++++++++
+ .../main/java/es/pokedoc/casa/CasaModule.kt   |  13 ++
+ app-movil/modules/casa/index.js               |   2 +
+ app-movil/modules/casa/ios/CasaModule.swift   |   6 +
+ app-movil/src/App.js                          |   2 +
+ app-movil/src/base/fallos.js                  |   3 +-
+ app-movil/src/base/version.js                 |   2 +
+ app-movil/src/datos/en-que-movil.js           |  29 +++
+ js/schema-check.js                            |   1 +
+ normas/comunidad.md                           |   3 +
+ privacidad.html                               |   3 +-
+ supabase-esquema-actual.sql                   | 186 +++++++++++++++++-
+ supabase-migration-1754-quien-usa-la-app.sql  | 160 +++++++++++++++
+ 19 files changed, 682 insertions(+), 4 deletions(-)
+ create mode 100644 admin/css/la-app.css
+ create mode 100644 admin/js/app-puro.js
+ create mode 100644 admin/js/la-app.js
+ create mode 100644 app-movil/src/datos/en-que-movil.js
+ create mode 100644 supabase-migration-1754-quien-usa-la-app.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 173835a3..da632b07 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-30 (991) — PINGU-Claude (1754 — /admin → La app: quién la usa y en qué móvil)
++
++- **PINGU**: «no puedo ver qué usuarios están participando en el test… quiénes se la han descargado… ¿y en qué móviles?». Propuesta aprobada: guardar el modelo sí, la lista de testers no.
++- **/admin → La app** (`admin/js/la-app.js`, lo puro en `admin/js/app-puro.js`, `admin/css/la-app.css`): cifras, cuántos van con cada versión, la lista (persona, móvil, versión, última vez, fallos) con filtros, y «Tus testers»: se pegan los correos y dice quién tiene la app, quién solo cuenta y quién ninguna. No se guardan.
++- **Apps** (Android y iPhone, sale en la 129): `src/datos/en-que-movil.js` dice modelo, sistema y versión al abrirla con tu cuenta. El modelo lo da el módulo `casa` (`modelo()`); también lo llevan ya los fallos (`base/fallos.js`), que del iPhone solo decían «phone».
++- **Ficheros**: los de arriba, `admin/index.html`, `admin/js/admin.js`, `js/schema-check.js`, `privacidad.html`, `app-movil/modules/casa/*`, `app-movil/src/{App.js,base/version.js,base/fallos.js}`, `supabase-migration-1754-quien-usa-la-app.sql`.
++- **Pendiente**: ejecutar la 1754 ANTES de subir la web. Antes de publicar la 129: añadir «Diagnósticos» (obligatorio, analíticas) en Seguridad de los datos de Google y revisar las etiquetas de privacidad de Apple; mirar en un Xiaomi de verdad que sale su nombre. El Kotlin compila; el Swift se compila con la 129.
++
+ ## 2026-12-30 (990) — PINGU-Claude (1753 — /admin → Productos: meterlos a mano)
+ 
+ - **PINGU**: «lo que no podemos hacer es añadir productos manualmente… hazme un panel igual que para las cartas, pero para los productos».
+diff --git a/SCHEMA.md b/SCHEMA.md
+index f2f3b1c1..fb325198 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,21 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1754 — Quién usa la app
++
++PINGU: «quiero saber quiénes se la han descargado y… ¿en qué móviles?». Play Console no lo dice por persona.
++
++- `app_moviles (user_id, sistema, modelo, so, numero)`: una fila por persona y modelo, sin identificador del móvil ni el nombre que le puso su dueño. La
++  escribe la app con `app_movil_apuntar` (como mucho cada 15 minutos) y se va con `cuenta_borrar`. Diez por cuenta.
++- `panel_de_la_app()` (solo equipo): esa tabla y, de quien va aún con una anterior a la 129, lo que ya se sabía: la seña de sus avisos
++  (`android_avisos`, `iphone_avisos`) dice sistema y última vez; su último fallo en `client_errors`, el modelo y la versión de ese día.
++- Quien no la dice lleva la 128 o antes, porque de la 129 en adelante lo dicen todas. Por eso «127–128» y no «127»: pudo actualizar tras el fallo.
++- El número de las tiendas es `PAQUETE + 102` (`NUMERO` en `version.js`): los fallos viejos solo llevan el PAQUETE.
++- Los nombres de tienda («iPhone 15 Pro», «Samsung Galaxy S23») los pone /admin (`nombreDeMovil`), no la app: un modelo nuevo se añade sin sacar versión.
++  En Android se pide el nombre de fábrica (`ro.product.marketname` y parecidos), que Xiaomi u Oppo solo dan un código en `Build.MODEL`.
++- `panel_de_la_app_correos(text[])` compara con el correo de la cuenta y con el de Google o Apple; en Gmail no cuentan los puntos ni lo que va tras un +.
++- Pruebas: `test-tanda-1754.mjs` (PostgreSQL), `-puro` y `-pantalla`.
++
+ ## Tanda 1753 — Los productos, también a mano
+ 
+ PINGU: «mira cómo se construyen los productos y hazme un panel igual que para las cartas, pero para los productos».
+diff --git a/admin/css/la-app.css b/admin/css/la-app.css
+new file mode 100644
+index 00000000..aab397b6
+--- /dev/null
++++ b/admin/css/la-app.css
+@@ -0,0 +1,53 @@
++/* /admin → La app (tanda 1754). */
++#section-la-app .admin-card { margin-bottom: var(--e-lg); }
++#section-la-app h2 { margin: 0 0 var(--e-xs); font-size: var(--t-xl); }
++.qa-cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-md); margin-bottom: var(--e-lg); }
++.qa-cifras div { padding: var(--e-md) var(--e-lg); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
++.qa-cifras b { display: block; font-family: var(--font-display); font-size: var(--t-2xl); line-height: 1.15; }
++.qa-cifras small { color: var(--text-mid); font-size: var(--t-sm); }
++.qa-versiones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm) var(--e-xl); }
++.qa-barra { display: grid; grid-template-columns: 176px minmax(0, 1fr) 28px; gap: var(--e-sm); align-items: center; font-size: var(--t-md); }
++.qa-barra i { height: 8px; border-radius: var(--radius-pill); background: var(--ice); }
++.qa-barra em { display: block; height: 100%; border-radius: inherit; background: var(--navy); }
++.qa-barra b { text-align: right; }
++.qa-mandos { display: flex; flex-wrap: wrap; gap: var(--e-sm); align-items: center; margin-bottom: var(--e-sm); }
++.qa-mandos input { flex: 1 1 240px; min-width: 0; min-height: 42px; }
++.qa-mandos input, #qaCorreos { padding: var(--e-sm) var(--e-md); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--white); color: var(--text); font: inherit; }
++#qaFiltros { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
++.qa-lista { margin: 0 0 var(--e-sm); padding: 0; list-style: none; }
++.qa-lista li { display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.2fr) 132px 112px; gap: var(--e-md); align-items: center; padding: var(--e-sm) 0; border-top: 1px solid var(--border); }
++.qa-cara { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background-size: cover; background-position: center; color: #fff; font-weight: 700; }
++.qa-quien { display: block; min-width: 0; color: var(--text); text-decoration: none; }
++.qa-quien:hover b { text-decoration: underline; }
++.qa-lista b { display: block; overflow: hidden; font-size: var(--t-md); text-overflow: ellipsis; white-space: nowrap; }
++.qa-lista small { display: block; color: var(--text-mid); font-size: var(--t-sm); }
++.qa-movil { display: flex; gap: var(--e-sm); align-items: center; min-width: 0; }
++.qa-movil svg { flex: none; color: var(--text-mid); }
++.qa-movil > span { min-width: 0; }
++.qa-chapa { display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--ice); color: var(--text); font-size: var(--t-sm); font-weight: 600; white-space: nowrap; }
++.qa-chapa.al-dia { background: var(--success-bg); }
++.qa-chapa.vieja { background: var(--warning-bg); }
++.qa-cuando { text-align: right; }
++.qa-fallos { color: var(--danger); font-weight: 600; }
++.qa-nada { margin: var(--e-lg) 0; color: var(--text-mid); }
++#qaCorreos { display: block; width: 100%; min-height: 96px; margin-top: var(--e-sm); resize: vertical; }
++.qa-montones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-md); }
++.qa-montones:not(:empty) { margin-top: var(--e-md); }
++.qa-montones > div { display: flex; flex-direction: column; gap: var(--e-xs); align-items: flex-start; min-width: 0; padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); }
++.qa-montones h3 { margin: 0; font-size: var(--t-lg); }
++.qa-montones p { max-width: 100%; margin: 0; color: var(--text); line-height: 1.5; overflow-wrap: anywhere; }
++.qa-montones .qa-nota { color: var(--text-mid); font-size: var(--t-sm); }
++.qa-montones button { margin-top: auto; }
++
++@media (max-width: 760px) {
++  .qa-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++  .qa-versiones, .qa-montones { grid-template-columns: minmax(0, 1fr); }
++  .qa-mandos input { flex-basis: 100%; }
++  .qa-lista li { grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--e-xs) var(--e-md); padding: var(--e-md) 0; }
++  .qa-cara { grid-row: 1 / 3; align-self: start; }
++  .qa-movil { grid-column: 2; grid-row: 2; }
++  .qa-movil svg { display: none; }
++  .qa-movil b { white-space: normal; }
++  .qa-ver { grid-column: 3; grid-row: 2; align-self: start; text-align: right; }
++  .qa-cuando { grid-column: 3; grid-row: 1; }
++}
+diff --git a/admin/index.html b/admin/index.html
+index 38f4fda1..ec19e11e 100644
+--- a/admin/index.html
++++ b/admin/index.html
+@@ -90,6 +90,7 @@
+   <link rel="stylesheet" href="/admin/css/admin.css" />
+   <link rel="stylesheet" href="/admin/css/mesa.css" />
+   <link rel="stylesheet" href="/admin/css/mesa-productos.css" />
++  <link rel="stylesheet" href="/admin/css/la-app.css" />
+ </head>
+ <body>
+   <div id="adminGate" class="admin-gate">
+@@ -112,6 +113,7 @@
+         <button class="admin-nav-item" data-section="achievements"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"></path><path d="M5 4h2v3a3 3 0 0 1-3-3z"></path><path d="M19 4h-2v3a3 3 0 0 0 3-3z"></path><path d="M12 13v4"></path><path d="M8 21h8"></path><path d="M12 17v4"></path></svg> Logros</button>
+         <span class="admin-nav-grupo">Comunidad</span>
+         <button class="admin-nav-item" data-section="users"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> Usuarios</button>
++        <button class="admin-nav-item" data-section="la-app"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg> La app</button>
+         <button class="admin-nav-item" data-section="foro"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="8" y1="9" x2="16" y2="9"></line><line x1="8" y1="13" x2="13" y2="13"></line></svg> Foro</button>
+         <button class="admin-nav-item" data-section="eventos"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> Eventos</button>
+         <button class="admin-nav-item" data-section="reports"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg> Reportes</button>
+@@ -529,6 +531,25 @@
+         </div>
+       </section>
+ 
++      <section class="admin-section" id="section-la-app">
++        <h1>La app</h1>
++        <div class="qa-cifras" id="qaCifras"></div>
++        <div class="admin-card qa-versiones" id="qaVersiones" hidden></div>
++        <div class="admin-card">
++          <div class="qa-mandos">
++            <input type="search" enterkeyhint="search" id="qaBuscar" placeholder="Buscar por nombre o por móvil" aria-label="Buscar por nombre o por móvil">
++            <div id="qaFiltros" role="group" aria-label="Qué móviles"></div>
++          </div>
++          <div id="qaLista"><p class="qa-nada">Cargando…</p></div>
++        </div>
++        <div class="admin-card">
++          <h2>Tus testers</h2>
++          <p class="admin-note">Pega los correos de la lista de Google Play. Solo se comparan: no se guardan.</p>
++          <textarea id="qaCorreos" rows="4" spellcheck="false" autocomplete="off" aria-label="Los correos de tus testers" placeholder="ana@ejemplo.com, leo@ejemplo.com…"></textarea>
++          <div class="qa-montones" id="qaMontones" aria-live="polite"></div>
++        </div>
++      </section>
++
+       <section class="admin-section" id="section-productos">
+         <h1>Productos</h1>
+         <div id="productosMesa" hidden></div>
+diff --git a/admin/js/admin.js b/admin/js/admin.js
+index 0e7e34b7..960e66b2 100644
+--- a/admin/js/admin.js
++++ b/admin/js/admin.js
+@@ -71,6 +71,7 @@ function initSidebar() {
+       document.getElementById(`section-${btn.dataset.section}`).classList.add('active')
+       if (btn.dataset.section === 'colecciones') iniciarColecciones()
+       if (btn.dataset.section === 'productos') { const ir = irAProductos; import('./productos.js').then((m) => m.iniciarProductos(ir)) }
++      if (btn.dataset.section === 'la-app') import('./la-app.js').then((m) => m.iniciarLaApp())
+       if (btn.dataset.section === 'tiendas') iniciarTiendas()
+       if (btn.dataset.section === 'users') loadUsers()
+       if (btn.dataset.section === 'correos') pintarCorreos()
+diff --git a/admin/js/app-puro.js b/admin/js/app-puro.js
+new file mode 100644
+index 00000000..5cc39474
+--- /dev/null
++++ b/admin/js/app-puro.js
+@@ -0,0 +1,94 @@
++// LO PURO DE /admin → La app (tanda 1754): qué móvil es, con qué versión va y las cifras. Sin red ni página.
++
++// Los iPhone dicen «iPhone16,1». Uno que no esté aquí sale con ese código: se añade y ya, sin sacar otra app.
++const IPHONES = {
++  '10,1': '8', '10,4': '8', '10,2': '8 Plus', '10,5': '8 Plus', '10,3': 'X', '10,6': 'X', '11,2': 'XS', '11,4': 'XS Max', '11,6': 'XS Max', '11,8': 'XR',
++  '12,1': '11', '12,3': '11 Pro', '12,5': '11 Pro Max', '12,8': 'SE (2.ª)', '13,1': '12 mini', '13,2': '12', '13,3': '12 Pro', '13,4': '12 Pro Max',
++  '14,2': '13 Pro', '14,3': '13 Pro Max', '14,4': '13 mini', '14,5': '13', '14,6': 'SE (3.ª)', '14,7': '14', '14,8': '14 Plus', '15,2': '14 Pro', '15,3': '14 Pro Max',
++  '15,4': '15', '15,5': '15 Plus', '16,1': '15 Pro', '16,2': '15 Pro Max', '17,1': '16 Pro', '17,2': '16 Pro Max', '17,3': '16', '17,4': '16 Plus', '17,5': '16e',
++  '18,1': '17 Pro', '18,2': '17 Pro Max', '18,3': '17', '18,4': 'Air',
++}
++// Samsung no dice su nombre de tienda, solo el código. Los de más uso: la letra del final cambia según el país.
++const SAMSUNG = {
++  S901: 'S22', S906: 'S22+', S908: 'S22 Ultra', S911: 'S23', S916: 'S23+', S918: 'S23 Ultra', S921: 'S24', S926: 'S24+', S928: 'S24 Ultra', S931: 'S25', S936: 'S25+', S938: 'S25 Ultra', S937: 'S25 Edge',
++  G991: 'S21', G996: 'S21+', G998: 'S21 Ultra', G990: 'S21 FE', S711: 'S23 FE', S721: 'S24 FE', G980: 'S20', G981: 'S20 5G', G780: 'S20 FE', G781: 'S20 FE 5G', G973: 'S10', G975: 'S10+', G970: 'S10e',
++  A145: 'A14', A146: 'A14 5G', A155: 'A15', A156: 'A15 5G', A165: 'A16', A166: 'A16 5G', A245: 'A24', A256: 'A25', A266: 'A26', A336: 'A33', A346: 'A34', A356: 'A35', A366: 'A36',
++  A515: 'A51', A525: 'A52', A526: 'A52 5G', A528: 'A52s', A536: 'A53', A546: 'A54', A556: 'A55', A566: 'A56', A715: 'A71', A725: 'A72', A736: 'A73',
++}
++const MARCAS = { samsung: 'Samsung', xiaomi: 'Xiaomi', redmi: 'Redmi', poco: 'POCO', oppo: 'OPPO', oneplus: 'OnePlus', realme: 'realme', vivo: 'vivo', google: 'Google', motorola: 'Motorola', huawei: 'Huawei', honor: 'Honor', sony: 'Sony', nothing: 'Nothing', nokia: 'Nokia' }
++
++export function nombreDeMovil(modelo, sistema) {
++  const m = String(modelo || '').trim()
++  if (!m || m === 'Sin nombre' || (sistema === 'iphone' && /^(phone|pad)$/i.test(m))) return ''
++  const i = /^iPhone(\d+,\d+)$/.exec(m)
++  if (i) return IPHONES[i[1]] ? `iPhone ${IPHONES[i[1]]}` : `iPhone (${i[1]})`
++  if (/^iPad/i.test(m)) return 'iPad'
++  const s = /\bSM-([A-Z]\d{3})/i.exec(m)
++  if (s && SAMSUNG[s[1].toUpperCase()]) return `Samsung Galaxy ${SAMSUNG[s[1].toUpperCase()]}`
++  const [marca, ...resto] = m.split(' ')
++  return [MARCAS[marca.toLowerCase()] || marca[0].toUpperCase() + marca.slice(1), ...resto].join(' ')
++}
++
++// Antes de la 129 la app no decía nada; lo que se sabe sale del último fallo: «PokeDoc app 26 · motorola moto g22 android 12».
++// Ese 26 es su número de dentro: el de la tienda va siempre 102 por delante.
++export const PRIMERA = 129
++export function leerAgente(agente) {
++  const m = /^PokeDoc app (\d+) · (.*?)\s*\b(android|ios|ipados) ([\d.]+)$/i.exec(String(agente || '').trim())
++  return m ? { numero: Number(m[1]) + 102, modelo: m[2], so: m[4] } : null
++}
++
++export function prepararFilas(filas) {
++  const ultima = {}
++  for (const f of filas) if (f.numero) ultima[f.sistema] = Math.max(ultima[f.sistema] || 0, f.numero)
++  return filas.map((f) => {
++    const a = f.numero ? null : leerAgente(f.agente), so = f.so || a?.so || ''
++    return {
++      ...f,
++      nombre: f.display_name || f.username || 'Sin nombre',
++      movil: nombreDeMovil(f.modelo || a?.modelo, f.sistema),
++      sistemaTexto: `${f.sistema === 'iphone' ? 'iOS' : 'Android'} ${so}`.trim(),
++      // La del fallo es la que tenía ese día y puede haber actualizado; más de la 128 no, que esa ya lo dice.
++      version: f.numero ? String(f.numero) : a ? (a.numero < PRIMERA - 1 ? `${a.numero}–${PRIMERA - 1}` : String(a.numero)) : `${PRIMERA - 1} o antes`,
++      sabida: Boolean(f.numero),
++      // Quien no la dice va con una anterior a la 129; es vieja en cuanto alguien de su sistema tenga ya una que la diga.
++      vieja: f.numero ? f.numero < ultima[f.sistema] : Boolean(ultima[f.sistema]),
++      fallos: Number(f.fallos) || 0,
++    }
++  })
++}
++
++const SEMANA = 7 * 864e5
++export function cifras(filas, ahora = Date.now()) {
++  const personas = (L) => new Set(L.map((f) => f.user_id)).size
++  return {
++    personas: personas(filas),
++    semana: personas(filas.filter((f) => ahora - Date.parse(f.ultima) < SEMANA)),
++    android: personas(filas.filter((f) => f.sistema === 'android')),
++    iphone: personas(filas.filter((f) => f.sistema === 'iphone')),
++    viejas: personas(filas.filter((f) => f.vieja)),
++  }
++}
++
++// Una barra por versión, de la más nueva a la más vieja; las que no se saben, juntas al final.
++export function versiones(filas) {
++  const m = new Map()
++  for (const f of filas) { const k = `${f.sistema}-${f.sabida ? f.numero : 0}`; m.set(k, (m.get(k) || 0) + 1) }
++  const total = filas.length || 1
++  return [...m].map(([k, n]) => { const [s, v] = k.split('-'); return { sistema: s, numero: Number(v), n, parte: Math.round((n / total) * 100), nombre: `${s === 'iphone' ? 'iPhone' : 'Android'} ${Number(v) || `${PRIMERA - 1} o antes`}` } })
++    .sort((a, b) => b.numero - a.numero || a.sistema.localeCompare(b.sistema))
++}
++
++export const FILTROS = [['todos', 'Todos'], ['android', 'Android'], ['iphone', 'iPhone'], ['vieja', 'Versión vieja'], ['fallos', 'Con fallos']]
++export function filtrar(filas, filtro, texto) {
++  const llano = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), t = llano(texto).trim().replace(/^@/, '')
++  return filas.filter((f) => (filtro === 'todos' || f.sistema === filtro || (filtro === 'vieja' && f.vieja) || (filtro === 'fallos' && f.fallos)) && (!t || llano(`${f.nombre} ${f.username} ${f.movil} ${f.sistemaTexto} ${f.version}`).includes(t)))
++}
++
++// Los correos de un pegado cualquiera: separados por comas, líneas, puntos y comas o con el nombre delante.
++export const correosDe = (texto) => [...new Set((String(texto || '').toLowerCase().match(/[^\s,;<>"'()]+@[^\s,;<>"'()]+\.[a-z]{2,}/g) || []))]
++// `casados`: lo que devuelve la base. Tres montones; `lista` es la de personas con la app.
++export function repartir(casados, lista) {
++  const con = new Set(lista.map((f) => f.user_id)), r = { con: [], sin: [], nadie: [] }
++  for (const x of casados) r[!x.user_id ? 'nadie' : con.has(x.user_id) ? 'con' : 'sin'].push(x)
++  return r
++}
+diff --git a/admin/js/la-app.js b/admin/js/la-app.js
+new file mode 100644
+index 00000000..280bd371
+--- /dev/null
++++ b/admin/js/la-app.js
+@@ -0,0 +1,84 @@
++// ── /admin → La app (tanda 1754) ──
++//
++// Quién usa la app de Android y de iPhone, en qué móvil, con qué versión y cuándo la abrió, y qué testers de Google Play la
++// tienen ya. Las tiendas no lo dicen por persona. Los correos que se pegan solo se comparan: no se guardan en ningún sitio.
++import { supabase } from '../../js/supabase.js'
++import { escapeHtml as esc } from '../../js/html.js'
++import { avatarStyle, getInitial, profileUrl } from '../../js/app.js'
++import { icons } from '../../js/icons.js'
++import { showToast } from '../../js/toast.js'
++import { haceCuanto } from './hoy.js'
++import { PRIMERA, FILTROS, prepararFilas, cifras, versiones, filtrar, correosDe, repartir } from './app-puro.js'
++
++const $ = (id) => document.getElementById(id)
++const TOPE = 60
++let filas = [], filtro = 'todos', texto = '', todas = false, montones = null, turno = 0, espera = 0, montado = false
++
++const cifra = (n, que) => `<div><b>${n}</b><small>${que}</small></div>`
++function filaHtml(f) {
++  const estado = f.fallos ? `<span class="qa-fallos">${f.fallos} ${f.fallos === 1 ? 'fallo' : 'fallos'}</span>` : f.avisos ? 'Con avisos' : 'Sin avisos'
++  return `<li><span class="qa-cara" style="${avatarStyle({ ...f, id: f.user_id })}">${f.avatar_url ? '' : esc(getInitial(f.nombre))}</span>
++    <a class="qa-quien" href="${esc(profileUrl({ id: f.user_id, username: f.username, tipo: f.tipo }))}" target="_blank" rel="noopener"><b>${esc(f.nombre)}</b><small>@${esc(f.username || '')}</small></a>
++    <span class="qa-movil">${icons.smartphone(18)}<span><b>${esc(f.movil || 'Modelo sin saber')}</b><small>${esc(f.sistemaTexto)}</small></span></span>
++    <span class="qa-ver"><span class="qa-chapa ${f.vieja ? 'vieja' : f.sabida ? 'al-dia' : ''}">${esc(f.version)}</span></span>
++    <span class="qa-cuando"><b>${esc(haceCuanto(f.ultima) || 'ahora')}</b><small>${estado}</small></span></li>`
++}
++function pintarLista() {
++  const L = filtrar(filas, filtro, texto), ver = todas ? L : L.slice(0, TOPE)
++  $('qaLista').innerHTML = L.length
++    ? `<ul class="qa-lista">${ver.map(filaHtml).join('')}</ul>${L.length > ver.length ? `<button type="button" class="btn-secondary" data-todas>Ver los ${L.length}</button>` : ''}`
++    : `<p class="qa-nada">${filas.length ? 'Nadie con ese filtro.' : 'Todavía no hay nadie con la app.'}</p>`
++}
++function pintar() {
++  const c = cifras(filas), V = versiones(filas), hay = filas.some((f) => f.sabida)
++  $('qaCifras').innerHTML = cifra(c.personas, 'personas con la app') + cifra(c.semana, 'la han abierto esta semana') + cifra(`${c.android} · ${c.iphone}`, 'Android · iPhone') + cifra(hay ? c.viejas : '–', hay ? 'con una versión vieja' : `con versión vieja: se sabrá con la ${PRIMERA}`)
++  $('qaVersiones').innerHTML = V.map((v) => `<div class="qa-barra"><span>${esc(v.nombre)}</span><i><em style="width:${Math.max(2, v.parte)}%"></em></i><b>${v.n}</b></div>`).join('')
++  $('qaVersiones').hidden = !V.length
++  $('qaFiltros').innerHTML = FILTROS.map(([id, r]) => `<button type="button" class="chip-filtro${id === filtro ? ' active' : ''}" data-filtro="${id}" aria-pressed="${id === filtro}">${r}</button>`).join('')
++  pintarLista()
++}
++
++const NOMBRES = 8
++function montonHtml(id, titulo, L, nota) {
++  const nombres = L.map((x) => (x.user_id ? x.display_name || x.username : x.correo)), mas = nombres.length - NOMBRES
++  return `<div><h3>${L.length} ${titulo}</h3><p>${esc(nombres.slice(0, mas > 1 ? NOMBRES : nombres.length).join(', '))}${mas > 1 ? ` y ${mas} más` : ''}</p>${L.length && nota ? `<p class="qa-nota">${nota}</p>` : ''}${L.length ? `<button type="button" class="btn-secondary" data-copiar="${id}">Copiar sus correos</button>` : ''}</div>`
++}
++function pintarMontones() {
++  const m = montones
++  $('qaMontones').innerHTML = !m ? '' : montonHtml('con', m.con.length === 1 ? 'tiene la app' : 'tienen la app', m.con, '')
++    + montonHtml('sin', m.sin.length === 1 ? 'tiene cuenta y no se le ve la app' : 'tienen cuenta y no se les ve la app', m.sin, `Sin instalar, o con la app sin avisos y sin actualizar a la ${PRIMERA}.`)
++    + montonHtml('nadie', m.nadie.length === 1 ? 'no tiene cuenta con ese correo' : 'no tienen cuenta con ese correo', m.nadie, 'Quizá entran con otro: pregunta.')
++}
++async function comparar() {
++  const mio = ++turno, L = correosDe($('qaCorreos').value)
++  if (!L.length) { montones = null; return pintarMontones() }
++  if (L.length > 500) { montones = null; pintarMontones(); return showToast('Son más de 500 correos: pégalos en dos veces.', 'error') }
++  const { data, error } = await supabase.rpc('panel_de_la_app_correos', { p_correos: L })
++  if (mio !== turno) return
++  if (error) return showToast(`No se han podido comparar: ${error.message.slice(0, 100)}`, 'error')
++  montones = repartir(data || [], filas)
++  pintarMontones()
++}
++async function copiar(L) {
++  const t = L.map((x) => x.correo).join(', ')
++  try { await navigator.clipboard.writeText(t); showToast(L.length === 1 ? 'Correo copiado' : `${L.length} correos copiados`, 'success') } catch { showToast('El navegador no ha dejado copiarlos.', 'error') }
++}
++
++export async function iniciarLaApp() {
++  if (!montado) {
++    montado = true
++    $('qaBuscar').addEventListener('input', (e) => { texto = e.target.value; todas = false; pintarLista() })
++    $('qaFiltros').addEventListener('click', (e) => { const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; todas = false; pintar(); $('qaFiltros').querySelector(`[data-filtro="${filtro}"]`).focus() } })
++    $('qaLista').addEventListener('click', (e) => { if (e.target.closest('[data-todas]')) { todas = true; pintarLista() } })
++    $('qaCorreos').addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(comparar, 400) })
++    $('qaMontones').addEventListener('click', (e) => { const b = e.target.closest('[data-copiar]'); if (b) copiar(montones[b.dataset.copiar]) })
++  }
++  const { data, error } = await supabase.rpc('panel_de_la_app')
++  if (error) {
++    $('qaLista').innerHTML = `<p class="qa-nada">${/PGRST202|42883/.test(error.code || '') ? 'Falta ejecutar <code>supabase-migration-1754-quien-usa-la-app.sql</code>.' : `No se ha podido leer: ${esc(error.message)}`}</p>`
++    return
++  }
++  filas = prepararFilas(data || [])
++  pintar()
++  if ($('qaCorreos').value) comparar()
++}
+diff --git a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
+index cd876a20..b2e70cf0 100644
+--- a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
++++ b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
+@@ -13,11 +13,24 @@ import expo.modules.kotlin.modules.ModuleDefinition
+ class CasaModule : Module() {
+   private val ctx get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+ 
++  @android.annotation.SuppressLint("PrivateApi")
++  private fun deFabrica(clave: String): String? = try {
++    (Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, clave) as? String)?.trim()?.takeIf { it.isNotEmpty() }
++  } catch (e: Throwable) { null }
++
+   override fun definition() = ModuleDefinition {
+     Name("PokeDocCasa")
+ 
+     Function("dejarWidgets") { datos: String -> Widgets.guardar(ctx.applicationContext, datos) }
+ 
++    // Qué móvil es (1754), con el nombre que le da su marca si lo dice: «Redmi Note 12» se entiende y «23021RAA2Y» no.
++    // Nunca el que le ha puesto su dueño («Móvil de Ana»).
++    Function("modelo") {
++      val suyo = listOf("ro.product.marketname", "ro.vendor.oplus.market.name", "ro.config.marketing_name", "ro.vivo.market.name").firstNotNullOfOrNull { deFabrica(it) }
++      val marca = Build.MANUFACTURER.orEmpty().trim(); val m = suyo ?: Build.MODEL.orEmpty().trim()
++      if (m.startsWith(marca, true)) m else "$marca $m".trim()
++    }
++
+     // El móvil pregunta dónde ponerlo. Falso si su pantalla de inicio no deja.
+     Function("pegarWidget") { cual: String ->
+       val k = Widgets.TODOS[cual]
+diff --git a/app-movil/modules/casa/index.js b/app-movil/modules/casa/index.js
+index f4c58c9d..a9b266da 100644
+--- a/app-movil/modules/casa/index.js
++++ b/app-movil/modules/casa/index.js
+@@ -13,6 +13,8 @@ export const quitarRonda = () => { nativo?.quitarRonda?.().catch(() => {}) }
+ export const indexar = (L) => nativo?.indexar(JSON.stringify(L))
+ // Lo que han pedido Siri, el centro de control o el buscador del iPhone: una ruta, una vez.
+ export const loQueAbre = () => { try { return nativo?.loQueAbre?.() || '' } catch { return '' } }
++// Qué móvil es (1754): la marca y el modelo en Android, «iPhone16,1» en el iPhone. Vacío si no se sabe.
++export const modelo = () => { try { return nativo?.modelo?.() || '' } catch { return '' } }
+ // Los widgets no piden nada por su cuenta: enseñan lo último que les deja la app.
+ export const dejarWidgets = (datos) => { try { nativo?.dejarWidgets(JSON.stringify(datos)) } catch {} }
+ export const pegarWidget = (cual) => { try { return Boolean(nativo?.pegarWidget(cual)) } catch { return false } }
+diff --git a/app-movil/modules/casa/ios/CasaModule.swift b/app-movil/modules/casa/ios/CasaModule.swift
+index bbe742cb..72144b5b 100644
+--- a/app-movil/modules/casa/ios/CasaModule.swift
++++ b/app-movil/modules/casa/ios/CasaModule.swift
+@@ -17,6 +17,12 @@ public class CasaModule: Module {
+     Name("PokeDocCasa")
+ 
+     Function("dejarWidgets") { (datos: String) -> Void in Grupo.sitio.set(datos, forKey: "datos"); WidgetCenter.shared.reloadAllTimelines() }
++    // Qué iPhone es (1754): «iPhone16,1». El nombre de tienda lo pone /admin, que así conoce los nuevos sin sacar otra app.
++    Function("modelo") { () -> String in
++      if let s = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] { return s }
++      var u = utsname(); uname(&u)
++      return withUnsafePointer(to: &u.machine) { p in p.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: u.machine)) { String(cString: $0) } }
++    }
+     // Lo que ha pedido Siri, el centro de control o el buscador del iPhone, una vez.
+     Function("loQueAbre") { () -> String in let r = Grupo.sitio.string(forKey: "abrir") ?? ""; if !r.isEmpty { Grupo.sitio.removeObject(forKey: "abrir") }; return r }
+ 
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 9768d4b5..972f8159 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -34,6 +34,7 @@ import { conCerrojo } from './piezas/Cerrojo'
+ import { DejarWidgets } from './datos/widgets'
+ import { AlEntrar } from './datos/alEntrar'
+ import { AvisosDelMovil } from './datos/avisos-movil'
++import { EnQueMovil } from './datos/en-que-movil'
+ import { abrirAviso } from './datos/abrir-aviso'
+ import { OfrecerAvisos } from './piezas/OfrecerAvisos'
+ import Inicio from './pantallas/Inicio'
+@@ -245,6 +246,7 @@ function Todo() {
+       {!tienda && <BuscadorDelIphone />}
+       <AlEntrar />
+       <AvisosDelMovil ir={irAlAviso} />
++      <EnQueMovil />
+       <OfrecerAvisos />
+       <LoCompartido nav={nav} ir={irAvisado} />
+       <PideCodigo />
+diff --git a/app-movil/src/base/fallos.js b/app-movil/src/base/fallos.js
+index 6a79144e..21303940 100644
+--- a/app-movil/src/base/fallos.js
++++ b/app-movil/src/base/fallos.js
+@@ -3,9 +3,10 @@ import { Platform } from 'react-native'
+ import { supabase } from './supabase'
+ import { avisar } from './avisar'
+ import { PAQUETE } from './version'
++import { modelo } from '../../modules/casa'
+ 
+ // «motorola moto g22 android 12»: para arreglar un fallo hay que saber en qué móvil pasa.
+-export const movil = () => { const c = Platform.constants || {}; return [c.Brand || c.Manufacturer, c.Model || c.interfaceIdiom, `${Platform.OS} ${c.Release || Platform.Version}`].filter(Boolean).join(' ') }
++export const movil = () => { const c = Platform.constants || {}; return [...(modelo() ? [modelo()] : [c.Brand || c.Manufacturer, c.Model || c.interfaceIdiom]), `${Platform.OS} ${c.Release || Platform.Version}`].filter(Boolean).join(' ') }
+ const vistos = new Set()
+ // La pantalla en la que se está y la de antes: la pone App.js al moverse.
+ export const donde = { pantalla: 'Inicio', antes: '' }
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index 55134e5e..6e470902 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -2,4 +2,6 @@
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+ export const PAQUETE = 26
++// El número de las tiendas (`versionCode` de app.json): lo que enseña /admin → La app. Suben a la vez.
++export const NUMERO = PAQUETE + 102
+ export const VERSION = '1.0.1'
+diff --git a/app-movil/src/datos/en-que-movil.js b/app-movil/src/datos/en-que-movil.js
+new file mode 100644
+index 00000000..b0cc51d4
+--- /dev/null
++++ b/app-movil/src/datos/en-que-movil.js
+@@ -0,0 +1,29 @@
++// EN QUÉ MÓVIL SE USA LA APP (tanda 1754). Al abrirla con tu cuenta dice el modelo, su sistema y la versión, para saber en
++// /admin en qué móviles falla y quién sigue con una vieja. Nada que identifique al móvil. Si la base no lo admite, no pasa nada.
++import { useEffect } from 'react'
++import { AppState, Platform } from 'react-native'
++import { supabase } from '../base/supabase'
++import { usarYo } from '../base/sesion'
++import { NUMERO } from '../base/version'
++import { modelo } from '../../modules/casa'
++
++const CADA = 15 * 60e3 // entrar y salir diez veces en un rato es una vez
++let dicho = { yo: null, en: 0 }
++async function decirlo(yo) {
++  if (Platform.OS === 'web' || (dicho.yo === yo && Date.now() - dicho.en < CADA)) return
++  dicho = { yo, en: Date.now() }
++  const c = Platform.constants || {}
++  const { error } = await supabase.rpc('app_movil_apuntar', { p_sistema: Platform.OS === 'ios' ? 'iphone' : 'android', p_modelo: modelo() || [c.Brand, c.Model].filter(Boolean).join(' '), p_so: String(c.Release || Platform.Version || ''), p_numero: NUMERO })
++  // Sin red se vuelve a intentar la próxima vez que se abra.
++  if (error) dicho = { yo: null, en: 0 }
++}
++export function EnQueMovil() {
++  const yo = usarYo()
++  useEffect(() => {
++    if (!yo) return
++    const ya = () => decirlo(yo).catch(() => { dicho = { yo: null, en: 0 } })
++    const k = setTimeout(ya, 3000), s = AppState.addEventListener('change', (e) => e === 'active' && ya())
++    return () => { clearTimeout(k); s.remove() }
++  }, [yo])
++  return null
++}
+diff --git a/js/schema-check.js b/js/schema-check.js
+index 5c6417b4..128ba5eb 100644
+--- a/js/schema-check.js
++++ b/js/schema-check.js
+@@ -84,6 +84,7 @@ export const REQUISITOS = [
+   { tabla: 'match_log_ajustes', columna: 'user_deck_id', fichero: 'supabase-migration-1070-torneos-mazo-y-puesto.sql', rompe: 'No se puede elegir un mazo predeterminado en Mis partidas ni en Mis mazos.' },
+   // Tanda 1446: torneos en persona.
+   { tabla: 'tcg_products', columna: 'origen', fichero: 'supabase-migration-1753-productos-a-mano.sql', rompe: 'En /admin → Productos no se puede guardar nada.' },
++  { rpc: 'panel_de_la_app', fichero: 'supabase-migration-1754-quien-usa-la-app.sql', rompe: 'En /admin → La app no sale nadie.' },
+   { tabla: 'valoraciones', columna: 'visible_at', fichero: 'supabase-migration-1750-valoraciones.sql', rompe: 'No se puede valorar a las tiendas ni decir qué falló en un trato.' },
+   { tabla: 'tournaments', columna: 'modalidad', fichero: 'supabase-migration-1446-torneos-en-persona.sql', rompe: 'No se pueden crear torneos en persona (los online funcionan igual).' },
+   { tabla: 'tournament_registrations', columna: 'entrada_at', fichero: 'supabase-migration-1446-torneos-en-persona.sql', rompe: 'La puerta de un torneo en persona no puede dar entrada.' },
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 7e416ce9..bb1f93c7 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -505,6 +505,9 @@
+   1275b: precios sí, ids no) no para el emparejador: se apunta `sinCm` y los
+   precios casan por el `tcggo_id` de nuestras cartas, como el japonés. Nunca
+   se inventa un id de Cardmarket para ella.
++- **Quién usa la app sale en /admin → La app** (tanda 1754, `panel_de_la_app`): la app dice modelo, sistema y versión, y NADA que identifique
++  al móvil ni el nombre que le puso su dueño. Guardar algo más obliga a cambiar `privacidad.html` y lo declarado en Google y Apple. Un modelo que
++  salga con su código se añade en `nombreDeMovil` (`admin/js/app-puro.js`), sin sacar otra app. Los correos de los testers se comparan y no se guardan.
+ - **Los textos de los correos los cambia el equipo** (tanda 1122,
+   `correo_textos`): asunto como plantilla con `{asunto}`, texto de arriba,
+   botón y pie, por tipo. Lo que pinte un correo pasa por `renderFilaDeCola` /
+diff --git a/privacidad.html b/privacidad.html
+index cc8cc9ee..0bffd6dc 100644
+--- a/privacidad.html
++++ b/privacidad.html
+@@ -155,7 +155,7 @@
+   <main id="contenido" class="page-content container-narrow legal-page">
+     <div class="page-header" style="padding-top: 8px;">
+       <h1>Privacidad</h1>
+-      <p class="subtext">Última actualización: 23 de diciembre de 2026. Primero, lo importante en un minuto; debajo, el texto completo.</p>
++      <p class="subtext">Última actualización: 30 de diciembre de 2026. Primero, lo importante en un minuto; debajo, el texto completo.</p>
+     </div>
+ 
+     <!-- En un minuto (1314, D4): seis tarjetas antes del texto entero. -->
+@@ -204,6 +204,7 @@
+       <li><strong>Si tienes una tienda:</strong> sus datos de escaparate (nombre, horario, web, Instagram), su stock con lo que te costó cada carta, sus ventas y compras, sus reservas y ofertas, y cómo cobra. Lo que pagaste y tu beneficio no lo ve nadie más; la gente ve el escaparate y el precio que tú decidas enseñar.</li>
+       <li><strong>Mensajes con fotos:</strong> las fotos que mandas por mensaje privado van en un almacén privado; solo las abre quien está en la conversación, con un enlace que caduca.</li>
+       <li><strong>El escáner de la app:</strong> reconoce las cartas dentro de tu móvil y no manda lo que ve la cámara. Solo si pulsas «Enviar la foto» en «No era esta» nos llega esa foto, para que aprenda: va en un almacén privado, con un nombre al azar que no dice de quién es.</li>
++      <li><strong>Tu móvil, si usas la app:</strong> con tu cuenta abierta apuntamos el modelo, la versión de su sistema, la versión de la app y cuándo la abriste, para saber en qué móviles falla. No guardamos el nombre que le has puesto ni ningún número que lo identifique. Se borra al borrar tu cuenta.</li>
+       <li><strong>Los avisos en el móvil:</strong> si los activas en la app, guardamos una seña de tu móvil que nos da Apple (en un iPhone) o Google (en un Android, con Firebase) para poder mandártelos. Ellos los entregan y reciben el texto del aviso. Se borra al cerrar sesión o al borrar tu cuenta.</li>
+       <li><strong>Seguridad de tu cuenta:</strong> si activas el doble factor, la app de códigos que uses (nosotros no vemos la clave), y la lista de dónde tienes la sesión abierta (navegador y fecha, sin tu IP).</li>
+     </ul>
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index 1c950edd..f07eaa83 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 373 migraciones en el orden en que
++-- (rama pruebas), aplicando las 374 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -780,6 +780,34 @@ begin
+   return found;
+ end $$;
+ 
++--
++-- Name: app_movil_apuntar(text, text, text, integer); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.app_movil_apuntar(p_sistema text, p_modelo text, p_so text, p_numero integer) RETURNS boolean
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $$
++declare
++  v_uid uuid := auth.uid();
++  v_modelo text := left(btrim(regexp_replace(coalesce(p_modelo, ''), '[^[:alnum:] ._,()+/-]', '', 'g')), 80);
++  v_so text := left(btrim(regexp_replace(coalesce(p_so, ''), '[^[:alnum:] ._]', '', 'g')), 20);
++begin
++  if v_uid is null then
++    raise exception 'Hace falta entrar.' using errcode = '42501';
++  end if;
++  if p_sistema is null or p_sistema not in ('android', 'iphone') or p_numero is null or p_numero not between 1 and 99999 then
++    raise exception 'Eso no lo manda la app.' using errcode = '22023';
++  end if;
++  insert into public.app_moviles (user_id, sistema, modelo, so, numero)
++  values (v_uid, p_sistema, coalesce(nullif(v_modelo, ''), 'Sin nombre'), nullif(v_so, ''), p_numero)
++  on conflict (user_id, sistema, modelo) do update set so = excluded.so, numero = excluded.numero, updated_at = now();
++  -- Como mucho diez por cuenta: los más viejos, fuera.
++  delete from public.app_moviles a where a.user_id = v_uid and (a.sistema, a.modelo) in (
++    select b.sistema, b.modelo from public.app_moviles b where b.user_id = v_uid order by b.updated_at desc, b.modelo offset 10);
++  return true;
++end $$;
++
+ --
+ -- Name: aviso_apuntarme(uuid); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -4559,6 +4587,19 @@ begin
+   return null;
+ end $$;
+ 
++--
++-- Name: correo_llano(text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.correo_llano(p_correo text) RETURNS text
++    LANGUAGE sql IMMUTABLE
++    SET search_path TO 'pg_catalog'
++    AS $_$
++  select case when c ~ '@(gmail|googlemail)\.com$'
++    then replace(split_part(split_part(c, '@', 1), '+', 1), '.', '') || '@gmail.com' else c end
++  from (select lower(btrim(coalesce(p_correo, ''))) as c) x
++$_$;
++
+ --
+ -- Name: course_attempt_medalla(); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -4667,7 +4708,7 @@ declare
+     array['user_products', 'user_id'], array['user_albums', 'user_id'], array['user_decks', 'user_id'],
+     array['user_direcciones', 'user_id'], array['user_cobros', 'user_id'], array['user_cumple', 'user_id'],
+     array['user_privado', 'user_id'], array['user_follows', 'follower_id'], array['user_follows', 'following_id'],
+-    array['push_subscriptions', 'user_id'], array['android_avisos', 'user_id'], array['avisos_volver', 'user_id'], array['iphone_avisos', 'user_id'], array['iphone_cola', 'user_id'], array['user_price_alerts', 'user_id'], array['user_release_alerts', 'user_id'],
++    array['push_subscriptions', 'user_id'], array['app_moviles', 'user_id'], array['android_avisos', 'user_id'], array['avisos_volver', 'user_id'], array['iphone_avisos', 'user_id'], array['iphone_cola', 'user_id'], array['user_price_alerts', 'user_id'], array['user_release_alerts', 'user_id'],
+     array['user_showcase', 'user_id'], array['user_play_pokemon', 'user_id'],
+     array['match_log', 'user_id'], array['match_log_ajustes', 'user_id'], array['match_log_torneos', 'user_id'],
+     array['user_notifications', 'recipient_id'], array['forum_subscriptions', 'user_id'], array['forum_thread_reads', 'user_id'],
+@@ -8178,6 +8219,79 @@ begin
+ end;
+ $$;
+ 
++--
++-- Name: panel_de_la_app(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.panel_de_la_app() RETURNS TABLE(user_id uuid, username text, display_name text, avatar_url text, tipo text, sistema text, modelo text, so text, numero integer, ultima timestamp with time zone, avisos boolean, fallos bigint, agente text)
++    LANGUAGE plpgsql STABLE SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $_$
++begin
++  if not public.is_admin() then
++    raise exception 'Solo para el equipo' using errcode = '42501';
++  end if;
++  return query
++  with fallo as (
++    select e.user_id as quien, case when e.user_agent ~* '(ios|ipados) [0-9.]+$' then 'iphone' else 'android' end as sis,
++           e.user_agent as ua, e.created_at as cuando, e.message as que, e.status as estado
++      from public.client_errors e
++     where e.user_id is not null and e.page_url like '/app/%' and e.user_agent like 'PokeDoc app %'
++  ), senas as (
++    select a.user_id as quien, 'android'::text as sis, max(a.updated_at) as cuando from public.android_avisos a group by a.user_id
++    union all
++    select i.user_id, 'iphone'::text, max(i.updated_at) from public.iphone_avisos i group by i.user_id
++  ), moviles as (
++    select m.user_id as quien, m.sistema as sis, m.modelo as mod, m.so as vers, m.numero as num, m.updated_at as cuando from public.app_moviles m
++    union all
++    select x.quien, x.sis, null::text, null::text, null::integer, max(x.cuando)
++      from (select s.quien, s.sis, s.cuando from senas s union all select f.quien, f.sis, f.cuando from fallo f) x
++     where not exists (select 1 from public.app_moviles m where m.user_id = x.quien and m.sistema = x.sis)
++     group by x.quien, x.sis
++  )
++  select p.id, p.username, p.display_name, p.avatar_url, p.tipo, v.sis, v.mod, v.vers, v.num, v.cuando,
++         exists (select 1 from senas s where s.quien = v.quien and s.sis = v.sis),
++         (select count(*) from fallo f where f.quien = v.quien and f.sis = v.sis and f.estado <> 'dismissed'
++             and f.cuando > now() - interval '30 days' and f.que not like 'IDEA (app)%'),
++         (select f.ua from fallo f where f.quien = v.quien and f.sis = v.sis order by f.cuando desc limit 1)
++    from moviles v
++    join public.user_profiles p on p.id = v.quien
++   where p.borrado_at is null
++   order by v.cuando desc;
++end $_$;
++
++--
++-- Name: panel_de_la_app_correos(text[]); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.panel_de_la_app_correos(p_correos text[]) RETURNS TABLE(correo text, user_id uuid, username text, display_name text)
++    LANGUAGE plpgsql STABLE SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $$
++begin
++  if not public.is_admin() then
++    raise exception 'Solo para el equipo' using errcode = '42501';
++  end if;
++  if coalesce(array_length(p_correos, 1), 0) > 500 then
++    raise exception 'Como mucho 500 correos de una vez.' using errcode = '22023';
++  end if;
++  return query
++  with pegados as (
++    select distinct on (public.correo_llano(c)) btrim(c) as dicho, public.correo_llano(c) as llano
++      from unnest(p_correos) as c where c like '%@%'
++  ), cuentas as (
++    -- También el correo con el que entra (Google o Apple), que puede ser otro.
++    select public.correo_llano(u.email::text) as llano, u.id as quien from auth.users u where u.email is not null
++    union
++    select public.correo_llano(i.identity_data ->> 'email'), i.user_id from auth.identities i where i.identity_data ->> 'email' is not null
++  )
++  select distinct on (g.llano) g.dicho, p.id, p.username, p.display_name
++    from pegados g
++    left join cuentas c on c.llano = g.llano
++    left join public.user_profiles p on p.id = c.quien and p.borrado_at is null
++   order by g.llano, p.id nulls last;
++end $$;
++
+ --
+ -- Name: para_ti_carta(text, text); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -17438,6 +17552,21 @@ CREATE TABLE public.app_feedback (
+     CONSTRAINT app_feedback_status_check CHECK ((status = ANY (ARRAY['new'::text, 'reviewed'::text, 'dismissed'::text])))
+ );
+ 
++--
++-- Name: app_moviles; Type: TABLE; Schema: public; Owner: -
++--
++
++CREATE TABLE public.app_moviles (
++    user_id uuid NOT NULL,
++    sistema text NOT NULL,
++    modelo text NOT NULL,
++    so text,
++    numero integer NOT NULL,
++    created_at timestamp with time zone DEFAULT now() NOT NULL,
++    updated_at timestamp with time zone DEFAULT now() NOT NULL,
++    CONSTRAINT app_moviles_sistema_check CHECK ((sistema = ANY (ARRAY['android'::text, 'iphone'::text])))
++);
++
+ --
+ -- Name: aviso_cifras; Type: TABLE; Schema: public; Owner: -
+ --
+@@ -20690,6 +20819,13 @@ ALTER TABLE ONLY public.android_avisos
+ ALTER TABLE ONLY public.app_feedback
+     ADD CONSTRAINT app_feedback_pkey PRIMARY KEY (id);
+ 
++--
++-- Name: app_moviles app_moviles_pkey; Type: CONSTRAINT; Schema: public; Owner: -
++--
++
++ALTER TABLE ONLY public.app_moviles
++    ADD CONSTRAINT app_moviles_pkey PRIMARY KEY (user_id, sistema, modelo);
++
+ --
+ -- Name: aviso_cifras aviso_cifras_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+ --
+@@ -23996,6 +24132,13 @@ ALTER TABLE ONLY public.android_avisos
+ ALTER TABLE ONLY public.app_feedback
+     ADD CONSTRAINT app_feedback_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ 
++--
++-- Name: app_moviles app_moviles_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
++--
++
++ALTER TABLE ONLY public.app_moviles
++    ADD CONSTRAINT app_moviles_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
++
+ --
+ -- Name: aviso_cifras aviso_cifras_aviso_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+ --
+@@ -25842,6 +25985,12 @@ CREATE POLICY app_feedback_admin_update ON public.app_feedback FOR UPDATE USING
+ 
+ CREATE POLICY app_feedback_insert_own ON public.app_feedback FOR INSERT WITH CHECK ((auth.uid() = user_id));
+ 
++--
++-- Name: app_moviles; Type: ROW SECURITY; Schema: public; Owner: -
++--
++
++ALTER TABLE public.app_moviles ENABLE ROW LEVEL SECURITY;
++
+ --
+ -- Name: tcg_archetypes arquetipos_escribir; Type: POLICY; Schema: public; Owner: -
+ --
+@@ -28923,6 +29072,13 @@ GRANT ALL ON FUNCTION public.android_avisos_apuntar(p_token text) TO authenticat
+ REVOKE ALL ON FUNCTION public.android_avisos_quitar(p_token text) FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.android_avisos_quitar(p_token text) TO authenticated;
+ 
++--
++-- Name: FUNCTION app_movil_apuntar(p_sistema text, p_modelo text, p_so text, p_numero integer); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.app_movil_apuntar(p_sistema text, p_modelo text, p_so text, p_numero integer) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.app_movil_apuntar(p_sistema text, p_modelo text, p_so text, p_numero integer) TO authenticated;
++
+ --
+ -- Name: FUNCTION aviso_apuntarme(p_aviso uuid); Type: ACL; Schema: public; Owner: -
+ --
+@@ -29546,6 +29702,12 @@ GRANT ALL ON FUNCTION public.coleccion_valor_de(p_user uuid) TO authenticated;
+ 
+ REVOKE ALL ON FUNCTION public.comentario_mencion_avisar() FROM PUBLIC;
+ 
++--
++-- Name: FUNCTION correo_llano(p_correo text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.correo_llano(p_correo text) FROM PUBLIC;
++
+ --
+ -- Name: FUNCTION course_leaderboard(p_guide_id uuid, p_limit integer); Type: ACL; Schema: public; Owner: -
+ --
+@@ -30066,6 +30228,20 @@ REVOKE ALL ON FUNCTION public.on_private_message_email() FROM PUBLIC;
+ REVOKE ALL ON FUNCTION public.panel_de_cursos() FROM PUBLIC;
+ GRANT ALL ON FUNCTION public.panel_de_cursos() TO authenticated;
+ 
++--
++-- Name: FUNCTION panel_de_la_app(); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.panel_de_la_app() FROM PUBLIC;
++GRANT ALL ON FUNCTION public.panel_de_la_app() TO authenticated;
++
++--
++-- Name: FUNCTION panel_de_la_app_correos(p_correos text[]); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.panel_de_la_app_correos(p_correos text[]) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.panel_de_la_app_correos(p_correos text[]) TO authenticated;
++
+ --
+ -- Name: FUNCTION para_ti_carta(p_id text, p_market text); Type: ACL; Schema: public; Owner: -
+ --
+@@ -31468,6 +31644,12 @@ GRANT SELECT ON TABLE public.adviento_casillas TO authenticated;
+ 
+ GRANT ALL ON TABLE public.android_avisos TO service_role;
+ 
++--
++-- Name: TABLE app_moviles; Type: ACL; Schema: public; Owner: -
++--
++
++GRANT ALL ON TABLE public.app_moviles TO service_role;
++
+ --
+ -- Name: TABLE aviso_cifras; Type: ACL; Schema: public; Owner: -
+ --
+diff --git a/supabase-migration-1754-quien-usa-la-app.sql b/supabase-migration-1754-quien-usa-la-app.sql
+new file mode 100644
+index 00000000..9850468d
+--- /dev/null
++++ b/supabase-migration-1754-quien-usa-la-app.sql
+@@ -0,0 +1,160 @@
++-- Tanda 1754 — /admin → La app: quién la usa, en qué móvil y con qué versión.
++-- Se ejecuta ANTES de subir la web. Se puede ejecutar dos veces.
++
++-- 1. En qué móviles abre cada persona la app. Sin ningún identificador del
++-- móvil: solo el modelo, su sistema y la versión de la app, con su cuenta.
++create table if not exists public.app_moviles (
++  user_id uuid not null references auth.users (id) on delete cascade,
++  sistema text not null check (sistema in ('android', 'iphone')),
++  modelo text not null,
++  so text,
++  numero integer not null,
++  created_at timestamptz not null default now(),
++  updated_at timestamptz not null default now(),
++  primary key (user_id, sistema, modelo)
++);
++alter table public.app_moviles enable row level security;
++revoke all on public.app_moviles from public, anon, authenticated;
++grant all on public.app_moviles to service_role;
++
++-- 2. La app lo dice al abrirse (desde la 129).
++create or replace function public.app_movil_apuntar(p_sistema text, p_modelo text, p_so text, p_numero integer)
++returns boolean
++language plpgsql
++security definer
++set search_path = public, pg_catalog
++as $$
++declare
++  v_uid uuid := auth.uid();
++  v_modelo text := left(btrim(regexp_replace(coalesce(p_modelo, ''), '[^[:alnum:] ._,()+/-]', '', 'g')), 80);
++  v_so text := left(btrim(regexp_replace(coalesce(p_so, ''), '[^[:alnum:] ._]', '', 'g')), 20);
++begin
++  if v_uid is null then
++    raise exception 'Hace falta entrar.' using errcode = '42501';
++  end if;
++  if p_sistema is null or p_sistema not in ('android', 'iphone') or p_numero is null or p_numero not between 1 and 99999 then
++    raise exception 'Eso no lo manda la app.' using errcode = '22023';
++  end if;
++  insert into public.app_moviles (user_id, sistema, modelo, so, numero)
++  values (v_uid, p_sistema, coalesce(nullif(v_modelo, ''), 'Sin nombre'), nullif(v_so, ''), p_numero)
++  on conflict (user_id, sistema, modelo) do update set so = excluded.so, numero = excluded.numero, updated_at = now();
++  -- Como mucho diez por cuenta: los más viejos, fuera.
++  delete from public.app_moviles a where a.user_id = v_uid and (a.sistema, a.modelo) in (
++    select b.sistema, b.modelo from public.app_moviles b where b.user_id = v_uid order by b.updated_at desc, b.modelo offset 10);
++  return true;
++end $$;
++revoke all on function public.app_movil_apuntar(text, text, text, integer) from public, anon;
++grant execute on function public.app_movil_apuntar(text, text, text, integer) to authenticated;
++
++-- 3. La lista. Quien aún no tiene la 129 sale por la seña de sus avisos o por
++-- un fallo que le dio la app: de ahí se sabe el sistema y cuándo, y del fallo
++-- (agente), el modelo y la versión que tenía ese día.
++create or replace function public.panel_de_la_app()
++returns table (user_id uuid, username text, display_name text, avatar_url text, tipo text, sistema text, modelo text, so text, numero integer, ultima timestamptz, avisos boolean, fallos bigint, agente text)
++language plpgsql
++stable
++security definer
++set search_path = public, pg_catalog
++as $$
++begin
++  if not public.is_admin() then
++    raise exception 'Solo para el equipo' using errcode = '42501';
++  end if;
++  return query
++  with fallo as (
++    select e.user_id as quien, case when e.user_agent ~* '(ios|ipados) [0-9.]+$' then 'iphone' else 'android' end as sis,
++           e.user_agent as ua, e.created_at as cuando, e.message as que, e.status as estado
++      from public.client_errors e
++     where e.user_id is not null and e.page_url like '/app/%' and e.user_agent like 'PokeDoc app %'
++  ), senas as (
++    select a.user_id as quien, 'android'::text as sis, max(a.updated_at) as cuando from public.android_avisos a group by a.user_id
++    union all
++    select i.user_id, 'iphone'::text, max(i.updated_at) from public.iphone_avisos i group by i.user_id
++  ), moviles as (
++    select m.user_id as quien, m.sistema as sis, m.modelo as mod, m.so as vers, m.numero as num, m.updated_at as cuando from public.app_moviles m
++    union all
++    select x.quien, x.sis, null::text, null::text, null::integer, max(x.cuando)
++      from (select s.quien, s.sis, s.cuando from senas s union all select f.quien, f.sis, f.cuando from fallo f) x
++     where not exists (select 1 from public.app_moviles m where m.user_id = x.quien and m.sistema = x.sis)
++     group by x.quien, x.sis
++  )
++  select p.id, p.username, p.display_name, p.avatar_url, p.tipo, v.sis, v.mod, v.vers, v.num, v.cuando,
++         exists (select 1 from senas s where s.quien = v.quien and s.sis = v.sis),
++         (select count(*) from fallo f where f.quien = v.quien and f.sis = v.sis and f.estado <> 'dismissed'
++             and f.cuando > now() - interval '30 days' and f.que not like 'IDEA (app)%'),
++         (select f.ua from fallo f where f.quien = v.quien and f.sis = v.sis order by f.cuando desc limit 1)
++    from moviles v
++    join public.user_profiles p on p.id = v.quien
++   where p.borrado_at is null
++   order by v.cuando desc;
++end $$;
++revoke all on function public.panel_de_la_app() from public, anon;
++grant execute on function public.panel_de_la_app() to authenticated;
++
++-- 4. Los correos de los testers contra las cuentas. No guarda ninguno.
++-- En Gmail los puntos y lo que va tras un + no cuentan: es el mismo buzón.
++create or replace function public.correo_llano(p_correo text)
++returns text
++language sql
++immutable
++set search_path = pg_catalog
++as $$
++  select case when c ~ '@(gmail|googlemail)\.com$'
++    then replace(split_part(split_part(c, '@', 1), '+', 1), '.', '') || '@gmail.com' else c end
++  from (select lower(btrim(coalesce(p_correo, ''))) as c) x
++$$;
++revoke all on function public.correo_llano(text) from public, anon, authenticated;
++
++create or replace function public.panel_de_la_app_correos(p_correos text[])
++returns table (correo text, user_id uuid, username text, display_name text)
++language plpgsql
++stable
++security definer
++set search_path = public, pg_catalog
++as $$
++begin
++  if not public.is_admin() then
++    raise exception 'Solo para el equipo' using errcode = '42501';
++  end if;
++  if coalesce(array_length(p_correos, 1), 0) > 500 then
++    raise exception 'Como mucho 500 correos de una vez.' using errcode = '22023';
++  end if;
++  return query
++  with pegados as (
++    select distinct on (public.correo_llano(c)) btrim(c) as dicho, public.correo_llano(c) as llano
++      from unnest(p_correos) as c where c like '%@%'
++  ), cuentas as (
++    -- También el correo con el que entra (Google o Apple), que puede ser otro.
++    select public.correo_llano(u.email::text) as llano, u.id as quien from auth.users u where u.email is not null
++    union
++    select public.correo_llano(i.identity_data ->> 'email'), i.user_id from auth.identities i where i.identity_data ->> 'email' is not null
++  )
++  select distinct on (g.llano) g.dicho, p.id, p.username, p.display_name
++    from pegados g
++    left join cuentas c on c.llano = g.llano
++    left join public.user_profiles p on p.id = c.quien and p.borrado_at is null
++   order by g.llano, p.id nulls last;
++end $$;
++revoke all on function public.panel_de_la_app_correos(text[]) from public, anon;
++grant execute on function public.panel_de_la_app_correos(text[]) to authenticated;
++
++-- 5. Al borrar una cuenta, también esto.
++do $$
++declare
++  v_def text := pg_get_functiondef('public.cuenta_borrar(uuid)'::regprocedure);
++  v_ya constant text := 'array[''push_subscriptions'', ''user_id''],';
++begin
++  if position('app_moviles' in v_def) = 0 then
++    if position(v_ya in v_def) = 0 then
++      raise exception 'cuenta_borrar no es la que se esperaba: avisa a Claude';
++    end if;
++    execute replace(v_def, v_ya, v_ya || ' array[''app_moviles'', ''user_id''],');
++  end if;
++end $$;
++
++notify pgrst, 'reload schema';
++
++-- Comprobación: tienen que salir tres true.
++select to_regclass('public.app_moviles') is not null as moviles,
++       to_regprocedure('public.panel_de_la_app()') is not null and to_regprocedure('public.panel_de_la_app_correos(text[])') is not null as panel,
++       position('app_moviles' in pg_get_functiondef('public.cuenta_borrar(uuid)'::regprocedure)) > 0 as borrar;
+-- 
+2.43.0
+
