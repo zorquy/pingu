@@ -1,7 +1,7 @@
 From d247a3bd93c9545030dcadc6776b448f7a42d77b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:12:23 +0000
-Subject: [PATCH] App 1.0.1 (129)
+Subject: [PATCH 1/2] App 1.0.1 (129)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -56,6 +56,49 @@ index 6e470902..f3bf2847 100644
  // El número de las tiendas (`versionCode` de app.json): lo que enseña /admin → La app. Suben a la vez.
  export const NUMERO = PAQUETE + 102
  export const VERSION = '1.0.1'
+-- 
+2.43.0
+
+
+From 4d6d54e047c21ea26f76777fbec6e231be56d89c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:33:37 +0000
+Subject: [PATCH 2/2] 129: el modelo del iPhone, que no compilaba
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                 | 3 ++-
+ app-movil/modules/casa/ios/CasaModule.swift | 2 +-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 5fee515c..7f6beafd 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -8,7 +8,8 @@ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ - `app-movil/app.json` (`versionCode` 129) y `app-movil/src/base/version.js` (paquete 27). El iPhone lleva el mismo número. Lleva la Pokédex por
+   mecánica, los cameos, el orden y los filtros que se recuerdan, la carta del reto a la vista, en qué móvil se usa y, en Android, el arreglo de atrás.
+-- La web hasta la 1761 ya está subida, con las SQL 1759 y 1760 ejecutadas. Este commit solo cambia el número: sale con el próximo «sube».
++- La web hasta la 1761 ya está subida, con las SQL 1759 y 1760 ejecutadas. El número y el arreglo del iPhone salen con el próximo «sube».
++- `modules/casa/ios/CasaModule.swift`: el modelo del iPhone (1754) no compilaba (dos accesos a la vez a `u.machine`); ahora lee una copia.
+ 
+ **Pendiente**: antes de publicarla, PINGU añade «Diagnósticos» en Seguridad de los datos de Google Play; después la pone en la prueba cerrada.
+ 
+diff --git a/app-movil/modules/casa/ios/CasaModule.swift b/app-movil/modules/casa/ios/CasaModule.swift
+index 72144b5b..c1f3c5be 100644
+--- a/app-movil/modules/casa/ios/CasaModule.swift
++++ b/app-movil/modules/casa/ios/CasaModule.swift
+@@ -21,7 +21,7 @@ public class CasaModule: Module {
+     Function("modelo") { () -> String in
+       if let s = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] { return s }
+       var u = utsname(); uname(&u)
+-      return withUnsafePointer(to: &u.machine) { p in p.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: u.machine)) { String(cString: $0) } }
++      return withUnsafeBytes(of: u.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+     }
+     // Lo que ha pedido Siri, el centro de control o el buscador del iPhone, una vez.
+     Function("loQueAbre") { () -> String in let r = Grupo.sitio.string(forKey: "abrir") ?? ""; if !r.isEmpty { Grupo.sitio.removeObject(forKey: "abrir") }; return r }
 -- 
 2.43.0
 
