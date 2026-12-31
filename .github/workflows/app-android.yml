@@ -1,5 +1,6 @@
 # La app de Android, compilada y abierta en un emulador de GitHub: allí va acelerado (KVM) y con red, y aquí tardaba
-# media hora en arrancar y se colgaba el sistema entero. Arranca al cambiar herramientas/app-android/disparo.txt.
+# media hora en arrancar y se colgaba el sistema entero. Arranca al cambiar herramientas/app-android/disparo.txt; con
+# «mirar NÚMERO» en su última línea usa la app que compiló esa pasada y se ahorra compilar.
 name: App de Android
 on:
   push:
@@ -7,11 +8,21 @@ on:
     paths: ['herramientas/app-android/disparo.txt']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: app-android
   cancel-in-progress: true
 jobs:
+  que:
+    runs-on: ubuntu-latest
+    outputs: { de: '${{ steps.q.outputs.de }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: q
+        run: echo "de=$(tail -1 herramientas/app-android/disparo.txt | sed -nE 's/^mirar ([0-9]+).*/\1/p')" >> "$GITHUB_OUTPUT"
   compilar:
+    needs: que
+    if: needs.que.outputs.de == ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -46,14 +57,15 @@ jobs:
         with: { name: apk, path: web/app-movil/android/app/build/outputs/apk/release/app-release.apk, retention-days: 3 }
   # Cada Android en su máquina y con tope: la primera vez, una orden de adb sin tope se quedó esperando 75 minutos.
   mirar:
-    needs: compilar
+    needs: [que, compilar]
+    if: ${{ !cancelled() && needs.compilar.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy: { fail-fast: false, matrix: { v: [34, 36] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: apk }
+        with: { name: apk, run-id: '${{ needs.que.outputs.de || github.run_id }}', github-token: '${{ github.token }}' }
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

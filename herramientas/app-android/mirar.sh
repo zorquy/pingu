@@ -33,6 +33,15 @@ atras; paso 06-atras-de-la-carta
 toca Colección; sleep 5; toca Buscar; paso 07-buscar 5; atras; paso 08-atras-de-buscar
 atras; paso 09-atras-otra-vez; atras; paso 10-y-otra
 adb shell am start -W -n $P/.MainActivity | grep -E "Status|LaunchState"; paso 11-volver-a-abrir 6
-echo "FALLOS $V:"; adb logcat -d | grep -E "FATAL|AndroidRuntime: |ANR in $P|ReactNativeJS: .*(Error|error)" | cut -c1-260 | head -20
-cd $SAL; for f in *.png; do convert "$f" -resize 400x -quality 60 /tmp/p.jpg; echo "FOTO>$V-${f%.png}.jpg"; base64 -w 3000 /tmp/p.jpg | sed 's/^/B64>/'; done; echo FIN-FOTOS
+echo "FALLOS $V:"; adb logcat -d | grep -E "FATAL|E AndroidRuntime|ANR in $P|ReactNativeJS: .*(Error|error)" | cut -c1-260 | head -20
+python3 -m pip install -q --break-system-packages pillow > /dev/null 2>&1; python3 - $SAL $V <<'PY'
+import sys,glob,os,io,base64
+from PIL import Image
+for f in sorted(glob.glob(sys.argv[1]+'/*.png')):
+    try: i=Image.open(f).convert('RGB'); i.thumbnail((400,1000)); o=io.BytesIO(); i.save(o,'JPEG',quality=60)
+    except Exception as e: print('sin foto',f,e); continue
+    t=base64.b64encode(o.getvalue()).decode(); print('FOTO>%s-%s.jpg'%(sys.argv[2],os.path.basename(f)[:-4]))
+    for k in range(0,len(t),3000): print('B64>'+t[k:k+3000])
+print('FIN-FOTOS')
+PY
 adb emu kill > /dev/null; sleep 5; kill -9 $E 2>/dev/null; true
