@@ -1,14 +1,16 @@
 #!/bin/bash
 # Abre la app en un Android $2 y mira que se ve y qué hace el botón de atrás. Las fotos salen en el registro, en base64.
 APK=$1; V=$2; SAL=/tmp/fotos-$V; mkdir -p $SAL; H=$ANDROID_HOME; BIN=$(ls -d $H/cmdline-tools/*/bin | tail -1); P=es.pokedoc.app
-yes | $BIN/sdkmanager "emulator" "platform-tools" "system-images;android-$V;google_apis;x86_64" > /tmp/sdk.log 2>&1 || tail -5 /tmp/sdk.log
+yes 2>/dev/null | timeout 600 $BIN/sdkmanager "emulator" "platform-tools" "system-images;android-$V;google_apis;x86_64" > /tmp/sdk.log 2>&1 || tail -5 /tmp/sdk.log
 echo no | $BIN/avdmanager create avd -f -n a$V -k "system-images;android-$V;google_apis;x86_64" -d pixel_6 > /dev/null
-export PATH=$H/platform-tools:$PATH
-$H/emulator/emulator -avd a$V -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 & E=$!
-timeout 300 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 15
+export PATH=$H/platform-tools:$PATH; ADB=$H/platform-tools/adb
+# Ninguna orden puede quedarse esperando para siempre.
+adb() { timeout ${T:-40} $ADB "$@"; }
+$H/emulator/emulator -avd a$V -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 < /dev/null & E=$!; disown
+T=300 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 15
 echo "ANDROID $V arrancado: $(adb shell getprop ro.build.version.release)"
 adb shell "svc power stayon true; input keyevent 224; wm dismiss-keyguard; settings put global window_animation_scale 0; settings put global hide_error_dialogs 1"
-adb install -r -g "$APK" | tail -1; adb logcat -c
+T=240 adb install -r -g "$APK" | tail -1; adb logcat -c
 foco() { adb shell dumpsys window | grep -m1 mCurrentFocus | grep -o "u0 [^}]*"; }
 paso() { sleep ${2:-4}; adb exec-out screencap -p > $SAL/$1.png; f=$(foco); case "$f" in *$P*) d=DENTRO;; *) d=FUERA;; esac; echo "PASO $V $1: $d pid=$(adb shell pidof $P | tr -d '\r')"; }
 # Toca lo que tenga ese texto o esa etiqueta
@@ -17,7 +19,7 @@ import re,sys,html
 t=sys.argv[1]; s=sys.stdin.read()
 L=[m for m in re.findall(r'<node [^>]*>',s) if any(html.unescape(x).split(',')[0].strip()==t for x in re.findall(r'(?:text|content-desc)=\"([^\"]*)\"',m))]
 if not L: print('no'); sys.exit()
-a=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',L[-1]).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2)" "$1" > /tmp/xy; read x y < /tmp/xy; [ "$x" = no ] && { echo "  (no encuentro «$1»)"; return; }; adb shell input tap $x $y; }
+a=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',L[-1]).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2)" "$1" > /tmp/xy; read x y < /tmp/xy; [ "${x:-no}" = no ] && { case "$1" in Aprender) x=324;; Colección) x=540;; Jugar) x=972;; *) echo "  (no encuentro «$1»)"; return;; esac; y=2265; echo "  (toco «$1» por su sitio en la barra)"; }; adb shell input tap $x $y; }
 atras() { adb shell input keyevent 4; }
 adb shell am start -W -n $P/.MainActivity | grep -E "Status|TotalTime"
 paso 01-abierta 12
@@ -30,4 +32,4 @@ atras; paso 09-atras-otra-vez; atras; paso 10-y-otra
 adb shell am start -W -n $P/.MainActivity | grep -E "Status|LaunchState"; paso 11-volver-a-abrir 6
 echo "FALLOS $V:"; adb logcat -d | grep -E "FATAL|AndroidRuntime: |ANR in $P|ReactNativeJS: .*(Error|error)" | cut -c1-260 | head -20
 cd $SAL; for f in *.png; do convert "$f" -resize 400x -quality 60 /tmp/p.jpg; echo "FOTO>$V-${f%.png}.jpg"; base64 -w 3000 /tmp/p.jpg | sed 's/^/B64>/'; done; echo FIN-FOTOS
-adb emu kill > /dev/null; sleep 6; kill $E 2>/dev/null; true
+adb emu kill > /dev/null; sleep 5; kill -9 $E 2>/dev/null; true

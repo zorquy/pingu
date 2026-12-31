@@ -11,9 +11,9 @@ concurrency:
   group: app-android
   cancel-in-progress: true
 jobs:
-  emulador:
+  compilar:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with: { path: pruebas }
@@ -29,11 +29,10 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: web/app-movil/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - name: Sitio en el disco y KVM
+      - name: Sitio en el disco
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; df -h / | tail -1
+          df -h / | tail -1
       - run: npm ci --no-audit --no-fund
         working-directory: web/app-movil
       - name: Compilar
@@ -43,5 +42,20 @@ jobs:
           npx expo prebuild -p android --no-install | tail -1
           cd android; ./gradlew assembleRelease --console=plain -PreactNativeArchitectures=x86_64 > /tmp/gradle.log 2>&1 || { grep -E "What went wrong|error:|FAILED" -A6 /tmp/gradle.log | tail -60; exit 1; }
           grep "^BUILD" /tmp/gradle.log; ls -la app/build/outputs/apk/release
-      - name: Mirar en Android 14 y 16
-        run: for v in 34 36; do bash pruebas/herramientas/app-android/mirar.sh web/app-movil/android/app/build/outputs/apk/release/app-release.apk $v; done
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: web/app-movil/android/app/build/outputs/apk/release/app-release.apk, retention-days: 3 }
+  # Cada Android en su máquina y con tope: la primera vez, una orden de adb sin tope se quedó esperando 75 minutos.
+  mirar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { v: [34, 36] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; ls -la /dev/kvm; df -h / | tail -1
+      - run: timeout 1300 bash herramientas/app-android/mirar.sh app-release.apk ${{ matrix.v }}
