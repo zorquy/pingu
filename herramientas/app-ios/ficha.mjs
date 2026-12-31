@@ -44,6 +44,9 @@ await paso('capturas', async () => {
   const set = (await api(`appStoreVersionLocalizations/${loc.id}/appScreenshotSets`)).find((x) => x.attributes.screenshotDisplayType === 'APP_IPHONE_67')
     || await api('appScreenshotSets', { type: 'appScreenshotSets', attributes: { screenshotDisplayType: 'APP_IPHONE_67' }, relationships: { appStoreVersionLocalization: uno('appStoreVersionLocalizations', loc.id) } })
   const estan = await api(`appScreenshotSets/${set.id}/appScreenshots`), suma = (b) => crypto.createHash('md5').update(b).digest('hex'), ids = []
+  // Primero fuera las que ya no están en la carpeta: Apple no deja más de 10 a la vez, ni un momento.
+  const quedan = new Set(fotos.map((f) => suma(fs.readFileSync(new URL(f, D)))))
+  for (const x of estan) if (!quedan.has(x.attributes.sourceFileChecksum)) await api(`appScreenshots/${x.id}`, undefined, 'DELETE')
   for (const f of fotos) {
     const b = fs.readFileSync(new URL(f, D)), ya = estan.find((x) => x.attributes.sourceFileChecksum === suma(b))
     if (ya) { ids.push(ya.id); continue }
@@ -51,7 +54,6 @@ await paso('capturas', async () => {
     for (const o of s.attributes.uploadOperations) { const r = await fetch(o.url, { method: o.method, headers: Object.fromEntries(o.requestHeaders.map((h) => [h.name, h.value])), body: b.subarray(o.offset, o.offset + o.length) }); if (!r.ok) throw new Error(`${f}: ${r.status}`) }
     await cambia('appScreenshots', s.id, { uploaded: true, sourceFileChecksum: suma(b) }); ids.push(s.id)
   }
-  for (const x of estan) if (!ids.includes(x.id)) await api(`appScreenshots/${x.id}`, undefined, 'DELETE') // las que ya no están en la carpeta
   await api(`appScreenshotSets/${set.id}/relationships/appScreenshots`, ids.map((id) => ({ type: 'appScreenshots', id })), 'PATCH')
   let L; for (let i = 0; i < 10; i++) { L = await api(`appScreenshotSets/${set.id}/appScreenshots`); if (L.every((x) => /COMPLETE|FAILED/.test(x.attributes.assetDeliveryState?.state))) break; await new Promise((r) => setTimeout(r, 5000)) }
   return L.map((x) => `${x.attributes.fileName} ${x.attributes.assetDeliveryState?.state}${(x.attributes.assetDeliveryState?.errors || []).map((e) => ` ${e.code}`).join('')}`).join(' · ')
