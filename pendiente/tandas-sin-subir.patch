@@ -1,7 +1,7 @@
 From d247a3bd93c9545030dcadc6776b448f7a42d77b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:12:23 +0000
-Subject: [PATCH 1/3] App 1.0.1 (129)
+Subject: [PATCH 1/4] App 1.0.1 (129)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -63,7 +63,7 @@ index 6e470902..f3bf2847 100644
 From 4d6d54e047c21ea26f76777fbec6e231be56d89c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:33:37 +0000
-Subject: [PATCH 2/3] 129: el modelo del iPhone, que no compilaba
+Subject: [PATCH 2/4] 129: el modelo del iPhone, que no compilaba
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -106,7 +106,7 @@ index 72144b5b..c1f3c5be 100644
 From 7428b38525aa65119367338db98029d281a76fcc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 23:04:15 +0000
-Subject: [PATCH 3/3] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
+Subject: [PATCH 3/4] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
  =?UTF-8?q?os,=20en=20espera?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -131,6 +131,58 @@ index 7f6beafd..4698fa29 100644
  
  ## 2026-12-30 (998) — PINGU-Claude (1761 — Arreglo: tocar un cameo desde la ficha de una carta)
  
+-- 
+2.43.0
+
+
+From 6baf804745bc0d91dc190e5bd98a4c02a1dc0dfb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 03:16:36 +0000
+Subject: [PATCH 4/4] 129 de Android: comprobada en Android 14 y 16
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md        | 5 ++++-
+ normas/interfaz.md | 2 +-
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 4698fa29..cbfbb8de 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -11,6 +11,9 @@ antes de cada push (ver CLAUDE.md). Formato:
+ - La web hasta la 1761 ya está subida, con las SQL 1759 y 1760 ejecutadas. El número y el arreglo del iPhone salen con el próximo «sube».
+ - `modules/casa/ios/CasaModule.swift`: el modelo del iPhone (1754) no compilaba (dos accesos a la vez a `u.machine`); ahora lee una copia.
+ 
++- Mirada en Android 14 y 16 en GitHub (rama `pruebas`, `.github/workflows/app-android.yml`): abre, y atrás vuelve a Inicio desde Jugar, Aprender,
++  Colección y una carta, y del buscador a donde estabas, sin cerrarse.
++
+ **Pendiente**: antes de publicarla, PINGU añade «Diagnósticos» en Seguridad de los datos de Google Play; después la pone en la prueba cerrada. Cobros (mensualidad de tiendas y pagos en PokeDoc): propuesta aprobada en general y EN ESPERA, artifact «Cobrar en PokeDoc» de PINGU; se retoma cuando las dos apps estén publicadas y haya hablado con su gestor. No empezar antes.
+ 
+ ## 2026-12-30 (998) — PINGU-Claude (1761 — Arreglo: tocar un cameo desde la ficha de una carta)
+@@ -60,7 +63,7 @@ antes de cada push (ver CLAUDE.md). Formato:
+ - **Pruebas**: `test-tanda-1756.mjs`. 1372, 1577-pantalla y 770 ya fallaban antes.
+ - **Pendiente**: sin subir. Web con el próximo «sube», sin SQL suya; apps, en la 129.
+ 
+-## 2026-12-30 (992) — PINGU-Claude (1755 — Android: atrás mandaba al escritorio) · EN CURSO
++## 2026-12-30 (992) — PINGU-Claude (1755 — Android: atrás mandaba al escritorio) · COMPROBADO el 31 en Android 14 y 16
+ 
+ - **PINGU** (con un vídeo de un tester): en «Cambio con…», el gesto de atrás saca de la app en vez de volver.
+ - **Causa**: `predictiveBackGestureEnabled: true` en `app-movil/app.json` hace que Android 13+ entregue el atrás por la vía nueva, y React Native solo se engancha a ella en Android 16 (`ReactActivity.onCreate`, `isAtLeastTargetSdk36`). En 13, 14 y 15 no lo recoge nadie. Ahora va a `false`.
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 4d2b4d0e..d0c2bcef 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -936,7 +936,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   quiere decir «Android»: lo de cada sistema se pregunta con `HAY_AZULEJO`, `HAY_BUSCADOR`… o `Platform.OS`; la ronda (`HAY_RONDA`) la tienen los dos.
+ - **Lo que la app comparte con la web no toca la página al cargarse** (1688): en un móvil hay `window` pero no `location` ni `document`, y un
+   `window.location.pathname` suelto en `notifications.js` dejó la app sin arrancar. En el navegador (`mira.sh`) no se ve. Lo caza
+-  `test-app-arranque.mjs`: se pasa siempre que la app importe algo nuevo de `js/`, y la app se ABRE en el emulador antes de dar un APK.
++  `test-app-arranque.mjs`: se pasa siempre que la app importe algo nuevo de `js/`, y la app se ABRE en el emulador antes de dar un APK. El emulador de este contenedor no sirve (sin KVM se cuelga el sistema entero): se mira en GitHub, añadiendo una línea a `herramientas/app-android/disparo.txt` en la rama `pruebas` (el número de versión compila y mira; «mirar NÚMERO» usa lo ya compilado). El registro es PÚBLICO: nada de abrir el foro ni una cuenta.
+ - **Un aviso se abre siempre con `abrirAviso`** (1690, `datos/abrir-aviso.js`), y lleva a LO QUE DICE, no a su sección: el trato, el cruce con
+   esa persona, el mensaje del foro. Al crear un tipo de aviso con un enlace nuevo, se añade a `pantallaDe` y se pasa `test-tanda-1690.mjs`,
+   que compara con los enlaces que escribe la base.
 -- 
 2.43.0
 
