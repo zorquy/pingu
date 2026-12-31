@@ -1,7 +1,7 @@
 From d247a3bd93c9545030dcadc6776b448f7a42d77b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:12:23 +0000
-Subject: [PATCH 1/4] App 1.0.1 (129)
+Subject: [PATCH 1/5] App 1.0.1 (129)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -63,7 +63,7 @@ index 6e470902..f3bf2847 100644
 From 4d6d54e047c21ea26f76777fbec6e231be56d89c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:33:37 +0000
-Subject: [PATCH 2/4] 129: el modelo del iPhone, que no compilaba
+Subject: [PATCH 2/5] 129: el modelo del iPhone, que no compilaba
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -106,7 +106,7 @@ index 72144b5b..c1f3c5be 100644
 From 7428b38525aa65119367338db98029d281a76fcc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 23:04:15 +0000
-Subject: [PATCH 3/4] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
+Subject: [PATCH 3/5] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
  =?UTF-8?q?os,=20en=20espera?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -138,7 +138,7 @@ index 7f6beafd..4698fa29 100644
 From 6baf804745bc0d91dc190e5bd98a4c02a1dc0dfb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 03:16:36 +0000
-Subject: [PATCH 4/4] 129 de Android: comprobada en Android 14 y 16
+Subject: [PATCH 4/5] 129 de Android: comprobada en Android 14 y 16
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -183,6 +183,44 @@ index 4d2b4d0e..d0c2bcef 100644
  - **Un aviso se abre siempre con `abrirAviso`** (1690, `datos/abrir-aviso.js`), y lleva a LO QUE DICE, no a su sección: el trato, el cruce con
    esa persona, el mensaje del foro. Al crear un tipo de aviso con un enlace nuevo, se añade a `pantallaDe` y se pasa `test-tanda-1690.mjs`,
    que compara con los enlaces que escribe la base.
+-- 
+2.43.0
+
+
+From d125f6b947c63681d69fcfadc68c585bb308a2fa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 15:06:09 +0000
+Subject: [PATCH 5/5] =?UTF-8?q?Bit=C3=A1cora:=20ficha=20nueva=20en=20Apple?=
+ =?UTF-8?q?=20y=20la=20118=20reenviada?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index cbfbb8de..d0881482 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-31 (1000) — PINGU · Apple: ficha nueva y la 118 reenviada
++
++- Apple rechazó la 1.0.1 (118) por la FICHA (4.1a: contenido que se parece a Pokémon sin permiso), no por la app.
++- Puestas en App Store Connect seis capturas nuevas (lo importante delante; cartas y logos, pequeños y borrosos al fondo) y la descripción sin marcas. Reenviada: en espera de revisión.
++- **Mientras se revisa, no se toca la ficha ni sus capturas.** La 129 va después, como actualización.
++- Ficheros: solo en la rama `pruebas` (`herramientas/app-ios/tienda`, `ficha.mjs`; las capturas viejas, en `tienda-primera`). En la web y en las apps no cambia nada.
++- Pendiente: PINGU cambia las mismas capturas, la cabecera y la descripción en Google Play antes de pedir la publicación (11-12 de enero).
++
+ ## 2026-12-30 (999) — PINGU-Claude (App 1.0.1 (129): 1752, 1754, 1755, 1756, 1758, 1759 y 1760 en las apps)
+ 
+ - `app-movil/app.json` (`versionCode` 129) y `app-movil/src/base/version.js` (paquete 27). El iPhone lleva el mismo número. Lleva la Pokédex por
 -- 
 2.43.0
 
