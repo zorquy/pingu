@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-31 (1000) — PINGU · Apple: ficha nueva y la 118 reenviada
+
+- Apple rechazó la 1.0.1 (118) por la FICHA (4.1a: contenido que se parece a Pokémon sin permiso), no por la app.
+- Puestas en App Store Connect seis capturas nuevas (lo importante delante; cartas y logos, pequeños y borrosos al fondo) y la descripción sin marcas. Reenviada: en espera de revisión.
+- **Mientras se revisa, no se toca la ficha ni sus capturas.** La 129 va después, como actualización.
+- Ficheros: solo en la rama `pruebas` (`herramientas/app-ios/tienda`, `ficha.mjs`; las capturas viejas, en `tienda-primera`). En la web y en las apps no cambia nada.
+- Pendiente: PINGU cambia las mismas capturas, la cabecera y la descripción en Google Play antes de pedir la publicación (11-12 de enero).
+
 ## 2026-12-30 (999) — PINGU-Claude (App 1.0.1 (129): 1752, 1754, 1755, 1756, 1758, 1759 y 1760 en las apps)
 
 - `app-movil/app.json` (`versionCode` 129) y `app-movil/src/base/version.js` (paquete 27). El iPhone lleva el mismo número. Lleva la Pokédex por
