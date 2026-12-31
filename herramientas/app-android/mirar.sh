@@ -2,12 +2,15 @@
 # Abre la app en un Android $2 y mira que se ve y qué hace el botón de atrás. Las fotos salen en el registro, en base64.
 APK=$1; V=$2; SAL=/tmp/fotos-$V; mkdir -p $SAL; H=$ANDROID_HOME; BIN=$(ls -d $H/cmdline-tools/*/bin | tail -1); P=es.pokedoc.app
 yes 2>/dev/null | timeout 600 $BIN/sdkmanager "emulator" "platform-tools" "system-images;android-$V;google_apis;x86_64" > /tmp/sdk.log 2>&1 || tail -5 /tmp/sdk.log
+# En las máquinas de GitHub avdmanager lo guarda en ~/.config y el emulador lo busca en ~/.android: se les dice a los dos.
+export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
 echo no | $BIN/avdmanager create avd -f -n a$V -k "system-images;android-$V;google_apis;x86_64" -d pixel_6 > /dev/null
 export PATH=$H/platform-tools:$PATH; ADB=$H/platform-tools/adb
 # Ninguna orden puede quedarse esperando para siempre.
 adb() { timeout ${T:-40} $ADB "$@"; }
 $H/emulator/emulator -avd a$V -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 < /dev/null & E=$!; disown
-T=300 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 15
+sleep 20; kill -0 $E 2>/dev/null && T=300 adb wait-for-device; for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 15
+kill -0 $E 2>/dev/null || { echo '##[error]el emulador no ha arrancado'; tail -30 /tmp/emu.log; ls $ANDROID_AVD_HOME; exit 1; }
 echo "ANDROID $V arrancado: $(adb shell getprop ro.build.version.release)"
 adb shell "svc power stayon true; input keyevent 224; wm dismiss-keyguard; settings put global window_animation_scale 0; settings put global hide_error_dialogs 1"
 T=240 adb install -r -g "$APK" | tail -1; adb logcat -c
