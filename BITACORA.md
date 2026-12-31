@@ -11,6 +11,9 @@ antes de cada push (ver CLAUDE.md). Formato:
 - La web hasta la 1761 ya está subida, con las SQL 1759 y 1760 ejecutadas. El número y el arreglo del iPhone salen con el próximo «sube».
 - `modules/casa/ios/CasaModule.swift`: el modelo del iPhone (1754) no compilaba (dos accesos a la vez a `u.machine`); ahora lee una copia.
 
+- Mirada en Android 14 y 16 en GitHub (rama `pruebas`, `.github/workflows/app-android.yml`): abre, y atrás vuelve a Inicio desde Jugar, Aprender,
+  Colección y una carta, y del buscador a donde estabas, sin cerrarse.
+
 **Pendiente**: antes de publicarla, PINGU añade «Diagnósticos» en Seguridad de los datos de Google Play; después la pone en la prueba cerrada. Cobros (mensualidad de tiendas y pagos en PokeDoc): propuesta aprobada en general y EN ESPERA, artifact «Cobrar en PokeDoc» de PINGU; se retoma cuando las dos apps estén publicadas y haya hablado con su gestor. No empezar antes.
 
 ## 2026-12-30 (998) — PINGU-Claude (1761 — Arreglo: tocar un cameo desde la ficha de una carta)
@@ -60,7 +63,7 @@ antes de cada push (ver CLAUDE.md). Formato:
 - **Pruebas**: `test-tanda-1756.mjs`. 1372, 1577-pantalla y 770 ya fallaban antes.
 - **Pendiente**: sin subir. Web con el próximo «sube», sin SQL suya; apps, en la 129.
 
-## 2026-12-30 (992) — PINGU-Claude (1755 — Android: atrás mandaba al escritorio) · EN CURSO
+## 2026-12-30 (992) — PINGU-Claude (1755 — Android: atrás mandaba al escritorio) · COMPROBADO el 31 en Android 14 y 16
 
 - **PINGU** (con un vídeo de un tester): en «Cambio con…», el gesto de atrás saca de la app en vez de volver.
 - **Causa**: `predictiveBackGestureEnabled: true` en `app-movil/app.json` hace que Android 13+ entregue el atrás por la vía nueva, y React Native solo se engancha a ella en Android 16 (`ReactActivity.onCreate`, `isAtLeastTargetSdk36`). En 13, 14 y 15 no lo recoge nadie. Ahora va a `false`.

@@ -936,7 +936,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   quiere decir «Android»: lo de cada sistema se pregunta con `HAY_AZULEJO`, `HAY_BUSCADOR`… o `Platform.OS`; la ronda (`HAY_RONDA`) la tienen los dos.
 - **Lo que la app comparte con la web no toca la página al cargarse** (1688): en un móvil hay `window` pero no `location` ni `document`, y un
   `window.location.pathname` suelto en `notifications.js` dejó la app sin arrancar. En el navegador (`mira.sh`) no se ve. Lo caza
-  `test-app-arranque.mjs`: se pasa siempre que la app importe algo nuevo de `js/`, y la app se ABRE en el emulador antes de dar un APK.
+  `test-app-arranque.mjs`: se pasa siempre que la app importe algo nuevo de `js/`, y la app se ABRE en el emulador antes de dar un APK. El emulador de este contenedor no sirve (sin KVM se cuelga el sistema entero): se mira en GitHub, añadiendo una línea a `herramientas/app-android/disparo.txt` en la rama `pruebas` (el número de versión compila y mira; «mirar NÚMERO» usa lo ya compilado). El registro es PÚBLICO: nada de abrir el foro ni una cuenta.
 - **Un aviso se abre siempre con `abrirAviso`** (1690, `datos/abrir-aviso.js`), y lleva a LO QUE DICE, no a su sección: el trato, el cruce con
   esa persona, el mensaje del foro. Al crear un tipo de aviso con un enlace nuevo, se añade a `pantallaDe` y se pasa `test-tanda-1690.mjs`,
   que compara con los enlaces que escribe la base.
