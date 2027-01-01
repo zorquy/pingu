@@ -5,7 +5,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { LETRA, M, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { avisar } from '../base/avisar'
-import { Bandera, idiomasDe } from './Bandera'
+import { Bandera } from './Bandera'
+import { usarIdiomas } from '../datos/idiomas'
 import { Boton, Fila } from './base'
 import { Hoja } from './Hoja'
 import { Icono } from './Icono'
@@ -19,7 +20,7 @@ export function usarListas() { const yo = usarYo(); return useQuery({ queryKey: 
 
 export function ComoLaQuiero({ carta, deseo }) {
   const t = usarTema(); const a = usarAcento(); const yo = usarYo(); const qc = useQueryClient(); const market = carta.market || 'WEST'
-  const listas = usarListas(); const [abre, setAbre] = useState(false); const [nota, setNota] = useState(''); const [idioma, setIdioma] = useState(null); const [nueva, setNueva] = useState(null)
+  const listas = usarListas(); const idiomas = usarIdiomas(carta, deseo.idioma).L; const [abre, setAbre] = useState(false); const [nota, setNota] = useState(''); const [idioma, setIdioma] = useState(null); const [nueva, setNueva] = useState(null)
   useEffect(() => { if (abre) { setNota(deseo.notas || ''); setIdioma(deseo.idioma || null); setNueva(null) } }, [abre])
   const guardar = async () => {
     setAbre(false); const c = { idioma, notas: nota.trim() || null }; if (c.idioma === (deseo.idioma || null) && c.notas === (deseo.notas || null)) return
@@ -34,7 +35,7 @@ export function ComoLaQuiero({ carta, deseo }) {
   return <>
     <Toque disabled={provisional} vibra="toque" hunde={0.985} onPress={() => setAbre(true)} accessibilityLabel="Cómo la quieres" estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: M, marginTop: 14, minHeight: 60, paddingHorizontal: 16, borderRadius: 22, backgroundColor: '#f472b622' }}><Icono nombre="heartLleno" tamano={21} color="#f472b6" /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flexShrink: 1 }}>{deseo.idioma ? 'La quieres en' : 'La quieres en cualquier idioma'}</Texto>{deseo.idioma && <Bandera idioma={deseo.idioma} ancho={24} />}<View style={{ flex: 1 }} />{en.map((l) => <View key={l.id} style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: l.color }} />)}<Icono nombre="edit" tamano={18} color="medio" /></Toque>
     <Hoja abierta={abre} alCerrar={guardar} titulo="¿Cómo la quieres?" pie={<Boton ancho texto="Listo" onPress={guardar} />}><View style={{ gap: 16 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M }}>{[null, ...idiomasDe(market)].map((i) => { const si = idioma === i; return <Toque key={i || 'todos'} vibra="toque" accessibilityRole="radio" accessibilityLabel={i || 'Cualquier idioma'} accessibilityState={{ selected: si }} onPress={() => setIdioma(i)} estilo={{ minWidth: 60, height: 50, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: si ? a.color : 'transparent', backgroundColor: t.caja }}>{i ? <Bandera idioma={i} ancho={28} /> : <Texto tipo="chico" estilo={{ fontFamily: LETRA.fuerte }}>Cualquiera</Texto>}</Toque> })}</View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M }}>{[null, ...idiomas].map((i) => { const si = idioma === i; return <Toque key={i || 'todos'} vibra="toque" accessibilityRole="radio" accessibilityLabel={i || 'Cualquier idioma'} accessibilityState={{ selected: si }} onPress={() => setIdioma(i)} estilo={{ minWidth: 60, height: 50, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: si ? a.color : 'transparent', backgroundColor: t.caja }}>{i ? <Bandera idioma={i} ancho={28} /> : <Texto tipo="chico" estilo={{ fontFamily: LETRA.fuerte }}>Cualquiera</Texto>}</Toque> })}</View>
       <TextInput value={nota} onChangeText={setNota} maxLength={200} multiline placeholder="Una nota: solo NM, sin prisa…" placeholderTextColor={t.medio} style={[campo, { marginHorizontal: M }]} />
       <View>{(listas.data || []).map((l) => <Fila key={l.id} titulo={l.nombre} izquierda={<View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: l.color }} />} derecha={<Icono nombre={l.dentro.includes(clave) ? 'checkCircle' : 'plus'} tamano={23} color={l.dentro.includes(clave) ? 'bien' : 'medio'} />} onPress={() => enLista(l)} />)}
         {nueva == null ? <Fila sinRaya titulo="Lista nueva" izquierda={<Icono nombre="plus" tamano={22} color="medio" />} onPress={() => setNueva('')} /> : <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingTop: 12 }}><TextInput autoFocus value={nueva} onChangeText={setNueva} onSubmitEditing={crear} maxLength={40} placeholder="Para el máster set…" placeholderTextColor={t.medio} style={[campo, { flex: 1 }]} /><Boton texto="Crear" desactivado={!nueva.trim()} onPress={crear} /></View>}</View>

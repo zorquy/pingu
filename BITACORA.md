@@ -4,6 +4,12 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2027-01-01 (1003) — PINGU-Claude (1764 — La app solo ofrece los idiomas en que salió cada carta)
+
+- **Qué**: lo vio PINGU con un Charmander de Dragon: la web enseña inglés, francés, alemán e italiano, y la app los enseñaba todos. Ahora la app pregunta los de su expansión al añadir, editar, elegir varias, mantener pulsada, «La quiero», la foto compartida, el stock y el mostrador, y en los precios de la ficha. Al añadir sin preguntar se pone el tuyo; si no salió en ese, otro que exista (antes entraba en español). El escáner corrige un idioma imposible y, si hay varios, pregunta.
+- **Ficheros**: `app-movil/src/datos/idiomas.js` (nuevo), `piezas/Copia.js`, `ComoLaQuiero.js`, `Elegir.js`, `Bandera.js`, `datos/versiones.js`, `pantallas/Carta.js`, `MenuDeCarta.js`, `Escaner.js`, `HojaDeAlbum.js`, `FotoCompartida.js`, `tienda/Stock.js`, `tienda/lineas.js`.
+- **Pendiente**: llega con la 130. En la web no cambia nada: ya lo hacía. Lo que ya se apuntó en un idioma que no existe se queda como está.
+
 ## 2027-01-01 (1002) — PINGU-Claude (1763 — Imágenes y títulos en los álbumes, apps)
 
 - **Qué**: lo de la 1762 en Android y iPhone (mismo código). El botón de la imagen sube una foto de tu móvil y te propone cuántos huecos ocupa; se arrastra, se estira de las esquinas, se encuadra con dos dedos o se ve entera. Título por página, lo que vale lo que tienes en ella (con el ojo de ocultar), compartir la página sin precio y «Imprimir las imágenes» en los ajustes del álbum. Un álbum ajeno se puede reportar. Las cartas leídas con la cámara no caen debajo de una imagen.

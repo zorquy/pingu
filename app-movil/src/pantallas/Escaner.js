@@ -12,7 +12,8 @@ import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
-import { Bandera, idiomasDe } from '../piezas/Bandera'
+import { Bandera } from '../piezas/Bandera'
+import { idiomaPara, idiomasDeCarta, usarIdiomas } from '../datos/idiomas'
 import { Carta, PROPORCION } from '../piezas/Carta'
 import { ASIATICOS } from '../base/escaner-decidir'
 import { Camara, cartaDeFoto, usarPistas, fichasDe, sinFicha } from '../piezas/Camara'
@@ -39,7 +40,14 @@ const guardar = (k, v) => globalThis.localStorage?.setItem(k, v)
 export const versionDe = (c) => versionCorriente(versionesEn(null, null, c))
 // Las versiones de una carta leída (1714): llegan al momento; mientras, lo que ya se sabe. `faltaVersion` son las que
 // tienen varias y nadie ha dicho cuál: se preguntan al añadir, no al leerlas, para no cortar la pasada.
-export const alMirar = (carta, cambiar) => mirarVersiones(carta).then((V) => V && cambiar((f) => (f.carta?.id !== carta.id ? {} : { V, ...(!f.versionDicha && !f.hecha && { variante: versionCorriente(versionesEn(V, f.idioma, carta)) }) })))
+// Y si se ha leído o supuesto un idioma en el que esa carta no salió, el suyo; con varios posibles, se pregunta (1764).
+// El asiático no se toca: dice que la carta es la hermana de Asia.
+export const suIdioma = (f) => { const c = f.carta; if (!c || f.hecha || f.tocado || (c.market || 'WEST') === 'JP' || ASIATICOS.includes(f.idioma)) return {}; const L = idiomasDeCarta(c); return L.includes(f.idioma) ? {} : { idioma: idiomaPara(c), idiomaSeguro: L.length < 2 } }
+export const alMirar = (carta, cambiar) => mirarVersiones(carta).then((V) => cambiar((f) => {
+  if (f.carta?.id !== carta.id) return {}
+  const x = suIdioma(f)
+  return { ...x, ...(V && { V, ...(!f.versionDicha && !f.hecha && { variante: versionCorriente(versionesEn(V, x.idioma || f.idioma, carta)) }) }) }
+}))
 export const faltaVersion = (L) => L.filter((f) => !f.versionDicha).map((f) => ({ id: f.id, carta: f.carta, versiones: versionesEn(f.V, f.idioma, f.carta) })).filter((f) => f.versiones.length > 1)
 const numeroDe = (c) => `${c.local_id}${c.tcg_sets?.card_count_official ? `/${c.tcg_sets.card_count_official}` : ''}`
 
@@ -67,7 +75,7 @@ export default function Escaner({ navigation, route }) {
     setDuda(null); setVuela(x.carta); vuelo.value = 0; vuelo.value = withTiming(1, { duration: 380 }); setTimeout(() => setVuela((v) => (v === x.carta ? null : v)), 390)
     setL((l) => [f, ...l]); pedirPrecio(f.id, x.carta); if (una) setParada(true)
   }
-  const alIdioma = (id, i) => { ultimo.current = i; setL((x) => x.map((y) => (y.id === id && !y.hecha && !y.tocado ? { ...y, idioma: i, idiomaSeguro: true } : y))) }
+  const alIdioma = (id, i) => { ultimo.current = i; setL((x) => x.map((y) => (y.id === id && !y.hecha && !y.tocado ? { ...y, idioma: i, idiomaSeguro: true, ...suIdioma({ ...y, idioma: i }) } : y))) }
   // La base tardó en contestar y salió sin foto: en cuanto conteste, se rellena (y las parecidas de «O una de estas»).
   const flacas = L.filter((f) => [f.carta, ...(f.otras || [])].some(sinFicha)), fila = flacas.map((f) => f.id).join()
   useEffect(() => {
@@ -152,7 +160,7 @@ const VACIO_PC = { espera: ['Buscando tu ordenador…', 'Deja abierta allí la v
 const DICE_PC = { espera: 'Buscándolo…', va: 'En el ordenador', fin: 'Se ha cerrado' }
 // El idioma, a la vista siempre. Si no se ha podido leer, se pregunta.
 function Lenguas({ f, poner, fijo }) {
-  const t = usarTema(); const O = idiomasDe(f.carta.market || 'WEST'); const duda = !f.idiomaSeguro && !fijo && !f.hecha && O.length > 1
+  const t = usarTema(); const O = usarIdiomas(f.carta, f.idioma).L; const duda = !f.idiomaSeguro && !fijo && !f.hecha && O.length > 1
   if (O.length < 2 || f.hecha) return <View style={{ height: 44, paddingHorizontal: M, flexDirection: 'row', alignItems: 'center', gap: 9 }}><Bandera idioma={f.idioma} ancho={28} /><Texto color="medio">{idiomaDe(f.idioma)?.nombre}</Texto></View>
   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: M, paddingLeft: 12, paddingRight: 4, height: 48, borderRadius: 24, backgroundColor: duda ? 'rgba(200,122,8,.26)' : t.caja }}>
     <Texto tipo="chico" color={duda ? 'texto' : 'medio'}>{duda ? '¿Idioma?' : 'Idioma'}</Texto>

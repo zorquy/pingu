@@ -25,7 +25,7 @@ import { DibujoDeVersion } from '../piezas/CualVersion'
 import { usarVersiones } from '../datos/versiones'
 import { meterEnAlbum } from '../datos/meterEnAlbum'
 import { TAPA, usarAlbumes } from './Album'
-import { idiomaGuardado } from './Carta'
+import { idiomaPara } from '../datos/idiomas'
 
 export function MenuDeCarta({ nav }) {
   const [x, setX] = useState(null)
@@ -36,13 +36,13 @@ function Menu({ carta, desde, elegir, nav, cerrar }) {
   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const yo = usarYo()
   const market = carta.market || 'WEST'
   const { data: deseos } = usarDeseos(); const { data: lineas } = usarLineas(); const quiero = usarQuiero(); const anadir = usarAnadirVolando(); const cambiar = usarCambiarLinea()
-  const [albumes, setAlbumes] = useState(false); const [cual, setCual] = useState(false); const versiones = usarVersiones(carta, Boolean(yo) && !carta.__variante), V = versiones.de(idiomaGuardado(market))
+  const [albumes, setAlbumes] = useState(false); const [cual, setCual] = useState(false); const versiones = usarVersiones(carta, Boolean(yo) && !carta.__variante), V = versiones.de(idiomaPara(carta))
   const deseo = (deseos || []).find((d) => d.card_id === carta.id)
   const mia = (lineas || []).find((l) => l.card_id === carta.id && (l.market || 'WEST') === market && (!carta.__variante || versionPosible(l.variante, carta) === carta.__variante))
   const L = usarLevantada(cerrar), { fuera } = L
   const con = (fn) => () => { if (!yo) return fuera(() => nav.navigate('Entrar')); fn(); fuera() }
   const abre = () => fuera(() => nav.navigate('Carta', { id: carta.id, market, carta, desde }))
-  const meter = (variante) => fuera(() => anadir({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante, cantidad: 1 }, o))
+  const meter = (variante) => fuera(() => anadir({ carta, card_id: carta.id, idioma: idiomaPara(carta), estado: ESTADO_POR_DEFECTO, variante, cantidad: 1 }, o))
   // Si tiene varias, se pregunta aquí mismo (1714); la que ya se ha tocado separada, esa.
   const pedir = () => (carta.__variante ? meter(carta.__variante) : versiones.mirando || V.length > 1 ? setCual(true) : meter(V[0]?.id || 'normal'))
   const O = [

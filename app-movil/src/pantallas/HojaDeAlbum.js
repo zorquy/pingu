@@ -29,7 +29,7 @@ import { Boton, Siluetas, Vacio } from '../piezas/base'
 import { usarAnadir, valorDeCopia } from '../datos/coleccion'
 import { AlbumNuevo, ElegirCarta, Tapa, usarAlbumes } from './Album'
 import { Redondo } from './Carta'
-import { Ajustar, alMirar, faltaVersion, versionDe } from './Escaner'
+import { Ajustar, alMirar, faltaVersion, suIdioma, versionDe } from './Escaner'
 import { PreguntarVersiones } from '../piezas/CualVersion'
 import { NoEraEsta } from './NoEraEsta'
 import { ponerPagina } from '../tienda/albumes-datos'
@@ -83,7 +83,7 @@ export default function HojaDeAlbum({ route, navigation }) {
     const vistas = puestas.size; setRepasa(false)
     soltarFoto(); vibrar(vistas ? 'bien' : 'mal')
     // Las que no traen idioma, el de las demás de la hoja.
-    setH((L) => { const id = idiomaDeLaHoja(L); return L.map((f) => (f.carta && !f.idiomaSeguro ? { ...f, idioma: f.mercado === 'JP' ? 'ja' : id } : f)) })
+    setH((L) => { const id = idiomaDeLaHoja(L); return L.map((f) => (f.carta && !f.idiomaSeguro ? { ...f, idioma: f.mercado === 'JP' ? 'ja' : id, ...suIdioma({ ...f, idioma: f.mercado === 'JP' ? 'ja' : id }) } : f)) })
   }
   const disparar = async () => { if (va) return; setVa(true); vibrar('golpe'); try { const f = await cam.current.takePictureAsync({ quality: 0.92, shutterSound: false }); await leer(f.uri) } catch { avisar('No ha salido la foto. Prueba otra vez', 'error') } setVa(false) }
   const deFotos = async () => { const r = await launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, allowsEditing: true, aspect: [3, 4] }); const u = r.assets?.[0]?.uri; if (u) leer(u) }

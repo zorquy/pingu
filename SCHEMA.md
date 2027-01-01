@@ -108572,6 +108572,10 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1764 — Los idiomas de cada carta, en la app
+
+`datos/idiomas.js` es la regla de la web (`idiomas_de_set` + `idiomasParaAnadirEn`, 911) para la app. `usarIdiomas(carta o cartas, suyo)` da las banderas y suma el idioma que la copia ya tiene; `idiomaPara(carta)`, el que se pone solo (el tuyo, español, inglés o el que haya); `idiomaQueVale`, uno leído o heredado. Se guarda en el móvil 12 horas y un fallo de red no cuenta como respuesta. `usarVersiones` y `mirarVersiones` los piden a la vez, para que «Añadir» no se adelante. Lo vigila `test-app-idiomas.mjs`.
+
 ## Tanda 1763 — Imágenes y títulos en los álbumes, en las apps
 
 Mismos datos que la 1762 (`user_albums.fondos`, cubo `album-fotos`, tope de 20). `piezas/ImagenDeAlbum.js`: `Bloque` (la imagen con sus costuras), `EnSuSitio`, `Elegida` (encima de `Hojear` solo mientras hay una elegida: se queda con todos los toques, así la página no se pasa), `BarraDeImagen`, `AnadirImagen`, `TituloDePagina` y `CompartirPagina`. La foto se encoge a 2.000 de lado y sube en JPEG.

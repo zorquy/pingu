@@ -6,7 +6,7 @@ import { ESTADO_POR_DEFECTO } from '../../../js/cardmarket.js'
 import { pagasPorPct } from '../../../js/tiendas-puro.js'
 import { idiomasDeProducto, precioDeProductoEnIdioma } from '../../../js/productos.js'
 import { valorDeCopia } from '../datos/coleccion'
-import { idiomaGuardado } from '../pantallas/Carta'
+import { idiomaPara, idiomaQueVale, mirarIdiomas } from '../datos/idiomas'
 import { versionDe } from '../pantallas/Escaner'
 
 let cuenta = 0
@@ -26,7 +26,7 @@ const conCm = (l) => (l.producto ? { ...l, cm: cmDeProducto(l.producto, l.idioma
 
 // `x`: { carta } o { producto }, con lo que se sepa (idioma, de la cámara).
 export const lineaNueva = ({ carta, producto, idioma, idiomaSeguro }) => (carta
-  ? { clave: `l${++cuenta}`, carta, card_id: carta.id, market: carta.market || 'WEST', idioma: idioma || idiomaGuardado(carta.market || 'WEST'), idiomaSeguro: idiomaSeguro !== false, estado: ESTADO_POR_DEFECTO, variante: versionDe(carta), gradeo: null, unidades: 1, cm: null, vale: null, pagas: null }
+  ? { clave: `l${++cuenta}`, carta, card_id: carta.id, market: carta.market || 'WEST', idioma: idioma ? idiomaQueVale(carta, idioma) : idiomaPara(carta), idiomaSeguro: idiomaSeguro !== false, estado: ESTADO_POR_DEFECTO, variante: versionDe(carta), gradeo: null, unidades: 1, cm: null, vale: null, pagas: null }
   : { clave: `l${++cuenta}`, producto, product_id: producto.id, market: producto.market === 'JP' ? 'JP' : 'WEST', idioma: idioma || idiomaDeSellado(producto), idiomaSeguro: true, estado: 'sellado', variante: 'normal', unidades: 1, cm: cmDeProducto(producto, idioma || idiomaDeSellado(producto)), vale: null, pagas: null })
 export const loteNuevo = () => ({ clave: `l${++cuenta}`, lote: true, unidades: 1, vale: null, cartas: null, pagas: null, foto: null })
 
@@ -37,6 +37,8 @@ export function usarLineasDeCompra(pct, inicial) {
   const cambiar = useCallback((clave, c) => setL((x) => x.map((l) => (l.clave === clave ? conPagas(conCm({ ...l, ...c }), p.current) : l))), [])
   const meter = useCallback((x) => {
     const l = conPagas(x.lote ? loteNuevo() : lineaNueva(x), p.current); setL((y) => [l, ...y])
+    // La base puede tardar en decir en qué idiomas salió: entonces se corrige, si no lo has tocado tú.
+    if (l.carta) void mirarIdiomas([l.carta]).then(() => setL((y) => y.map((z) => (z.clave === l.clave && z.idioma === l.idioma && z.idioma !== idiomaQueVale(z.carta, z.idioma) ? conPagas(conCm({ ...z, idioma: idiomaPara(z.carta) }), p.current) : z))))
     if (l.carta) preciosGuardados([l.carta.id]).then((P) => cambiar(l.clave, { P }), () => {})
     return l
   }, [cambiar])

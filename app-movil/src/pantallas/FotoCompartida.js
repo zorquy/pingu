@@ -11,7 +11,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { HAY_HOJAS, HAY_LECTOR } from '../../modules/lector'
 import { LETRA, M, Seccion, usarTema } from '../base/tema'
 import { juicioDe, leerPrecio } from '../base/juicio'
-import { Bandera, idiomasDe } from '../piezas/Bandera'
+import { Bandera } from '../piezas/Bandera'
+import { idiomaPara, usarIdiomas } from '../datos/idiomas'
 import { Carta, PROPORCION } from '../piezas/Carta'
 import { cartaDeUri, usarPistas } from '../piezas/Camara'
 import { PreciosPorIdioma, enCardmarket } from '../piezas/DeLaCarta'
@@ -22,7 +23,6 @@ import { Boton, Vacio } from '../piezas/base'
 import { usarAnadirVolando, usarDeseos, usarQuiero, valorDeCopia } from '../datos/coleccion'
 import { usarYo } from '../base/sesion'
 import { usarHayRed } from '../base/conexion'
-import { idiomaGuardado } from './Carta'
 import { versionDe } from './Escaner'
 import { PreguntarVersiones } from '../piezas/CualVersion'
 import { usarVersiones } from '../datos/versiones'
@@ -40,7 +40,7 @@ export default function FotoCompartida({ route, navigation }) {
   useEffect(() => { if (listo) return; const k = setTimeout(() => setTarda(true), 9000); return () => clearTimeout(k) }, [listo])
   useLayoutEffect(() => navigation.setOptions({ title: x || sinRed ? '' : 'Mirando la foto…' }), [x, sinRed])
   useEffect(() => { if (!listo || !HAY_LECTOR) return; let v = true; setX(null); cartaDeUri(foto, pistas, '').then((j) => { if (!v) return; vibrar(j.carta ? 'bien' : 'mal'); setX(j); setCual(j.segura ? j.carta : null); if (j.idiomaSeguro) setIdioma(j.idioma) }, () => v && setX({ carta: null })); return () => { v = false } }, [foto, listo])
-  const c = cual, mercado = c?.market || 'WEST', L = c ? idiomasDe(mercado) : [], i = L.includes(idioma) ? idioma : c ? idiomaGuardado(mercado) : 'es'
+  const c = cual, mercado = c?.market || 'WEST', suyos = usarIdiomas(c).L, L = c ? suyos : [], i = L.includes(idioma) ? idioma : c ? idiomaPara(c) : 'es'
   const versiones = usarVersiones(c, Boolean(yo)), [pregunta, setPregunta] = useState(null)
   const meter = (variante) => { setPregunta(null); anadir({ carta: c, card_id: c.id, idioma: i, estado: ESTADO_POR_DEFECTO, variante, cantidad: 1, precio_compra: leerPrecio(pide) || undefined }); navigation.goBack() }
   const p = useQuery({ queryKey: ['precio-de-foto', c?.id], enabled: Boolean(c), queryFn: () => preciosGuardados([c.id]) })

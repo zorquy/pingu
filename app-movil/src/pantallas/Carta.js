@@ -34,7 +34,8 @@ import { num } from '../piezas/bloques'
 import { Bandera } from '../piezas/Bandera'
 import { Avatar, Boton, Fallo, Fila, Silueta, Tramo, Vacio, nombreDe } from '../piezas/base'
 import { logosDe, nombreSet, usarSets, usarAnadir, usarAnadirVolando, usarCambiarLinea, usarDeseos, usarLineas, usarPrecioDeCarta, usarQuiero, valorDeCopia, valorDeUna } from '../datos/coleccion'
-import { ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
+import { ESTADO_POR_DEFECTO, euros, idiomaDe, IDIOMAS_CON_PRECIO } from '../../../js/cardmarket.js'
+import { IDIOMA_CLAVE, idiomaPara, usarIdiomas } from '../datos/idiomas'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { rarezaDeCarta } from '../../../js/rarezas-nombres.js'
 import { candidatosDeRuta, elegirCartaDeRuta, rutaDeCarta, slugDeIlustrador } from '../../../js/carta-ruta.js'
@@ -161,13 +162,11 @@ export default function Carta({ route, navigation }) {
 }
 export const Redondo = ({ icono, nombre, onPress }) => <Toque accessibilityLabel={nombre} hunde={0.88} onPress={onPress} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,.34)' }}><Icono nombre={icono} tamano={24} color="#fff" /></Toque>
 
-const IDIOMA_CLAVE = 'pd-app-idioma'
-export const idiomaGuardado = (market) => (market === 'JP' ? 'ja' : globalThis.localStorage?.getItem(IDIOMA_CLAVE) || 'es')
 function Contenido({ carta, market, versiones, ponerVersion }) {
   const variante = carta.__variante || 'normal'
   const t = usarTema()
   const { width } = useWindowDimensions()
-  const [idioma, setIdioma] = useState(() => idiomaGuardado(market))
+  const suyos = usarIdiomas(carta).L, [puesto, setIdioma] = useState(null), idioma = suyos.includes(puesto) ? puesto : idiomaPara(carta)
   const [leido, setLeido] = useState(null)
   const precios = usarPrecioDeCarta(carta.id)
   const valor = precios.data ? valorDeCopia({ card_id: carta.id, idioma, variante, cantidad: 1 }, precios.data) : null
@@ -182,7 +181,7 @@ function Contenido({ carta, market, versiones, ponerVersion }) {
   const cambiar = usarCambiarLinea()
   const nav = useNavegar(); const { sets } = usarSets(market); const setSuyo = sets.find((x) => x.id === carta.set_id)
   const de = (l) => (precios.data ? valorDeCopia({ card_id: carta.id, idioma: l, variante, cantidad: 1 }, precios.data) : null)
-  const lenguas = market === 'JP' ? ['ja', 'ko', 'zh'] : ['es', 'en', 'de', 'fr', 'it']
+  const lenguas = suyos.filter((l) => IDIOMAS_CON_PRECIO.includes(l))
   const dan = useQuery({ queryKey: ['dan', carta.id], queryFn: () => quienDaEsta(carta.id), staleTime: 60_000, retry: false })
   const [editar, setEditar] = useState(null); const [lengua, setLengua] = useState(false)
   return (
@@ -244,8 +243,8 @@ function Pie({ carta, market, estilo, donde }) {
       <LinearGradient colors={[`${t.fondo}00`, t.fondo]} style={{ height: 26 }} />
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 12, backgroundColor: t.fondo }}>
         <Toque accessibilityLabel={deseo ? 'Quitar de Quiero' : 'La quiero'} accessibilityState={{ selected: Boolean(deseo) }} vibra="golpe" onPress={con(() => { late.value = latido(); quiero.mutate({ carta, deseo }) })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: deseo ? '#f472b62e' : t.caja }}><Animated.View style={corazon}><Icono nombre="heart" tamano={24} color={deseo ? '#f472b6' : 'texto'} /></Animated.View></Toque>
-        <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = muelle(1, { rigidez: 200 }); const V = versiones.de(idiomaGuardado(market)); if (!mia && !carta.__variante && (versiones.mirando || V.length > 1)) return setAnadir('darla'); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: carta.__variante || V[0]?.id || 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
-        <Boton texto={mia ? 'Añadir otra' : carta.__variante && versiones.de(idiomaGuardado(market)).length > 1 ? `Tengo la ${carta.__nombre}` : 'La tengo'} icono="plus" vibra="golpe" onPress={con(() => setAnadir(true))} estilo={{ flex: 1, minHeight: 54, borderRadius: 27 }} />
+        <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = muelle(1, { rigidez: 200 }); const V = versiones.de(idiomaPara(carta)); if (!mia && !carta.__variante && (versiones.mirando || V.length > 1)) return setAnadir('darla'); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaPara(carta), estado: ESTADO_POR_DEFECTO, variante: carta.__variante || V[0]?.id || 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
+        <Boton texto={mia ? 'Añadir otra' : carta.__variante && versiones.de(idiomaPara(carta)).length > 1 ? `Tengo la ${carta.__nombre}` : 'La tengo'} icono="plus" vibra="golpe" onPress={con(() => setAnadir(true))} estilo={{ flex: 1, minHeight: 54, borderRadius: 27 }} />
       </View>
       <Anadir abierta={Boolean(anadir)} darla={anadir === 'darla'} alCerrar={() => setAnadir(false)} versiones={versiones} suyas={todas} {...{ carta, market, donde }} />
     </Animated.View>
@@ -253,8 +252,9 @@ function Pie({ carta, market, estilo, donde }) {
 }
 function Anadir({ abierta, alCerrar, carta, market, donde, versiones, suyas, darla }) {
   const anadir = usarAnadirVolando()
-  const [v, setV] = useState({ idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: null, cantidad: 1 })
+  const { L: idiomas } = usarIdiomas(carta), [puesta, setV] = useState({ idioma: null, estado: ESTADO_POR_DEFECTO, variante: null, cantidad: 1 })
   useEffect(() => { if (abierta) setV((x) => ({ ...x, cantidad: 1, cambio: darla ? 1 : 0, gradeo: null, notas: '', valor_manual: null, precio_compra: null, variante: carta.__variante || null })) }, [abierta])
+  const v = { ...puesta, idioma: idiomas.includes(puesta.idioma) ? puesta.idioma : idiomaPara(carta) }
   // Con varias versiones no se da ninguna por buena: hasta que no digas cuál, no se añade (1714).
   const L = versiones.de(v.idioma), T = carta.__variante && !L.some((x) => x.id === carta.__variante) ? [...L, { id: carta.__variante, nombre: carta.__nombre || nombreDeVariante(carta.__variante) }] : L
   const cual = T.length < 2 ? T[0]?.id || 'normal' : T.some((x) => x.id === v.variante) ? v.variante : null

@@ -30,7 +30,8 @@ import { elegirFoto } from '../piezas/foto'
 import { compartirTexto } from '../piezas/compartir'
 import { ESTADOS, idiomaDe } from '../../../js/cardmarket.js'
 import { idiomasDeProducto } from '../../../js/productos.js'
-import { Bandera, idiomasDe } from '../piezas/Bandera'
+import { Bandera } from '../piezas/Bandera'
+import { usarIdiomas } from '../datos/idiomas'
 import { usarRecordado } from '../base/recordado'
 import { nombreDeSet } from '../../../js/catalogo-series.js'
 import { cadenaDeEscaneo } from '../../../js/escaneo-carta.js'
@@ -105,6 +106,7 @@ export function LaLinea({ linea, cerrar }) {
   const [u, setU] = useState(null); const [c, setC] = useState({}); const [mas, setMas] = useState(null); const [seguro, setSeguro] = useState(false); const [ancho, setAncho] = useState(0)
   if (linea && linea !== u) { setU(linea); setC({}); setMas(null); setSeguro(false) }
   const x = u ? { ...u, ...c } : null; const fotos = usarFotosDeLinea(u?.id && !u.product_id ? u.id : null); const yo = usarYo(); const sitio = usarSitios(linea && u?.card_id ? [u.id] : []).data?.[0]; const [album, setAlbum] = useState(null)
+  const idiomas = usarIdiomas(x && !x.product_id ? { set_id: x.set_id || x.carta?.set_id, market: x.market } : [], x?.idioma).L
   const { sets } = usarSets(u?.market === 'JP' ? 'JP' : 'WEST')
   const quitar = usarHacer(async () => { const r = await supabase.from('tienda_stock').delete().eq('id', x.id); if (r.error) throw r.error }, 'Quitada del stock')
   // Ponerle precio (o enseñar) a algo que esperaba en «Por poner» ES ponerlo a la venta. Antes se guardaba el precio y
@@ -133,7 +135,7 @@ export function LaLinea({ linea, cerrar }) {
     {mas === 'mas' && <View style={{ marginHorizontal: M, borderRadius: 22, backgroundColor: t.caja, padding: 14, gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icono nombre="mapPin" tamano={20} color="medio" /><View style={{ flex: 1 }}><CampoDeSitio valor={x.ubicacion} alAcabar={(v) => v !== (x.ubicacion || '') && poner({ ubicacion: v || null })} /></View></View>
       {!sitio && x.card_id && x.unidades > 0 && <Boton suave icono="book" texto="Meterla en un álbum" color={t.cajaAlta} onPress={() => { cerrar(); setTimeout(() => setAlbum([x]), 260) }} />}
-      <View style={{ gap: 8 }}><Texto tipo="chico" color="medio">Idioma</Texto><Deslizable contentContainerStyle={{ gap: 7 }}>{(x.product_id ? idiomasDeProducto({ market: x.market }) : idiomasDe(x.market)).map((i) => <Toque key={i} vibra="toque" accessibilityLabel={idiomaDe(i)?.nombre || i} accessibilityState={{ selected: x.idioma === i }} onPress={() => x.idioma !== i && poner({ idioma: i })} estilo={{ width: 54, height: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: x.idioma === i ? a.color : 'transparent', backgroundColor: t.cajaAlta }}><Bandera idioma={i} ancho={27} /></Toque>)}</Deslizable></View>
+      <View style={{ gap: 8 }}><Texto tipo="chico" color="medio">Idioma</Texto><Deslizable contentContainerStyle={{ gap: 7 }}>{(x.product_id ? idiomasDeProducto({ market: x.market }) : idiomas).map((i) => <Toque key={i} vibra="toque" accessibilityLabel={idiomaDe(i)?.nombre || i} accessibilityState={{ selected: x.idioma === i }} onPress={() => x.idioma !== i && poner({ idioma: i })} estilo={{ width: 54, height: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: x.idioma === i ? a.color : 'transparent', backgroundColor: t.cajaAlta }}><Bandera idioma={i} ancho={27} /></Toque>)}</Deslizable></View>
       {!x.product_id && !x.gradeo && <View style={{ gap: 8 }}><Texto tipo="chico" color="medio">Estado</Texto><Deslizable contentContainerStyle={{ gap: 7 }}>{ESTADOS.map((e) => <Ficha key={e.id} texto={e.id} puesta={x.estado === e.id} onPress={() => poner({ estado: e.id })} />)}</Deslizable></View>}
       <Texto tipo="chico" color="medio">Entró {dia(x.entro_el).toLowerCase()}{x.variante && x.variante !== 'normal' ? ` · ${nombreDeVariante(x.variante)}` : ''} · {skuDe(x, sets.find((s) => s.id === x.set_id)?.tcg_online_code || '')}</Texto>
       <View style={{ flexDirection: 'row', gap: 10 }}><Boton suave icono="share" texto="Compartir" onPress={() => compartirTexto(`${nombreDeLinea(x)} · ${setDeLinea(x)}\n${E(oferta?.precio ?? x.precio)}`)} estilo={{ flex: 1, backgroundColor: t.cajaAlta }} /><Boton suave icono="trash" texto={seguro ? 'Sí, quitarla' : 'Quitar'} color={seguro ? '#b42828' : t.cajaAlta} tinta={seguro ? '#fff' : t.texto} onPress={() => { if (!seguro) { vibrar('mal'); return setSeguro(true) } cerrar(); quitar.mutate() }} estilo={{ flex: 1 }} /></View></View>}

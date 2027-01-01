@@ -23,13 +23,12 @@ import { Hoja } from './Hoja'
 import { Icono } from './Icono'
 import { Texto } from './Texto'
 import { Toque, vibrar } from './Toque'
-import { idiomasDe } from './Bandera'
+import { idiomaPara, idiomaQueVale, mirarIdiomas, usarIdiomas } from '../datos/idiomas'
 import { PROPORCION } from './Carta'
 import { usarDeseos, usarLineas } from '../datos/coleccion'
 import { versionesDeVarias, versionesEn } from '../datos/versiones'
 import { anadirLas, darLas, dejarDeDarLas, dejarDeQuererLas, meterLasEnAlbum, plural, quererLas, quitarLas } from '../datos/varias'
 import { TAPA, usarAlbumes } from '../pantallas/Album'
-import { idiomaGuardado } from '../pantallas/Carta'
 import { LinearGradient } from 'expo-linear-gradient'
 import { ESTADO_POR_DEFECTO } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
@@ -135,13 +134,14 @@ function Barra({ E, abajo }) {
   const anadir = () => {
     // Las que ya son una copia tuya, otra igual; las demás, su idioma y su estado una vez para todas.
     if (L.every((x) => x.linea)) return guardar(L.map(({ linea: l }) => ({ card_id: l.card_id, market: l.market || 'WEST', idioma: l.idioma, estado: l.estado, variante: l.variante || 'normal', cantidad: 1 })))
-    setV({ idioma: idiomaGuardado(cartas[0]?.market || 'WEST'), estado: ESTADO_POR_DEFECTO, cantidad: 1 }); setHoja('anadir')
+    setV({ idioma: idiomaPara(cartas[0]), estado: ESTADO_POR_DEFECTO, cantidad: 1 }); setHoja('anadir')
   }
-  const suIdioma = (c) => (idiomasDe(c.market || 'WEST').includes(v.idioma) ? v.idioma : idiomaGuardado(c.market || 'WEST'))
+  // A la que no salió en ese idioma, el suyo.
+  const suIdioma = (c) => idiomaQueVale(c, v.idioma)
   const meter = (dichas) => guardar(L.map(({ k, carta: c }) => ({ card_id: c.id, market: c.market || 'WEST', idioma: suIdioma(c), estado: v.estado, variante: c.__variante || dichas[k] || 'normal', cantidad: v.cantidad })))
   const preguntar = async () => {
-    const faltan = L.filter((x) => !x.carta.__variante); if (!faltan.length) return meter({})
-    E.ocupar(true); const V = await versionesDeVarias(faltan.map((x) => x.carta)); E.ocupar(false)
+    const faltan = L.filter((x) => !x.carta.__variante); E.ocupar(true); await mirarIdiomas(cartas); if (!faltan.length) { E.ocupar(false); return meter({}) }
+    const V = await versionesDeVarias(faltan.map((x) => x.carta)); E.ocupar(false)
     const F = faltan.map((x) => ({ id: x.k, carta: x.carta, versiones: versionesEn(V.get(`${x.carta.id}|${x.carta.market || 'WEST'}`), suIdioma(x.carta), x.carta) })), claras = Object.fromEntries(F.filter((f) => f.versiones.length < 2).map((f) => [f.id, f.versiones[0]?.id || 'normal'])), dudosas = F.filter((f) => f.versiones.length > 1)
     if (!dudosas.length) return meter(claras)
     setHoja(null); setFichas({ L: dudosas, claras })
@@ -156,7 +156,7 @@ function Barra({ E, abajo }) {
   ]
   return <>
     <Animated.View entering={aparecer()} style={{ position: 'absolute', left: 12, right: 12, bottom: abajo ?? s.bottom + 14, zIndex: 20, flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 6, borderRadius: 28, backgroundColor: t.oscuro ? t.cajaAlta : t.caja, boxShadow: '0 10px 30px rgba(0,0,0,.45)' }}>{O.map(([i, x, f, dicho], j) => <Toque key={j} vibra="toque" accessibilityLabel={dicho || x} accessibilityState={{ disabled: !n || ocupada }} disabled={!n || ocupada} onPress={f} estilo={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, opacity: n && !ocupada ? 1 : 0.45 }}><View style={{ width: 48, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: j || !n ? 'transparent' : a.color }}><Icono nombre={i} tamano={22} color={j || !n ? 'texto' : a.tinta} /></View><Texto tipo="nota" maxFontSizeMultiplier={1.15} numberOfLines={1} estilo={LETRA}>{x}</Texto></Toque>)}</Animated.View>
-    <Hoja abierta={hoja === 'anadir'} alCerrar={() => setHoja(null)} titulo={`Añadir ${plural(n, 'carta', 'cartas')}`} pie={<Boton ancho desactivado={ocupada} texto={ocupada ? 'Un momento…' : `Añadir ${n === 1 ? 'la carta' : `las ${n}`}`} onPress={preguntar} />}>{v && <Copia varias corta v={v} carta={cartas[0]} poner={(c) => setV((x) => ({ ...x, ...c }))} />}</Hoja>
+    <Hoja abierta={hoja === 'anadir'} alCerrar={() => setHoja(null)} titulo={`Añadir ${plural(n, 'carta', 'cartas')}`} pie={<Boton ancho desactivado={ocupada} texto={ocupada ? 'Un momento…' : `Añadir ${n === 1 ? 'la carta' : `las ${n}`}`} onPress={preguntar} />}>{v && <Copia varias corta v={v} carta={cartas[0]} cartas={cartas} poner={(c) => setV((x) => ({ ...x, ...c }))} />}</Hoja>
     <PreguntarVersiones fichas={fichas?.L} alCerrar={() => setFichas(null)} alAcabar={(d) => { const c = fichas.claras; setFichas(null); meter({ ...c, ...d }) }} />
     <Hoja abierta={hoja === 'album'} alCerrar={() => setHoja(null)} titulo="¿A qué álbum?"><Albumes elegir={(x) => hacer(async () => ({ ...(await meterLasEnAlbum(x.id, cartas)), despues: () => { qc.invalidateQueries({ queryKey: ['album', x.id] }); qc.invalidateQueries({ queryKey: ['albumes'] }) } }))} /></Hoja>
     <Hoja abierta={hoja === 'mas'} alCerrar={() => setHoja(null)} titulo={plural(n, 'elegida', 'elegidas')}>

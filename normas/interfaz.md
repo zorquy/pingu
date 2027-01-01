@@ -879,7 +879,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   algo lo recoge `base/fallos.js`. Todo llega a Admin → Errores con «PokeDoc app N».
 - **Una fila que se desliza de lado es `<Deslizable>`** (1667), nunca `<ScrollView horizontal>`: dentro de una parte,
   en Android el dedo se lo llevaba el paginador y saltaba a la parte siguiente.
-- **Una carta occidental no ofrece japonés, coreano ni chino** (1667): `idiomasDe(market)`, en `piezas/Bandera.js`.
+- **Una carta solo ofrece los idiomas en que salió** (1764, PINGU con un Charmander de Dragon): `usarIdiomas(carta, el que ya tiene)` para las banderas, `idiomaPara(carta)` para el que se pone solo e `idiomaQueVale` para uno leído o heredado, en `datos/idiomas.js`. Es la regla de la web (`idiomas_de_set`, 911); ninguna lista de idiomas se escribe a mano.
 - **`category` tiene dos escrituras**, «Pokemon» y «Pokémon» (1667): se filtra con `in`. Con una sola faltaban 3.356
   cartas en «¿Qué carta es?», toda la era Mega.
 - **Un nombre sin importar no lo dice el empaquetado: cierra la pantalla en el móvil** (1668: Logros usaba `Toque` sin

@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { TextInput, View } from 'react-native'
 import { LETRA, M, usarTema } from '../base/tema'
-import { Bandera, idiomasDe } from './Bandera'
+import { Bandera } from './Bandera'
+import { usarIdiomas } from '../datos/idiomas'
 import { CampoDePrecio, Chapa, E, Segmento } from './dinero'
 import { Deslizable } from './Deslizable'
 import { Hoja } from './Hoja'
@@ -13,7 +14,7 @@ import { Toque } from './Toque'
 import { Boton, Ficha } from './base'
 import { avisar } from '../base/avisar'
 import { usarCambiarLinea, usarPrecioDeCarta, usarSepararLinea, valorDeUna } from '../datos/coleccion'
-import { ESTADOS, ESTADO_POR_DEFECTO, IDIOMAS, estadoDe } from '../../../js/cardmarket.js'
+import { ESTADOS, ESTADO_POR_DEFECTO, estadoDe, idiomaDe } from '../../../js/cardmarket.js'
 import { nombreDeVariante } from '../../../js/mi-coleccion/variantes.js'
 import { usarVersiones } from '../datos/versiones'
 import { CASAS, OTRA, escribirGradeo, leerGradeo, notasDeCasa } from '../../../js/mi-coleccion/gradeo.js'
@@ -39,12 +40,12 @@ function Gradeo({ v, poner }) {
 
 // `corta` es la hoja de añadir, que ya ha preguntado la versión arriba.
 // `varias`: la de elegir varias (1722), que solo dice idioma, estado y cuántas de cada una.
-export function Copia({ v, poner, carta, sinCantidad: sinEllas, vale, corta, varias }) {
+export function Copia({ v, poner, carta, cartas, sinCantidad: sinEllas, vale, corta, varias }) {
   const sinCantidad = sinEllas || varias
-  const t = usarTema(); const suyas = usarVersiones(carta, !corta).de(v.idioma), puesta = v.variante || 'normal', versiones = suyas.some((x) => x.id === puesta) ? suyas : [...suyas, { id: puesta, nombre: nombreDeVariante(puesta) }]; const gradeada = v.gradeo != null; const [masDatos, setMasDatos] = useState(!corta); const conNota = masDatos || Boolean(v.notas)
+  const t = usarTema(); const idiomas = usarIdiomas(cartas || carta || { market: v.market }, v.idioma).L; const suyas = usarVersiones(carta, !corta).de(v.idioma), puesta = v.variante || 'normal', versiones = suyas.some((x) => x.id === puesta) ? suyas : [...suyas, { id: puesta, nombre: nombreDeVariante(puesta) }]; const gradeada = v.gradeo != null; const [masDatos, setMasDatos] = useState(!corta); const conNota = masDatos || Boolean(v.notas)
   return (
     <View>
-      <Grupo titulo="Idioma">{IDIOMAS.filter((i) => idiomasDe(carta?.market || v.market).includes(i.id)).map((i) => <Elegible key={i.id} ancho={58} nombre={i.nombre} si={v.idioma === i.id} onPress={() => poner({ idioma: i.id })}><Bandera idioma={i.id} ancho={32} /></Elegible>)}</Grupo>
+      <Grupo titulo="Idioma">{idiomas.map((i) => <Elegible key={i} ancho={58} nombre={idiomaDe(i)?.nombre} si={v.idioma === i} onPress={() => poner({ idioma: i })}><Bandera idioma={i} ancho={32} /></Elegible>)}</Grupo>
       {!varias && <Segmento opciones={[['no', 'Suelta'], ['si', 'Gradeada']]} elegida={gradeada ? 'si' : 'no'} alElegir={(x) => poner(x === 'si' ? { gradeo: v.gradeo || 'PSA 10' } : { gradeo: null })} estilo={{ marginHorizontal: M, marginBottom: 16 }} />}
       {gradeada ? <Gradeo v={v} poner={poner} /> : <Grupo titulo={`Estado · ${estadoDe(v.estado)?.que || estadoDe(v.estado)?.nombre || ''}`}>{ESTADOS.map((e) => <Elegible key={e.id} ancho={58} nombre={e.nombre} si={v.estado === e.id} onPress={() => poner({ estado: e.id })}><Chapa estado={e.id} /></Elegible>)}</Grupo>}
       {!corta && versiones.length > 1 && <Grupo titulo="Versión">{versiones.map((x) => <Ficha key={x.id} texto={x.nombre} puesta={puesta === x.id} onPress={() => poner({ variante: x.id })} />)}</Grupo>}
