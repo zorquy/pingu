@@ -1,7 +1,7 @@
 From d247a3bd93c9545030dcadc6776b448f7a42d77b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:12:23 +0000
-Subject: [PATCH 1/5] App 1.0.1 (129)
+Subject: [PATCH 1/6] App 1.0.1 (129)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -63,7 +63,7 @@ index 6e470902..f3bf2847 100644
 From 4d6d54e047c21ea26f76777fbec6e231be56d89c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:33:37 +0000
-Subject: [PATCH 2/5] 129: el modelo del iPhone, que no compilaba
+Subject: [PATCH 2/6] 129: el modelo del iPhone, que no compilaba
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -106,7 +106,7 @@ index 72144b5b..c1f3c5be 100644
 From 7428b38525aa65119367338db98029d281a76fcc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 23:04:15 +0000
-Subject: [PATCH 3/5] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
+Subject: [PATCH 3/6] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
  =?UTF-8?q?os,=20en=20espera?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -138,7 +138,7 @@ index 7f6beafd..4698fa29 100644
 From 6baf804745bc0d91dc190e5bd98a4c02a1dc0dfb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 03:16:36 +0000
-Subject: [PATCH 4/5] 129 de Android: comprobada en Android 14 y 16
+Subject: [PATCH 4/6] 129 de Android: comprobada en Android 14 y 16
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -190,7 +190,7 @@ index 4d2b4d0e..d0c2bcef 100644
 From d125f6b947c63681d69fcfadc68c585bb308a2fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 15:06:09 +0000
-Subject: [PATCH 5/5] =?UTF-8?q?Bit=C3=A1cora:=20ficha=20nueva=20en=20Apple?=
+Subject: [PATCH 5/6] =?UTF-8?q?Bit=C3=A1cora:=20ficha=20nueva=20en=20Apple?=
  =?UTF-8?q?=20y=20la=20118=20reenviada?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -221,6 +221,2311 @@ index cbfbb8de..d0881482 100644
  ## 2026-12-30 (999) — PINGU-Claude (App 1.0.1 (129): 1752, 1754, 1755, 1756, 1758, 1759 y 1760 en las apps)
  
  - `app-movil/app.json` (`versionCode` 129) y `app-movil/src/base/version.js` (paquete 27). El iPhone lleva el mismo número. Lleva la Pokédex por
+-- 
+2.43.0
+
+
+From e4aa921a2efccbf3907929e56ab26fbcd8dc23a7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 19:40:32 +0000
+Subject: [PATCH 6/6] =?UTF-8?q?1762:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
+ =?UTF-8?q?en=20las=20p=C3=A1ginas=20de=20un=20=C3=A1lbum=20(web)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |   8 +
+ SCHEMA.md                                     |  18 +
+ admin/css/admin.css                           |   5 +
+ admin/js/admin.js                             |  31 +-
+ admin/js/usuarios-admin.js                    |   1 +
+ app-movil/src/datos/meterEnAlbum.js           |   7 +-
+ app-movil/src/datos/varias.js                 |   2 +-
+ cartas.html                                   |   6 +
+ css/album-imagenes.css                        | 250 +++++++++++
+ css/mi-coleccion.css                          |  21 +-
+ js/ajustes.js                                 |   2 +
+ js/avisos-grupos.js                           |   2 +-
+ js/email-plantilla.js                         |   2 +
+ js/mi-coleccion/album-imagenes-editar.js      | 411 ++++++++++++++++++
+ js/mi-coleccion/album-imagenes.js             |  29 ++
+ js/mi-coleccion/album-sitio.js                |   8 +-
+ js/mi-coleccion/albumes.js                    | 131 +++++-
+ js/mi-coleccion/archivador.js                 |  11 +-
+ js/mi-coleccion/armonia-panel.js              |   2 +-
+ js/mi-coleccion/encaje.js                     | 130 ++++++
+ js/mi-coleccion/imagen-pagina.js              |  64 ++-
+ js/mi-coleccion/imprimir-huecos.js            |   8 +-
+ js/mi-coleccion/imprimir-imagenes.js          | 167 +++++++
+ js/schema-check.js                            |   1 +
+ mi-coleccion.html                             |   6 +
+ netlify/functions/baja-correo.mjs             |   1 +
+ normas/coleccion.md                           |   4 +
+ novedades.json                                |   1 +
+ privacidad.html                               |   3 +-
+ supabase-esquema-actual.sql                   | 120 ++++-
+ supabase-migration-1762-imagenes-de-album.sql | 147 +++++++
+ 31 files changed, 1563 insertions(+), 36 deletions(-)
+ create mode 100644 css/album-imagenes.css
+ create mode 100644 js/mi-coleccion/album-imagenes-editar.js
+ create mode 100644 js/mi-coleccion/album-imagenes.js
+ create mode 100644 js/mi-coleccion/encaje.js
+ create mode 100644 js/mi-coleccion/imprimir-imagenes.js
+ create mode 100644 supabase-migration-1762-imagenes-de-album.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index d0881482..93fa79fd 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2027-01-01 (1001) — PINGU-Claude (1762 — Imágenes y títulos en las páginas de un álbum, web)
++
++- **Qué**: el «Michi method» que pidió PINGU. En un álbum tuyo (binder), «Imagen» sube una foto tuya y te propone cuántos huecos ocupa; luego se mueve, se estira, se encuadra o se ve entera. Cada página puede llevar título, y debajo dice lo que vale lo que tienes ahí. Se imprime en piezas de 63 × 88 mm con su mapa. Al compartir la página sale la imagen, sin precio. Solo imágenes de cada uno: PokeDoc no da ninguna (PINGU).
++- **Ficheros**: `js/mi-coleccion/encaje.js`, `album-imagenes.js`, `album-imagenes-editar.js`, `imprimir-imagenes.js` y `css/album-imagenes.css` (nuevos); `albumes.js`, `archivador.js`, `imagen-pagina.js`, `album-sitio.js`, `imprimir-huecos.js`, `armonia-panel.js`, `mi-coleccion.html`, `cartas.html`, `admin/js/admin.js`, `usuarios-admin.js`, `ajustes.js`, `avisos-grupos.js`, `email-plantilla.js`, `baja-correo.mjs`, `privacidad.html`, `schema-check.js`.
++- **SQL**: `supabase-migration-1762-imagenes-de-album.sql`, ANTES de subir la web (sin ella no sale nada de esto y lo demás va igual).
++- **Pruebas**: `test-tanda-1762.mjs` (base), `-puro`, `-pantalla` (móvil y PC) y `-admin`.
++- **Pendiente**: ejecutar la SQL y «sube». Las apps, en la 1763.
++
+ ## 2026-12-31 (1000) — PINGU · Apple: ficha nueva y la 118 reenviada
+ 
+ - Apple rechazó la 1.0.1 (118) por la FICHA (4.1a: contenido que se parece a Pokémon sin permiso), no por la app.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index f12d33b3..25a838cc 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,24 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1762 — Imágenes y títulos en las páginas de un álbum
++
++`user_albums.fondos` (jsonb, por página desde 0): `{ "0": { titulo, img: [{ r, x, y, c, f, px, py, z, e }] } }`. `r` es la
++ruta en el cubo `album-fotos` (`<uid>/<uuid>.webp`), nunca una URL; `x,y,c,f` son bolsillos; `px,py,z` el encuadre y `e`
++«que se vea entera». La base lo comprueba (`album_fondos_valen`): solo rutas del dueño, seis imágenes por página.
++
++- **El cubo es público con nombres que no se adivinan** (como `tienda-fotos`), para poder dibujarlo en un lienzo. Nadie
++  lista lo de otro. En un álbum privado la imagen no sale en ningún sitio, pero la dirección exacta se abre: así lo dice
++  la privacidad.
++- **La cuenta es una** (`encaje.js`, pura, la usan web y app): formas que se proponen, bolsillos tapados, encuadre.
++  `object-position` + `scale` en pantalla y `trozoDe` en el lienzo dan el mismo recorte.
++- **Una carta nunca cae sola debajo de una imagen**: `sitioLibre` (album-sitio.js) y «Añadir» saltan esos bolsillos.
++  Si la pones tú a mano, va encima.
++- **Veinte imágenes por persona**, de hasta 5 MB; se comprimen a 2.000 px antes de subir.
++- **Moderar**: un álbum público se reporta (`content_reports`, tipo `album`); /admin enseña sus imágenes y «Quitar» las
++  saca de todos los álbumes de su dueño (`album_foto_quitar`), borra el archivo y le avisa (`album_foto_quitada`).
++- **Borrar la cuenta** vacía su carpeta desde el cliente (`vaciarImagenes`): SQL no puede borrar del cubo.
++
+ ## Tanda 1761 — Tocar un cameo desde la ficha de una carta
+ 
+ `/cartas` no tiene Pokédex: `?ver=pokedex` allí cae en las expansiones. Todo enlace a un Pokémon va a
+diff --git a/admin/css/admin.css b/admin/css/admin.css
+index 3d6465ce..2f37b86d 100644
+--- a/admin/css/admin.css
++++ b/admin/css/admin.css
+@@ -1633,3 +1633,8 @@ img.icono-bola.icono-version { display: inline-block; image-rendering: pixelated
+   .cur-barra { grid-column: 1 / -1; }
+   .cur-orden { margin-left: 0; }
+ }
++
++/* Las imágenes de un álbum reportado (1762). */
++.admin-album-fotos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
++.admin-album-fotos > span { display: grid; gap: 4px; justify-items: center; }
++.admin-album-fotos img { display: block; width: 96px; height: 96px; object-fit: cover; border-radius: 8px; }
+diff --git a/admin/js/admin.js b/admin/js/admin.js
+index 960e66b2..041b5e11 100644
+--- a/admin/js/admin.js
++++ b/admin/js/admin.js
+@@ -707,6 +707,7 @@ const REPORT_TYPE_LABELS = {
+   forum_post: `${icons.messageSquare(14)} Mensaje del foro`,
+   user: `${icons.user(14)} Persona`,
+   valoracion: `${icons.star(14)} Valoración`,
++  album: `${icons.image(14)} Álbum`,
+ }
+ 
+ function snippet(text, len = 90) {
+@@ -715,6 +716,7 @@ function snippet(text, len = 90) {
+   return clean.length > len ? clean.slice(0, len) + '…' : clean
+ }
+ 
++const urlDeAlbum = (r) => supabase.storage.from('album-fotos').getPublicUrl(r).data.publicUrl
+ async function loadContentPreviews(reports) {
+   const idsByType = reports.reduce((acc, r) => {
+     acc[r.content_type] = acc[r.content_type] || []
+@@ -752,6 +754,19 @@ async function loadContentPreviews(reports) {
+     })
+   }
+ 
++  // Un álbum (1762): su nombre, sus títulos y las imágenes que ha subido, aunque ya sea privado.
++  if (idsByType.album?.length > 0) {
++    const { data } = await supabase.rpc('albumes_reportados', { p_ids: [...new Set(idsByType.album)] })
++    ;(data || []).forEach((a) => {
++      const hojas = Object.values(a.fondos || {})
++      previews[a.id] = {
++        text: [a.nombre || 'Álbum', ...hojas.map((h) => h?.titulo).filter(Boolean)].join(' · '),
++        url: a.is_public ? `/mi-coleccion?album=${encodeURIComponent(a.id)}` : null,
++        imagenes: [...new Set(hojas.flatMap((h) => (h?.img || []).map((i) => i.r)))],
++      }
++    })
++  }
++
+   if (idsByType.guide_comment?.length > 0) {
+     const { data: comments } = await supabase.from('guide_comments').select('id, body, guide_id').in('id', idsByType.guide_comment)
+     const guideIds = [...new Set((comments || []).map((c) => c.guide_id))]
+@@ -1012,7 +1027,7 @@ async function loadReports() {
+                   ? `<a href="${preview.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(preview.text)}</a>`
+                   : escapeHtml(preview.text)
+                 : '<em>Contenido eliminado</em>'
+-            }</td>
++            }${preview?.imagenes?.length ? `<span class="admin-album-fotos">${preview.imagenes.map((r) => `<span><a href="${escapeHtml(urlDeAlbum(r))}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(urlDeAlbum(r))}" alt="Imagen del álbum" width="96" height="96" loading="lazy" /></a><button type="button" data-album-foto-quitar="${escapeHtml(r)}" title="La borra de sus álbumes y se le dice">Quitar</button></span>`).join('')}</span>` : ''}</td>
+             <td>${escapeHtml(r.reason || '—')}</td>
+             <td>${escapeHtml(reporterName)}</td>
+             <td>${new Date(r.created_at).toLocaleDateString('es-ES')}</td>
+@@ -1053,6 +1068,19 @@ async function loadReports() {
+       loadReports()
+     })
+   )
++  // Quitar una imagen de un álbum (1762): dos toques. Se borra de verdad y se le avisa.
++  container.querySelectorAll('[data-album-foto-quitar]').forEach((btn) =>
++    btn.addEventListener('click', async () => {
++      if (!btn.dataset.seguro) { btn.dataset.seguro = '1'; btn.textContent = '¿Seguro?'; return }
++      btn.disabled = true
++      const r = btn.dataset.albumFotoQuitar
++      const { error } = await supabase.rpc('album_foto_quitar', { p_ruta: r })
++      if (error) { btn.disabled = false; return showToast('No se ha podido: ' + error.message) }
++      const b = await supabase.storage.from('album-fotos').remove([r])
++      showToast(b.error ? 'Quitada del álbum, pero el archivo no se ha podido borrar: prueba otra vez desde Supabase.' : 'Imagen quitada. Se lo hemos dicho a su dueño.', b.error ? 'error' : 'success')
++      loadReports()
++    })
++  )
+   container.querySelectorAll('[data-report-dismiss]').forEach((btn) =>
+     btn.addEventListener('click', async () => {
+       await supabase.from('content_reports').update({ status: 'dismissed' }).eq('id', btn.dataset.reportDismiss)
+@@ -1172,6 +1200,7 @@ async function loadAccountDeletionRequests() {
+         alert(/admin_borrar_cuenta|PGRST202|42883/.test(`${error.message} ${error.code}`) ? 'Falta ejecutar supabase-migration-1612-borrar-cuenta-ya.sql.' : `No se ha podido: ${error.message}`)
+         return
+       }
++      void import('../../js/mi-coleccion/encaje.js').then((m) => m.vaciarImagenes(supabase, btn.dataset.deletionBorrar)).catch(() => {})
+       loadAccountDeletionRequests()
+     })
+   )
+diff --git a/admin/js/usuarios-admin.js b/admin/js/usuarios-admin.js
+index fdfe3d15..ef81b0b1 100644
+--- a/admin/js/usuarios-admin.js
++++ b/admin/js/usuarios-admin.js
+@@ -250,6 +250,7 @@ async function borrarCuenta(u) {
+     const falta = /admin_borrar_cuenta|PGRST202|42883/.test(`${error.message} ${error.code}`)
+     return showToast(falta ? 'Falta ejecutar supabase-migration-1612-borrar-cuenta-ya.sql.' : `No se ha podido: ${error.message}`, 'error')
+   }
++  void import('../../js/mi-coleccion/encaje.js').then((m) => m.vaciarImagenes(supabase, u.id)).catch(() => {})
+   u.borrado_at = new Date().toISOString()
+   u.display_name = 'Usuario borrado'
+   repintar()
+diff --git a/app-movil/src/datos/meterEnAlbum.js b/app-movil/src/datos/meterEnAlbum.js
+index 9b9e5c77..cce56399 100644
+--- a/app-movil/src/datos/meterEnAlbum.js
++++ b/app-movil/src/datos/meterEnAlbum.js
+@@ -1,13 +1,14 @@
+ // Una carta, al primer hueco libre del álbum que se elija. Desde el menú de la carta y desde su ficha.
+ import { supabase } from '../base/supabase'
+ import { avisar } from '../base/avisar'
+-import { MAX_CARTAS, bolsilloDe } from '../../../js/mi-coleccion/album-sitio.js'
++import { MAX_CARTAS, bolsilloDe, sitioLibre } from '../../../js/mi-coleccion/album-sitio.js'
+ 
+ export async function meterEnAlbum(x, carta, qc) {
+-  const { data: f, error } = await supabase.from('user_albums').select('cartas').eq('id', x.id).maybeSingle()
++  const { data: f, error } = await supabase.from('user_albums').select('*').eq('id', x.id).maybeSingle()
+   if (error || !f) return avisar('No se ha podido guardar', 'error')
+-  const C = [...(f.cartas || [])]; const h = x.tipo === 'set' ? -1 : C.findIndex((b) => !b?.id); const n = h < 0 ? C.length : h
++  const C = [...(f.cartas || [])]; const n = x.tipo === 'set' ? C.length : sitioLibre(f)
+   if (n >= MAX_CARTAS) return avisar('Ese álbum está lleno', 'error')
++  while (C.length < n) C.push({})
+   C[n] = bolsilloDe(carta)
+   const r = await supabase.from('user_albums').update({ cartas: C, updated_at: new Date().toISOString() }).eq('id', x.id)
+   if (r.error) return avisar('No se ha podido guardar', 'error')
+diff --git a/app-movil/src/datos/varias.js b/app-movil/src/datos/varias.js
+index 7628aae4..d1e551d3 100644
+--- a/app-movil/src/datos/varias.js
++++ b/app-movil/src/datos/varias.js
+@@ -56,7 +56,7 @@ export async function quitarLas(yo, lineas) {
+ export function llenarAlbum(album, cartas) {
+   const k = (id, m) => `${id}|${m || 'WEST'}`, C = Array.isArray(album.cartas) ? album.cartas : [], hay = new Set(C.filter((b) => b?.id).map((b) => k(b.id, b.m))), cabe = capacidadDe(album)
+   let L = C, entran = 0, estaban = 0, fuera = 0
+-  for (const c of cartas) { if (hay.has(k(c.id, c.market))) { estaban++; continue } if (sitioLibre({ cartas: L }) >= cabe) { fuera++; continue } L = conLaCarta({ cartas: L }, bolsilloDe(c, c.__variante)); hay.add(k(c.id, c.market)); entran++ }
++  for (const c of cartas) { if (hay.has(k(c.id, c.market))) { estaban++; continue } if (sitioLibre({ ...album, cartas: L }) >= cabe) { fuera++; continue } L = conLaCarta({ ...album, cartas: L }, bolsilloDe(c, c.__variante)); hay.add(k(c.id, c.market)); entran++ }
+   return { cartas: L, entran, estaban, fuera }
+ }
+ export async function meterLasEnAlbum(id, cartas) {
+diff --git a/cartas.html b/cartas.html
+index 616cb5c1..0eafd1b1 100644
+--- a/cartas.html
++++ b/cartas.html
+@@ -1418,6 +1418,8 @@
+             <!-- 1615: con «+» y la palabra también en el móvil: con la lupa sola parecía «buscar»
+                  y en un álbum de set nadie veía que se pueden añadir promos (foro, RySTCGs). -->
+             <button type="button" class="mc-chip-mando mc-alb-anadir" id="mcAlbBuscarAbrir" data-icono="plus" aria-label="Añadir cartas"><span class="mc-chip-texto">Añadir</span></button>
++            <!-- 1762: una imagen tuya que ocupa varios bolsillos. -->
++            <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-alb-imagen hidden" id="mcAlbImagen" data-icono="image" aria-label="Poner una imagen en la página"><span class="mc-chip-texto">Imagen</span></button>
+             <button type="button" class="mc-chip-mando mc-alb-ciclo" id="mcAlbQue" data-icono="refreshCw" aria-pressed="true" aria-label="Viendo todas. Toca para ver las que tienes"><span class="mc-chip-texto" id="mcAlbQueTexto">Todas</span><small class="mc-alb-ciclo-n" id="mcAlbQueCuenta"></small></button>
+             <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcAlbGris" data-icono="droplet" aria-pressed="false" aria-label="Lo que te falta, en color. Toca para ponerlo en gris"><span class="mc-chip-texto" id="mcAlbGrisTexto">En color</span></button>
+             <span class="mc-alb-estado" id="mcAlbEstado" role="status"></span>
+@@ -1430,6 +1432,7 @@
+                 <!-- 1407: la armonía de las páginas que se ven (por color y escena). -->
+                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbOrdenar"><span class="mc-menu-icono" data-icono="sparkles" aria-hidden="true"></span><span>Ordenar la página<small class="mc-menu-nota">Que la escena siga de una carta a otra</small></span></button>
+                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbLlenar"><span class="mc-menu-icono" data-icono="layoutGrid" aria-hidden="true"></span><span>Llenar los huecos<small class="mc-menu-nota">Con tus cartas que mejor le van</small></span></button>
++                <button type="button" class="mc-menu-opcion hidden" id="mcAlbTituloHoja"><span class="mc-menu-icono" data-icono="edit" aria-hidden="true"></span><span>Título de la página<small class="mc-menu-nota">Sale encima de las cartas</small></span></button>
+                 <button type="button" class="mc-menu-opcion" id="mcAlbIconos" aria-pressed="false"><span class="mc-menu-icono" data-icono="image" aria-hidden="true"></span><span id="mcAlbIconosTexto">Ocultar iconos</span></button>
+                 <button type="button" class="mc-menu-opcion" id="mcAlbPublico" aria-pressed="false"><span class="mc-menu-icono" data-icono="eye" aria-hidden="true"></span><span id="mcAlbPublicoTexto">Hacer público</span></button>
+                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbPagina"><span class="mc-menu-icono" data-icono="camera" aria-hidden="true"></span><span>Compartir la página<small class="mc-menu-nota">Una imagen para Instagram, con sus colores</small></span></button>
+@@ -1438,6 +1441,7 @@
+                 <button type="button" class="mc-menu-opcion" id="mcAlbChecklist"><span class="mc-menu-icono" data-icono="checkSquare" aria-hidden="true"></span>Lista para imprimir</button>
+                 <!-- 1414: las que faltan a tamaño real, para el bolsillo vacío. -->
+                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbHuecos"><span class="mc-menu-icono" data-icono="cards" aria-hidden="true"></span><span>Imprimir los huecos<small class="mc-menu-nota">Las que te faltan, a tamaño real</small></span></button>
++                <button type="button" class="mc-menu-opcion hidden" id="mcAlbImprimirImagenes"><span class="mc-menu-icono" data-icono="image" aria-hidden="true"></span><span>Imprimir las imágenes<small class="mc-menu-nota">En piezas del tamaño del bolsillo</small></span></button>
+                 <!-- Borrar no va aquí: un álbum se borra desde la hoja de editar (1032). -->
+               </div>
+             </details>
+@@ -1451,6 +1455,8 @@
+                página con lo que tienes de ella; se toca para ir. -->
+           <div class="mc-album-paginas">
+             <span id="mcAlbPaginas"></span>
++            <span class="mc-alb-valor" id="mcAlbValor"></span>
++            <button type="button" class="mc-alb-reportar hidden" id="mcAlbReportar">Reportar el álbum</button>
+           </div>
+           <div class="mc-alb-mapa" id="mcAlbMapa" role="group" aria-label="Las páginas del álbum"></div>
+           <!-- Al arrastrar una carta sale esto abajo (1048): soltarla aquí la
+diff --git a/css/album-imagenes.css b/css/album-imagenes.css
+new file mode 100644
+index 00000000..1de6e969
+--- /dev/null
++++ b/css/album-imagenes.css
+@@ -0,0 +1,250 @@
++/* Las imágenes de un álbum que ocupan varios bolsillos (1762, SCHEMA 1762). */
++.mc-hoja-titulo {
++  grid-column: 1 / -1;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  min-width: 0;
++  min-height: 28px;
++  color: var(--en-hoja, var(--text));
++  font-family: var(--font-display);
++  font-size: var(--t-md);
++  font-weight: 700;
++  text-align: center;
++}
++.mc-hoja-titulo > * {
++  min-width: 0;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++.mc-hoja-titulo button {
++  padding: var(--e-xs) var(--e-sm);
++  border: 0;
++  border-radius: var(--radius-sm);
++  background: none;
++  color: inherit;
++  font: inherit;
++  cursor: pointer;
++}
++.mc-hoja-titulo button:hover { background: rgb(128 128 128 / 18%); }
++
++/* Las filas, sin estirarse: una imagen ocupa su bolsillo justo, no lo que sobra de la hoja. */
++.mc-archivador:has(.mc-foto, .mc-hoja-titulo) .mc-hoja { align-content: start; }
++
++.mc-foto {
++  position: absolute;
++  z-index: 1;
++  inset: 0;
++  border-radius: 6px;
++  outline: none;
++  -webkit-user-select: none;
++  user-select: none;
++}
++.mc-foto-marco {
++  position: absolute;
++  inset: 0;
++  overflow: hidden;
++  border-radius: inherit;
++  background: var(--bg);
++}
++/* Por dónde se cortan las piezas: las juntas de los bolsillos. */
++.mc-foto-marco::after {
++  content: '';
++  position: absolute;
++  inset: 0;
++  pointer-events: none;
++  background:
++    repeating-linear-gradient(to right, transparent 0 calc(100% / var(--c) - 1px), rgb(0 0 0 / 26%) 0 calc(100% / var(--c))),
++    repeating-linear-gradient(to bottom, transparent 0 calc(100% / var(--f) - 1px), rgb(0 0 0 / 26%) 0 calc(100% / var(--f)));
++}
++.mc-foto-img {
++  position: relative;
++  display: block;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
++.mc-foto-entera .mc-foto-img { object-fit: contain; }
++.mc-foto-velo {
++  position: absolute;
++  inset: -12%;
++  width: 124%;
++  height: 124%;
++  object-fit: cover;
++  filter: blur(18px) brightness(0.72);
++}
++.mc-foto-rota { display: none; }
++.mc-foto[role='button'] { cursor: pointer; }
++.mc-foto:focus-visible { box-shadow: 0 0 0 2px var(--acento); }
++
++/* Una carta encima de una imagen se ve delante, en su bolsillo. */
++.mc-hoja:has(> .mc-foto) > .mc-bolsillo:not(.mc-bolsillo-vacio) { z-index: 2; }
++/* Llevando una carta, la imagen no estorba: se suelta en el bolsillo de debajo. */
++.mc-arrastrando-carta .mc-foto { pointer-events: none; }
++.mc-arrastrando-carta .mc-foto-marco { opacity: 0.55; }
++.mc-album-marcando .mc-foto { pointer-events: none; }
++
++/* Elegida: se mueve, se estira de las esquinas y se encuadra. */
++.mc-foto.puesta {
++  z-index: 5;
++  box-shadow: 0 0 0 3px var(--acento), 0 12px 30px rgb(0 0 0 / 35%);
++  cursor: grab;
++  touch-action: none;
++}
++.mc-foto.moviendo { cursor: grabbing; opacity: 0.9; }
++.mc-foto.no-cabe { box-shadow: 0 0 0 3px var(--danger); }
++.mc-foto.encuadrando { cursor: move; }
++.mc-foto.encuadrando [data-esq] { display: none; }
++.mc-foto [data-esq] {
++  position: absolute;
++  width: 44px;
++  height: 44px;
++  touch-action: none;
++}
++.mc-foto [data-esq]::after {
++  content: '';
++  position: absolute;
++  inset: 13px;
++  border: 3px solid var(--acento);
++  border-radius: 50%;
++  background: var(--white);
++}
++.mc-foto [data-esq='no'] { top: -22px; left: -22px; cursor: nwse-resize; }
++.mc-foto [data-esq='ne'] { top: -22px; right: -22px; cursor: nesw-resize; }
++.mc-foto [data-esq='so'] { bottom: -22px; left: -22px; cursor: nesw-resize; }
++.mc-foto [data-esq='se'] { right: -22px; bottom: -22px; cursor: nwse-resize; }
++
++/* La barra de la imagen elegida. */
++.mc-foto-barra {
++  position: fixed;
++  z-index: 70;
++  right: 0;
++  bottom: calc(var(--e-md) + env(safe-area-inset-bottom, 0px));
++  left: 0;
++  display: flex;
++  flex-wrap: wrap;
++  gap: var(--e-xs);
++  align-items: center;
++  justify-content: center;
++  width: fit-content;
++  max-width: calc(100vw - 24px);
++  margin-inline: auto;
++  padding: var(--e-xs);
++  border: 1px solid var(--border);
++  border-radius: var(--radius-lg);
++  background: var(--white);
++  box-shadow: var(--shadow-lg);
++}
++.mc-foto-barra button {
++  display: inline-flex;
++  gap: var(--e-xs);
++  align-items: center;
++  min-height: 44px;
++  padding: 0 var(--e-md);
++  border: 0;
++  border-radius: var(--radius-md);
++  background: none;
++  color: var(--text);
++  font: inherit;
++  font-size: var(--t-sm);
++  font-weight: 600;
++  cursor: pointer;
++}
++.mc-foto-barra button:hover { background: var(--bg); }
++.mc-foto-barra button[data-foto-hacer='quitar'] { color: var(--danger); }
++.mc-foto-barra button[data-foto-hacer='listo'] { background: var(--acento); color: var(--acento-texto); }
++.mc-foto-barra label { display: flex; gap: var(--e-sm); align-items: center; padding: 0 var(--e-md); font-size: var(--t-sm); font-weight: 600; }
++.mc-foto-barra input[type='range'] { width: 140px; accent-color: var(--acento); }
++
++/* ── La ventana de añadir ── */
++.mc-foto-zona {
++  display: grid;
++  gap: var(--e-xs);
++  justify-items: center;
++  padding: var(--e-xl) var(--e-md);
++  border: 2px dashed var(--border-strong);
++  border-radius: var(--radius-md);
++  color: var(--text-mid);
++  font-size: var(--t-xs);
++  text-align: center;
++  cursor: pointer;
++}
++.mc-foto-zona b { color: var(--text); font-size: var(--t-md); }
++.mc-foto-zona:hover,
++.mc-foto-zona.encima,
++.mc-foto-zona:focus-within { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 8%, transparent); }
++.mc-foto-zona input { position: absolute; opacity: 0; width: 1px; height: 1px; }
++@media (pointer: coarse) { .mc-foto-solo-pc { display: none; } }
++.mc-foto-mias {
++  display: grid;
++  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
++  gap: var(--e-sm);
++}
++.mc-foto-mia { position: relative; }
++.mc-foto-mia > button:first-child {
++  display: block;
++  width: 100%;
++  aspect-ratio: 1;
++  padding: 0;
++  overflow: hidden;
++  border: 1px solid var(--border);
++  border-radius: var(--radius-sm);
++  background: var(--bg);
++  cursor: pointer;
++}
++.mc-foto-mia img { width: 100%; height: 100%; object-fit: cover; }
++.mc-foto-mia > button:last-child {
++  position: absolute;
++  top: 0;
++  right: 0;
++  display: grid;
++  place-items: center;
++  width: 36px;
++  height: 36px;
++  border: 0;
++  border-radius: 0 var(--radius-sm) 0 var(--radius-sm);
++  background: rgb(0 0 0 / 62%);
++  color: var(--blanco-fijo);
++  cursor: pointer;
++}
++.mc-foto-mia > button.seguro { width: auto; padding: 0 var(--e-sm); background: var(--danger); font: 700 var(--t-2xs) / 1 inherit; }
++.mc-foto-mini {
++  position: relative;
++  display: grid;
++  grid-template-columns: repeat(var(--cols), 1fr);
++  gap: 4px;
++  width: min(100%, calc(var(--cols) * 62px));
++  margin-inline: auto;
++  padding: var(--e-sm);
++  border-radius: var(--radius-sm);
++  background: var(--bg);
++}
++.mc-foto-mini > i { aspect-ratio: 63 / 88; border: 1px dashed var(--border-strong); border-radius: 3px; }
++.mc-foto-mini > i.con { border-style: solid; background: var(--border-strong); }
++.mc-foto-mini .mc-foto { inset: 0; }
++.mc-foto-formas { display: grid; gap: var(--e-xs); }
++.mc-foto-forma {
++  display: flex;
++  gap: var(--e-md);
++  align-items: center;
++  min-height: 56px;
++  padding: var(--e-sm) var(--e-md);
++  border: 1px solid var(--border);
++  border-radius: var(--radius-md);
++  background: none;
++  color: var(--text);
++  font: inherit;
++  text-align: left;
++  cursor: pointer;
++}
++.mc-foto-forma[aria-checked='true'] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
++.mc-foto-forma > span:first-child { display: grid; flex: none; grid-template-columns: repeat(var(--cols), 8px); gap: 2px; }
++.mc-foto-forma > span:first-child i { height: 11px; border-radius: 2px; background: var(--border-strong); }
++.mc-foto-forma > span:first-child i.si { background: var(--acento); }
++.mc-foto-forma b { display: block; font-size: var(--t-sm); }
++.mc-foto-forma small { color: var(--text-mid); font-size: var(--t-xs); }
++.mc-foto-forma em { margin-left: auto; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--acento); color: var(--acento-texto); font-size: var(--t-2xs); font-style: normal; font-weight: 700; }
++.mc-foto-dlg .mc-idioma-chips { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
++.mc-foto-dlg input[type='text'] { width: 100%; min-height: 44px; padding: 0 var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--white); color: var(--text); font: inherit; }
++.mc-foto-titulos { display: grid; gap: var(--e-sm); }
+diff --git a/css/mi-coleccion.css b/css/mi-coleccion.css
+index 4c24ec7d..47de02f9 100644
+--- a/css/mi-coleccion.css
++++ b/css/mi-coleccion.css
+@@ -10849,18 +10849,18 @@ html:not(.mc-puede-marcar) [data-seleccionar] {
+   }
+ }
+ 
+-.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b) {
++.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b, .mc-alb-valor b) {
+   position: relative;
+   color: transparent !important;
+   text-shadow: none;
+   user-select: none;
+ }
+ 
+-.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b) > * {
++.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b, .mc-alb-valor b) > * {
+   visibility: hidden;
+ }
+ 
+-.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b)::after {
++.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b, .mc-alb-valor b)::after {
+   content: '*****';
+   position: absolute;
+   inset: 0;
+@@ -13564,7 +13564,20 @@ html.mc-set-abierta .mc-hero { display: none; }
+ }
+ /* 1615: con su palabra también en el móvil, pero el primero, como cuando era solo icono. */
+ @media (max-width: 700px) {
+-  .mc-alb-fila > .mc-alb-anadir { order: -2; }
++  .mc-alb-fila > :is(.mc-alb-anadir, .mc-alb-imagen) { order: -2; }
++}
++/* Lo que vale la página y «Reportar el álbum» (1762). */
++.mc-alb-valor { color: var(--text-mid); font-size: var(--t-sm); }
++.mc-alb-valor b { color: var(--text); font-variant-numeric: tabular-nums; }
++.mc-alb-reportar {
++  min-height: 44px;
++  border: 0;
++  background: none;
++  color: var(--text-mid);
++  font: inherit;
++  font-size: var(--t-xs);
++  text-decoration: underline;
++  cursor: pointer;
+ }
+ .mc-alb-fila .mc-chip-mando[aria-pressed='true'] {
+   background: var(--acento);
+diff --git a/js/ajustes.js b/js/ajustes.js
+index 5e88966b..a6581027 100644
+--- a/js/ajustes.js
++++ b/js/ajustes.js
+@@ -646,6 +646,8 @@ async function montarBorrar(panel) {
+         if (!esTienda) {
+           const b = await supabase.rpc('cuenta_borrar_ya', { p_motivo: motivo || null })
+           if (!b.error) {
++            // Sus imágenes de álbumes (1762): los archivos los borra el cliente.
++            await import('./mi-coleccion/encaje.js').then((m) => m.vaciarImagenes(supabase, session.user.id)).catch(() => {})
+             // El servidor ya ha cerrado sus sesiones: aquí solo se olvida la local.
+             await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
+             location.replace('/?cuenta=borrada')
+diff --git a/js/avisos-grupos.js b/js/avisos-grupos.js
+index 93a432c1..6ec93a89 100644
+--- a/js/avisos-grupos.js
++++ b/js/avisos-grupos.js
+@@ -4,7 +4,7 @@ import { seccionDeAviso } from './numeros-seccion.js'
+ 
+ const POR_TIPO = new Set(['new_follower'])
+ // Cada post quitado va suelto (1602): juntos, el segundo perdería su porqué.
+-const SUELTOS = new Set(['creador_post_quitado'])
++const SUELTOS = new Set(['creador_post_quitado', 'album_foto_quitada'])
+ 
+ // El cuerpo del aviso de un post quitado (1602): el porqué y, en la línea de abajo, la
+ // nota del equipo, que se pinta como cita. Lo usa también la vista previa del equipo.
+diff --git a/js/email-plantilla.js b/js/email-plantilla.js
+index 7e0d847e..5657ec25 100644
+--- a/js/email-plantilla.js
++++ b/js/email-plantilla.js
+@@ -144,6 +144,7 @@ export const TEXTOS_POR_TIPO = {
+   tienda_aceptada: { cta: 'Crear la cuenta de la tienda', pie: 'Recibes este correo porque pediste acceso para tu tienda en PokeDoc.' },
+   tienda_rechazada: { cta: 'Ir a PokeDoc', pie: 'Recibes este correo porque pediste acceso para tu tienda en PokeDoc.' },
+   // 1602: el equipo quita un post de un creador (quitar_post_de_creador).
++  album_foto_quitada: { cta: 'Ver las normas', pie: 'Recibes este correo porque el equipo ha quitado una imagen de un álbum tuyo.' },
+   creador_post_quitado: { cta: 'Ver qué cuenta', pie: 'Recibes este correo porque el equipo ha quitado un post de tu perfil de creador.' },
+ }
+ 
+@@ -194,6 +195,7 @@ export const FAMILIA_POR_TIPO = {
+   tienda_aceptada: 'tiendas',
+   tienda_rechazada: 'tiendas',
+   creador_post_quitado: 'social',
++  album_foto_quitada: 'social',
+ }
+ 
+ export function familiaDeTipo(tipo) {
+diff --git a/js/mi-coleccion/album-imagenes-editar.js b/js/mi-coleccion/album-imagenes-editar.js
+new file mode 100644
+index 00000000..53bf51eb
+--- /dev/null
++++ b/js/mi-coleccion/album-imagenes-editar.js
+@@ -0,0 +1,411 @@
++// Poner, mover, estirar, encuadrar y quitar las imágenes de un álbum (1762).
++// `c` es lo que pasa albumes.js: { album, forma, paginas(), zona, uid, guardar(fondos, aviso?) }.
++import { supabase } from '../supabase.js'
++import { escapeHtml } from '../html.js'
++import { icons } from '../icons.js'
++import { showToast } from '../toast.js'
++import { comprimirImagen, extensionDe } from '../imagen-comprimir.js'
++import { urlDe, fotoHtml, encuadreCss, ponerHoja } from './album-imagenes.js'
++import { CUBO, LARGO_TITULO, MAX_FOTOS, comoSeVe, conHoja, conImagen, encuadreMovido, formaDe, hojaDe, ocupadosDe, propuestas, sinRuta, tapadosPor } from './encaje.js'
++
++const TOPE_ORIGINAL = 25 * 1024 * 1024
++const hoja = (c, p) => hojaDe(c.album.fondos, p, c.forma.columnas, c.forma.filas)
++
++// ── La ventana común ──
++function ventana(html, clase = '') {
++  const d = document.createElement('dialog')
++  d.className = `mc-idd mc-foto-dlg ${clase}`
++  d.innerHTML = `<div class="mc-idd-cuerpo">${html}</div>`
++  document.body.append(d)
++  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-cerrar]')) d.close() })
++  d.addEventListener('close', () => d.remove())
++  d.showModal()
++  return d
++}
++
++// ── El título de una página ──
++export async function abrirTitulo(c, paginas) {
++  await ponerHoja()
++  const d = ventana(`<h2>${paginas.length > 1 ? 'Título de las páginas' : `Título de la página ${paginas[0] + 1}`}</h2>
++    <form id="mcFotoTituloForm" class="mc-foto-titulos">${paginas.map((p) => `<label>${paginas.length > 1 ? `<span class="mc-idd-rot">Página ${p + 1}</span>` : ''}<input type="text" data-de="${p}" maxlength="${LARGO_TITULO}" value="${escapeHtml(hoja(c, p).titulo)}" placeholder="Mi primer viaje" aria-label="Título de la página ${p + 1}" autocomplete="off" /></label>`).join('')}</form>
++    <p class="mc-idd-nota">Sale encima de las cartas y en la imagen al compartir la página. Vacío, se quita.</p>
++    <div class="mc-idd-pie"><button type="button" class="btn-secondary" data-cerrar>Cancelar</button><button type="submit" form="mcFotoTituloForm" class="btn-primary">Guardar</button></div>`)
++  d.querySelector('input').select()
++  d.addEventListener('submit', (e) => {
++    e.preventDefault()
++    let fondos = c.album.fondos
++    d.querySelectorAll('[data-de]').forEach((i) => { fondos = conHoja(fondos, i.dataset.de, { titulo: i.value.trim().slice(0, LARGO_TITULO) }) })
++    c.guardar(fondos)
++    d.close()
++  })
++}
++
++// ── Añadir una imagen ──
++async function misImagenes(uid) {
++  const { data, error } = await supabase.storage.from(CUBO).list(uid, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
++  if (error) throw error
++  return (data || []).filter((x) => x?.name && !x.name.startsWith('.')).map((x) => `${uid}/${x.name}`)
++}
++const medir = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok({ ancho: i.naturalWidth, alto: i.naturalHeight }); i.onerror = () => mal(new Error('Esa imagen no se puede leer: prueba con un JPG o un PNG.')); i.src = src })
++
++export async function abrirAnadir(c, archivo = null) {
++  await ponerHoja()
++  let mias = []
++  // `elegida`: { r } si ya estaba subida, { blob, tipo } si es nueva; con su `src`, ancho y alto.
++  let elegida = null, entera = false, cual = 0
++  let p = c.paginas()[0]
++  const sueltas = []
++  const d = ventana('', 'mc-foto-anadir')
++  const cuerpo = d.firstElementChild
++  d.addEventListener('close', () => sueltas.forEach((u) => URL.revokeObjectURL(u)))
++
++  const opciones = (q) => propuestas(elegida.ancho / elegida.alto, c.forma.columnas, c.forma.filas, ocupadosDe(c.album.cartas, q, hoja(c, q).img, c.forma))
++
++  function pintarElegir() {
++    cuerpo.innerHTML = `<h2>Añadir una imagen</h2>
++      <p class="mc-idd-nota">Ocupa varios bolsillos de la página, como un cuadro entre tus cartas.</p>
++      <label class="mc-foto-zona">${icons.image(30)}<b>Elegir una imagen</b><span>JPG, PNG o WebP<span class="mc-foto-solo-pc">. También puedes arrastrarla aquí</span></span><input type="file" accept="image/*" /></label>
++      <div data-mias></div>
++      <p class="mc-idd-nota">Sube solo imágenes que puedas usar. ${c.album.is_public ? 'Este álbum es público: las ve quien lo abra.' : 'Este álbum es privado: solo lo abres tú.'}</p>
++      <div class="mc-idd-pie"><button type="button" class="btn-secondary" data-cerrar>Cancelar</button></div>`
++    pintarMias()
++  }
++  function pintarMias() {
++    const caja = cuerpo.querySelector('[data-mias]')
++    if (!caja || !mias.length) return void (caja && (caja.innerHTML = ''))
++    caja.innerHTML = `<p class="mc-idd-rot">Tus imágenes · ${mias.length} de ${MAX_FOTOS}</p><div class="mc-foto-mias">${mias.map((r, i) => `<div class="mc-foto-mia"><button type="button" data-mia="${i}" aria-label="Usar tu imagen ${i + 1}"><img src="${escapeHtml(urlDe(r))}" alt="" loading="lazy" /></button><button type="button" data-borrar="${i}" aria-label="Borrar tu imagen ${i + 1}">${icons.trash(15)}</button></div>`).join('')}</div>`
++  }
++  function pintarForma() {
++    const paginas = c.paginas()
++    const L = opciones(p)
++    cual = Math.min(cual, Math.max(0, L.length - 1))
++    const o = L[cual]
++    const { columnas, filas, porPagina } = c.forma
++    const ocupados = ocupadosDe(c.album.cartas, p, hoja(c, p).img, c.forma)
++    const mini = (x) => Array.from({ length: porPagina }, (_, k) => `<i class="${x && k % columnas < x.c && Math.floor(k / columnas) < x.f ? 'si' : ''}"></i>`).join('')
++    cuerpo.innerHTML = `<h2>¿Cuántos huecos ocupa?</h2>
++      ${paginas.length > 1 ? `<div class="mc-idioma-chips" role="radiogroup" aria-label="Página">${paginas.map((q) => `<button type="button" class="mc-idioma-chip${q === p ? ' activo' : ''}" role="radio" aria-checked="${q === p}" data-pag="${q}">Página ${q + 1}</button>`).join('')}</div>` : ''}
++      <div class="mc-foto-mini" style="--cols:${columnas}" aria-hidden="true">${Array.from({ length: porPagina }, (_, k) => `<i class="${ocupados.has(k) ? 'con' : ''}"></i>`).join('')}${o ? fotoHtml({ r: 'x', x: o.x, y: o.y, c: o.c, f: o.f, px: 50, py: 50, z: 1, e: entera }, { p: 0, k: 0 }) : ''}</div>
++      ${o ? `<p class="mc-idd-nota">Tu imagen es ${formaDe(elegida.ancho / elegida.alto)}. Luego la puedes mover, estirar y encuadrar.</p>
++      <div class="mc-idioma-chips" role="radiogroup" aria-label="Cómo se ve"><button type="button" class="mc-idioma-chip${entera ? '' : ' activo'}" role="radio" aria-checked="${!entera}" data-entera="no">Llenar los huecos</button><button type="button" class="mc-idioma-chip${entera ? ' activo' : ''}" role="radio" aria-checked="${entera}" data-entera="si">Que se vea entera</button></div>
++      <div class="mc-foto-formas" role="radiogroup" aria-label="Cuántos huecos ocupa">${L.map((x, i) => `<button type="button" class="mc-foto-forma" role="radio" aria-checked="${i === cual}" data-forma="${i}"><span style="--cols:${columnas}" aria-hidden="true">${mini(x)}</span><span><b>${x.n} ${x.n === 1 ? 'hueco' : `huecos · ${x.c} × ${x.f}`}</b><small>${entera ? 'Entera, con los bordes difuminados' : comoSeVe(x.ve)}</small></span>${i === 0 && !entera ? '<em>La mejor</em>' : ''}</button>`).join('')}</div>`
++    : `<p class="mc-idd-nota">En la página ${p + 1} no queda ningún hueco${paginas.length > 1 ? ': prueba con la otra' : '. Ve a una con sitio o quita alguna carta'}.</p>`}
++      <div class="mc-idd-pie"><button type="button" class="btn-secondary" data-atras>Atrás</button><button type="button" class="btn-primary" data-colocar${o ? '' : ' disabled'}>Colocarla</button></div>`
++    cuerpo.querySelectorAll('.mc-foto-mini .mc-foto img').forEach((i) => { i.onerror = null; i.closest('.mc-foto').classList.remove('mc-foto-rota'); i.src = elegida.src })
++  }
++
++  async function usarArchivo(file) {
++    if (!file) return
++    try {
++      if (!file.type.startsWith('image/')) throw new Error('Eso no es una imagen.')
++      if (file.size > TOPE_ORIGINAL) throw new Error('Esa imagen pesa demasiado: hasta 25 MB.')
++      if (mias.length >= MAX_FOTOS) throw new Error(`Ya tienes ${MAX_FOTOS} imágenes: borra alguna para subir otra.`)
++      const { blob, tipo, ancho, alto } = await comprimirImagen(file, { ladoMax: 2000 })
++      if (!ancho || !/^image\/(jpeg|png|webp)$/.test(tipo)) throw new Error('Esa imagen no se puede leer: prueba con un JPG o un PNG.')
++      const src = URL.createObjectURL(blob)
++      sueltas.push(src)
++      empezarCon({ blob, tipo, src, ancho, alto })
++    } catch (err) { showToast(err.message, 'error') }
++  }
++  function empezarCon(x) {
++    elegida = x
++    cual = 0
++    entera = false
++    // La página donde mejor queda, de las que se ven.
++    p = c.paginas().map((q) => ({ q, o: opciones(q)[0] })).filter((y) => y.o).sort((a, b) => b.o.ve * b.o.n - a.o.ve * a.o.n)[0]?.q ?? c.paginas()[0]
++    if (d.isConnected) pintarForma()
++  }
++  async function colocar(boton) {
++    const o = opciones(p)[cual]
++    if (!o) return
++    boton.disabled = true
++    boton.textContent = elegida.r ? 'Colocando…' : 'Subiendo…'
++    try {
++      let r = elegida.r
++      if (!r) {
++        r = `${c.uid}/${crypto.randomUUID()}.${extensionDe(elegida.tipo)}`
++        const { error } = await supabase.storage.from(CUBO).upload(r, elegida.blob, { contentType: elegida.tipo, cacheControl: '31536000' })
++        if (error) throw new Error(/row-level|policy|Unauthorized/i.test(error.message || '') ? `No se ha podido subir: el máximo son ${MAX_FOTOS} imágenes por persona.` : 'No se ha podido subir. Prueba otra vez.')
++        elegida = { ...elegida, r }
++      }
++      const k = hoja(c, p).img.length
++      c.guardar(conImagen({ ...c.album.fondos, [p]: { ...(c.album.fondos?.[p] || {}), img: hoja(c, p).img } }, p, null, { r, x: o.x, y: o.y, c: o.c, f: o.f, px: 50, py: 50, z: 1, ...(entera ? { e: true } : {}) }))
++      d.close()
++      seleccionar(c, p, k)
++    } catch (err) {
++      showToast(err.message, 'error')
++      boton.disabled = false
++      boton.textContent = 'Colocarla'
++    }
++  }
++  async function borrar(b) {
++    if (!b.classList.contains('seguro')) {
++      b.classList.add('seguro')
++      b.textContent = '¿Borrar?'
++      return
++    }
++    const r = mias[Number(b.dataset.borrar)]
++    b.disabled = true
++    try {
++      const { error } = await supabase.rpc('album_foto_quitar', { p_ruta: r })
++      if (error) throw error
++      await supabase.storage.from(CUBO).remove([r])
++      mias = mias.filter((x) => x !== r)
++      c.guardar(sinRuta(c.album.fondos, r))
++      pintarMias()
++    } catch { b.disabled = false; showToast('No se ha podido borrar. Prueba otra vez.', 'error') }
++  }
++
++  d.addEventListener('change', (e) => { if (e.target.type === 'file') void usarArchivo(e.target.files?.[0]) })
++  for (const t of ['dragover', 'dragleave', 'drop']) d.addEventListener(t, (e) => {
++    const z = d.querySelector('.mc-foto-zona')
++    e.preventDefault()
++    z?.classList.toggle('encima', t === 'dragover')
++    if (t === 'drop') void usarArchivo(e.dataTransfer?.files?.[0])
++  })
++  d.addEventListener('click', async (e) => {
++    const b = e.target.closest('button')
++    if (!b) return
++    if (b.dataset.borrar) return void borrar(b)
++    if (b.dataset.mia) {
++      const r = mias[Number(b.dataset.mia)]
++      try { empezarCon({ r, src: urlDe(r), ...(await medir(urlDe(r))) }) } catch (err) { showToast(err.message, 'error') }
++      return
++    }
++    if (b.dataset.pag) { p = Number(b.dataset.pag); cual = 0; return pintarForma() }
++    if (b.dataset.entera) { entera = b.dataset.entera === 'si'; return pintarForma() }
++    if (b.dataset.forma) { cual = Number(b.dataset.forma); return pintarForma() }
++    if ('atras' in b.dataset) return pintarElegir()
++    if ('colocar' in b.dataset) return void colocar(b)
++  })
++  pintarElegir()
++  if (archivo) void usarArchivo(archivo)
++  try { mias = await misImagenes(c.uid); if (!elegida) pintarMias() } catch { /* sin la lista se puede subir igual */ }
++}
++
++// ── La imagen elegida en la página ──
++let sel = null // { c, p, k, modo }
++let barra = null
++const el = () => sel?.c.zona.querySelector(`[data-foto="${sel.p}:${sel.k}"]`)
++const laMia = () => hoja(sel.c, sel.p).img[sel.k]
++export const hayElegida = () => Boolean(sel)
++
++export function seleccionar(c, p, k) {
++  sel = { c, p, k, modo: 'mover' }
++  trasPintar()
++}
++export function soltar() {
++  if (!sel) return
++  el()?.classList.remove('puesta', 'encuadrando')
++  el()?.querySelectorAll('[data-esq]').forEach((x) => x.remove())
++  sel = null
++  barra?.remove()
++  barra = null
++  document.documentElement.classList.remove('mc-seleccionando')
++}
++// El archivador se repinta entero a cada cambio: se le vuelve a poner lo de «elegida».
++export function trasPintar() {
++  if (!sel) return
++  const f = el()
++  if (!f) return soltar()
++  sel.c.zona.querySelectorAll('.mc-foto.puesta').forEach((x) => { if (x !== f) { x.classList.remove('puesta', 'encuadrando'); x.querySelectorAll('[data-esq]').forEach((y) => y.remove()) } })
++  f.classList.add('puesta')
++  f.classList.toggle('encuadrando', sel.modo === 'encuadrar')
++  if (!f.querySelector('[data-esq]')) f.insertAdjacentHTML('beforeend', ['no', 'ne', 'so', 'se'].map((q) => `<span data-esq="${q}"></span>`).join(''))
++  pintarBarra()
++}
++function pintarBarra() {
++  if (!barra) {
++    barra = document.createElement('div')
++    barra.className = 'mc-foto-barra'
++    barra.setAttribute('role', 'toolbar')
++    barra.setAttribute('aria-label', 'La imagen elegida')
++    barra.addEventListener('click', (e) => { const b = e.target.closest('[data-foto-hacer]'); if (b) hacer(b.dataset.fotoHacer) })
++    barra.addEventListener('input', (e) => { if (e.target.type === 'range') encuadrar({ z: Number(e.target.value) }) })
++    barra.addEventListener('change', (e) => { if (e.target.type === 'range') guardarEncuadre() })
++    document.body.append(barra)
++    // Como al seleccionar cartas: las barras de abajo se apartan para dejarle el sitio.
++    document.documentElement.classList.add('mc-seleccionando')
++  }
++  const i = laMia()
++  const modo = `${sel.modo}${i.e}`
++  if (barra.dataset.modo === modo) return
++  barra.dataset.modo = modo
++  barra.innerHTML = sel.modo === 'encuadrar'
++    ? `<label>Acercar<input type="range" min="1" max="4" step="0.05" value="${i.z}" /></label><button type="button" data-foto-hacer="listo">${icons.check(16)}Listo</button>`
++    : `${i.e ? '' : `<button type="button" data-foto-hacer="encuadrar">${icons.image(16)}Encuadrar</button>`}<button type="button" data-foto-hacer="entera">${i.e ? 'Llenar' : 'Entera'}</button><button type="button" data-foto-hacer="quitar">${icons.trash(16)}Quitar</button><button type="button" data-foto-hacer="listo">${icons.check(16)}Listo</button>`
++}
++function hacer(que) {
++  const { c, p, k } = sel
++  if (que === 'listo') {
++    if (sel.modo !== 'encuadrar') return soltar()
++    sel.modo = 'mover'
++    return trasPintar()
++  }
++  if (que === 'encuadrar') { sel.modo = 'encuadrar'; return trasPintar() }
++  if (que === 'entera') return c.guardar(conImagen(c.album.fondos, p, k, { e: !laMia().e }))
++  if (que === 'quitar') {
++    const antes = c.album.fondos
++    soltar()
++    c.guardar(conImagen(antes, p, k, null), { texto: 'Imagen quitada de la página.', deshacer: antes })
++  }
++}
++const cambiar = (cambios) => sel.c.guardar(conImagen(sel.c.album.fondos, sel.p, sel.k, cambios))
++
++// ── Encuadrar ──
++let encuadre = null
++function encuadrar(cambios) {
++  encuadre = { ...(encuadre || laMia()), ...cambios }
++  const img = el()?.querySelector('.mc-foto-img')
++  if (img) img.style.cssText = encuadreCss(encuadre)
++}
++function guardarEncuadre() {
++  if (!encuadre) return
++  const { px, py, z } = encuadre
++  encuadre = null
++  cambiar({ px: Math.round(px * 10) / 10, py: Math.round(py * 10) / 10, z: Math.round(z * 100) / 100 })
++}
++
++// ── Mover y estirar ──
++// Las cajas de los bolsillos de una hoja: de ahí sale a qué hueco cae.
++function rejillaEnPantalla(h, { columnas }) {
++  const B = [...h.querySelectorAll('.mc-bolsillo')].map((b) => b.getBoundingClientRect())
++  return { x0: B[0].left, y0: B[0].top, w: B[0].width, h: B[0].height, px: columnas > 1 ? B[1].left - B[0].left : B[0].width, py: B[columnas] ? B[columnas].top - B[0].top : B[0].height }
++}
++const entre = (v, a, b) => Math.min(b, Math.max(a, v))
++function cabe(z, p, k) {
++  const { columnas } = sel.c.forma
++  const s = tapadosPor(hoja(sel.c, p).img, columnas, k)
++  for (let j = 0; j < z.f; j++) for (let i = 0; i < z.c; i++) if (s.has((z.y + j) * columnas + z.x + i)) return false
++  return true
++}
++const ponerZona = (f, z, fila0) => { f.style.gridArea = `${z.y + fila0}/${z.x + 1}/span ${z.f}/span ${z.c}`; f.style.setProperty('--c', z.c); f.style.setProperty('--f', z.f) }
++
++let gesto = null
++function abajo(e) {
++  const f = e.target.closest?.('.mc-foto.puesta')
++  if (!f || e.button > 0) return
++  e.preventDefault()
++  e.stopPropagation()
++  const i = laMia()
++  const h = f.closest('.mc-hoja')
++  const r = f.getBoundingClientRect()
++  const img = f.querySelector('.mc-foto-img')
++  if (gesto && sel.modo === 'encuadrar') { // el segundo dedo: acercar
++    gesto.otro = { id: e.pointerId, x: e.clientX, y: e.clientY }
++    gesto.dist = Math.hypot(gesto.x - e.clientX, gesto.y - e.clientY)
++    gesto.z0 = (encuadre || i).z
++    return
++  }
++  gesto = { id: e.pointerId, x: e.clientX, y: e.clientY, f, i, h, r, img, esq: e.target.closest('[data-esq]')?.dataset.esq || null, fila0: h.querySelector('.mc-hoja-titulo') ? 2 : 1, rej: rejillaEnPantalla(h, sel.c.forma), zona: null, p: sel.p }
++  try { f.setPointerCapture(e.pointerId) } catch { /* un puntero que ya no está */ }
++}
++function mueve(e) {
++  if (!gesto) return
++  if (gesto.otro?.id === e.pointerId) {
++    gesto.otro = { ...gesto.otro, x: e.clientX, y: e.clientY }
++    if (gesto.dist > 0) encuadrar({ z: entre(gesto.z0 * (Math.hypot(gesto.x - e.clientX, gesto.y - e.clientY) / gesto.dist), 1, 4) })
++    const s = barra?.querySelector('input[type="range"]'); if (s) s.value = String(encuadre.z)
++    return
++  }
++  if (e.pointerId !== gesto.id) return
++  const { columnas, filas } = sel.c.forma
++  const dx = e.clientX - gesto.x, dy = e.clientY - gesto.y
++  if (sel.modo === 'encuadrar') {
++    const base = encuadre || gesto.i
++    encuadrar(encuadreMovido(gesto.img.naturalWidth || 1, gesto.img.naturalHeight || 1, gesto.r.width, gesto.r.height, base, dx, dy))
++    gesto.x = e.clientX
++    gesto.y = e.clientY
++    return
++  }
++  if (!gesto.zona && Math.hypot(dx, dy) < 6) return
++  const { i, rej } = gesto
++  let z, p = sel.p
++  if (gesto.esq) {
++    const cx = Math.round(dx / rej.px), cy = Math.round(dy / rej.py)
++    let x1 = i.x, y1 = i.y, x2 = i.x + i.c, y2 = i.y + i.f
++    if (gesto.esq.endsWith('e')) x2 = entre(x2 + cx, x1 + 1, columnas); else x1 = entre(x1 + cx, 0, x2 - 1)
++    if (gesto.esq.startsWith('s')) y2 = entre(y2 + cy, y1 + 1, filas); else y1 = entre(y1 + cy, 0, y2 - 1)
++    z = { x: x1, y: y1, c: x2 - x1, f: y2 - y1 }
++    ponerZona(gesto.f, z, gesto.fila0)
++  } else {
++    gesto.f.classList.add('moviendo')
++    gesto.f.style.transform = `translate(${dx}px, ${dy}px)`
++    // En el PC se ven dos páginas: se puede llevar a la otra.
++    const centro = gesto.r.left + gesto.r.width / 2 + dx
++    const h = [...sel.c.zona.querySelectorAll('.mc-hoja[data-pagina]')].find((q) => { const r = q.getBoundingClientRect(); return centro >= r.left && centro <= r.right }) || gesto.h
++    p = Number(h.dataset.pagina)
++    const o = h === gesto.h ? rej : rejillaEnPantalla(h, sel.c.forma)
++    z = { c: i.c, f: i.f, x: entre(Math.round((gesto.r.left + dx - o.x0) / o.px), 0, columnas - i.c), y: entre(Math.round((gesto.r.top + dy - o.y0) / o.py), 0, filas - i.f) }
++  }
++  gesto.zona = z
++  gesto.p = p
++  gesto.f.classList.toggle('no-cabe', !cabe(z, p, p === sel.p ? sel.k : -1))
++}
++function arriba(e) {
++  if (!gesto) return
++  if (gesto.otro?.id === e.pointerId) { gesto.otro = null; return }
++  if (e.pointerId !== gesto.id) return
++  const g = gesto
++  gesto = null
++  tragar = Boolean(g.zona) || sel.modo === 'encuadrar'
++  if (tragar) setTimeout(() => { tragar = false }, 0)
++  if (sel.modo === 'encuadrar') return guardarEncuadre()
++  g.f.classList.remove('moviendo', 'no-cabe')
++  g.f.style.transform = ''
++  if (!g.zona || e.type === 'pointercancel') return ponerZona(g.f, g.i, g.fila0)
++  const { c, p, k } = sel
++  if (!cabe(g.zona, g.p, g.p === p ? k : -1)) {
++    ponerZona(g.f, g.i, g.fila0)
++    return showToast('Ahí ya hay otra imagen.', 'info')
++  }
++  if (g.p === p) return cambiar(g.zona)
++  const sin = conImagen(c.album.fondos, p, k, null)
++  sel.p = g.p
++  sel.k = hoja(c, g.p).img.length
++  c.guardar(conImagen(sin, g.p, null, { ...c.album.fondos[p].img[k], ...g.zona }))
++}
++let tragar = false
++export const acabaDeMover = () => tragar
++
++// Con el teclado: flechas mueven, Mayús + flechas estiran, Supr quita, Esc suelta.
++function tecla(e) {
++  if (!sel || e.target.closest?.('input, textarea, select, dialog') || document.querySelector('dialog:modal')) return
++  const paso = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
++  if (!paso && !['Delete', 'Escape'].includes(e.key)) return
++  e.preventDefault()
++  e.stopPropagation()
++  if (e.key === 'Escape') return hacer('listo')
++  if (e.key === 'Delete') return hacer('quitar')
++  const { columnas, filas } = sel.c.forma
++  const i = laMia()
++  if (sel.modo === 'encuadrar') return cambiar({ px: entre(i.px + paso[0] * 5, 0, 100), py: entre(i.py + paso[1] * 5, 0, 100) })
++  const z = e.shiftKey ? { ...i, c: entre(i.c + paso[0], 1, columnas - i.x), f: entre(i.f + paso[1], 1, filas - i.y) } : { ...i, x: entre(i.x + paso[0], 0, columnas - i.c), y: entre(i.y + paso[1], 0, filas - i.f) }
++  if (cabe(z, sel.p, sel.k)) cambiar({ x: z.x, y: z.y, c: z.c, f: z.f })
++}
++
++// Tocar fuera la suelta.
++function fuera(e) {
++  if (!sel || e.target.closest?.('.mc-foto.puesta, .mc-foto-barra, dialog, .toast, .toast-container')) return
++  soltar()
++}
++let puesto = false
++export function enganchar(zona) {
++  if (puesto) return
++  puesto = true
++  zona.addEventListener('pointerdown', abajo, true)
++  zona.addEventListener('pointermove', mueve, true)
++  zona.addEventListener('pointerup', arriba, true)
++  zona.addEventListener('pointercancel', arriba, true)
++  zona.addEventListener('wheel', (e) => {
++    if (sel?.modo !== 'encuadrar' || !e.target.closest('.mc-foto.puesta')) return
++    e.preventDefault()
++    encuadrar({ z: entre((encuadre || laMia()).z * (e.deltaY < 0 ? 1.08 : 0.93), 1, 4) })
++    const s = barra?.querySelector('input[type="range"]'); if (s) s.value = String(encuadre.z)
++    clearTimeout(rueda)
++    rueda = setTimeout(guardarEncuadre, 350)
++  }, { passive: false })
++  document.addEventListener('keydown', tecla, true)
++  document.addEventListener('pointerdown', fuera)
++}
++let rueda = 0
+diff --git a/js/mi-coleccion/album-imagenes.js b/js/mi-coleccion/album-imagenes.js
+new file mode 100644
+index 00000000..b1bce721
+--- /dev/null
++++ b/js/mi-coleccion/album-imagenes.js
+@@ -0,0 +1,29 @@
++// Cómo se ven las imágenes de un álbum (1762). Lo de ponerlas y moverlas, en
++// album-imagenes-editar.js, que solo baja quien las pone.
++import { supabase } from '../supabase.js'
++import { escapeHtml } from '../html.js'
++import { hojaInyectada } from '../hoja.js'
++import { CUBO, hojaDe } from './encaje.js'
++
++export const urlDe = (ruta) => supabase.storage.from(CUBO).getPublicUrl(ruta).data.publicUrl
++export const ponerHoja = () => hojaInyectada('css/album-imagenes.css')
++// El encuadre: la foto llena su zona (object-fit), corrida hacia px/py y acercada desde ahí.
++export const encuadreCss = (i) => `object-position:${i.px}% ${i.py}%;transform-origin:${i.px}% ${i.py}%;transform:scale(${i.z})`
++
++export function fotoHtml(i, { p, k, fila0 = 1, mio = false }) {
++  const url = escapeHtml(urlDe(i.r))
++  const zona = `grid-area:${i.y + fila0}/${i.x + 1}/span ${i.f}/span ${i.c};--c:${i.c};--f:${i.f}`
++  const img = `<img class="mc-foto-img" src="${url}" alt="" draggable="false" style="${i.e ? '' : encuadreCss(i)}" onerror="this.closest('.mc-foto')?.classList.add('mc-foto-rota')" />`
++  return `<div class="mc-foto${i.e ? ' mc-foto-entera' : ''}" data-foto="${p}:${k}" style="${zona}"${mio ? ` role="button" tabindex="0" aria-label="Imagen de ${i.c} por ${i.f} bolsillos: moverla, encuadrarla o quitarla"` : ' aria-hidden="true"'}><span class="mc-foto-marco">${i.e ? `<img class="mc-foto-velo" src="${url}" alt="" draggable="false" />` : ''}${img}</span></div>`
++}
++
++// Lo que va dentro de cada hoja del archivador.
++export function dentroDe(album, forma, mio) {
++  return (p, fila0) => hojaDe(album.fondos, p, forma.columnas, forma.filas).img.map((i, k) => fotoHtml(i, { p, k, fila0, mio })).join('')
++}
++export function tituloDe(album, forma, mio) {
++  return (p) => {
++    const t = escapeHtml(hojaDe(album.fondos, p, forma.columnas, forma.filas).titulo)
++    return t && mio ? `<button type="button" data-titulo-hoja="${p}" aria-label="Cambiar el título de la página ${p + 1}: ${t}">${t}</button>` : t && `<span>${t}</span>`
++  }
++}
+diff --git a/js/mi-coleccion/album-sitio.js b/js/mi-coleccion/album-sitio.js
+index bef4d92e..a691fcc2 100644
+--- a/js/mi-coleccion/album-sitio.js
++++ b/js/mi-coleccion/album-sitio.js
+@@ -1,4 +1,5 @@
+ import { rejillaDe } from './album-forma.js'
++import { tapado } from './encaje.js'
+ 
+ // Un álbum no pasa de aquí (lo comparte albumes.js).
+ export const MAX_CARTAS = 1080
+@@ -9,8 +10,11 @@ const bolsillos = (a) => (Array.isArray(a?.cartas) ? a.cartas : [])
+ 
+ export function sitioLibre(album) {
+   const cartas = bolsillos(album)
+-  const i = cartas.findIndex(esHueco)
+-  return i >= 0 ? i : cartas.length
++  const forma = rejillaDe(album?.rejilla)
++  // Un bolsillo con una imagen encima (1762) está ocupado: ahí la carta la taparía sin pedirlo.
++  let i = 0
++  while (!esHueco(cartas[i]) || tapado(album?.fondos, i, forma)) i++
++  return i
+ }
+ 
+ export function capacidadDe(album) {
+diff --git a/js/mi-coleccion/albumes.js b/js/mi-coleccion/albumes.js
+index b91d89df..b6d51993 100644
+--- a/js/mi-coleccion/albumes.js
++++ b/js/mi-coleccion/albumes.js
+@@ -17,6 +17,8 @@ import { activarArrastre } from './arrastre.js'
+ import { iniciarAlbumNuevo, abrirAlbumNuevo, esDeLaNumeracion } from './album-nuevo.js'
+ import { variantesDeCarta, VARIANTE_POR_DEFECTO } from './variantes.js'
+ import { nombreDeSet, nombreDeCarta } from '../catalogo-series.js'
++import { dentroDe, tituloDe, ponerHoja } from './album-imagenes.js'
++import { hayImagenes, tapado } from './encaje.js'
+ const $ = (id) => document.getElementById(id)
+ const nombreDe = (c) => nombreDeCarta(c) || 'Carta'
+ 
+@@ -312,6 +314,7 @@ async function pasarCarpetasYa() {
+ 
+ async function pintarLista() {
+   apagarSeleccion()
++  imagenes?.soltar()
+   $('mcAlbumesDetalle').classList.add('hidden')
+   $('mcAlbumesLista').classList.remove('hidden')
+   $('mcPanelCarpetas')?.classList.remove('mc-album-abierto')
+@@ -403,8 +406,10 @@ export async function abrir(id, { soloVer = false, push = true, llegar = null }
+     return false
+   }
+   if (!fila) return false
++  imagenes?.soltar()
+   actual = { ...fila, cartas: Array.isArray(fila.cartas) ? fila.cartas : [] }
+   filtro = 'todas'
++  if (Object.keys(actual.fondos || {}).length) await ponerHoja()
+   apagarSeleccion()
+   pagina = 0
+   await traerCartas(actual.cartas, (esDeSet(actual) && actual.set_market) || 'WEST')
+@@ -555,6 +560,7 @@ function pintarDetalle() {
+       : `<span class="mc-alb-cuenta"><strong>${ids.length}</strong><span>${ids.length === 1 ? 'carta' : 'cartas'}</span></span>`
+   const deUnaVez = window.matchMedia('(min-width: 900px)').matches ? 2 : 1
+   const conHojas = !filtrando && Number(actual.paginas) > 0
++  const conFondos = conHojas && esBinder() && Boolean(actual.fondos)
+   if (!lista.length && !conHojas) {
+     $('mcAlbArchivador').innerHTML = `<p class="subtext">${
+       filtro === 'faltan' && ids.length ? '¡Ya las tienes todas!'
+@@ -578,6 +584,9 @@ function pintarDetalle() {
+       numeroDe: ({ item }) => (esHueco(item) ? '' : cartaDe(item.id)?.local_id ?? ''),
+       pintarHueco: esMio() && esBinder() && !filtrando && !marcadas ? huecoHtml : null,
+       conEsquinas: true,
++      // 1762: los títulos y las imágenes de cada página.
++      tituloDe: conFondos ? tituloDe(actual, forma(), esMio() && !marcadas) : null,
++      dentroDe: conFondos ? dentroDe(actual, forma(), esMio() && !marcadas) : null,
+       // Cómo es este álbum (1050); sin la columna, lo de por defecto.
+       estilo: actual.estilo,
+     })
+@@ -601,6 +610,8 @@ function pintarDetalle() {
+   pintarVista()
+   encajarAlto()
+   pintarCabecera()
++  imagenes?.trasPintar()
++  void decirValor()
+ }
+ 
+ function pintarCabecera() {
+@@ -646,6 +657,7 @@ function pasarPagina(paso) {
+   if (paso < 0 && $('mcAlbAnterior').hidden) return
+   if (paso > 0 && $('mcAlbSiguiente').hidden) return
+   pagina = Math.max(0, pagina + paso * deUnaVez)
++  imagenes?.soltar()
+   ultimoPaso = Math.sign(pagina - antes)
+   pintarDetalle()
+ }
+@@ -682,6 +694,59 @@ function pintarMapa(paginas, deUnaVez, filtrando) {
+   caja.querySelector('.aqui')?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+ }
+ 
++// ── Las imágenes de las páginas (1762) ──
++// Sin la columna `fondos` (la migración sin ejecutar) no se ofrece nada.
++let imagenes = null
++const conImagenes = () => Boolean(actual && esMio() && esBinder() && 'fondos' in actual && Number(actual.paginas) > 0)
++function ctxImagenes() {
++  const album = actual
++  return {
++    album,
++    forma: forma(),
++    paginas: () => paginasVistas().filter((p) => p < Math.max(Number(album.paginas) || 1, Math.ceil(album.cartas.length / forma().porPagina))),
++    zona: $('mcAlbArchivador'),
++    uid: ctx.sesion.user.id,
++    guardar(fondos, aviso = null) {
++      if (actual?.id !== album.id) return
++      guardarLuego({ fondos })
++      pintarDetalle()
++      if (!aviso) return
++      showToast(aviso.texto, 'success', { accion: { texto: 'Deshacer', alPulsar: () => {
++        if (actual?.id !== album.id) return void guardarAlbum(album.id, { fondos: aviso.deshacer }).catch((err) => showToast(err.message, 'error'))
++        guardarLuego({ fondos: aviso.deshacer })
++        pintarDetalle()
++      } } })
++    },
++  }
++}
++async function conEditorDeImagenes(haz) {
++  if (!conImagenes() || !soloConTodas()) return
++  if (marcadas) seleccionar(false)
++  try {
++    await ponerHoja()
++    imagenes ||= await import('./album-imagenes-editar.js')
++    imagenes.enganchar($('mcAlbArchivador'))
++    await haz(imagenes, ctxImagenes())
++  } catch (err) {
++    showToast(err.message || 'No se ha podido abrir. Prueba otra vez.', 'error')
++  }
++}
++
++// Lo que vale lo que se ve: solo para su dueño, y tapado con el ojo del Panel.
++let turnoValor = 0
++async function decirValor() {
++  const caja = $('mcAlbValor')
++  if (!caja) return
++  const mio = ++turnoValor
++  const { porPagina } = forma()
++  const ids = esMio() && filtro === 'todas' ? paginasVistas().flatMap((p) => actual.cartas.slice(p * porPagina, (p + 1) * porPagina)).filter((c) => c?.id && tieneItem(c)).map((c) => c.id) : []
++  if (!ids.length) return void (caja.innerHTML = '')
++  const guardados = await datos.preciosGuardados([...new Set(ids)]).catch(() => new Map())
++  if (mio !== turnoValor) return
++  const total = ids.reduce((n, id) => n + (guardados.has(id) ? valorDe(precioDeFila(guardados.get(id))) || 0 : 0), 0)
++  caja.innerHTML = total ? `Lo que tienes aquí: <b><span>${escapeHtml(euros(total))}</span></b>` : ''
++}
++
+ function apagarSeleccion() {
+   marcadas = null
+   $('mcAlbSel')?.classList.add('hidden')
+@@ -840,6 +905,7 @@ function ctxArmonia() {
+       return ids.map(cartaDe).filter(Boolean)
+     },
+     poner: (c, i) => ponerEnElHueco(c, i),
++    tapado: (i) => tapado(actual.fondos, i, forma()),
+   }
+ }
+ // Las páginas que se ven: una en el móvil, dos en el PC.
+@@ -972,7 +1038,7 @@ function guardarLuego(cambios) {
+   clearTimeout(temporizador)
+   temporizador = setTimeout(async () => {
+     try {
+-      await guardarAlbum(actual.id, { nombre: actual.nombre, descripcion: actual.descripcion || null, cartas: sinHuecosAlFinal(actual.cartas), is_public: actual.is_public, ...('tapa' in actual ? { tapa: actual.tapa } : {}), ...('portada' in actual ? { portada: actual.portada || null } : {}) })
++      await guardarAlbum(actual.id, { nombre: actual.nombre, descripcion: actual.descripcion || null, cartas: sinHuecosAlFinal(actual.cartas), is_public: actual.is_public, ...('tapa' in actual ? { tapa: actual.tapa } : {}), ...('portada' in actual ? { portada: actual.portada || null } : {}), ...('fondos' in actual ? { fondos: actual.fondos || {} } : {}) })
+       $('mcAlbEstado').textContent = 'Guardado'
+     } catch (err) {
+       $('mcAlbEstado').textContent = ''
+@@ -1029,7 +1095,11 @@ function pintarVista() {
+   $('mcAlbOrdenar')?.classList.toggle('hidden', !armonia)
+   $('mcAlbLlenar')?.classList.toggle('hidden', !armonia)
+   // Presume de página (1409): de un álbum tuyo con alguna carta.
+-  $('mcAlbPagina')?.classList.toggle('hidden', !(actual && esMio() && actual.cartas.some((c) => c?.id)))
++  $('mcAlbPagina')?.classList.toggle('hidden', !(actual && esMio() && (actual.cartas.some((c) => c?.id) || hayImagenes(actual.fondos))))
++  // Imágenes y títulos (1762).
++  for (const id of ['mcAlbImagen', 'mcAlbTituloHoja']) $(id)?.classList.toggle('hidden', !conImagenes())
++  $('mcAlbImprimirImagenes')?.classList.toggle('hidden', !(conImagenes() && hayImagenes(actual.fondos)))
++  $('mcAlbReportar')?.classList.toggle('hidden', !(ctx.sesion && !esMio() && 'fondos' in actual))
+   $('mcAlbHuecos')?.classList.toggle('hidden', !(actual && esMio() && actual.cartas.some((c) => c?.id && !tieneItem(c))))
+ }
+ 
+@@ -1060,8 +1130,11 @@ function abrirAnadirAlAlbum() {
+ function anadir(c) {
+   if (!c) return
+   // En un binder, al primer bolsillo vacío (760); si no hay, al final.
+-  const hueco = esBinder() ? actual.cartas.findIndex(esHueco) : -1
+-  const sitio = hueco >= 0 ? hueco : actual.cartas.length
++  // Los que tapa una imagen (1762) se saltan: ahí solo se pone una carta a propósito.
++  const libre = (i) => !tapado(actual.fondos, i, forma())
++  const hueco = esBinder() ? actual.cartas.findIndex((x, i) => esHueco(x) && libre(i)) : -1
++  let sitio = hueco >= 0 ? hueco : actual.cartas.length
++  while (esBinder() && hueco < 0 && sitio < MAX_CARTAS && !libre(sitio)) sitio++
+   if (sitio >= MAX_CARTAS) return showToast(`Un álbum admite hasta ${MAX_CARTAS} cartas.`, 'error')
+   cartasDelAlbum.set(c.id, c)
+   guardarLuego({ cartas: ponerEnBolsillo(actual.cartas, sitio, c.id, extraDe(c)) })
+@@ -1277,6 +1350,39 @@ export function iniciarAlbumes(contexto) {
+       b.disabled = false
+     }
+   })
++  // Las imágenes de las páginas (1762): ponerlas, el título, imprimirlas y reportar las de otro.
++  $('mcAlbImagen')?.addEventListener('click', () => void conEditorDeImagenes((m, c) => m.abrirAnadir(c)))
++  $('mcAlbTituloHoja')?.addEventListener('click', () => {
++    cerrarMenu()
++    void conEditorDeImagenes((m, c) => m.abrirTitulo(c, c.paginas()))
++  })
++  $('mcAlbImprimirImagenes')?.addEventListener('click', async () => {
++    cerrarMenu()
++    const b = $('mcAlbImprimirImagenes')
++    b.disabled = true
++    try {
++      const { imprimirImagenes } = await import('./imprimir-imagenes.js')
++      await imprimirImagenes({ album: actual, forma: forma(), paginas: paginasVistas() })
++    } catch (err) {
++      showToast(err.message || 'No se han podido preparar las hojas.', 'error')
++    } finally {
++      b.disabled = false
++    }
++  })
++  $('mcAlbReportar')?.addEventListener('click', async () => {
++    const { abrirMasDePersona } = await import('../persona-mas.js')
++    void abrirMasDePersona({ yo: ctx.sesion.user.id, persona: { id: actual.user_id, display_name: 'este álbum' }, boton: $('mcAlbReportar'), compartir: false, reporte: ['album', actual.id] })
++  })
++  // En el PC, soltar una imagen encima del álbum abre la ventana con ella puesta.
++  const arch = $('mcAlbArchivador')
++  const conArchivo = (e) => conImagenes() && [...(e.dataTransfer?.types || [])].includes('Files')
++  arch?.addEventListener('dragover', (e) => conArchivo(e) && e.preventDefault())
++  arch?.addEventListener('drop', (e) => {
++    if (!conArchivo(e)) return
++    e.preventDefault()
++    const archivo = e.dataTransfer.files?.[0]
++    void conEditorDeImagenes((m, c) => m.abrirAnadir(c, archivo))
++  })
+   // Imprimir los huecos (1414): las que faltan, a tamaño real, en un PDF.
+   $('mcAlbHuecos')?.addEventListener('click', async () => {
+     cerrarMenu()
+@@ -1347,9 +1453,15 @@ export function iniciarAlbumes(contexto) {
+     e.preventDefault()
+     pasarPagina(e.key === 'ArrowLeft' ? -1 : 1)
+   })
++  $('mcAlbArchivador')?.addEventListener('keydown', (e) => {
++    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-foto]')) {
++      e.preventDefault()
++      e.target.click()
++    }
++  })
+   let toque = null
+   $('mcAlbArchivador')?.addEventListener('touchstart', (e) => {
+-    toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
++    toque = e.touches.length === 1 && !e.target.closest?.('.mc-foto.puesta') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
+   }, { passive: true })
+   $('mcAlbArchivador')?.addEventListener('touchend', (e) => {
+     const t = toque
+@@ -1371,6 +1483,15 @@ export function iniciarAlbumes(contexto) {
+       }
+       return
+     }
++    if (imagenes?.acabaDeMover()) return
++    const titulo = e.target.closest('[data-titulo-hoja]')
++    if (titulo) return void conEditorDeImagenes((m, c) => m.abrirTitulo(c, [Number(titulo.dataset.tituloHoja)]))
++    const foto = e.target.closest('[data-foto]')
++    if (foto) {
++      if (!esMio() || foto.classList.contains('puesta')) return
++      const [p, k] = foto.dataset.foto.split(':').map(Number)
++      return void conEditorDeImagenes((m, c) => m.seleccionar(c, p, k))
++    }
+     const sug = e.target.closest('[data-sugerir]')
+     if (sug && esMio()) return void sugerirPara(Number(sug.dataset.sugerir))
+     const hueco = e.target.closest('[data-hueco]')
+diff --git a/js/mi-coleccion/archivador.js b/js/mi-coleccion/archivador.js
+index c1abccc1..947a1f11 100644
+--- a/js/mi-coleccion/archivador.js
++++ b/js/mi-coleccion/archivador.js
+@@ -55,6 +55,9 @@ export function archivadorHtml({
+   portada = null,
+   // 1048: acabado de la tapa, color de las hojas y cierre (ver `estiloDe`).
+   estilo = null,
++  // 1762: el título de una página y las imágenes que ocupan varios bolsillos.
++  tituloDe = null,
++  dentroDe = null,
+ }) {
+   const e = estiloDe(estilo)
+   const POR_PAGINA = porPagina
+@@ -63,6 +66,10 @@ export function archivadorHtml({
+   let p0 = Math.min(Math.max(0, pagina), paginas - 1)
+   p0 -= p0 % deUnaVez
+   const hojas = []
++  // Si una de las dos lleva título, las dos le hacen sitio: si no, un lado quedaría más alto.
++  const titulos = new Map()
++  for (let p = p0; tituloDe && p < Math.min(paginas, p0 + deUnaVez); p++) titulos.set(p, tituloDe(p) || '')
++  const conTitulo = [...titulos.values()].some(Boolean)
+   const ladoDe = (p) => (deUnaVez > 1 && p === p0 ? 'mc-hoja-izq' : 'mc-hoja-der')
+   for (let p = p0; p < Math.min(paginas, p0 + deUnaVez); p++) {
+     if (antes && p === 0) {
+@@ -73,12 +80,14 @@ export function archivadorHtml({
+     const trozo = lista.slice(desde, desde + POR_PAGINA)
+     hojas.push(
+       // Con la tapa delante, la primera hoja de cartas sigue siendo la 1.
+-      `<div class="mc-hoja ${ladoDe(p)}" aria-label="Página ${p + 1 - antes}">` +
++      `<div class="mc-hoja ${ladoDe(p)}" data-pagina="${p}" aria-label="Página ${p + 1 - antes}">` +
+         cabeceraHtml(p + 1 - antes, trozo, numeroDe) +
++        (conTitulo ? `<div class="mc-hoja-titulo">${titulos.get(p)}</div>` : '') +
+         trozo.map((item, i) => pintarBolsillo(item, desde + i)).join('') +
+         (pintarHueco
+           ? Array.from({ length: POR_PAGINA - trozo.length }, (_, k) => pintarHueco(desde + trozo.length + k)).join('')
+           : '<span class="mc-bolsillo mc-bolsillo-vacio" aria-hidden="true"></span>'.repeat(POR_PAGINA - trozo.length)) +
++        (dentroDe?.(p, conTitulo ? 2 : 1) || '') +
+         esquinaHtml(conEsquinas, deUnaVez > 1 && p === p0 ? 'antes' : 'despues', p0, deUnaVez, paginas) +
+         '</div>'
+     )
+diff --git a/js/mi-coleccion/armonia-panel.js b/js/mi-coleccion/armonia-panel.js
+index f3863a9c..a099999a 100644
+--- a/js/mi-coleccion/armonia-panel.js
++++ b/js/mi-coleccion/armonia-panel.js
+@@ -212,7 +212,7 @@ export async function llenarHuecos(c, paginas, { alAvanzar = null } = {}) {
+   const usadas = new Set()
+   for (const p of paginas) {
+     for (const i of indicesDePagina(p, porPagina)) {
+-      if (cartas[i]?.id) continue
++      if (cartas[i]?.id || c.tapado?.(i)) continue
+       const pag = await huellasDePagina({ ...c, album: { ...c.album, cartas } }, p)
+       if (!pag.huellas.some(Boolean)) break
+       const vecinas = vecinasDe(i, columnas, porPagina).map((v) => ({ ...v, huella: pag.huellas[v.indice - p * porPagina] || null }))
+diff --git a/js/mi-coleccion/encaje.js b/js/mi-coleccion/encaje.js
+new file mode 100644
+index 00000000..1377b1a6
+--- /dev/null
++++ b/js/mi-coleccion/encaje.js
+@@ -0,0 +1,130 @@
++// Las imágenes que ocupan varios bolsillos de un álbum (1762, el «Michi method»). Puro: lo usan
++// la web y la app. Un bolsillo mide 63 × 88 mm; la forma de una zona sale de ahí.
++//
++// Lo guardado (`user_albums.fondos`), por página desde 0:
++//   { titulo, img: [{ r: ruta, x, y, c, f, px, py, z, e }] }
++export const ANCHO_MM = 63
++export const ALTO_MM = 88
++export const MAX_FOTOS = 20
++export const LARGO_TITULO = 60
++export const CUBO = 'album-fotos'
++const RUTA = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-z-]{8,60}\.(jpg|png|webp)$/
++export const rutaVale = (r) => RUTA.test(String(r || ''))
++
++const entre = (v, a, b) => Math.min(b, Math.max(a, v))
++const numero = (v, si) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : si)
++
++// ── En cuántos bolsillos encaja ──
++export const proporcionDe = (c, f) => (c * ANCHO_MM) / (f * ALTO_MM)
++// Cuánto se ve de una foto (ancho ÷ alto) al llenar una zona de c × f: de 0 a 1.
++export const loQueSeVe = (foto, c, f) => { const z = proporcionDe(c, f); return Math.min(foto / z, z / foto) }
++export const formaDe = (p) => (p > 1.9 ? 'panorámica' : p > 1.12 ? 'apaisada' : p > 0.9 ? 'cuadrada' : p > 0.62 ? 'vertical' : 'muy alta')
++export const comoSeVe = (ve) => (ve >= 0.93 ? 'Se ve casi entera' : ve >= 0.8 ? `Se recorta un poco (${Math.round((1 - ve) * 100)} %)` : `Se recorta un ${Math.round((1 - ve) * 100)} %`)
++
++// El primer sitio de la página donde cabe el bloque sin tapar nada (null: no cabe).
++export function sitioLibre(c, f, columnas, filas, ocupados) {
++  for (let y = 0; y + f <= filas; y++) {
++    for (let x = 0; x + c <= columnas; x++) {
++      let libre = true
++      for (let j = 0; j < f && libre; j++) for (let i = 0; i < c; i++) if (ocupados.has((y + j) * columnas + x + i)) { libre = false; break }
++      if (libre) return { x, y }
++    }
++  }
++  return null
++}
++
++// Las formas que se ofrecen, la mejor primero: las que caben en lo que queda libre. De las que se
++// ven igual, la más grande. Nunca más de `cuantas`.
++export function propuestas(foto, columnas, filas, ocupados, cuantas = 4) {
++  const L = []
++  for (let c = 1; c <= columnas; c++) {
++    for (let f = 1; f <= filas; f++) {
++      if (c * f < 2) continue
++      const sitio = sitioLibre(c, f, columnas, filas, ocupados)
++      if (sitio) L.push({ c, f, n: c * f, ve: loQueSeVe(foto, c, f), ...sitio })
++    }
++  }
++  // Por tramos del 6 %: dentro de un tramo gana la que ocupa más.
++  const tramo = (o) => Math.floor((1 - o.ve) / 0.06)
++  L.sort((a, b) => tramo(a) - tramo(b) || b.n - a.n)
++  if (L.length) return L.slice(0, cuantas)
++  const uno = sitioLibre(1, 1, columnas, filas, ocupados)
++  return uno ? [{ c: 1, f: 1, n: 1, ve: loQueSeVe(foto, 1, 1), ...uno }] : []
++}
++
++// ── Leer y cambiar lo guardado ──
++// Lo de una página, limpio y dentro de su rejilla: si el álbum pasó de 4×4 a 3×3, la imagen se
++// encoge en vez de salirse.
++export function hojaDe(fondos, p, columnas, filas) {
++  const h = fondos && typeof fondos === 'object' ? fondos[p] : null
++  const img = (Array.isArray(h?.img) ? h.img : []).filter((i) => rutaVale(i?.r)).map((i) => {
++    const x = entre(Math.trunc(numero(i.x, 0)), 0, columnas - 1), y = entre(Math.trunc(numero(i.y, 0)), 0, filas - 1)
++    return { r: i.r, x, y, c: entre(Math.trunc(numero(i.c, 1)), 1, columnas - x), f: entre(Math.trunc(numero(i.f, 1)), 1, filas - y), px: entre(numero(i.px, 50), 0, 100), py: entre(numero(i.py, 50), 0, 100), z: entre(numero(i.z, 1), 1, 4), e: i.e === true }
++  })
++  return { titulo: String(h?.titulo || '').slice(0, LARGO_TITULO), img }
++}
++// Con los cambios de una página; una página sin título ni imágenes se va.
++export function conHoja(fondos, p, cambios) {
++  const r = { ...(fondos && typeof fondos === 'object' ? fondos : {}) }
++  const h = { ...(r[p] || {}), ...cambios }
++  if (!h.titulo) delete h.titulo
++  if (!h.img?.length) delete h.img
++  if (Object.keys(h).length) r[p] = h
++  else delete r[p]
++  return r
++}
++export function conImagen(fondos, p, k, cambios) {
++  const L = [...(fondos?.[p]?.img || [])]
++  if (cambios === null) L.splice(k, 1)
++  else if (k == null) L.push(cambios)
++  else L[k] = { ...L[k], ...cambios }
++  return conHoja(fondos, p, { img: L })
++}
++export function sinRuta(fondos, r) {
++  let f = fondos || {}
++  for (const p of Object.keys(f)) if (f[p]?.img?.some((i) => i.r === r)) f = conHoja(f, p, { img: f[p].img.filter((i) => i.r !== r) })
++  return f
++}
++export const hayImagenes = (fondos) => Object.values(fondos || {}).some((h) => h?.img?.length)
++
++// Los bolsillos (dentro de la página) que tapa una imagen, menos la `salvo`.
++export function tapadosPor(imagenes, columnas, salvo = -1) {
++  const s = new Set()
++  imagenes.forEach((i, k) => { if (k !== salvo) for (let j = 0; j < i.f; j++) for (let n = 0; n < i.c; n++) s.add((i.y + j) * columnas + i.x + n) })
++  return s
++}
++// ¿Hay una imagen en este bolsillo del álbum? (para no poner ahí una carta sin pedirla)
++export function tapado(fondos, indice, { columnas, filas, porPagina }) {
++  const p = Math.floor(indice / porPagina)
++  return Boolean(fondos?.[p]?.img) && tapadosPor(hojaDe(fondos, p, columnas, filas).img, columnas).has(indice % porPagina)
++}
++// Lo que ya está ocupado en una página: cartas y otras imágenes.
++export function ocupadosDe(cartas, p, imagenes, { columnas, porPagina }, salvo = -1) {
++  const s = tapadosPor(imagenes, columnas, salvo)
++  for (let i = 0; i < porPagina; i++) if (cartas[p * porPagina + i]?.id) s.add(i)
++  return s
++}
++
++// ── El encuadre ──
++// Qué trozo de una foto de `iw × ih` llena una zona de `w × h`: en píxeles de la foto.
++export function trozoDe(iw, ih, w, h, { px = 50, py = 50, z = 1 } = {}) {
++  const s = Math.max(w / iw, h / ih) * z
++  const sw = w / s, sh = h / s
++  return { sx: (iw - sw) * (px / 100), sy: (ih - sh) * (py / 100), sw, sh }
++}
++// Mover el encuadre con el dedo: `dx`, `dy` en píxeles de la zona.
++export function encuadreMovido(iw, ih, w, h, e, dx, dy) {
++  const { sw, sh } = trozoDe(iw, ih, w, h, e)
++  const libreX = (iw - sw) * (w / sw), libreY = (ih - sh) * (h / sh)
++  return { px: libreX > 0.5 ? entre(e.px - (dx / libreX) * 100, 0, 100) : e.px, py: libreY > 0.5 ? entre(e.py - (dy / libreY) * 100, 0, 100) : e.py }
++}
++
++// Al borrar una cuenta se van también sus archivos: la base borra los álbumes, pero no puede
++// tocar el cubo. Nunca para el borrado si falla.
++export async function vaciarImagenes(supabase, uid) {
++  try {
++    const { data } = await supabase.storage.from(CUBO).list(uid, { limit: 100 })
++    const L = (data || []).map((x) => `${uid}/${x.name}`)
++    if (L.length) await supabase.storage.from(CUBO).remove(L)
++  } catch { /* sin el cubo, nada que borrar */ }
++}
+diff --git a/js/mi-coleccion/imagen-pagina.js b/js/mi-coleccion/imagen-pagina.js
+index 2e24afa1..830aef65 100644
+--- a/js/mi-coleccion/imagen-pagina.js
++++ b/js/mi-coleccion/imagen-pagina.js
+@@ -1,7 +1,9 @@
+-import { fotoParaElLienzo, dibujarCarta, redondeado } from '../imagen-compartir.js'
++import { cargarImagen, fotoParaElLienzo, dibujarCarta, redondeado } from '../imagen-compartir.js'
+ import { pintarMarco, TEXTO } from '../redes-marco.js'
+ import { cadenaDeEscaneo } from '../escaneo-carta.js'
+ import { paletaDePagina, huellasDe } from './armonia.js'
++import { hojaDe, trozoDe } from './encaje.js'
++import { urlDe } from './album-imagenes.js'
+ 
+ const PROP = 342 / 245
+ 
+@@ -65,13 +67,42 @@ function pintarTira(ctx, paleta, { x, y, w, h }) {
+   })
+ }
+ 
+-export function pintarPagina(lienzo, { fotos = [], columnas = 3, filas = 3, nombre = '', pagina = 1, paleta = null, formato = 'historia' }) {
++// Una imagen que ocupa varios bolsillos (1762), con su encuadre y las juntas marcadas.
++export function pintarImagen(ctx, img, i, { x, y, w, h, r = 8 }, juntas = true) {
++  ctx.save()
++  redondeado(ctx, x, y, w, h, r)
++  ctx.clip()
++  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height
++  const llena = (e) => { const t = trozoDe(iw, ih, w, h, e); ctx.drawImage(img, t.sx, t.sy, t.sw, t.sh, x, y, w, h) }
++  if (i.e) {
++    // Entera: detrás, ella misma difuminada. En pequeño y estirada, que Safari no tiene `filter`.
++    const mini = document.createElement('canvas')
++    mini.width = 24
++    mini.height = Math.max(1, Math.round((24 * h) / w))
++    const t = trozoDe(iw, ih, w, h, { z: 1.2 })
++    mini.getContext('2d').drawImage(img, t.sx, t.sy, t.sw, t.sh, 0, 0, mini.width, mini.height)
++    ctx.imageSmoothingQuality = 'high'
++    ctx.drawImage(mini, x, y, w, h)
++    ctx.fillStyle = 'rgba(0,0,0,0.28)'
++    ctx.fillRect(x, y, w, h)
++    const s = Math.min(w / iw, h / ih)
++    ctx.drawImage(img, x + (w - iw * s) / 2, y + (h - ih * s) / 2, iw * s, ih * s)
++  } else llena(i)
++  if (juntas) {
++    ctx.fillStyle = 'rgba(0,0,0,0.26)'
++    for (let k = 1; k < i.c; k++) ctx.fillRect(Math.round(x + (w * k) / i.c), y, 2, h)
++    for (let k = 1; k < i.f; k++) ctx.fillRect(x, Math.round(y + (h * k) / i.f), w, 2)
++  }
++  ctx.restore()
++}
++
++export function pintarPagina(lienzo, { fotos = [], imagenes = [], tituloHoja = '', columnas = 3, filas = 3, nombre = '', pagina = 1, paleta = null, formato = 'historia' }) {
+   const apaisada = formato === 'apaisada'
+   const { ctx, caja } = pintarMarco(lienzo, {
+     formato,
+     seccion: 'coleccion',
+     chapa: 'Mi álbum',
+-    titulo: tituloDePagina(nombre),
++    titulo: tituloDePagina(tituloHoja || nombre),
+     entradilla: '',
+     enlace: 'pokedoc.es',
+     linea: formato === 'larga' ? 'Enlace en la bio' : apaisada ? '' : 'Ordena la tuya en PokeDoc',
+@@ -89,6 +120,16 @@ export function pintarPagina(lienzo, { fotos = [], columnas = 3, filas = 3, nomb
+   ctx.fill()
+   ctx.restore()
+   const r = Math.max(4, Math.round(m.w / 18))
++  for (const { i, img } of imagenes) {
++    pintarImagen(ctx, img, i, {
++      x: m.hoja.x + m.pad + i.x * (m.w + m.hueco),
++      y: m.hoja.y + m.pad + i.y * (m.h + m.hueco),
++      w: i.c * m.w + (i.c - 1) * m.hueco,
++      h: i.f * m.h + (i.f - 1) * m.hueco,
++      r,
++    })
++  }
++  const tapado = (k) => imagenes.some(({ i }) => k % columnas >= i.x && k % columnas < i.x + i.c && Math.floor(k / columnas) >= i.y && Math.floor(k / columnas) < i.y + i.f)
+   for (let i = 0; i < columnas * filas; i++) {
+     const x = m.hoja.x + m.pad + (i % columnas) * (m.w + m.hueco)
+     const y = m.hoja.y + m.pad + Math.floor(i / columnas) * (m.h + m.hueco)
+@@ -97,6 +138,7 @@ export function pintarPagina(lienzo, { fotos = [], columnas = 3, filas = 3, nomb
+       dibujarCarta(ctx, f.img, { x, y, w: m.w, h: m.h, r, nombre: f.img ? '' : f.nombre })
+       continue
+     }
++    if (tapado(i)) continue
+     ctx.save()
+     redondeado(ctx, x + 1, y + 1, m.w - 2, m.h - 2, r)
+     ctx.setLineDash([10, 8])
+@@ -110,13 +152,13 @@ export function pintarPagina(lienzo, { fotos = [], columnas = 3, filas = 3, nomb
+ }
+ 
+ // Las páginas que se pueden enseñar: las que se ven y tienen alguna carta.
+-export function paginasParaEnsenar(cartas, porPagina, vistas) {
+-  return vistas.filter((p) => cartas.slice(p * porPagina, (p + 1) * porPagina).some((c) => c?.id))
++export function paginasParaEnsenar(cartas, porPagina, vistas, fondos = null) {
++  return vistas.filter((p) => fondos?.[p]?.img?.length || cartas.slice(p * porPagina, (p + 1) * porPagina).some((c) => c?.id))
+ }
+ 
+ export async function compartirPagina(c) {
+   const { porPagina, columnas, filas } = c.forma
+-  const paginas = paginasParaEnsenar(c.album.cartas, porPagina, c.paginas)
++  const paginas = paginasParaEnsenar(c.album.cartas, porPagina, c.paginas, c.album.fondos)
+   if (!paginas.length) throw new Error('Esta página está vacía: pon alguna carta y vuelve a probar.')
+   const cartasDe = (p) => c.album.cartas.slice(p * porPagina, (p + 1) * porPagina).concat(Array(porPagina).fill(null)).slice(0, porPagina).map((x) => (x?.id ? c.cartaDe(x.id) || { id: x.id } : null))
+   const hechas = new Map()
+@@ -125,12 +167,14 @@ export async function compartirPagina(c) {
+       hechas.set(p, (async () => {
+         const lista = cartasDe(p)
+         const conCarta = lista.filter(Boolean)
+-        const [fotos, huellas] = await Promise.all([
++        const hoja = hojaDe(c.album.fondos, p, columnas, filas)
++        const [fotos, huellas, imagenes] = await Promise.all([
+           Promise.all(lista.map(async (x) => (x ? { img: await fotoParaElLienzo(cadenaDeEscaneo(x, x?.tcg_sets?.tcg_online_code || null, 'high')), nombre: c.nombreDe(x) } : null))),
+           huellasDe(conCarta, c.fotoDe).catch(() => new Map()),
++          Promise.all(hoja.img.map(async (i) => ({ i, img: await cargarImagen(urlDe(i.r)).catch(() => null) }))),
+         ])
+         const lasHuellas = conCarta.map((x) => huellas.get(x.id)).filter(Boolean)
+-        return { fotos, paleta: lasHuellas.length ? paletaDePagina(lasHuellas) : null }
++        return { fotos, imagenes: imagenes.filter((x) => x.img), tituloHoja: hoja.titulo, paleta: lasHuellas.length ? paletaDePagina(lasHuellas) : null }
+       })())
+     }
+     return hechas.get(p)
+@@ -146,8 +190,8 @@ export async function compartirPagina(c) {
+     opciones: paginas.length > 1 ? { disenos: paginas.map((p) => ({ id: id(p), nombre: `Página ${p + 1}` })) } : null,
+     imagen: async (formato, eleccion) => {
+       const p = elegida(eleccion)
+-      const { fotos, paleta } = await dibujoDe(p)
+-      return pintarPagina(document.createElement('canvas'), { fotos, columnas, filas, nombre: c.album.nombre, pagina: p + 1, paleta, formato })
++      const { fotos, imagenes, tituloHoja, paleta } = await dibujoDe(p)
++      return pintarPagina(document.createElement('canvas'), { fotos, imagenes, tituloHoja, columnas, filas, nombre: c.album.nombre, pagina: p + 1, paleta, formato })
+     },
+   })
+ }
+diff --git a/js/mi-coleccion/imprimir-huecos.js b/js/mi-coleccion/imprimir-huecos.js
+index 5b2a6c9c..e769e91d 100644
+--- a/js/mi-coleccion/imprimir-huecos.js
++++ b/js/mi-coleccion/imprimir-huecos.js
+@@ -6,7 +6,7 @@ import { pdfDeImagenes, PUNTOS_POR_MM } from '../tiendas-puro.js'
+ import { showToast } from '../toast.js'
+ 
+ // 8 px por mm (203 ppp): la foto se ve nítida en una carta de verdad.
+-const PX_MM = 8
++export const PX_MM = 8
+ export const CARTA = { w: 63, h: 88 }
+ export const POR_HOJA = 9
+ // Más de esto es un set entero sin empezar: mejor por partes.
+@@ -149,7 +149,7 @@ function dibujarHueco(ctx, caja, { nombre, numero, set, img, conFoto }) {
+ }
+ 
+ // Las marcas de corte, fuera de la rejilla: una raya por cada corte.
+-function marcasDeCorte(ctx, cajas) {
++export function marcasDeCorte(ctx, cajas) {
+   const xs = [...new Set(cajas.flatMap((c) => [c.x, c.x + c.w]))]
+   const ys = [...new Set(cajas.flatMap((c) => [c.y, c.y + c.h]))]
+   const [x0, x1] = [Math.min(...xs), Math.max(...xs)]
+@@ -187,7 +187,7 @@ async function dibujarHoja({ fichas, conFoto, album, pagina, total }) {
+   return c
+ }
+ 
+-const comoJpeg = (c) => new Promise((ok, mal) => c.toBlob((b) => (b ? b.arrayBuffer().then((a) => ok({ jpeg: new Uint8Array(a), ancho: c.width, alto: c.height }), mal) : mal(new Error('sin imagen'))), 'image/jpeg', 0.85))
++export const comoJpeg = (c) => new Promise((ok, mal) => c.toBlob((b) => (b ? b.arrayBuffer().then((a) => ok({ jpeg: new Uint8Array(a), ancho: c.width, alto: c.height }), mal) : mal(new Error('sin imagen'))), 'image/jpeg', 0.85))
+ 
+ // El PDF entero, en bytes (lo usa la prueba).
+ export async function pdfDeHuecos({ album, huecos, cartaDe, nombreDe, conFoto = true, alAvanzar }) {
+@@ -205,7 +205,7 @@ export async function pdfDeHuecos({ album, huecos, cartaDe, nombreDe, conFoto =
+   return { bytes: pdfDeImagenes(paginas, { anchoPt: 210 * PUNTOS_POR_MM, altoPt: 297 * PUNTOS_POR_MM }), hojas: hojas.length, fuera }
+ }
+ 
+-function bajar(bytes, nombre) {
++export function bajar(bytes, nombre) {
+   const a = document.createElement('a')
+   a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }))
+   a.download = nombre
+diff --git a/js/mi-coleccion/imprimir-imagenes.js b/js/mi-coleccion/imprimir-imagenes.js
+new file mode 100644
+index 00000000..7802654a
+--- /dev/null
++++ b/js/mi-coleccion/imprimir-imagenes.js
+@@ -0,0 +1,167 @@
++// Las imágenes de un álbum, en piezas del tamaño del bolsillo (1762): un PDF A4 a tamaño real,
++// numerado, y detrás el mapa de dónde va cada pieza.
++import { pdfDeImagenes, PUNTOS_POR_MM } from '../tiendas-puro.js'
++import { cargarImagen, redondeado } from '../imagen-compartir.js'
++import { showToast } from '../toast.js'
++import { icons } from '../icons.js'
++import { hojaDe } from './encaje.js'
++import { CARTA, POR_HOJA, rejillaA4, marcasDeCorte, comoJpeg, bajar, PX_MM } from './imprimir-huecos.js'
++import { pintarImagen } from './imagen-pagina.js'
++import { urlDe } from './album-imagenes.js'
++
++// Puro: las piezas de unas páginas, en el orden en que se colocan.
++export function piezasDe(album, forma, paginas) {
++  const L = []
++  for (const p of paginas) {
++    hojaDe(album.fondos, p, forma.columnas, forma.filas).img.forEach((i, k) => {
++      for (let f = 0; f < i.f; f++) for (let c = 0; c < i.c; c++) {
++        const hueco = (i.y + f) * forma.columnas + i.x + c
++        L.push({ n: 0, p, k, i, c, f, hueco, conCarta: Boolean(album.cartas[p * forma.porPagina + hueco]?.id) })
++      }
++    })
++  }
++  // Donde ya hay una carta no hace falta pieza: la tapa.
++  return L.filter((x) => !x.conCarta).map((x, n) => ({ ...x, n: n + 1 }))
++}
++export const paginasConImagen = (fondos) => Object.keys(fondos || {}).filter((p) => fondos[p]?.img?.length).map(Number).sort((a, b) => a - b)
++
++const mm = (v) => v * PX_MM
++const LETRA = 'Inter, system-ui, sans-serif'
++function hojaBlanca() {
++  const c = document.createElement('canvas')
++  c.width = 210 * PX_MM
++  c.height = 297 * PX_MM
++  const ctx = c.getContext('2d')
++  ctx.fillStyle = '#ffffff'
++  ctx.fillRect(0, 0, c.width, c.height)
++  ctx.fillStyle = '#52717f'
++  return { c, ctx }
++}
++function rotulo(ctx, izq, der) {
++  ctx.font = `500 ${mm(2.6)}px ${LETRA}`
++  ctx.fillStyle = '#52717f'
++  ctx.fillText(izq, mm(10.5), mm(8))
++  ctx.textAlign = 'right'
++  ctx.fillText(der, mm(199.5), mm(8))
++  ctx.textAlign = 'left'
++}
++
++export async function pdfDeImagenesDeAlbum({ album, forma, paginas }) {
++  const piezas = piezasDe(album, forma, paginas)
++  const fotos = new Map()
++  await Promise.all([...new Set(piezas.map((x) => x.i.r))].map(async (r) => fotos.set(r, await cargarImagen(urlDe(r)).catch(() => null))))
++  if (!piezas.length || [...fotos.values()].every((x) => !x)) throw new Error('No hay ninguna imagen que imprimir en estas páginas.')
++  // Cada imagen entera, una vez, a tamaño real: de ahí se recortan sus piezas.
++  const enteras = new Map()
++  const entera = (x) => {
++    const id = `${x.p}:${x.k}`
++    if (!enteras.has(id)) {
++      const t = document.createElement('canvas')
++      t.width = mm(CARTA.w) * x.i.c
++      t.height = mm(CARTA.h) * x.i.f
++      if (fotos.get(x.i.r)) pintarImagen(t.getContext('2d'), fotos.get(x.i.r), x.i, { x: 0, y: 0, w: t.width, h: t.height, r: 0 }, false)
++      enteras.set(id, t)
++    }
++    return enteras.get(id)
++  }
++  const hojas = Math.ceil(piezas.length / POR_HOJA)
++  const mapas = [...new Set(piezas.map((x) => x.p))]
++  const total = hojas + 1
++  const salida = []
++  const cajas = rejillaA4()
++  for (let q = 0; q < hojas; q++) {
++    const { c, ctx } = hojaBlanca()
++    const suyas = piezas.slice(q * POR_HOJA, (q + 1) * POR_HOJA)
++    suyas.forEach((x, k) => {
++      const b = cajas[k]
++      ctx.drawImage(entera(x), mm(CARTA.w) * x.c, mm(CARTA.h) * x.f, mm(CARTA.w), mm(CARTA.h), mm(b.x), mm(b.y), mm(b.w), mm(b.h))
++      // El número, pequeño en la esquina: lo justo para no perderse al recortar.
++      ctx.fillStyle = 'rgba(255,255,255,0.85)'
++      redondeado(ctx, mm(b.x + b.w - 7), mm(b.y + b.h - 5), mm(6), mm(4), mm(1))
++      ctx.fill()
++      ctx.fillStyle = '#0d1b2a'
++      ctx.font = `700 ${mm(2.6)}px ${LETRA}`
++      ctx.textAlign = 'center'
++      ctx.fillText(String(x.n), mm(b.x + b.w - 4), mm(b.y + b.h - 2))
++      ctx.textAlign = 'left'
++    })
++    marcasDeCorte(ctx, cajas.slice(0, suyas.length))
++    rotulo(ctx, `${(album.nombre || 'Mi álbum').slice(0, 60)} · imprime al 100 % (tamaño real)`, `PokeDoc · ${q + 1} de ${total}`)
++    salida.push(await comoJpeg(c))
++  }
++  // El mapa: cada página con el número de cada pieza en su hueco.
++  const { c, ctx } = hojaBlanca()
++  rotulo(ctx, 'Dónde va cada pieza', `PokeDoc · ${total} de ${total}`)
++  const porFila = mapas.length > 1 ? 2 : 1
++  const filasDeMapas = Math.ceil(Math.min(mapas.length, 12) / porFila)
++  const ancho = (190 - (porFila - 1) * 10) / porFila
++  const alto = Math.min(150, (270 - filasDeMapas * 12) / filasDeMapas)
++  mapas.slice(0, porFila * filasDeMapas).forEach((p, k) => {
++    const w = Math.min((ancho - 2 * (forma.columnas - 1)) / forma.columnas, ((alto - 2 * (forma.filas - 1)) / forma.filas) * (CARTA.w / CARTA.h), 30)
++    const h = (w * CARTA.h) / CARTA.w
++    const x0 = 10 + (k % porFila) * (ancho + 10), y0 = 22 + Math.floor(k / porFila) * (alto + 12)
++    ctx.fillStyle = '#0d1b2a'
++    ctx.font = `700 ${mm(3.6)}px ${LETRA}`
++    const t = hojaDe(album.fondos, p, forma.columnas, forma.filas).titulo
++    ctx.fillText(`Página ${p + 1}${t ? ` · ${t.slice(0, 34)}` : ''}`, mm(x0), mm(y0 - 2.5))
++    for (let n = 0; n < forma.porPagina; n++) {
++      const x = piezas.find((z) => z.p === p && z.hueco === n)
++      const cx = x0 + (n % forma.columnas) * (w + 2), cy = y0 + Math.floor(n / forma.columnas) * (h + 2)
++      if (x) {
++        ctx.save()
++        ctx.globalAlpha = 0.55
++        ctx.drawImage(entera(x), mm(CARTA.w) * x.c, mm(CARTA.h) * x.f, mm(CARTA.w), mm(CARTA.h), mm(cx), mm(cy), mm(w), mm(h))
++        ctx.restore()
++      }
++      ctx.strokeStyle = '#9aa7ae'
++      ctx.lineWidth = mm(0.25)
++      ctx.strokeRect(mm(cx), mm(cy), mm(w), mm(h))
++      if (!x) continue
++      ctx.fillStyle = '#ffffff'
++      ctx.beginPath()
++      ctx.arc(mm(cx + w / 2), mm(cy + h / 2), mm(Math.min(5, w / 3)), 0, Math.PI * 2)
++      ctx.fill()
++      ctx.fillStyle = '#0d1b2a'
++      ctx.textAlign = 'center'
++      ctx.font = `700 ${mm(Math.min(4.4, w / 3.4))}px ${LETRA}`
++      ctx.fillText(String(x.n), mm(cx + w / 2), mm(cy + h / 2 + Math.min(1.5, w / 10)))
++      ctx.textAlign = 'left'
++    }
++  })
++  salida.push(await comoJpeg(c))
++  return { bytes: pdfDeImagenes(salida, { anchoPt: 210 * PUNTOS_POR_MM, altoPt: 297 * PUNTOS_POR_MM }), hojas: total, piezas: piezas.length }
++}
++
++export async function imprimirImagenes({ album, forma, paginas }) {
++  const todas = paginasConImagen(album.fondos)
++  const vistas = todas.filter((p) => paginas.includes(p))
++  const cuantas = (L) => { const n = piezasDe(album, forma, L).length; return `${n} ${n === 1 ? 'pieza' : 'piezas'}` }
++  const opciones = vistas.length && vistas.length < todas.length ? [[vistas, vistas.length > 1 ? 'Estas páginas' : `La página ${vistas[0] + 1}`], [todas, 'Todo el álbum']] : [[todas, 'Todo el álbum']]
++  let cual = 0
++  const d = document.createElement('dialog')
++  d.className = 'mc-idd mc-foto-dlg'
++  const pintar = () => {
++    d.innerHTML = `<div class="mc-idd-cuerpo"><h2>Imprimir las imágenes</h2>
++      ${opciones.length > 1 ? `<div class="mc-idioma-chips" role="radiogroup" aria-label="Qué se imprime">${opciones.map(([, t], i) => `<button type="button" class="mc-idioma-chip${i === cual ? ' activo' : ''}" role="radio" aria-checked="${i === cual}" data-que="${i}">${t}</button>`).join('')}</div>` : ''}
++      <p class="mc-idd-carta">${cuantas(opciones[cual][0])} de 63 × 88 mm</p>
++      <p class="mc-idd-nota">${icons.printer?.(14) || ''}Imprime al 100 %, recorta por las marcas y mete cada pieza en su bolsillo. La última hoja te dice dónde va cada número. Donde ya hay una carta no sale pieza.</p>
++      <div class="mc-idd-pie"><button type="button" class="btn-secondary" data-no>Cancelar</button><button type="button" class="btn-primary" data-si>Descargar PDF</button></div></div>`
++  }
++  pintar()
++  document.body.append(d)
++  const si = await new Promise((ok) => {
++    d.addEventListener('click', (e) => {
++      const b = e.target.closest('button')
++      if (b?.dataset.que) { cual = Number(b.dataset.que); return pintar() }
++      if (b && 'si' in b.dataset) { ok(true); d.close() } else if (e.target === d || (b && 'no' in b.dataset)) d.close()
++    })
++    d.addEventListener('close', () => { ok(false); d.remove() })
++    d.showModal()
++  })
++  if (!si) return
++  showToast('Preparando las hojas…', 'info')
++  const { bytes, hojas } = await pdfDeImagenesDeAlbum({ album, forma, paginas: opciones[cual][0] })
++  const slug = String(album.nombre || 'album').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'album'
++  bajar(bytes, `imagenes-${slug}.pdf`)
++  showToast(`Listo: ${hojas} hojas para imprimir.`, 'success')
++}
+diff --git a/js/schema-check.js b/js/schema-check.js
+index 128ba5eb..93cc9720 100644
+--- a/js/schema-check.js
++++ b/js/schema-check.js
+@@ -71,6 +71,7 @@ export const REQUISITOS = [
+   { tabla: 'user_albums', columna: 'tipo', fichero: 'supabase-migration-albumes-tipos.sql', rompe: 'Los álbumes no guardan su tipo (binder, archivador…).' },
+   { tabla: 'tcg_products', columna: 'id', fichero: 'supabase-migration-productos.sql', rompe: 'La pestaña Productos de Mi colección no tiene nada.' },
+   { tabla: 'user_albums', columna: 'portada', fichero: 'supabase-migration-albumes-portada.sql', rompe: 'Los álbumes no guardan su portada.' },
++  { tabla: 'user_albums', columna: 'fondos', fichero: 'supabase-migration-1762-imagenes-de-album.sql', rompe: 'En los álbumes no sale el botón de poner imágenes ni los títulos de página.' },
+   { rpc: 'coleccion_seguidos_y_mis_deseos', fichero: 'supabase-migration-seguidos-y-deseos.sql', rompe: 'El bloque de quién tiene lo que te falta no sale.' },
+   { tabla: 'tcg_product_history', columna: 'product_id', fichero: 'supabase-migration-productos-ficha.sql', rompe: 'La ficha de un producto sale sin gráfica.' },
+   { rpc: 'intercambios_mercado', fichero: 'supabase-migration-mercado.sql', rompe: 'El Mercado sale vacío.' },
+diff --git a/mi-coleccion.html b/mi-coleccion.html
+index 21f7a2de..fb43ac2c 100644
+--- a/mi-coleccion.html
++++ b/mi-coleccion.html
+@@ -1422,6 +1422,8 @@
+             <!-- 1615: con «+» y la palabra también en el móvil: con la lupa sola parecía «buscar»
+                  y en un álbum de set nadie veía que se pueden añadir promos (foro, RySTCGs). -->
+             <button type="button" class="mc-chip-mando mc-alb-anadir" id="mcAlbBuscarAbrir" data-icono="plus" aria-label="Añadir cartas"><span class="mc-chip-texto">Añadir</span></button>
++            <!-- 1762: una imagen tuya que ocupa varios bolsillos. -->
++            <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-alb-imagen hidden" id="mcAlbImagen" data-icono="image" aria-label="Poner una imagen en la página"><span class="mc-chip-texto">Imagen</span></button>
+             <button type="button" class="mc-chip-mando mc-alb-ciclo" id="mcAlbQue" data-icono="refreshCw" aria-pressed="true" aria-label="Viendo todas. Toca para ver las que tienes"><span class="mc-chip-texto" id="mcAlbQueTexto">Todas</span><small class="mc-alb-ciclo-n" id="mcAlbQueCuenta"></small></button>
+             <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcAlbGris" data-icono="droplet" aria-pressed="false" aria-label="Lo que te falta, en color. Toca para ponerlo en gris"><span class="mc-chip-texto" id="mcAlbGrisTexto">En color</span></button>
+             <span class="mc-alb-estado" id="mcAlbEstado" role="status"></span>
+@@ -1434,6 +1436,7 @@
+                 <!-- 1407: la armonía de las páginas que se ven (por color y escena). -->
+                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbOrdenar"><span class="mc-menu-icono" data-icono="sparkles" aria-hidden="true"></span><span>Ordenar la página<small class="mc-menu-nota">Que la escena siga de una carta a otra</small></span></button>
+                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbLlenar"><span class="mc-menu-icono" data-icono="layoutGrid" aria-hidden="true"></span><span>Llenar los huecos<small class="mc-menu-nota">Con tus cartas que mejor le van</small></span></button>
++                <button type="button" class="mc-menu-opcion hidden" id="mcAlbTituloHoja"><span class="mc-menu-icono" data-icono="edit" aria-hidden="true"></span><span>Título de la página<small class="mc-menu-nota">Sale encima de las cartas</small></span></button>
+                 <button type="button" class="mc-menu-opcion" id="mcAlbIconos" aria-pressed="false"><span class="mc-menu-icono" data-icono="image" aria-hidden="true"></span><span id="mcAlbIconosTexto">Ocultar iconos</span></button>
+                 <button type="button" class="mc-menu-opcion" id="mcAlbPublico" aria-pressed="false"><span class="mc-menu-icono" data-icono="eye" aria-hidden="true"></span><span id="mcAlbPublicoTexto">Hacer público</span></button>
+                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbPagina"><span class="mc-menu-icono" data-icono="camera" aria-hidden="true"></span><span>Compartir la página<small class="mc-menu-nota">Una imagen para Instagram, con sus colores</small></span></button>
+@@ -1442,6 +1445,7 @@
+                 <button type="button" class="mc-menu-opcion" id="mcAlbChecklist"><span class="mc-menu-icono" data-icono="checkSquare" aria-hidden="true"></span>Lista para imprimir</button>
+                 <!-- 1414: las que faltan a tamaño real, para el bolsillo vacío. -->
+                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbHuecos"><span class="mc-menu-icono" data-icono="cards" aria-hidden="true"></span><span>Imprimir los huecos<small class="mc-menu-nota">Las que te faltan, a tamaño real</small></span></button>
++                <button type="button" class="mc-menu-opcion hidden" id="mcAlbImprimirImagenes"><span class="mc-menu-icono" data-icono="image" aria-hidden="true"></span><span>Imprimir las imágenes<small class="mc-menu-nota">En piezas del tamaño del bolsillo</small></span></button>
+                 <!-- Borrar no va aquí: un álbum se borra desde la hoja de editar (1032). -->
+               </div>
+             </details>
+@@ -1455,6 +1459,8 @@
+                página con lo que tienes de ella; se toca para ir. -->
+           <div class="mc-album-paginas">
+             <span id="mcAlbPaginas"></span>
++            <span class="mc-alb-valor" id="mcAlbValor"></span>
++            <button type="button" class="mc-alb-reportar hidden" id="mcAlbReportar">Reportar el álbum</button>
+           </div>
+           <div class="mc-alb-mapa" id="mcAlbMapa" role="group" aria-label="Las páginas del álbum"></div>
+           <!-- Al arrastrar una carta sale esto abajo (1048): soltarla aquí la
+diff --git a/netlify/functions/baja-correo.mjs b/netlify/functions/baja-correo.mjs
+index 1016b27a..99e18b85 100644
+--- a/netlify/functions/baja-correo.mjs
++++ b/netlify/functions/baja-correo.mjs
+@@ -40,6 +40,7 @@ const NOMBRES = {
+   guide_approved: 'los avisos de cuando se aprueba tu guía',
+   guide_rejected: 'los avisos de cuando tu guía necesita cambios',
+   // 1602: sin esta clave, la baja desde ese correo apagaría todos.
++  album_foto_quitada: 'los avisos de cuando quitamos una imagen de tus álbumes',
+   creador_post_quitado: 'los avisos de cuando quitamos un post de tu perfil',
+   // Solo lo recibe el equipo, pero tiene que estar aquí igual: un tipo
+   // que esta lista no reconoce apaga TODOS los correos de esa persona
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index e2e758a8..f41aa504 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -581,6 +581,10 @@
+ - **Una cuenta larga no se hace de golpe en la app** (tanda 1709): «Tus colores» probaba los 362.880 órdenes de cada hoja dentro de un
+   `useMemo` y congelaba también la pantalla de detrás al volver. Lo que crece con la colección se parte en trozos con un `setTimeout 0`,
+   se para al salir, y se mide con 300 cartas: en el móvil va varias veces más lento que en el ordenador.
++- **Las imágenes de un álbum (1762) las sube cada persona**: PokeDoc no ofrece ninguna (PINGU), ni dibujos ni artes
++  de cartas. Viven en `user_albums.fondos` y su cuenta es `encaje.js`, la misma en web y app. Quien busque «el primer
++  hueco libre» usa `sitioLibre(album)` con el ÁLBUM entero (con `fondos` y `rejilla`), nunca un `findIndex` propio:
++  pondría la carta debajo de la imagen. Y compartir una página no lleva precio.
+ - **Un binder hecho desde otra vista es `crearBinderCon`** (albumes.js, tanda
+   1411; lo usan La quiero, Tus colores y Tus ilustradores): 3×3, en el orden
+   que le pasas, sin duplicados y con la tapa guardada. Desde fuera de la
+diff --git a/novedades.json b/novedades.json
+index 9d135c29..7c4020fe 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2027-01-01", "tipo": "nuevo", "titulo": "Tus imágenes en los álbumes", "texto": "Sube una foto y ponla en varios huecos de una página: se mueve, se estira y se encuadra, y las cartas van alrededor. Cada página puede llevar su título, y las imágenes se imprimen a tamaño de bolsillo.", "enlace": "/mi-coleccion?ver=carpetas" },
+     { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "Los cameos de cada carta", "texto": "Cada carta te dice qué otros Pokémon salen en su ilustración. Y en la Pokédex, dentro de cada Pokémon, «Cameos» te enseña las cartas de otros en las que aparece.", "enlace": "/mi-coleccion?ver=pokedex&dex=6&cameos=1" },
+     { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "La Pokédex, también por mecánica", "texto": "En la Pokédex puedes elegir «Por mecánica» y ver todas las ex, VMAX, GX, TAG TEAM… con cuántas llevas de cada una. Y dentro de un Pokémon, filtrar solo las suyas.", "enlace": "/mi-coleccion?ver=pokedex&por=mecanica" },
+     { "fecha": "2026-12-30", "tipo": "mejora", "titulo": "La carta, a la vista mientras buscas", "texto": "En «¿Qué carta es?», al buscar ya no desaparece la carta: se queda en pequeño arriba, con lo que ya sabes de ella. Si la tocas, se ve más grande.", "enlace": "/carta-del-dia" },
+diff --git a/privacidad.html b/privacidad.html
+index 0bffd6dc..6a8758cf 100644
+--- a/privacidad.html
++++ b/privacidad.html
+@@ -155,7 +155,7 @@
+   <main id="contenido" class="page-content container-narrow legal-page">
+     <div class="page-header" style="padding-top: 8px;">
+       <h1>Privacidad</h1>
+-      <p class="subtext">Última actualización: 30 de diciembre de 2026. Primero, lo importante en un minuto; debajo, el texto completo.</p>
++      <p class="subtext">Última actualización: 1 de enero de 2027. Primero, lo importante en un minuto; debajo, el texto completo.</p>
+     </div>
+ 
+     <!-- En un minuto (1314, D4): seis tarjetas antes del texto entero. -->
+@@ -203,6 +203,7 @@
+       <li><strong>Para los tratos por correo:</strong> tu <strong>dirección de envío</strong> y, si lo pones, tu <strong>Bizum o PayPal</strong>. Solo los ve la otra persona de un trato aceptado, nunca se enseñan en tu perfil, y se borran solos 30 días después de cerrarlo.</li>
+       <li><strong>Si tienes una tienda:</strong> sus datos de escaparate (nombre, horario, web, Instagram), su stock con lo que te costó cada carta, sus ventas y compras, sus reservas y ofertas, y cómo cobra. Lo que pagaste y tu beneficio no lo ve nadie más; la gente ve el escaparate y el precio que tú decidas enseñar.</li>
+       <li><strong>Mensajes con fotos:</strong> las fotos que mandas por mensaje privado van en un almacén privado; solo las abre quien está en la conversación, con un enlace que caduca.</li>
++      <li><strong>Las imágenes de tus álbumes:</strong> las que subes para decorar las páginas de un álbum. Si el álbum es público, las ve quien lo abra; si es privado, no salen en ningún sitio, aunque quien tenga la dirección exacta del archivo podría abrirlo. Las borras tú cuando quieras, y se van con tu cuenta.</li>
+       <li><strong>El escáner de la app:</strong> reconoce las cartas dentro de tu móvil y no manda lo que ve la cámara. Solo si pulsas «Enviar la foto» en «No era esta» nos llega esa foto, para que aprenda: va en un almacén privado, con un nombre al azar que no dice de quién es.</li>
+       <li><strong>Tu móvil, si usas la app:</strong> con tu cuenta abierta apuntamos el modelo, la versión de su sistema, la versión de la app y cuándo la abriste, para saber en qué móviles falla. No guardamos el nombre que le has puesto ni ningún número que lo identifique. Se borra al borrar tu cuenta.</li>
+       <li><strong>Los avisos en el móvil:</strong> si los activas en la app, guardamos una seña de tu móvil que nos da Apple (en un iPhone) o Google (en un Android, con Firebase) para poder mandártelos. Ellos los entregan y reciben el texto del aviso. Se borra al cerrar sesión o al borrar tu cuenta.</li>
+diff --git a/supabase-esquema-actual.sql b/supabase-esquema-actual.sql
+index 43759158..37cd52ac 100644
+--- a/supabase-esquema-actual.sql
++++ b/supabase-esquema-actual.sql
+@@ -3,7 +3,7 @@
+ -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
+ -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
+ -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
+--- (rama pruebas), aplicando las 377 migraciones en el orden en que
++-- (rama pruebas), aplicando las 378 migraciones en el orden en que
+ -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
+ -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
+ -- sus TIPOS son aproximados).
+@@ -743,6 +743,99 @@ begin
+   return new;
+ end $$;
+ 
++--
++-- Name: album_fondos_valen(jsonb, uuid); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.album_fondos_valen(f jsonb, dueno uuid) RETURNS boolean
++    LANGUAGE plpgsql IMMUTABLE
++    SET search_path TO 'public', 'pg_catalog'
++    AS $_$
++declare
++  k text;
++  p jsonb;
++  i jsonb;
++begin
++  if f is null or jsonb_typeof(f) <> 'object' or length(f::text) > 40000 then return false; end if;
++  for k, p in select * from jsonb_each(f) loop
++    if k !~ '^[0-9]{1,3}$' or jsonb_typeof(p) <> 'object' then return false; end if;
++    if p ? 'titulo' and (jsonb_typeof(p->'titulo') <> 'string' or length(p->>'titulo') > 60) then return false; end if;
++    if p ? 'img' then
++      if jsonb_typeof(p->'img') <> 'array' or jsonb_array_length(p->'img') > 16 then return false; end if;
++      for i in select * from jsonb_array_elements(p->'img') loop
++        if coalesce(i->>'r', '') !~ ('^' || dueno::text || '/[0-9a-z-]{8,60}[.](jpg|png|webp)$') then return false; end if;
++      end loop;
++    end if;
++  end loop;
++  return true;
++end $_$;
++
++--
++-- Name: album_foto_quitar(text); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.album_foto_quitar(p_ruta text) RETURNS integer
++    LANGUAGE plpgsql SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $_$
++declare
++  v_uid uuid := auth.uid();
++  v_dueno uuid;
++  v_n integer;
++begin
++  if coalesce(p_ruta, '') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-z-]{8,60}[.](jpg|png|webp)$' then
++    raise exception 'Esa imagen no es de un álbum.' using errcode = '22023';
++  end if;
++  v_dueno := split_part(p_ruta, '/', 1)::uuid;
++  if v_uid is null or (v_uid <> v_dueno and not public.is_admin()) then
++    raise exception 'Esa imagen no es tuya.' using errcode = '42501';
++  end if;
++  update user_albums a set fondos = (
++    select coalesce(jsonb_object_agg(z.clave, z.hoja), '{}'::jsonb)
++    from (
++      select e.key as clave, case when e.value ? 'img' then jsonb_set(e.value, '{img}', (
++        select coalesce(jsonb_agg(x.una order by x.orden), '[]'::jsonb)
++        from jsonb_array_elements(e.value->'img') with ordinality as x(una, orden)
++        where x.una->>'r' <> p_ruta)) else e.value end as hoja
++      from jsonb_each(a.fondos) e
++    ) z)
++  where a.user_id = v_dueno and a.fondos::text like '%' || p_ruta || '%';
++  get diagnostics v_n = row_count;
++  if v_uid <> v_dueno then
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (v_dueno, 'album_foto_quitada', 'Hemos quitado una imagen de tu álbum',
++      'La hemos revisado y no cumple las normas. Si crees que es un error, escríbenos a info@pokedoc.es.', '/terminos.html');
++  end if;
++  return v_n;
++end $_$;
++
++--
++-- Name: album_fotos_caben(); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.album_fotos_caben() RETURNS boolean
++    LANGUAGE sql STABLE SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $$
++  select auth.uid() is not null and (select count(*) from storage.objects o
++    where o.bucket_id = 'album-fotos' and o.name like auth.uid()::text || '/%') < 20
++$$;
++
++--
++-- Name: albumes_reportados(uuid[]); Type: FUNCTION; Schema: public; Owner: -
++--
++
++CREATE FUNCTION public.albumes_reportados(p_ids uuid[]) RETURNS TABLE(id uuid, nombre text, user_id uuid, is_public boolean, fondos jsonb)
++    LANGUAGE plpgsql STABLE SECURITY DEFINER
++    SET search_path TO 'public', 'pg_catalog'
++    AS $$
++begin
++  if not public.is_admin() then
++    raise exception 'Solo el equipo.' using errcode = '42501';
++  end if;
++  return query select a.id, a.nombre::text, a.user_id, a.is_public, a.fondos from user_albums a where a.id = any(p_ids);
++end $$;
++
+ --
+ -- Name: android_avisos_apuntar(text); Type: FUNCTION; Schema: public; Owner: -
+ --
+@@ -20466,8 +20559,10 @@ CREATE TABLE public.user_albums (
+     tapa text,
+     portada text,
+     estilo jsonb,
++    fondos jsonb DEFAULT '{}'::jsonb NOT NULL,
+     CONSTRAINT user_albums_cartas CHECK (((jsonb_typeof(cartas) = 'array'::text) AND (jsonb_array_length(cartas) <= 1080))),
+     CONSTRAINT user_albums_descripcion CHECK (((descripcion IS NULL) OR (char_length(descripcion) <= 500))),
++    CONSTRAINT user_albums_fondos_check CHECK (public.album_fondos_valen(fondos, user_id)),
+     CONSTRAINT user_albums_nombre CHECK (((char_length(nombre) >= 1) AND (char_length(nombre) <= 80))),
+     CONSTRAINT user_albums_paginas CHECK (((paginas IS NULL) OR ((paginas >= 1) AND (paginas <= 120)))),
+     CONSTRAINT user_albums_rejilla CHECK ((rejilla = ANY (ARRAY['2x2'::text, '3x3'::text, '3x4'::text, '4x4'::text]))),
+@@ -21047,7 +21142,7 @@ ALTER TABLE ONLY public.collection_folders
+ --
+ 
+ ALTER TABLE public.content_reports
+-    ADD CONSTRAINT content_reports_content_type_check CHECK ((content_type = ANY (ARRAY['guide'::text, 'profile_comment'::text, 'guide_comment'::text, 'profile_review'::text, 'private_message'::text, 'forum_post'::text, 'trade_offer'::text, 'user'::text, 'valoracion'::text]))) NOT VALID;
++    ADD CONSTRAINT content_reports_content_type_check CHECK ((content_type = ANY (ARRAY['guide'::text, 'profile_comment'::text, 'guide_comment'::text, 'profile_review'::text, 'private_message'::text, 'forum_post'::text, 'trade_offer'::text, 'user'::text, 'valoracion'::text, 'album'::text]))) NOT VALID;
+ 
+ --
+ -- Name: content_reports content_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+@@ -29194,6 +29289,27 @@ GRANT ALL ON FUNCTION public.adviento_abrir(p_dia integer) TO service_role;
+ 
+ REVOKE ALL ON FUNCTION public.al_bloquear() FROM PUBLIC;
+ 
++--
++-- Name: FUNCTION album_foto_quitar(p_ruta text); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.album_foto_quitar(p_ruta text) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.album_foto_quitar(p_ruta text) TO authenticated;
++
++--
++-- Name: FUNCTION album_fotos_caben(); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.album_fotos_caben() FROM PUBLIC;
++GRANT ALL ON FUNCTION public.album_fotos_caben() TO authenticated;
++
++--
++-- Name: FUNCTION albumes_reportados(p_ids uuid[]); Type: ACL; Schema: public; Owner: -
++--
++
++REVOKE ALL ON FUNCTION public.albumes_reportados(p_ids uuid[]) FROM PUBLIC;
++GRANT ALL ON FUNCTION public.albumes_reportados(p_ids uuid[]) TO authenticated;
++
+ --
+ -- Name: FUNCTION android_avisos_apuntar(p_token text); Type: ACL; Schema: public; Owner: -
+ --
+diff --git a/supabase-migration-1762-imagenes-de-album.sql b/supabase-migration-1762-imagenes-de-album.sql
+new file mode 100644
+index 00000000..4500a4e6
+--- /dev/null
++++ b/supabase-migration-1762-imagenes-de-album.sql
+@@ -0,0 +1,147 @@
++-- Tanda 1762 — Imágenes propias en los álbumes (el «Michi method»).
++--
++-- Cada página de un álbum puede llevar un título e imágenes que ocupan varios
++-- bolsillos. Solo las sube su dueño: PokeDoc no ofrece ninguna.
++--
++-- `fondos` guarda, por número de página (desde 0):
++--   { "0": { "titulo": "…", "img": [ { "r": "<uid>/<nombre>.webp", "x": 0, "y": 0,
++--     "c": 3, "f": 2, "px": 50, "py": 50, "z": 1, "e": true } ] } }
++-- r, el archivo; x e y, el primer bolsillo; c y f, cuántos ocupa; px, py y z, el
++-- encuadre; e, si se ve entera. Se guarda la RUTA y nunca una dirección: así nadie
++-- puede colar en un álbum público una imagen de otra web.
++--
++-- El cubo es público con nombre al azar (como las fotos de tienda): sin eso la web no
++-- puede dibujar la página para compartirla. Nadie puede listar lo de otra persona.
++-- Se puede ejecutar más de una vez.
++
++create or replace function public.album_fondos_valen(f jsonb, dueno uuid)
++returns boolean
++language plpgsql
++immutable
++set search_path to 'public', 'pg_catalog'
++as $$
++declare
++  k text;
++  p jsonb;
++  i jsonb;
++begin
++  if f is null or jsonb_typeof(f) <> 'object' or length(f::text) > 40000 then return false; end if;
++  for k, p in select * from jsonb_each(f) loop
++    if k !~ '^[0-9]{1,3}$' or jsonb_typeof(p) <> 'object' then return false; end if;
++    if p ? 'titulo' and (jsonb_typeof(p->'titulo') <> 'string' or length(p->>'titulo') > 60) then return false; end if;
++    if p ? 'img' then
++      if jsonb_typeof(p->'img') <> 'array' or jsonb_array_length(p->'img') > 16 then return false; end if;
++      for i in select * from jsonb_array_elements(p->'img') loop
++        if coalesce(i->>'r', '') !~ ('^' || dueno::text || '/[0-9a-z-]{8,60}[.](jpg|png|webp)$') then return false; end if;
++      end loop;
++    end if;
++  end loop;
++  return true;
++end $$;
++
++alter table public.user_albums add column if not exists fondos jsonb not null default '{}'::jsonb;
++alter table public.user_albums drop constraint if exists user_albums_fondos_check;
++alter table public.user_albums add constraint user_albums_fondos_check check (public.album_fondos_valen(fondos, user_id));
++
++-- ── El cubo ──
++insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
++values ('album-fotos', 'album-fotos', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
++on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
++
++-- Veinte por persona: sobra para un álbum entero y el almacén se paga.
++create or replace function public.album_fotos_caben()
++returns boolean
++language sql
++stable
++security definer
++set search_path to 'public', 'pg_catalog'
++as $$
++  select auth.uid() is not null and (select count(*) from storage.objects o
++    where o.bucket_id = 'album-fotos' and o.name like auth.uid()::text || '/%') < 20
++$$;
++revoke all on function public.album_fotos_caben() from public, anon;
++grant execute on function public.album_fotos_caben() to authenticated;
++
++drop policy if exists "album_fotos_ver" on storage.objects;
++create policy "album_fotos_ver" on storage.objects for select to authenticated
++  using (bucket_id = 'album-fotos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
++
++drop policy if exists "album_fotos_subir" on storage.objects;
++create policy "album_fotos_subir" on storage.objects for insert to authenticated
++  with check (bucket_id = 'album-fotos' and (storage.foldername(name))[1] = auth.uid()::text
++    and not public.is_banned() and public.album_fotos_caben());
++
++drop policy if exists "album_fotos_borrar" on storage.objects;
++create policy "album_fotos_borrar" on storage.objects for delete to authenticated
++  using (bucket_id = 'album-fotos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
++
++-- ── Quitar una imagen de todos los álbumes de su dueño ──
++-- La usan su dueño («Tus imágenes») y el equipo desde /admin, que además avisa. El
++-- archivo lo borra después quien llama, con el cubo: la base no puede tocarlo.
++create or replace function public.album_foto_quitar(p_ruta text)
++returns integer
++language plpgsql
++security definer
++set search_path to 'public', 'pg_catalog'
++as $$
++declare
++  v_uid uuid := auth.uid();
++  v_dueno uuid;
++  v_n integer;
++begin
++  if coalesce(p_ruta, '') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-z-]{8,60}[.](jpg|png|webp)$' then
++    raise exception 'Esa imagen no es de un álbum.' using errcode = '22023';
++  end if;
++  v_dueno := split_part(p_ruta, '/', 1)::uuid;
++  if v_uid is null or (v_uid <> v_dueno and not public.is_admin()) then
++    raise exception 'Esa imagen no es tuya.' using errcode = '42501';
++  end if;
++  update user_albums a set fondos = (
++    select coalesce(jsonb_object_agg(z.clave, z.hoja), '{}'::jsonb)
++    from (
++      select e.key as clave, case when e.value ? 'img' then jsonb_set(e.value, '{img}', (
++        select coalesce(jsonb_agg(x.una order by x.orden), '[]'::jsonb)
++        from jsonb_array_elements(e.value->'img') with ordinality as x(una, orden)
++        where x.una->>'r' <> p_ruta)) else e.value end as hoja
++      from jsonb_each(a.fondos) e
++    ) z)
++  where a.user_id = v_dueno and a.fondos::text like '%' || p_ruta || '%';
++  get diagnostics v_n = row_count;
++  if v_uid <> v_dueno then
++    insert into user_notifications (recipient_id, type, title, body, link)
++    values (v_dueno, 'album_foto_quitada', 'Hemos quitado una imagen de tu álbum',
++      'La hemos revisado y no cumple las normas. Si crees que es un error, escríbenos a info@pokedoc.es.', '/terminos.html');
++  end if;
++  return v_n;
++end $$;
++revoke all on function public.album_foto_quitar(text) from public, anon;
++grant execute on function public.album_foto_quitar(text) to authenticated;
++
++-- Lo que el equipo ve de un álbum reportado, aunque su dueño lo haya hecho privado.
++create or replace function public.albumes_reportados(p_ids uuid[])
++returns table (id uuid, nombre text, user_id uuid, is_public boolean, fondos jsonb)
++language plpgsql
++stable
++security definer
++set search_path to 'public', 'pg_catalog'
++as $$
++begin
++  if not public.is_admin() then
++    raise exception 'Solo el equipo.' using errcode = '42501';
++  end if;
++  return query select a.id, a.nombre::text, a.user_id, a.is_public, a.fondos from user_albums a where a.id = any(p_ids);
++end $$;
++revoke all on function public.albumes_reportados(uuid[]) from public, anon;
++grant execute on function public.albumes_reportados(uuid[]) to authenticated;
++
++-- ── Reportar un álbum ──
++alter table public.content_reports drop constraint if exists content_reports_content_type_check;
++alter table public.content_reports add constraint content_reports_content_type_check
++  check (content_type in ('guide', 'profile_comment', 'guide_comment', 'profile_review', 'private_message', 'forum_post', 'trade_offer', 'user', 'valoracion', 'album')) not valid;
++
++notify pgrst, 'reload schema';
++
++-- Si sale todo true, está puesto.
++select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_albums' and column_name = 'fondos') as columna,
++  exists (select 1 from storage.buckets where id = 'album-fotos') as cubo,
++  to_regprocedure('public.album_foto_quitar(text)') is not null as quitar;
 -- 
 2.43.0
 

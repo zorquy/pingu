@@ -25,6 +25,7 @@ const TABLAS_CON_DUENO = ['user_collection', 'user_albums', 'user_wants', 'user_
 
 const T = {
   user_profiles: [],
+  content_reports: [],
   // El cumpleaños, privado (1304); sin la migración, `__SIN_TABLAS__`.
   user_cumple: [],
   // Lo privado del perfil (1306): sin filas, la web lee el perfil como antes.
@@ -517,6 +518,8 @@ sembrar('__FAKE_MESAS__', 'tournament_matches', (i) => ({
 
 // Los partes de resultado. `game_number` es de la tanda 291: 0 es el
 // match entero (BO1) y 1-3 cada partida de un BO3 — igual que en la base.
+// Lo que la gente reporta del contenido (1762): guías, álbumes…
+sembrar('__FAKE_REPORTES_DE_CONTENIDO__', 'content_reports', (i) => ({ id: `rc-${i + 1}`, status: 'pending', created_at: new Date().toISOString() }))
 sembrar('__FAKE_REPORTES__', 'match_reports', (i) => ({
   id: `rep-${i + 1}`,
   match_id: 'mesa-1',
@@ -1821,6 +1824,14 @@ export const supabase = {
     return consulta('tcg_cards').select('*').eq('market', args.p_market || 'WEST').in('id', ids)
   },
   __rpc: async (nombre, args = {}) => {
+    // 1762: quitar una imagen de los álbumes de su dueño, como la base.
+    if (nombre === 'album_foto_quitar') {
+      const dueno = args.p_ruta.split('/')[0]
+      let n = 0
+      for (const al of T.user_albums || []) if (al.user_id === dueno && JSON.stringify(al.fondos || {}).includes(args.p_ruta)) { n++; for (const h of Object.values(al.fondos)) if (h.img) h.img = h.img.filter((i) => i.r !== args.p_ruta) }
+      return { data: n, error: null }
+    }
+    if (nombre === 'albumes_reportados') return { data: (T.user_albums || []).filter((a) => args.p_ids.includes(a.id)), error: null }
     if (nombre === 'retos_jugar') {
       RPCS.push({ nombre, args })
       try { return { data: await arbitroFalso(args), error: null } } catch (err) { return { data: null, error: { message: err.message, code: err.reto ? 'P0001' : 'XX000' } } }
@@ -3686,6 +3697,8 @@ export const supabase = {
         data: (rutas || []).map((r) => ({ path: r, signedUrl: `https://ejemplo.supabase.co/storage/v1/object/sign/${cubo}/${r}?token=prueba&exp=${segundos}`, error: null })),
         error: null,
       }),
+      // Lo que hay en una carpeta (1762): lo sembrado en `__FAKE_CUBO__` y lo subido, sin lo borrado.
+      list: async (carpeta) => ({ data: [...new Set([...SUBIDAS.filter((x) => x.cubo === cubo).map((x) => x.ruta).reverse(), ...((typeof window !== 'undefined' && window.__FAKE_CUBO__?.[cubo]) || [])])].filter((r) => r.startsWith(`${carpeta}/`) && !BORRADAS.some((b) => b.cubo === cubo && b.ruta === r)).map((r) => ({ name: r.slice(carpeta.length + 1) })), error: null }),
       remove: async (rutas) => { BORRADAS.push(...(rutas || []).map((r) => ({ cubo, ruta: r }))); return { data: rutas, error: null } },
     }),
   },
