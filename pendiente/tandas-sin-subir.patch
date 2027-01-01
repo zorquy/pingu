@@ -1,7 +1,7 @@
 From d247a3bd93c9545030dcadc6776b448f7a42d77b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:12:23 +0000
-Subject: [PATCH 1/7] App 1.0.1 (129)
+Subject: [PATCH 1/8] App 1.0.1 (129)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -63,7 +63,7 @@ index 6e470902..f3bf2847 100644
 From 4d6d54e047c21ea26f76777fbec6e231be56d89c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:33:37 +0000
-Subject: [PATCH 2/7] 129: el modelo del iPhone, que no compilaba
+Subject: [PATCH 2/8] 129: el modelo del iPhone, que no compilaba
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -106,7 +106,7 @@ index 72144b5b..c1f3c5be 100644
 From 7428b38525aa65119367338db98029d281a76fcc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 23:04:15 +0000
-Subject: [PATCH 3/7] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
+Subject: [PATCH 3/8] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
  =?UTF-8?q?os,=20en=20espera?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -138,7 +138,7 @@ index 7f6beafd..4698fa29 100644
 From 6baf804745bc0d91dc190e5bd98a4c02a1dc0dfb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 03:16:36 +0000
-Subject: [PATCH 4/7] 129 de Android: comprobada en Android 14 y 16
+Subject: [PATCH 4/8] 129 de Android: comprobada en Android 14 y 16
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -190,7 +190,7 @@ index 4d2b4d0e..d0c2bcef 100644
 From d125f6b947c63681d69fcfadc68c585bb308a2fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 15:06:09 +0000
-Subject: [PATCH 5/7] =?UTF-8?q?Bit=C3=A1cora:=20ficha=20nueva=20en=20Apple?=
+Subject: [PATCH 5/8] =?UTF-8?q?Bit=C3=A1cora:=20ficha=20nueva=20en=20Apple?=
  =?UTF-8?q?=20y=20la=20118=20reenviada?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -228,7 +228,7 @@ index cbfbb8de..d0881482 100644
 From e4aa921a2efccbf3907929e56ab26fbcd8dc23a7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 19:40:32 +0000
-Subject: [PATCH 6/7] =?UTF-8?q?1762:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
+Subject: [PATCH 6/8] =?UTF-8?q?1762:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
  =?UTF-8?q?en=20las=20p=C3=A1ginas=20de=20un=20=C3=A1lbum=20(web)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2533,7 +2533,7 @@ index 00000000..4500a4e6
 From 7ceeafb1e3cc77227880149df397e8c97fe6757d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 19:48:41 +0000
-Subject: [PATCH 7/7] =?UTF-8?q?1763:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
+Subject: [PATCH 7/8] =?UTF-8?q?1763:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
  =?UTF-8?q?en=20los=20=C3=A1lbumes,=20apps?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3116,6 +3116,531 @@ index d0c2bcef..98c6bd4f 100644
  - **La app en las tiendas se enciende en un solo sitio** (1741): los dos enlaces de `app-version.json` y `node generar-tiendas.mjs`, que va el ÚLTIMO de
    los generadores. Una página nueva donde se juegue o se escriba entra en `SIN_AVISO`; algo nuevo fijo arriba en el móvil suma `var(--tira, 0px)` a su
    `top`. Una ruta nueva que abra la app va en `intentFilters` (app.json) Y en `RUTAS` (`netlify/functions/enlaces-iphone.mjs`): la prueba las compara.
+-- 
+2.43.0
+
+
+From a276e040985de9cd2c88372174f0aaa0e10da5da Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 19:52:25 +0000
+Subject: [PATCH 8/8] =?UTF-8?q?1764:=20la=20app=20solo=20ofrece=20los=20id?=
+ =?UTF-8?q?iomas=20en=20que=20sali=C3=B3=20cada=20carta?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                               |  6 +++++
+ SCHEMA.md                                 |  4 +++
+ app-movil/src/datos/idiomas.js            | 31 +++++++++++++++++++++++
+ app-movil/src/datos/versiones.js          |  8 +++---
+ app-movil/src/pantallas/Carta.js          | 16 ++++++------
+ app-movil/src/pantallas/Escaner.js        | 16 +++++++++---
+ app-movil/src/pantallas/FotoCompartida.js |  6 ++---
+ app-movil/src/pantallas/HojaDeAlbum.js    |  4 +--
+ app-movil/src/pantallas/MenuDeCarta.js    |  6 ++---
+ app-movil/src/piezas/Bandera.js           |  3 ---
+ app-movil/src/piezas/ComoLaQuiero.js      |  7 ++---
+ app-movil/src/piezas/Copia.js             | 11 ++++----
+ app-movil/src/piezas/Elegir.js            | 14 +++++-----
+ app-movil/src/tienda/Stock.js             |  6 +++--
+ app-movil/src/tienda/lineas.js            |  6 +++--
+ normas/interfaz.md                        |  2 +-
+ 16 files changed, 100 insertions(+), 46 deletions(-)
+ create mode 100644 app-movil/src/datos/idiomas.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index a6e8de1b..426298b4 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,12 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2027-01-01 (1003) — PINGU-Claude (1764 — La app solo ofrece los idiomas en que salió cada carta)
++
++- **Qué**: lo vio PINGU con un Charmander de Dragon: la web enseña inglés, francés, alemán e italiano, y la app los enseñaba todos. Ahora la app pregunta los de su expansión al añadir, editar, elegir varias, mantener pulsada, «La quiero», la foto compartida, el stock y el mostrador, y en los precios de la ficha. Al añadir sin preguntar se pone el tuyo; si no salió en ese, otro que exista (antes entraba en español). El escáner corrige un idioma imposible y, si hay varios, pregunta.
++- **Ficheros**: `app-movil/src/datos/idiomas.js` (nuevo), `piezas/Copia.js`, `ComoLaQuiero.js`, `Elegir.js`, `Bandera.js`, `datos/versiones.js`, `pantallas/Carta.js`, `MenuDeCarta.js`, `Escaner.js`, `HojaDeAlbum.js`, `FotoCompartida.js`, `tienda/Stock.js`, `tienda/lineas.js`.
++- **Pendiente**: llega con la 130. En la web no cambia nada: ya lo hacía. Lo que ya se apuntó en un idioma que no existe se queda como está.
++
+ ## 2027-01-01 (1002) — PINGU-Claude (1763 — Imágenes y títulos en los álbumes, apps)
+ 
+ - **Qué**: lo de la 1762 en Android y iPhone (mismo código). El botón de la imagen sube una foto de tu móvil y te propone cuántos huecos ocupa; se arrastra, se estira de las esquinas, se encuadra con dos dedos o se ve entera. Título por página, lo que vale lo que tienes en ella (con el ojo de ocultar), compartir la página sin precio y «Imprimir las imágenes» en los ajustes del álbum. Un álbum ajeno se puede reportar. Las cartas leídas con la cámara no caen debajo de una imagen.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index cc3988e8..6c5b002d 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,10 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1764 — Los idiomas de cada carta, en la app
++
++`datos/idiomas.js` es la regla de la web (`idiomas_de_set` + `idiomasParaAnadirEn`, 911) para la app. `usarIdiomas(carta o cartas, suyo)` da las banderas y suma el idioma que la copia ya tiene; `idiomaPara(carta)`, el que se pone solo (el tuyo, español, inglés o el que haya); `idiomaQueVale`, uno leído o heredado. Se guarda en el móvil 12 horas y un fallo de red no cuenta como respuesta. `usarVersiones` y `mirarVersiones` los piden a la vez, para que «Añadir» no se adelante. Lo vigila `test-app-idiomas.mjs`.
++
+ ## Tanda 1763 — Imágenes y títulos en los álbumes, en las apps
+ 
+ Mismos datos que la 1762 (`user_albums.fondos`, cubo `album-fotos`, tope de 20). `piezas/ImagenDeAlbum.js`: `Bloque` (la imagen con sus costuras), `EnSuSitio`, `Elegida` (encima de `Hojear` solo mientras hay una elegida: se queda con todos los toques, así la página no se pasa), `BarraDeImagen`, `AnadirImagen`, `TituloDePagina` y `CompartirPagina`. La foto se encoge a 2.000 de lado y sube en JPEG.
+diff --git a/app-movil/src/datos/idiomas.js b/app-movil/src/datos/idiomas.js
+new file mode 100644
+index 00000000..fce7abea
+--- /dev/null
++++ b/app-movil/src/datos/idiomas.js
+@@ -0,0 +1,31 @@
++// EN QUÉ IDIOMAS SALIÓ CADA CARTA (1764): los de su expansión, como en la web (`idiomas_de_set`, 911). Dragon no salió en
++// español, así que no se ofrece. Todo lo que añade, edita o busca una carta pregunta aquí; si aún no se sabe, todos.
++import { useQueries } from '@tanstack/react-query'
++import { cliente, lanzar } from '../base/datos'
++import { supabase } from '../base/supabase'
++import { HAY_BANDERA } from '../piezas/Bandera'
++import { IDIOMAS, idiomasParaAnadirEn } from '../../../js/cardmarket.js'
++
++const OCCIDENTALES = IDIOMAS.filter((i) => ['es', 'en', 'fr', 'de', 'it', 'pt'].includes(i.id))
++const de = (carta) => [carta?.market || 'WEST', carta?.set_id || null]
++// Un fallo de red no se guarda como respuesta: a la siguiente se vuelve a pedir.
++const consulta = ([market, set]) => ({ queryKey: ['idiomas-set', market, set], enabled: Boolean(set), retry: false, staleTime: 12 * 36e5, queryFn: async () => { const d = lanzar(await supabase.rpc('idiomas_de_set', { p_set: set, p_market: market })); return Array.isArray(d) ? d : [] } })
++const lista = (market, delSet) => { const L = idiomasParaAnadirEn(market, OCCIDENTALES, delSet?.length ? delSet : null).map((i) => i.id); return HAY_BANDERA.filter((i) => L.includes(i)) }
++
++// Con lo que ya se sabe, sin esperar.
++export const idiomasDeCarta = (carta) => { const k = de(carta); return lista(k[0], cliente.getQueryData(consulta(k).queryKey)) }
++export const IDIOMA_CLAVE = 'pd-app-idioma'
++// El que se pone si nadie dice otro: el tuyo; si no salió en ese, español, inglés o el que haya.
++export function idiomaPara(carta) {
++  const L = idiomasDeCarta(carta), mio = (carta?.market || 'WEST') === 'JP' ? 'ja' : globalThis.localStorage?.getItem(IDIOMA_CLAVE) || 'es'
++  return [mio, 'es', 'en'].find((i) => L.includes(i)) || L[0]
++}
++export const idiomaQueVale = (carta, idioma) => (idiomasDeCarta(carta).includes(idioma) ? idioma : idiomaPara(carta))
++// Pedirlos ya. Con mala señal no se espera sin fin.
++export const mirarIdiomas = (cartas) => Promise.race([Promise.all([...new Map(cartas.filter((c) => c?.set_id).map((c) => [de(c).join(), de(c)])).values()].map((k) => cliente.fetchQuery(consulta(k)).catch(() => null))), new Promise((r) => setTimeout(r, 4000))])
++// Los de una o de varias cartas juntas. `suyo`: el que ya tiene la copia que se edita, que sale siempre.
++export function usarIdiomas(cartas, suyo = null) {
++  const C = (Array.isArray(cartas) ? cartas : [cartas]).filter(Boolean), K = [...new Map(C.map((c) => [de(c).join(), de(c)])).values()]
++  const Q = useQueries({ queries: K.map(consulta) }), hay = new Set(K.flatMap((k, n) => lista(k[0], Q[n].data)))
++  return { L: HAY_BANDERA.filter((i) => hay.has(i) || i === suyo), mirando: Q.some((q) => q.isPending && q.fetchStatus === 'fetching') }
++}
+diff --git a/app-movil/src/datos/versiones.js b/app-movil/src/datos/versiones.js
+index f62bc2a7..8cd5c390 100644
+--- a/app-movil/src/datos/versiones.js
++++ b/app-movil/src/datos/versiones.js
+@@ -6,6 +6,7 @@ import { IDIOMAS, versionesDelIdioma } from '../../../js/cardmarket.js'
+ import { reglasDeVersiones } from '../../../js/idiomas-de-set.js'
+ import { corregirVersionesImposibles, nombreDeVariante, pegarVersiones, variantesDeCarta, versionDeVariante } from '../../../js/mi-coleccion/variantes.js'
+ import { idsDeColeccion } from '../../../js/catalogo-series.js'
++import { mirarIdiomas, usarIdiomas } from './idiomas'
+ 
+ export const usarVersionesDeSet = (id, market, hace) => useQuery({ queryKey: ['versiones-set', market, id], staleTime: 12 * 36e5, enabled: Boolean(hace && id), queryFn: () => versionesDeSets([...new Set([id, ...idsDeColeccion(id)])], market) })
+ // Las de lo que se ha encontrado al buscar: ahí hay cartas de muchas expansiones y llegan sin sus `variants`.
+@@ -50,10 +51,11 @@ export async function versionesDeVarias(cartas) {
+ // Con mala señal no se espera sin fin: a los cuatro segundos se pregunta con lo que ya se sabe.
+ const consulta = (carta) => ({ queryKey: ['versiones-carta', carta?.market || 'WEST', carta?.id], retry: false, staleTime: (q) => (q.state?.data?.hay ? 12 * 36e5 : 0), queryFn: () => Promise.race([pedirVersiones(carta), new Promise((_, mal) => setTimeout(() => mal(new Error('tarda')), 4000))]) })
+ export const versionesEn = (V, idioma, carta) => V?.por?.[idioma] || V?.todas || deCarta(carta)
+-export const mirarVersiones = (carta) => cliente.fetchQuery({ ...consulta(carta), staleTime: 12 * 36e5 }).catch(() => null)
++// Y, de paso, en qué idiomas salió.
++export const mirarVersiones = (carta) => Promise.all([cliente.fetchQuery({ ...consulta(carta), staleTime: 12 * 36e5 }).catch(() => null), mirarIdiomas([carta])]).then(([V]) => V)
+ export function usarVersiones(carta, hace = true) {
+-  const q = useQuery({ ...consulta(carta), enabled: Boolean(hace && carta?.id) })
+-  return { todas: q.data?.todas || [], foto: (id) => q.data?.fotos?.[id] || null, de: (idioma) => versionesEn(q.data, idioma, carta), mirando: q.isPending && q.fetchStatus === 'fetching' }
++  const q = useQuery({ ...consulta(carta), enabled: Boolean(hace && carta?.id) }), i = usarIdiomas(carta)
++  return { todas: q.data?.todas || [], foto: (id) => q.data?.fotos?.[id] || null, de: (idioma) => versionesEn(q.data, idioma, carta), mirando: i.mirando || (q.isPending && q.fetchStatus === 'fetching') }
+ }
+ // La que se pone si nadie dice nada: la corriente, nunca la 1.ª edición (en las antiguas va la primera de la lista).
+ export const versionCorriente = (L) => ['normal', 'unlimited', 'holo'].find((id) => L.some((v) => v.id === id)) || L[0]?.id || 'normal'
+diff --git a/app-movil/src/pantallas/Carta.js b/app-movil/src/pantallas/Carta.js
+index 39afd7a7..7eeff4ce 100644
+--- a/app-movil/src/pantallas/Carta.js
++++ b/app-movil/src/pantallas/Carta.js
+@@ -34,7 +34,8 @@ import { num } from '../piezas/bloques'
+ import { Bandera } from '../piezas/Bandera'
+ import { Avatar, Boton, Fallo, Fila, Silueta, Tramo, Vacio, nombreDe } from '../piezas/base'
+ import { logosDe, nombreSet, usarSets, usarAnadir, usarAnadirVolando, usarCambiarLinea, usarDeseos, usarLineas, usarPrecioDeCarta, usarQuiero, valorDeCopia, valorDeUna } from '../datos/coleccion'
+-import { ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
++import { ESTADO_POR_DEFECTO, euros, idiomaDe, IDIOMAS_CON_PRECIO } from '../../../js/cardmarket.js'
++import { IDIOMA_CLAVE, idiomaPara, usarIdiomas } from '../datos/idiomas'
+ import { nombreDeCarta } from '../../../js/catalogo-series.js'
+ import { rarezaDeCarta } from '../../../js/rarezas-nombres.js'
+ import { candidatosDeRuta, elegirCartaDeRuta, rutaDeCarta, slugDeIlustrador } from '../../../js/carta-ruta.js'
+@@ -161,13 +162,11 @@ export default function Carta({ route, navigation }) {
+ }
+ export const Redondo = ({ icono, nombre, onPress }) => <Toque accessibilityLabel={nombre} hunde={0.88} onPress={onPress} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,.34)' }}><Icono nombre={icono} tamano={24} color="#fff" /></Toque>
+ 
+-const IDIOMA_CLAVE = 'pd-app-idioma'
+-export const idiomaGuardado = (market) => (market === 'JP' ? 'ja' : globalThis.localStorage?.getItem(IDIOMA_CLAVE) || 'es')
+ function Contenido({ carta, market, versiones, ponerVersion }) {
+   const variante = carta.__variante || 'normal'
+   const t = usarTema()
+   const { width } = useWindowDimensions()
+-  const [idioma, setIdioma] = useState(() => idiomaGuardado(market))
++  const suyos = usarIdiomas(carta).L, [puesto, setIdioma] = useState(null), idioma = suyos.includes(puesto) ? puesto : idiomaPara(carta)
+   const [leido, setLeido] = useState(null)
+   const precios = usarPrecioDeCarta(carta.id)
+   const valor = precios.data ? valorDeCopia({ card_id: carta.id, idioma, variante, cantidad: 1 }, precios.data) : null
+@@ -182,7 +181,7 @@ function Contenido({ carta, market, versiones, ponerVersion }) {
+   const cambiar = usarCambiarLinea()
+   const nav = useNavegar(); const { sets } = usarSets(market); const setSuyo = sets.find((x) => x.id === carta.set_id)
+   const de = (l) => (precios.data ? valorDeCopia({ card_id: carta.id, idioma: l, variante, cantidad: 1 }, precios.data) : null)
+-  const lenguas = market === 'JP' ? ['ja', 'ko', 'zh'] : ['es', 'en', 'de', 'fr', 'it']
++  const lenguas = suyos.filter((l) => IDIOMAS_CON_PRECIO.includes(l))
+   const dan = useQuery({ queryKey: ['dan', carta.id], queryFn: () => quienDaEsta(carta.id), staleTime: 60_000, retry: false })
+   const [editar, setEditar] = useState(null); const [lengua, setLengua] = useState(false)
+   return (
+@@ -244,8 +243,8 @@ function Pie({ carta, market, estilo, donde }) {
+       <LinearGradient colors={[`${t.fondo}00`, t.fondo]} style={{ height: 26 }} />
+       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 12, backgroundColor: t.fondo }}>
+         <Toque accessibilityLabel={deseo ? 'Quitar de Quiero' : 'La quiero'} accessibilityState={{ selected: Boolean(deseo) }} vibra="golpe" onPress={con(() => { late.value = latido(); quiero.mutate({ carta, deseo }) })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: deseo ? '#f472b62e' : t.caja }}><Animated.View style={corazon}><Icono nombre="heart" tamano={24} color={deseo ? '#f472b6' : 'texto'} /></Animated.View></Toque>
+-        <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = muelle(1, { rigidez: 200 }); const V = versiones.de(idiomaGuardado(market)); if (!mia && !carta.__variante && (versiones.mirando || V.length > 1)) return setAnadir('darla'); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: carta.__variante || V[0]?.id || 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
+-        <Boton texto={mia ? 'Añadir otra' : carta.__variante && versiones.de(idiomaGuardado(market)).length > 1 ? `Tengo la ${carta.__nombre}` : 'La tengo'} icono="plus" vibra="golpe" onPress={con(() => setAnadir(true))} estilo={{ flex: 1, minHeight: 54, borderRadius: 27 }} />
++        <Toque accessibilityLabel={doy ? 'Ya no la doy' : 'La doy para cambiar'} accessibilityState={{ selected: doy }} vibra="golpe" onPress={con(() => { gira.value = 0; gira.value = muelle(1, { rigidez: 200 }); const V = versiones.de(idiomaPara(carta)); if (!mia && !carta.__variante && (versiones.mirando || V.length > 1)) return setAnadir('darla'); if (mia) cambiar.mutate({ id: mia.id, cambio: doy ? 0 : 1 }); else anadirYa.mutate({ carta, card_id: carta.id, idioma: idiomaPara(carta), estado: ESTADO_POR_DEFECTO, variante: carta.__variante || V[0]?.id || 'normal', cantidad: 1, cambio: 1 }); avisar(doy ? 'Ya no la das' : 'En lo que das') })} estilo={{ width: 56, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: doy ? '#e4b44a2e' : t.caja }}><Animated.View style={vuelta}><Icono nombre="arrowLeftRight" tamano={24} color={doy ? '#e4b44a' : 'texto'} /></Animated.View></Toque>
++        <Boton texto={mia ? 'Añadir otra' : carta.__variante && versiones.de(idiomaPara(carta)).length > 1 ? `Tengo la ${carta.__nombre}` : 'La tengo'} icono="plus" vibra="golpe" onPress={con(() => setAnadir(true))} estilo={{ flex: 1, minHeight: 54, borderRadius: 27 }} />
+       </View>
+       <Anadir abierta={Boolean(anadir)} darla={anadir === 'darla'} alCerrar={() => setAnadir(false)} versiones={versiones} suyas={todas} {...{ carta, market, donde }} />
+     </Animated.View>
+@@ -253,8 +252,9 @@ function Pie({ carta, market, estilo, donde }) {
+ }
+ function Anadir({ abierta, alCerrar, carta, market, donde, versiones, suyas, darla }) {
+   const anadir = usarAnadirVolando()
+-  const [v, setV] = useState({ idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: null, cantidad: 1 })
++  const { L: idiomas } = usarIdiomas(carta), [puesta, setV] = useState({ idioma: null, estado: ESTADO_POR_DEFECTO, variante: null, cantidad: 1 })
+   useEffect(() => { if (abierta) setV((x) => ({ ...x, cantidad: 1, cambio: darla ? 1 : 0, gradeo: null, notas: '', valor_manual: null, precio_compra: null, variante: carta.__variante || null })) }, [abierta])
++  const v = { ...puesta, idioma: idiomas.includes(puesta.idioma) ? puesta.idioma : idiomaPara(carta) }
+   // Con varias versiones no se da ninguna por buena: hasta que no digas cuál, no se añade (1714).
+   const L = versiones.de(v.idioma), T = carta.__variante && !L.some((x) => x.id === carta.__variante) ? [...L, { id: carta.__variante, nombre: carta.__nombre || nombreDeVariante(carta.__variante) }] : L
+   const cual = T.length < 2 ? T[0]?.id || 'normal' : T.some((x) => x.id === v.variante) ? v.variante : null
+diff --git a/app-movil/src/pantallas/Escaner.js b/app-movil/src/pantallas/Escaner.js
+index e4f67980..641cb5b6 100644
+--- a/app-movil/src/pantallas/Escaner.js
++++ b/app-movil/src/pantallas/Escaner.js
+@@ -12,7 +12,8 @@ import { Deslizable } from '../piezas/Deslizable'
+ import { Texto } from '../piezas/Texto'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+-import { Bandera, idiomasDe } from '../piezas/Bandera'
++import { Bandera } from '../piezas/Bandera'
++import { idiomaPara, idiomasDeCarta, usarIdiomas } from '../datos/idiomas'
+ import { Carta, PROPORCION } from '../piezas/Carta'
+ import { ASIATICOS } from '../base/escaner-decidir'
+ import { Camara, cartaDeFoto, usarPistas, fichasDe, sinFicha } from '../piezas/Camara'
+@@ -39,7 +40,14 @@ const guardar = (k, v) => globalThis.localStorage?.setItem(k, v)
+ export const versionDe = (c) => versionCorriente(versionesEn(null, null, c))
+ // Las versiones de una carta leída (1714): llegan al momento; mientras, lo que ya se sabe. `faltaVersion` son las que
+ // tienen varias y nadie ha dicho cuál: se preguntan al añadir, no al leerlas, para no cortar la pasada.
+-export const alMirar = (carta, cambiar) => mirarVersiones(carta).then((V) => V && cambiar((f) => (f.carta?.id !== carta.id ? {} : { V, ...(!f.versionDicha && !f.hecha && { variante: versionCorriente(versionesEn(V, f.idioma, carta)) }) })))
++// Y si se ha leído o supuesto un idioma en el que esa carta no salió, el suyo; con varios posibles, se pregunta (1764).
++// El asiático no se toca: dice que la carta es la hermana de Asia.
++export const suIdioma = (f) => { const c = f.carta; if (!c || f.hecha || f.tocado || (c.market || 'WEST') === 'JP' || ASIATICOS.includes(f.idioma)) return {}; const L = idiomasDeCarta(c); return L.includes(f.idioma) ? {} : { idioma: idiomaPara(c), idiomaSeguro: L.length < 2 } }
++export const alMirar = (carta, cambiar) => mirarVersiones(carta).then((V) => cambiar((f) => {
++  if (f.carta?.id !== carta.id) return {}
++  const x = suIdioma(f)
++  return { ...x, ...(V && { V, ...(!f.versionDicha && !f.hecha && { variante: versionCorriente(versionesEn(V, x.idioma || f.idioma, carta)) }) }) }
++}))
+ export const faltaVersion = (L) => L.filter((f) => !f.versionDicha).map((f) => ({ id: f.id, carta: f.carta, versiones: versionesEn(f.V, f.idioma, f.carta) })).filter((f) => f.versiones.length > 1)
+ const numeroDe = (c) => `${c.local_id}${c.tcg_sets?.card_count_official ? `/${c.tcg_sets.card_count_official}` : ''}`
+ 
+@@ -67,7 +75,7 @@ export default function Escaner({ navigation, route }) {
+     setDuda(null); setVuela(x.carta); vuelo.value = 0; vuelo.value = withTiming(1, { duration: 380 }); setTimeout(() => setVuela((v) => (v === x.carta ? null : v)), 390)
+     setL((l) => [f, ...l]); pedirPrecio(f.id, x.carta); if (una) setParada(true)
+   }
+-  const alIdioma = (id, i) => { ultimo.current = i; setL((x) => x.map((y) => (y.id === id && !y.hecha && !y.tocado ? { ...y, idioma: i, idiomaSeguro: true } : y))) }
++  const alIdioma = (id, i) => { ultimo.current = i; setL((x) => x.map((y) => (y.id === id && !y.hecha && !y.tocado ? { ...y, idioma: i, idiomaSeguro: true, ...suIdioma({ ...y, idioma: i }) } : y))) }
+   // La base tardó en contestar y salió sin foto: en cuanto conteste, se rellena (y las parecidas de «O una de estas»).
+   const flacas = L.filter((f) => [f.carta, ...(f.otras || [])].some(sinFicha)), fila = flacas.map((f) => f.id).join()
+   useEffect(() => {
+@@ -152,7 +160,7 @@ const VACIO_PC = { espera: ['Buscando tu ordenador…', 'Deja abierta allí la v
+ const DICE_PC = { espera: 'Buscándolo…', va: 'En el ordenador', fin: 'Se ha cerrado' }
+ // El idioma, a la vista siempre. Si no se ha podido leer, se pregunta.
+ function Lenguas({ f, poner, fijo }) {
+-  const t = usarTema(); const O = idiomasDe(f.carta.market || 'WEST'); const duda = !f.idiomaSeguro && !fijo && !f.hecha && O.length > 1
++  const t = usarTema(); const O = usarIdiomas(f.carta, f.idioma).L; const duda = !f.idiomaSeguro && !fijo && !f.hecha && O.length > 1
+   if (O.length < 2 || f.hecha) return <View style={{ height: 44, paddingHorizontal: M, flexDirection: 'row', alignItems: 'center', gap: 9 }}><Bandera idioma={f.idioma} ancho={28} /><Texto color="medio">{idiomaDe(f.idioma)?.nombre}</Texto></View>
+   return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: M, paddingLeft: 12, paddingRight: 4, height: 48, borderRadius: 24, backgroundColor: duda ? 'rgba(200,122,8,.26)' : t.caja }}>
+     <Texto tipo="chico" color={duda ? 'texto' : 'medio'}>{duda ? '¿Idioma?' : 'Idioma'}</Texto>
+diff --git a/app-movil/src/pantallas/FotoCompartida.js b/app-movil/src/pantallas/FotoCompartida.js
+index 15b8fc3c..1a8ff625 100644
+--- a/app-movil/src/pantallas/FotoCompartida.js
++++ b/app-movil/src/pantallas/FotoCompartida.js
+@@ -11,7 +11,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
+ import { HAY_HOJAS, HAY_LECTOR } from '../../modules/lector'
+ import { LETRA, M, Seccion, usarTema } from '../base/tema'
+ import { juicioDe, leerPrecio } from '../base/juicio'
+-import { Bandera, idiomasDe } from '../piezas/Bandera'
++import { Bandera } from '../piezas/Bandera'
++import { idiomaPara, usarIdiomas } from '../datos/idiomas'
+ import { Carta, PROPORCION } from '../piezas/Carta'
+ import { cartaDeUri, usarPistas } from '../piezas/Camara'
+ import { PreciosPorIdioma, enCardmarket } from '../piezas/DeLaCarta'
+@@ -22,7 +23,6 @@ import { Boton, Vacio } from '../piezas/base'
+ import { usarAnadirVolando, usarDeseos, usarQuiero, valorDeCopia } from '../datos/coleccion'
+ import { usarYo } from '../base/sesion'
+ import { usarHayRed } from '../base/conexion'
+-import { idiomaGuardado } from './Carta'
+ import { versionDe } from './Escaner'
+ import { PreguntarVersiones } from '../piezas/CualVersion'
+ import { usarVersiones } from '../datos/versiones'
+@@ -40,7 +40,7 @@ export default function FotoCompartida({ route, navigation }) {
+   useEffect(() => { if (listo) return; const k = setTimeout(() => setTarda(true), 9000); return () => clearTimeout(k) }, [listo])
+   useLayoutEffect(() => navigation.setOptions({ title: x || sinRed ? '' : 'Mirando la foto…' }), [x, sinRed])
+   useEffect(() => { if (!listo || !HAY_LECTOR) return; let v = true; setX(null); cartaDeUri(foto, pistas, '').then((j) => { if (!v) return; vibrar(j.carta ? 'bien' : 'mal'); setX(j); setCual(j.segura ? j.carta : null); if (j.idiomaSeguro) setIdioma(j.idioma) }, () => v && setX({ carta: null })); return () => { v = false } }, [foto, listo])
+-  const c = cual, mercado = c?.market || 'WEST', L = c ? idiomasDe(mercado) : [], i = L.includes(idioma) ? idioma : c ? idiomaGuardado(mercado) : 'es'
++  const c = cual, mercado = c?.market || 'WEST', suyos = usarIdiomas(c).L, L = c ? suyos : [], i = L.includes(idioma) ? idioma : c ? idiomaPara(c) : 'es'
+   const versiones = usarVersiones(c, Boolean(yo)), [pregunta, setPregunta] = useState(null)
+   const meter = (variante) => { setPregunta(null); anadir({ carta: c, card_id: c.id, idioma: i, estado: ESTADO_POR_DEFECTO, variante, cantidad: 1, precio_compra: leerPrecio(pide) || undefined }); navigation.goBack() }
+   const p = useQuery({ queryKey: ['precio-de-foto', c?.id], enabled: Boolean(c), queryFn: () => preciosGuardados([c.id]) })
+diff --git a/app-movil/src/pantallas/HojaDeAlbum.js b/app-movil/src/pantallas/HojaDeAlbum.js
+index dd895888..e40c3593 100644
+--- a/app-movil/src/pantallas/HojaDeAlbum.js
++++ b/app-movil/src/pantallas/HojaDeAlbum.js
+@@ -29,7 +29,7 @@ import { Boton, Siluetas, Vacio } from '../piezas/base'
+ import { usarAnadir, valorDeCopia } from '../datos/coleccion'
+ import { AlbumNuevo, ElegirCarta, Tapa, usarAlbumes } from './Album'
+ import { Redondo } from './Carta'
+-import { Ajustar, alMirar, faltaVersion, versionDe } from './Escaner'
++import { Ajustar, alMirar, faltaVersion, suIdioma, versionDe } from './Escaner'
+ import { PreguntarVersiones } from '../piezas/CualVersion'
+ import { NoEraEsta } from './NoEraEsta'
+ import { ponerPagina } from '../tienda/albumes-datos'
+@@ -83,7 +83,7 @@ export default function HojaDeAlbum({ route, navigation }) {
+     const vistas = puestas.size; setRepasa(false)
+     soltarFoto(); vibrar(vistas ? 'bien' : 'mal')
+     // Las que no traen idioma, el de las demás de la hoja.
+-    setH((L) => { const id = idiomaDeLaHoja(L); return L.map((f) => (f.carta && !f.idiomaSeguro ? { ...f, idioma: f.mercado === 'JP' ? 'ja' : id } : f)) })
++    setH((L) => { const id = idiomaDeLaHoja(L); return L.map((f) => (f.carta && !f.idiomaSeguro ? { ...f, idioma: f.mercado === 'JP' ? 'ja' : id, ...suIdioma({ ...f, idioma: f.mercado === 'JP' ? 'ja' : id }) } : f)) })
+   }
+   const disparar = async () => { if (va) return; setVa(true); vibrar('golpe'); try { const f = await cam.current.takePictureAsync({ quality: 0.92, shutterSound: false }); await leer(f.uri) } catch { avisar('No ha salido la foto. Prueba otra vez', 'error') } setVa(false) }
+   const deFotos = async () => { const r = await launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, allowsEditing: true, aspect: [3, 4] }); const u = r.assets?.[0]?.uri; if (u) leer(u) }
+diff --git a/app-movil/src/pantallas/MenuDeCarta.js b/app-movil/src/pantallas/MenuDeCarta.js
+index e1241ea5..d738a68b 100644
+--- a/app-movil/src/pantallas/MenuDeCarta.js
++++ b/app-movil/src/pantallas/MenuDeCarta.js
+@@ -25,7 +25,7 @@ import { DibujoDeVersion } from '../piezas/CualVersion'
+ import { usarVersiones } from '../datos/versiones'
+ import { meterEnAlbum } from '../datos/meterEnAlbum'
+ import { TAPA, usarAlbumes } from './Album'
+-import { idiomaGuardado } from './Carta'
++import { idiomaPara } from '../datos/idiomas'
+ 
+ export function MenuDeCarta({ nav }) {
+   const [x, setX] = useState(null)
+@@ -36,13 +36,13 @@ function Menu({ carta, desde, elegir, nav, cerrar }) {
+   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const yo = usarYo()
+   const market = carta.market || 'WEST'
+   const { data: deseos } = usarDeseos(); const { data: lineas } = usarLineas(); const quiero = usarQuiero(); const anadir = usarAnadirVolando(); const cambiar = usarCambiarLinea()
+-  const [albumes, setAlbumes] = useState(false); const [cual, setCual] = useState(false); const versiones = usarVersiones(carta, Boolean(yo) && !carta.__variante), V = versiones.de(idiomaGuardado(market))
++  const [albumes, setAlbumes] = useState(false); const [cual, setCual] = useState(false); const versiones = usarVersiones(carta, Boolean(yo) && !carta.__variante), V = versiones.de(idiomaPara(carta))
+   const deseo = (deseos || []).find((d) => d.card_id === carta.id)
+   const mia = (lineas || []).find((l) => l.card_id === carta.id && (l.market || 'WEST') === market && (!carta.__variante || versionPosible(l.variante, carta) === carta.__variante))
+   const L = usarLevantada(cerrar), { fuera } = L
+   const con = (fn) => () => { if (!yo) return fuera(() => nav.navigate('Entrar')); fn(); fuera() }
+   const abre = () => fuera(() => nav.navigate('Carta', { id: carta.id, market, carta, desde }))
+-  const meter = (variante) => fuera(() => anadir({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante, cantidad: 1 }, o))
++  const meter = (variante) => fuera(() => anadir({ carta, card_id: carta.id, idioma: idiomaPara(carta), estado: ESTADO_POR_DEFECTO, variante, cantidad: 1 }, o))
+   // Si tiene varias, se pregunta aquí mismo (1714); la que ya se ha tocado separada, esa.
+   const pedir = () => (carta.__variante ? meter(carta.__variante) : versiones.mirando || V.length > 1 ? setCual(true) : meter(V[0]?.id || 'normal'))
+   const O = [
+diff --git a/app-movil/src/piezas/Bandera.js b/app-movil/src/piezas/Bandera.js
+index b89d1833..4629e4b7 100644
+--- a/app-movil/src/piezas/Bandera.js
++++ b/app-movil/src/piezas/Bandera.js
+@@ -23,6 +23,3 @@ export function Bandera({ idioma, ancho = 28 }) {
+   if (!DIBUJO[idioma]) return null
+   return <View accessibilityLabel={idioma === 'occ' ? 'Occidental' : idiomaDe(idioma).nombre} style={{ width: ancho, height: (ancho * 2) / 3, borderRadius: ancho * 0.13, overflow: 'hidden' }}><Svg width={ancho} height={(ancho * 2) / 3} viewBox="0 0 30 20">{DIBUJO[idioma]}</Svg>{/* El blanco de Japón o Corea se perdía sobre el fondo claro. */}<View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: ancho * 0.13, borderWidth: 1, borderColor: 'rgba(0,0,0,0.16)' }} /></View>
+ }
+-// Cada catálogo tiene sus idiomas: una carta occidental no existe en japonés, ni al revés.
+-const ASIATICOS = ['ja', 'ko', 'zh']
+-export const idiomasDe = (market) => HAY_BANDERA.filter((i) => (market === 'JP') === ASIATICOS.some((a) => i.startsWith(a)))
+diff --git a/app-movil/src/piezas/ComoLaQuiero.js b/app-movil/src/piezas/ComoLaQuiero.js
+index cb096115..3f673f5a 100644
+--- a/app-movil/src/piezas/ComoLaQuiero.js
++++ b/app-movil/src/piezas/ComoLaQuiero.js
+@@ -5,7 +5,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
+ import { LETRA, M, usarAcento, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { avisar } from '../base/avisar'
+-import { Bandera, idiomasDe } from './Bandera'
++import { Bandera } from './Bandera'
++import { usarIdiomas } from '../datos/idiomas'
+ import { Boton, Fila } from './base'
+ import { Hoja } from './Hoja'
+ import { Icono } from './Icono'
+@@ -19,7 +20,7 @@ export function usarListas() { const yo = usarYo(); return useQuery({ queryKey:
+ 
+ export function ComoLaQuiero({ carta, deseo }) {
+   const t = usarTema(); const a = usarAcento(); const yo = usarYo(); const qc = useQueryClient(); const market = carta.market || 'WEST'
+-  const listas = usarListas(); const [abre, setAbre] = useState(false); const [nota, setNota] = useState(''); const [idioma, setIdioma] = useState(null); const [nueva, setNueva] = useState(null)
++  const listas = usarListas(); const idiomas = usarIdiomas(carta, deseo.idioma).L; const [abre, setAbre] = useState(false); const [nota, setNota] = useState(''); const [idioma, setIdioma] = useState(null); const [nueva, setNueva] = useState(null)
+   useEffect(() => { if (abre) { setNota(deseo.notas || ''); setIdioma(deseo.idioma || null); setNueva(null) } }, [abre])
+   const guardar = async () => {
+     setAbre(false); const c = { idioma, notas: nota.trim() || null }; if (c.idioma === (deseo.idioma || null) && c.notas === (deseo.notas || null)) return
+@@ -34,7 +35,7 @@ export function ComoLaQuiero({ carta, deseo }) {
+   return <>
+     <Toque disabled={provisional} vibra="toque" hunde={0.985} onPress={() => setAbre(true)} accessibilityLabel="Cómo la quieres" estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: M, marginTop: 14, minHeight: 60, paddingHorizontal: 16, borderRadius: 22, backgroundColor: '#f472b622' }}><Icono nombre="heartLleno" tamano={21} color="#f472b6" /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flexShrink: 1 }}>{deseo.idioma ? 'La quieres en' : 'La quieres en cualquier idioma'}</Texto>{deseo.idioma && <Bandera idioma={deseo.idioma} ancho={24} />}<View style={{ flex: 1 }} />{en.map((l) => <View key={l.id} style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: l.color }} />)}<Icono nombre="edit" tamano={18} color="medio" /></Toque>
+     <Hoja abierta={abre} alCerrar={guardar} titulo="¿Cómo la quieres?" pie={<Boton ancho texto="Listo" onPress={guardar} />}><View style={{ gap: 16 }}>
+-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M }}>{[null, ...idiomasDe(market)].map((i) => { const si = idioma === i; return <Toque key={i || 'todos'} vibra="toque" accessibilityRole="radio" accessibilityLabel={i || 'Cualquier idioma'} accessibilityState={{ selected: si }} onPress={() => setIdioma(i)} estilo={{ minWidth: 60, height: 50, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: si ? a.color : 'transparent', backgroundColor: t.caja }}>{i ? <Bandera idioma={i} ancho={28} /> : <Texto tipo="chico" estilo={{ fontFamily: LETRA.fuerte }}>Cualquiera</Texto>}</Toque> })}</View>
++      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M }}>{[null, ...idiomas].map((i) => { const si = idioma === i; return <Toque key={i || 'todos'} vibra="toque" accessibilityRole="radio" accessibilityLabel={i || 'Cualquier idioma'} accessibilityState={{ selected: si }} onPress={() => setIdioma(i)} estilo={{ minWidth: 60, height: 50, paddingHorizontal: 14, borderRadius: 18, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: si ? a.color : 'transparent', backgroundColor: t.caja }}>{i ? <Bandera idioma={i} ancho={28} /> : <Texto tipo="chico" estilo={{ fontFamily: LETRA.fuerte }}>Cualquiera</Texto>}</Toque> })}</View>
+       <TextInput value={nota} onChangeText={setNota} maxLength={200} multiline placeholder="Una nota: solo NM, sin prisa…" placeholderTextColor={t.medio} style={[campo, { marginHorizontal: M }]} />
+       <View>{(listas.data || []).map((l) => <Fila key={l.id} titulo={l.nombre} izquierda={<View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: l.color }} />} derecha={<Icono nombre={l.dentro.includes(clave) ? 'checkCircle' : 'plus'} tamano={23} color={l.dentro.includes(clave) ? 'bien' : 'medio'} />} onPress={() => enLista(l)} />)}
+         {nueva == null ? <Fila sinRaya titulo="Lista nueva" izquierda={<Icono nombre="plus" tamano={22} color="medio" />} onPress={() => setNueva('')} /> : <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingTop: 12 }}><TextInput autoFocus value={nueva} onChangeText={setNueva} onSubmitEditing={crear} maxLength={40} placeholder="Para el máster set…" placeholderTextColor={t.medio} style={[campo, { flex: 1 }]} /><Boton texto="Crear" desactivado={!nueva.trim()} onPress={crear} /></View>}</View>
+diff --git a/app-movil/src/piezas/Copia.js b/app-movil/src/piezas/Copia.js
+index 2dda9122..c59eb8d6 100644
+--- a/app-movil/src/piezas/Copia.js
++++ b/app-movil/src/piezas/Copia.js
+@@ -3,7 +3,8 @@
+ import { useEffect, useState } from 'react'
+ import { TextInput, View } from 'react-native'
+ import { LETRA, M, usarTema } from '../base/tema'
+-import { Bandera, idiomasDe } from './Bandera'
++import { Bandera } from './Bandera'
++import { usarIdiomas } from '../datos/idiomas'
+ import { CampoDePrecio, Chapa, E, Segmento } from './dinero'
+ import { Deslizable } from './Deslizable'
+ import { Hoja } from './Hoja'
+@@ -13,7 +14,7 @@ import { Toque } from './Toque'
+ import { Boton, Ficha } from './base'
+ import { avisar } from '../base/avisar'
+ import { usarCambiarLinea, usarPrecioDeCarta, usarSepararLinea, valorDeUna } from '../datos/coleccion'
+-import { ESTADOS, ESTADO_POR_DEFECTO, IDIOMAS, estadoDe } from '../../../js/cardmarket.js'
++import { ESTADOS, ESTADO_POR_DEFECTO, estadoDe, idiomaDe } from '../../../js/cardmarket.js'
+ import { nombreDeVariante } from '../../../js/mi-coleccion/variantes.js'
+ import { usarVersiones } from '../datos/versiones'
+ import { CASAS, OTRA, escribirGradeo, leerGradeo, notasDeCasa } from '../../../js/mi-coleccion/gradeo.js'
+@@ -39,12 +40,12 @@ function Gradeo({ v, poner }) {
+ 
+ // `corta` es la hoja de añadir, que ya ha preguntado la versión arriba.
+ // `varias`: la de elegir varias (1722), que solo dice idioma, estado y cuántas de cada una.
+-export function Copia({ v, poner, carta, sinCantidad: sinEllas, vale, corta, varias }) {
++export function Copia({ v, poner, carta, cartas, sinCantidad: sinEllas, vale, corta, varias }) {
+   const sinCantidad = sinEllas || varias
+-  const t = usarTema(); const suyas = usarVersiones(carta, !corta).de(v.idioma), puesta = v.variante || 'normal', versiones = suyas.some((x) => x.id === puesta) ? suyas : [...suyas, { id: puesta, nombre: nombreDeVariante(puesta) }]; const gradeada = v.gradeo != null; const [masDatos, setMasDatos] = useState(!corta); const conNota = masDatos || Boolean(v.notas)
++  const t = usarTema(); const idiomas = usarIdiomas(cartas || carta || { market: v.market }, v.idioma).L; const suyas = usarVersiones(carta, !corta).de(v.idioma), puesta = v.variante || 'normal', versiones = suyas.some((x) => x.id === puesta) ? suyas : [...suyas, { id: puesta, nombre: nombreDeVariante(puesta) }]; const gradeada = v.gradeo != null; const [masDatos, setMasDatos] = useState(!corta); const conNota = masDatos || Boolean(v.notas)
+   return (
+     <View>
+-      <Grupo titulo="Idioma">{IDIOMAS.filter((i) => idiomasDe(carta?.market || v.market).includes(i.id)).map((i) => <Elegible key={i.id} ancho={58} nombre={i.nombre} si={v.idioma === i.id} onPress={() => poner({ idioma: i.id })}><Bandera idioma={i.id} ancho={32} /></Elegible>)}</Grupo>
++      <Grupo titulo="Idioma">{idiomas.map((i) => <Elegible key={i} ancho={58} nombre={idiomaDe(i)?.nombre} si={v.idioma === i} onPress={() => poner({ idioma: i })}><Bandera idioma={i} ancho={32} /></Elegible>)}</Grupo>
+       {!varias && <Segmento opciones={[['no', 'Suelta'], ['si', 'Gradeada']]} elegida={gradeada ? 'si' : 'no'} alElegir={(x) => poner(x === 'si' ? { gradeo: v.gradeo || 'PSA 10' } : { gradeo: null })} estilo={{ marginHorizontal: M, marginBottom: 16 }} />}
+       {gradeada ? <Gradeo v={v} poner={poner} /> : <Grupo titulo={`Estado · ${estadoDe(v.estado)?.que || estadoDe(v.estado)?.nombre || ''}`}>{ESTADOS.map((e) => <Elegible key={e.id} ancho={58} nombre={e.nombre} si={v.estado === e.id} onPress={() => poner({ estado: e.id })}><Chapa estado={e.id} /></Elegible>)}</Grupo>}
+       {!corta && versiones.length > 1 && <Grupo titulo="Versión">{versiones.map((x) => <Ficha key={x.id} texto={x.nombre} puesta={puesta === x.id} onPress={() => poner({ variante: x.id })} />)}</Grupo>}
+diff --git a/app-movil/src/piezas/Elegir.js b/app-movil/src/piezas/Elegir.js
+index 5993cc38..dfca9668 100644
+--- a/app-movil/src/piezas/Elegir.js
++++ b/app-movil/src/piezas/Elegir.js
+@@ -23,13 +23,12 @@ import { Hoja } from './Hoja'
+ import { Icono } from './Icono'
+ import { Texto } from './Texto'
+ import { Toque, vibrar } from './Toque'
+-import { idiomasDe } from './Bandera'
++import { idiomaPara, idiomaQueVale, mirarIdiomas, usarIdiomas } from '../datos/idiomas'
+ import { PROPORCION } from './Carta'
+ import { usarDeseos, usarLineas } from '../datos/coleccion'
+ import { versionesDeVarias, versionesEn } from '../datos/versiones'
+ import { anadirLas, darLas, dejarDeDarLas, dejarDeQuererLas, meterLasEnAlbum, plural, quererLas, quitarLas } from '../datos/varias'
+ import { TAPA, usarAlbumes } from '../pantallas/Album'
+-import { idiomaGuardado } from '../pantallas/Carta'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { ESTADO_POR_DEFECTO } from '../../../js/cardmarket.js'
+ import { nombreDeCarta } from '../../../js/catalogo-series.js'
+@@ -135,13 +134,14 @@ function Barra({ E, abajo }) {
+   const anadir = () => {
+     // Las que ya son una copia tuya, otra igual; las demás, su idioma y su estado una vez para todas.
+     if (L.every((x) => x.linea)) return guardar(L.map(({ linea: l }) => ({ card_id: l.card_id, market: l.market || 'WEST', idioma: l.idioma, estado: l.estado, variante: l.variante || 'normal', cantidad: 1 })))
+-    setV({ idioma: idiomaGuardado(cartas[0]?.market || 'WEST'), estado: ESTADO_POR_DEFECTO, cantidad: 1 }); setHoja('anadir')
++    setV({ idioma: idiomaPara(cartas[0]), estado: ESTADO_POR_DEFECTO, cantidad: 1 }); setHoja('anadir')
+   }
+-  const suIdioma = (c) => (idiomasDe(c.market || 'WEST').includes(v.idioma) ? v.idioma : idiomaGuardado(c.market || 'WEST'))
++  // A la que no salió en ese idioma, el suyo.
++  const suIdioma = (c) => idiomaQueVale(c, v.idioma)
+   const meter = (dichas) => guardar(L.map(({ k, carta: c }) => ({ card_id: c.id, market: c.market || 'WEST', idioma: suIdioma(c), estado: v.estado, variante: c.__variante || dichas[k] || 'normal', cantidad: v.cantidad })))
+   const preguntar = async () => {
+-    const faltan = L.filter((x) => !x.carta.__variante); if (!faltan.length) return meter({})
+-    E.ocupar(true); const V = await versionesDeVarias(faltan.map((x) => x.carta)); E.ocupar(false)
++    const faltan = L.filter((x) => !x.carta.__variante); E.ocupar(true); await mirarIdiomas(cartas); if (!faltan.length) { E.ocupar(false); return meter({}) }
++    const V = await versionesDeVarias(faltan.map((x) => x.carta)); E.ocupar(false)
+     const F = faltan.map((x) => ({ id: x.k, carta: x.carta, versiones: versionesEn(V.get(`${x.carta.id}|${x.carta.market || 'WEST'}`), suIdioma(x.carta), x.carta) })), claras = Object.fromEntries(F.filter((f) => f.versiones.length < 2).map((f) => [f.id, f.versiones[0]?.id || 'normal'])), dudosas = F.filter((f) => f.versiones.length > 1)
+     if (!dudosas.length) return meter(claras)
+     setHoja(null); setFichas({ L: dudosas, claras })
+@@ -156,7 +156,7 @@ function Barra({ E, abajo }) {
+   ]
+   return <>
+     <Animated.View entering={aparecer()} style={{ position: 'absolute', left: 12, right: 12, bottom: abajo ?? s.bottom + 14, zIndex: 20, flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 6, borderRadius: 28, backgroundColor: t.oscuro ? t.cajaAlta : t.caja, boxShadow: '0 10px 30px rgba(0,0,0,.45)' }}>{O.map(([i, x, f, dicho], j) => <Toque key={j} vibra="toque" accessibilityLabel={dicho || x} accessibilityState={{ disabled: !n || ocupada }} disabled={!n || ocupada} onPress={f} estilo={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, opacity: n && !ocupada ? 1 : 0.45 }}><View style={{ width: 48, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: j || !n ? 'transparent' : a.color }}><Icono nombre={i} tamano={22} color={j || !n ? 'texto' : a.tinta} /></View><Texto tipo="nota" maxFontSizeMultiplier={1.15} numberOfLines={1} estilo={LETRA}>{x}</Texto></Toque>)}</Animated.View>
+-    <Hoja abierta={hoja === 'anadir'} alCerrar={() => setHoja(null)} titulo={`Añadir ${plural(n, 'carta', 'cartas')}`} pie={<Boton ancho desactivado={ocupada} texto={ocupada ? 'Un momento…' : `Añadir ${n === 1 ? 'la carta' : `las ${n}`}`} onPress={preguntar} />}>{v && <Copia varias corta v={v} carta={cartas[0]} poner={(c) => setV((x) => ({ ...x, ...c }))} />}</Hoja>
++    <Hoja abierta={hoja === 'anadir'} alCerrar={() => setHoja(null)} titulo={`Añadir ${plural(n, 'carta', 'cartas')}`} pie={<Boton ancho desactivado={ocupada} texto={ocupada ? 'Un momento…' : `Añadir ${n === 1 ? 'la carta' : `las ${n}`}`} onPress={preguntar} />}>{v && <Copia varias corta v={v} carta={cartas[0]} cartas={cartas} poner={(c) => setV((x) => ({ ...x, ...c }))} />}</Hoja>
+     <PreguntarVersiones fichas={fichas?.L} alCerrar={() => setFichas(null)} alAcabar={(d) => { const c = fichas.claras; setFichas(null); meter({ ...c, ...d }) }} />
+     <Hoja abierta={hoja === 'album'} alCerrar={() => setHoja(null)} titulo="¿A qué álbum?"><Albumes elegir={(x) => hacer(async () => ({ ...(await meterLasEnAlbum(x.id, cartas)), despues: () => { qc.invalidateQueries({ queryKey: ['album', x.id] }); qc.invalidateQueries({ queryKey: ['albumes'] }) } }))} /></Hoja>
+     <Hoja abierta={hoja === 'mas'} alCerrar={() => setHoja(null)} titulo={plural(n, 'elegida', 'elegidas')}>
+diff --git a/app-movil/src/tienda/Stock.js b/app-movil/src/tienda/Stock.js
+index 11f72f61..20c98efa 100644
+--- a/app-movil/src/tienda/Stock.js
++++ b/app-movil/src/tienda/Stock.js
+@@ -30,7 +30,8 @@ import { elegirFoto } from '../piezas/foto'
+ import { compartirTexto } from '../piezas/compartir'
+ import { ESTADOS, idiomaDe } from '../../../js/cardmarket.js'
+ import { idiomasDeProducto } from '../../../js/productos.js'
+-import { Bandera, idiomasDe } from '../piezas/Bandera'
++import { Bandera } from '../piezas/Bandera'
++import { usarIdiomas } from '../datos/idiomas'
+ import { usarRecordado } from '../base/recordado'
+ import { nombreDeSet } from '../../../js/catalogo-series.js'
+ import { cadenaDeEscaneo } from '../../../js/escaneo-carta.js'
+@@ -105,6 +106,7 @@ export function LaLinea({ linea, cerrar }) {
+   const [u, setU] = useState(null); const [c, setC] = useState({}); const [mas, setMas] = useState(null); const [seguro, setSeguro] = useState(false); const [ancho, setAncho] = useState(0)
+   if (linea && linea !== u) { setU(linea); setC({}); setMas(null); setSeguro(false) }
+   const x = u ? { ...u, ...c } : null; const fotos = usarFotosDeLinea(u?.id && !u.product_id ? u.id : null); const yo = usarYo(); const sitio = usarSitios(linea && u?.card_id ? [u.id] : []).data?.[0]; const [album, setAlbum] = useState(null)
++  const idiomas = usarIdiomas(x && !x.product_id ? { set_id: x.set_id || x.carta?.set_id, market: x.market } : [], x?.idioma).L
+   const { sets } = usarSets(u?.market === 'JP' ? 'JP' : 'WEST')
+   const quitar = usarHacer(async () => { const r = await supabase.from('tienda_stock').delete().eq('id', x.id); if (r.error) throw r.error }, 'Quitada del stock')
+   // Ponerle precio (o enseñar) a algo que esperaba en «Por poner» ES ponerlo a la venta. Antes se guardaba el precio y
+@@ -133,7 +135,7 @@ export function LaLinea({ linea, cerrar }) {
+     {mas === 'mas' && <View style={{ marginHorizontal: M, borderRadius: 22, backgroundColor: t.caja, padding: 14, gap: 14 }}>
+       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icono nombre="mapPin" tamano={20} color="medio" /><View style={{ flex: 1 }}><CampoDeSitio valor={x.ubicacion} alAcabar={(v) => v !== (x.ubicacion || '') && poner({ ubicacion: v || null })} /></View></View>
+       {!sitio && x.card_id && x.unidades > 0 && <Boton suave icono="book" texto="Meterla en un álbum" color={t.cajaAlta} onPress={() => { cerrar(); setTimeout(() => setAlbum([x]), 260) }} />}
+-      <View style={{ gap: 8 }}><Texto tipo="chico" color="medio">Idioma</Texto><Deslizable contentContainerStyle={{ gap: 7 }}>{(x.product_id ? idiomasDeProducto({ market: x.market }) : idiomasDe(x.market)).map((i) => <Toque key={i} vibra="toque" accessibilityLabel={idiomaDe(i)?.nombre || i} accessibilityState={{ selected: x.idioma === i }} onPress={() => x.idioma !== i && poner({ idioma: i })} estilo={{ width: 54, height: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: x.idioma === i ? a.color : 'transparent', backgroundColor: t.cajaAlta }}><Bandera idioma={i} ancho={27} /></Toque>)}</Deslizable></View>
++      <View style={{ gap: 8 }}><Texto tipo="chico" color="medio">Idioma</Texto><Deslizable contentContainerStyle={{ gap: 7 }}>{(x.product_id ? idiomasDeProducto({ market: x.market }) : idiomas).map((i) => <Toque key={i} vibra="toque" accessibilityLabel={idiomaDe(i)?.nombre || i} accessibilityState={{ selected: x.idioma === i }} onPress={() => x.idioma !== i && poner({ idioma: i })} estilo={{ width: 54, height: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: x.idioma === i ? a.color : 'transparent', backgroundColor: t.cajaAlta }}><Bandera idioma={i} ancho={27} /></Toque>)}</Deslizable></View>
+       {!x.product_id && !x.gradeo && <View style={{ gap: 8 }}><Texto tipo="chico" color="medio">Estado</Texto><Deslizable contentContainerStyle={{ gap: 7 }}>{ESTADOS.map((e) => <Ficha key={e.id} texto={e.id} puesta={x.estado === e.id} onPress={() => poner({ estado: e.id })} />)}</Deslizable></View>}
+       <Texto tipo="chico" color="medio">Entró {dia(x.entro_el).toLowerCase()}{x.variante && x.variante !== 'normal' ? ` · ${nombreDeVariante(x.variante)}` : ''} · {skuDe(x, sets.find((s) => s.id === x.set_id)?.tcg_online_code || '')}</Texto>
+       <View style={{ flexDirection: 'row', gap: 10 }}><Boton suave icono="share" texto="Compartir" onPress={() => compartirTexto(`${nombreDeLinea(x)} · ${setDeLinea(x)}\n${E(oferta?.precio ?? x.precio)}`)} estilo={{ flex: 1, backgroundColor: t.cajaAlta }} /><Boton suave icono="trash" texto={seguro ? 'Sí, quitarla' : 'Quitar'} color={seguro ? '#b42828' : t.cajaAlta} tinta={seguro ? '#fff' : t.texto} onPress={() => { if (!seguro) { vibrar('mal'); return setSeguro(true) } cerrar(); quitar.mutate() }} estilo={{ flex: 1 }} /></View></View>}
+diff --git a/app-movil/src/tienda/lineas.js b/app-movil/src/tienda/lineas.js
+index 00edf695..3d31969c 100644
+--- a/app-movil/src/tienda/lineas.js
++++ b/app-movil/src/tienda/lineas.js
+@@ -6,7 +6,7 @@ import { ESTADO_POR_DEFECTO } from '../../../js/cardmarket.js'
+ import { pagasPorPct } from '../../../js/tiendas-puro.js'
+ import { idiomasDeProducto, precioDeProductoEnIdioma } from '../../../js/productos.js'
+ import { valorDeCopia } from '../datos/coleccion'
+-import { idiomaGuardado } from '../pantallas/Carta'
++import { idiomaPara, idiomaQueVale, mirarIdiomas } from '../datos/idiomas'
+ import { versionDe } from '../pantallas/Escaner'
+ 
+ let cuenta = 0
+@@ -26,7 +26,7 @@ const conCm = (l) => (l.producto ? { ...l, cm: cmDeProducto(l.producto, l.idioma
+ 
+ // `x`: { carta } o { producto }, con lo que se sepa (idioma, de la cámara).
+ export const lineaNueva = ({ carta, producto, idioma, idiomaSeguro }) => (carta
+-  ? { clave: `l${++cuenta}`, carta, card_id: carta.id, market: carta.market || 'WEST', idioma: idioma || idiomaGuardado(carta.market || 'WEST'), idiomaSeguro: idiomaSeguro !== false, estado: ESTADO_POR_DEFECTO, variante: versionDe(carta), gradeo: null, unidades: 1, cm: null, vale: null, pagas: null }
++  ? { clave: `l${++cuenta}`, carta, card_id: carta.id, market: carta.market || 'WEST', idioma: idioma ? idiomaQueVale(carta, idioma) : idiomaPara(carta), idiomaSeguro: idiomaSeguro !== false, estado: ESTADO_POR_DEFECTO, variante: versionDe(carta), gradeo: null, unidades: 1, cm: null, vale: null, pagas: null }
+   : { clave: `l${++cuenta}`, producto, product_id: producto.id, market: producto.market === 'JP' ? 'JP' : 'WEST', idioma: idioma || idiomaDeSellado(producto), idiomaSeguro: true, estado: 'sellado', variante: 'normal', unidades: 1, cm: cmDeProducto(producto, idioma || idiomaDeSellado(producto)), vale: null, pagas: null })
+ export const loteNuevo = () => ({ clave: `l${++cuenta}`, lote: true, unidades: 1, vale: null, cartas: null, pagas: null, foto: null })
+ 
+@@ -37,6 +37,8 @@ export function usarLineasDeCompra(pct, inicial) {
+   const cambiar = useCallback((clave, c) => setL((x) => x.map((l) => (l.clave === clave ? conPagas(conCm({ ...l, ...c }), p.current) : l))), [])
+   const meter = useCallback((x) => {
+     const l = conPagas(x.lote ? loteNuevo() : lineaNueva(x), p.current); setL((y) => [l, ...y])
++    // La base puede tardar en decir en qué idiomas salió: entonces se corrige, si no lo has tocado tú.
++    if (l.carta) void mirarIdiomas([l.carta]).then(() => setL((y) => y.map((z) => (z.clave === l.clave && z.idioma === l.idioma && z.idioma !== idiomaQueVale(z.carta, z.idioma) ? conPagas(conCm({ ...z, idioma: idiomaPara(z.carta) }), p.current) : z))))
+     if (l.carta) preciosGuardados([l.carta.id]).then((P) => cambiar(l.clave, { P }), () => {})
+     return l
+   }, [cambiar])
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 98c6bd4f..00e94f1d 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -879,7 +879,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   algo lo recoge `base/fallos.js`. Todo llega a Admin → Errores con «PokeDoc app N».
+ - **Una fila que se desliza de lado es `<Deslizable>`** (1667), nunca `<ScrollView horizontal>`: dentro de una parte,
+   en Android el dedo se lo llevaba el paginador y saltaba a la parte siguiente.
+-- **Una carta occidental no ofrece japonés, coreano ni chino** (1667): `idiomasDe(market)`, en `piezas/Bandera.js`.
++- **Una carta solo ofrece los idiomas en que salió** (1764, PINGU con un Charmander de Dragon): `usarIdiomas(carta, el que ya tiene)` para las banderas, `idiomaPara(carta)` para el que se pone solo e `idiomaQueVale` para uno leído o heredado, en `datos/idiomas.js`. Es la regla de la web (`idiomas_de_set`, 911); ninguna lista de idiomas se escribe a mano.
+ - **`category` tiene dos escrituras**, «Pokemon» y «Pokémon» (1667): se filtra con `in`. Con una sola faltaban 3.356
+   cartas en «¿Qué carta es?», toda la era Mega.
+ - **Un nombre sin importar no lo dice el empaquetado: cierra la pantalla en el móvil** (1668: Logros usaba `Toque` sin
 -- 
 2.43.0
 
