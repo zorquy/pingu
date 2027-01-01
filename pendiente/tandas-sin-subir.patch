@@ -1,7 +1,7 @@
 From d247a3bd93c9545030dcadc6776b448f7a42d77b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:12:23 +0000
-Subject: [PATCH 1/6] App 1.0.1 (129)
+Subject: [PATCH 1/7] App 1.0.1 (129)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -63,7 +63,7 @@ index 6e470902..f3bf2847 100644
 From 4d6d54e047c21ea26f76777fbec6e231be56d89c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:33:37 +0000
-Subject: [PATCH 2/6] 129: el modelo del iPhone, que no compilaba
+Subject: [PATCH 2/7] 129: el modelo del iPhone, que no compilaba
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -106,7 +106,7 @@ index 72144b5b..c1f3c5be 100644
 From 7428b38525aa65119367338db98029d281a76fcc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 23:04:15 +0000
-Subject: [PATCH 3/6] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
+Subject: [PATCH 3/7] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
  =?UTF-8?q?os,=20en=20espera?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -138,7 +138,7 @@ index 7f6beafd..4698fa29 100644
 From 6baf804745bc0d91dc190e5bd98a4c02a1dc0dfb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 03:16:36 +0000
-Subject: [PATCH 4/6] 129 de Android: comprobada en Android 14 y 16
+Subject: [PATCH 4/7] 129 de Android: comprobada en Android 14 y 16
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -190,7 +190,7 @@ index 4d2b4d0e..d0c2bcef 100644
 From d125f6b947c63681d69fcfadc68c585bb308a2fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 15:06:09 +0000
-Subject: [PATCH 5/6] =?UTF-8?q?Bit=C3=A1cora:=20ficha=20nueva=20en=20Apple?=
+Subject: [PATCH 5/7] =?UTF-8?q?Bit=C3=A1cora:=20ficha=20nueva=20en=20Apple?=
  =?UTF-8?q?=20y=20la=20118=20reenviada?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -228,7 +228,7 @@ index cbfbb8de..d0881482 100644
 From e4aa921a2efccbf3907929e56ab26fbcd8dc23a7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 19:40:32 +0000
-Subject: [PATCH 6/6] =?UTF-8?q?1762:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
+Subject: [PATCH 6/7] =?UTF-8?q?1762:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
  =?UTF-8?q?en=20las=20p=C3=A1ginas=20de=20un=20=C3=A1lbum=20(web)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2526,6 +2526,596 @@ index 00000000..4500a4e6
 +select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_albums' and column_name = 'fondos') as columna,
 +  exists (select 1 from storage.buckets where id = 'album-fotos') as cubo,
 +  to_regprocedure('public.album_foto_quitar(text)') is not null as quitar;
+-- 
+2.43.0
+
+
+From 7ceeafb1e3cc77227880149df397e8c97fe6757d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 19:48:41 +0000
+Subject: [PATCH 7/7] =?UTF-8?q?1763:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
+ =?UTF-8?q?en=20los=20=C3=A1lbumes,=20apps?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                              |   6 +
+ SCHEMA.md                                |   6 +
+ app-movil/src/base/hoja-de-album.js      |  10 +-
+ app-movil/src/datos/imagenes-de-album.js |  51 ++++++++
+ app-movil/src/pantallas/Album.js         |  46 +++++--
+ app-movil/src/pantallas/HojaDeAlbum.js   |   5 +-
+ app-movil/src/piezas/ImagenDeAlbum.js    | 152 +++++++++++++++++++++++
+ app-movil/src/piezas/TuCuenta.js         |   2 +
+ app-movil/src/piezas/imagenes-pdf.js     |  44 +++++++
+ app-movil/src/piezas/pdf.js              |   8 +-
+ js/mi-coleccion/encaje.js                |  17 +++
+ js/mi-coleccion/imprimir-imagenes.js     |  18 +--
+ normas/interfaz.md                       |   1 +
+ 13 files changed, 331 insertions(+), 35 deletions(-)
+ create mode 100644 app-movil/src/datos/imagenes-de-album.js
+ create mode 100644 app-movil/src/piezas/ImagenDeAlbum.js
+ create mode 100644 app-movil/src/piezas/imagenes-pdf.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 93fa79fd..a6e8de1b 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,12 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2027-01-01 (1002) — PINGU-Claude (1763 — Imágenes y títulos en los álbumes, apps)
++
++- **Qué**: lo de la 1762 en Android y iPhone (mismo código). El botón de la imagen sube una foto de tu móvil y te propone cuántos huecos ocupa; se arrastra, se estira de las esquinas, se encuadra con dos dedos o se ve entera. Título por página, lo que vale lo que tienes en ella (con el ojo de ocultar), compartir la página sin precio y «Imprimir las imágenes» en los ajustes del álbum. Un álbum ajeno se puede reportar. Las cartas leídas con la cámara no caen debajo de una imagen.
++- **Ficheros**: `app-movil/src/piezas/ImagenDeAlbum.js`, `piezas/imagenes-pdf.js`, `datos/imagenes-de-album.js` (nuevos); `pantallas/Album.js`, `HojaDeAlbum.js`, `base/hoja-de-album.js`, `piezas/pdf.js`, `piezas/TuCuenta.js`; `js/mi-coleccion/encaje.js` (las piezas de imprimir, compartidas).
++- **Pendiente**: llega con la 130. Necesita la SQL 1762; sin ella el álbum se ve como siempre. Mirarlo en un móvil de verdad: aquí se ha probado en la versión de ordenador de la app.
++
+ ## 2027-01-01 (1001) — PINGU-Claude (1762 — Imágenes y títulos en las páginas de un álbum, web)
+ 
+ - **Qué**: el «Michi method» que pidió PINGU. En un álbum tuyo (binder), «Imagen» sube una foto tuya y te propone cuántos huecos ocupa; luego se mueve, se estira, se encuadra o se ve entera. Cada página puede llevar título, y debajo dice lo que vale lo que tienes ahí. Se imprime en piezas de 63 × 88 mm con su mapa. Al compartir la página sale la imagen, sin precio. Solo imágenes de cada uno: PokeDoc no da ninguna (PINGU).
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 25a838cc..cc3988e8 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,12 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1763 — Imágenes y títulos en los álbumes, en las apps
++
++Mismos datos que la 1762 (`user_albums.fondos`, cubo `album-fotos`, tope de 20). `piezas/ImagenDeAlbum.js`: `Bloque` (la imagen con sus costuras), `EnSuSitio`, `Elegida` (encima de `Hojear` solo mientras hay una elegida: se queda con todos los toques, así la página no se pasa), `BarraDeImagen`, `AnadirImagen`, `TituloDePagina` y `CompartirPagina`. La foto se encoge a 2.000 de lado y sube en JPEG.
++
++El PDF: `hojasDeImagenes` (pura) reparte piezas de 63 × 88 mm con marcas de corte y su mapa, y `hacerPdf` sabe ahora meter fotos JPEG recortadas a una caja (`{ foto, x, y, ancho, alto, fx, fy, fw, fh }`) y rayas; cada foto va una sola vez en el fichero. `test-app-imagenes-de-album.mjs` lo pinta con pdftoppm y mira que cada pieza lleve su trozo.
++
+ ## Tanda 1762 — Imágenes y títulos en las páginas de un álbum
+ 
+ `user_albums.fondos` (jsonb, por página desde 0): `{ "0": { titulo, img: [{ r, x, y, c, f, px, py, z, e }] } }`. `r` es la
+diff --git a/app-movil/src/base/hoja-de-album.js b/app-movil/src/base/hoja-de-album.js
+index b2d5a5a5..31e77197 100644
+--- a/app-movil/src/base/hoja-de-album.js
++++ b/app-movil/src/base/hoja-de-album.js
+@@ -63,14 +63,16 @@ export function idiomaDeLaHoja(L, si = 'es') {
+ }
+ 
+ // Dónde caen en un álbum. `H`: un bolsillo o null por hueco. Con la misma rejilla, cada una en su sitio de una página
+-// nueva (o de la que se diga); con otra, seguidas. Nunca pisa una carta que ya esté.
+-export function ponerHoja(cartas, H, { misma, porPagina, pagina = null, tope = 1080 }) {
++// nueva (o de la que se diga); con otra, seguidas. Nunca pisa una carta que ya esté ni, si se puede, una imagen (`tapa`, 1763).
++export function ponerHoja(cartas, H, { misma, porPagina, pagina = null, tope = 1080, tapa = () => false }) {
+   const C = [...(cartas || [])]; let fuera = 0
+   let ultima = -1; C.forEach((b, i) => { if (b?.id) ultima = i })
+-  const nueva = Math.floor(ultima / porPagina) + 1, p = pagina ?? (nueva * porPagina < tope ? nueva : 0), desde = p * porPagina, libre = (i) => !C[i]?.id
++  let nueva = Math.floor(ultima / porPagina) + 1
++  const conImagen = (p) => Array.from({ length: porPagina }, (_, k) => p * porPagina + k).some(tapa); while (nueva * porPagina < tope && conImagen(nueva)) nueva++
++  const p = pagina ?? (nueva * porPagina < tope ? nueva : 0), desde = p * porPagina, libre = (i) => !C[i]?.id
+   const meter = (i, b) => { if (i >= tope) { fuera++; return } while (C.length < i) C.push({}); C[i] = b }
+   const sueltas = []
+   H.forEach((b, i) => { if (!b) return; if (misma && libre(desde + i)) meter(desde + i, b); else sueltas.push(b) })
+-  let i = desde; for (const b of sueltas) { while (!libre(i)) i++; meter(i, b) }
++  let i = desde; for (const b of sueltas) { while (!libre(i) || tapa(i)) i++; meter(i, b) }
+   return { cartas: C, pagina: p, fuera }
+ }
+diff --git a/app-movil/src/datos/imagenes-de-album.js b/app-movil/src/datos/imagenes-de-album.js
+new file mode 100644
+index 00000000..3abfa8ad
+--- /dev/null
++++ b/app-movil/src/datos/imagenes-de-album.js
+@@ -0,0 +1,51 @@
++// Las imágenes que cada uno sube para sus álbumes (1763): el mismo cubo, los mismos nombres y los mismos límites que la web.
++import { Image } from 'react-native'
++import { File, Paths } from 'expo-file-system'
++import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
++import * as Fotos from 'expo-image-picker'
++import { randomUUID } from 'expo-crypto'
++import { supabase } from '../base/supabase'
++import { compartirFichero } from '../piezas/compartir'
++import { pdfDeAlbum } from '../piezas/imagenes-pdf'
++import { CUBO, MAX_FOTOS, hojaDe, paginasConImagen } from '../../../js/mi-coleccion/encaje.js'
++
++export const urlDe = (r) => supabase.storage.from(CUBO).getPublicUrl(r).data.publicUrl
++export const medir = (uri) => new Promise((ok, mal) => Image.getSize(uri, (ancho, alto) => ok({ ancho, alto }), () => mal(new Error('Esa imagen no se puede leer'))))
++// Del carrete, encogida a 2.000 de lado: se ve igual en la página y en papel, y sube en un momento.
++export async function elegirImagen() {
++  const r = await Fotos.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 }); const f = r.canceled ? null : r.assets?.[0]; if (!f) return null
++  const c = ImageManipulator.manipulate(f.uri); if (Math.max(f.width || 0, f.height || 0) > 2000) c.resize(f.width > f.height ? { width: 2000 } : { height: 2000 })
++  const x = await (await c.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.85 })
++  return { uri: x.uri, ancho: x.width, alto: x.height }
++}
++export async function subirImagen(yo, uri) {
++  const r = `${yo}/${randomUUID()}.jpg`
++  const { error } = await supabase.storage.from(CUBO).upload(r, await new File(uri).arrayBuffer(), { contentType: 'image/jpeg', cacheControl: '31536000' })
++  if (error) throw new Error(/row-level|policy|Unauthorized/i.test(error.message || '') ? `El máximo son ${MAX_FOTOS} imágenes por persona` : 'No se ha podido subir')
++  return r
++}
++export async function misImagenes(yo) {
++  const { data, error } = await supabase.storage.from(CUBO).list(yo, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
++  if (error) throw error
++  return (data || []).filter((x) => x?.name && !x.name.startsWith('.')).map((x) => `${yo}/${x.name}`)
++}
++// De todos tus álbumes y del cubo.
++export async function borrarImagen(r) {
++  const { error } = await supabase.rpc('album_foto_quitar', { p_ruta: r }); if (error) throw error
++  await supabase.storage.from(CUBO).remove([r])
++}
++// En piezas de 63 × 88 mm, para recortar y meter en los bolsillos.
++export async function imprimirImagenes(album, forma) {
++  const P = paginasConImagen(album.fondos), I = P.flatMap((p) => hojaDe(album.fondos, p, forma.columnas, forma.filas).img), fotos = new Map()
++  const jpeg = async (uri, ancho, calidad) => { const c = ImageManipulator.manipulate(uri); if (ancho) c.resize({ width: ancho }); const r = await (await c.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: calidad }), B = new Uint8Array(await new File(r.uri).arrayBuffer()); let s = ''; for (let k = 0; k < B.length; k += 8192) s += String.fromCharCode.apply(null, B.subarray(k, k + 8192)); return { ancho: r.width, alto: r.height, datos: s } }
++  // De una en una: varias fotos grandes a la vez dejan sin memoria a un móvil viejo.
++  for (const r of new Set(I.map((x) => x.r))) {
++    try {
++      const f = new File(Paths.cache, `album-${r.split('/')[1]}`); if (!f.exists) await File.downloadFileAsync(urlDe(r), f)
++      const foto = await jpeg(f.uri, null, 0.9); if (I.some((x) => x.r === r && x.e)) foto.mini = await jpeg(f.uri, 24, 0.9)
++      fotos.set(r, foto)
++    } catch { /* la que no se pueda bajar no sale: las demás, sí */ }
++  }
++  if (!fotos.size) throw new Error('No se han podido bajar las imágenes. Mira tu conexión')
++  await compartirFichero('imagenes-de-album.pdf', pdfDeAlbum(album, forma, fotos), 'application/pdf')
++}
+diff --git a/app-movil/src/pantallas/Album.js b/app-movil/src/pantallas/Album.js
+index 1f363b36..21c366ba 100644
+--- a/app-movil/src/pantallas/Album.js
++++ b/app-movil/src/pantallas/Album.js
+@@ -40,6 +40,13 @@ import { CartaConPrecio } from './Coleccion'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+ import { Sugerir } from '../piezas/Sugerir'
+ import { HAY_HOJAS } from '../../modules/lector'
++import { AnadirImagen, BarraDeImagen, CompartirPagina, Elegida, EnSuSitio, Redondo, TituloDePagina } from '../piezas/ImagenDeAlbum'
++import { imprimirImagenes } from '../datos/imagenes-de-album'
++import { MasDePersona } from '../piezas/MasDePersona'
++import { precioRealDe } from '../datos/precio'
++import { TAPADO, usarOculto } from '../datos/oculto'
++import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
++import { conHoja, conImagen, hayImagenes, hojaDe, sinRuta, tapado, tapadosPor } from '../../../js/mi-coleccion/encaje.js'
+ import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
+ 
+ export const TAPA = { azul: ['#2f6fa3', '#173c5c'], rojo: ['#c5434d', '#6d1d26'], verde: ['#2f9468', '#12482f'], amarillo: ['#dba636', '#7c5510'], morado: ['#7d5bd0', '#3b2574'], rosa: ['#d95c97', '#7a2450'], negro: ['#3b4753', '#151c23'], crema: ['#e6d9bd', '#a8946a'] }
+@@ -73,33 +80,50 @@ export default function Album({ route, navigation }) {
+   const [i, setI] = useState(0)
+   const [hueco, setHueco] = useState(null); const [cogida, setCogida] = useState(null); const [ajustes, setAjustes] = useState(false); const [todas, setTodas] = useState(false)
+   const { guardar } = usarCambiarAlbum(id)
+-  useLayoutEffect(() => navigation.setOptions({ title: x?.nombre || '', headerRight: () => x && mio && <BotonDeCabecera icono="settings" nombre="Ajustes del álbum" onPress={() => setAjustes(true)} /> }), [x, mio])
++  // Imágenes y títulos de las páginas (1763): solo en los de bolsillos con páginas, y con la migración 1762 puesta.
++  const conFondos = Boolean(x && 'fondos' in x && !esDeSet(x) && Number(x.paginas) > 0), decora = conFondos && mio, forma = { columnas, filas, porPagina }, F = conFondos ? x.fondos || {} : {}, hojaDeP = (p) => hojaDe(F, p, columnas, filas), esta = hojaDeP(i)
++  const [sel, setSel] = useState(null), [encuadrar, setEncuadrar] = useState(false), [anade, setAnade] = useState(false), [titula, setTitula] = useState(false), [comparte, setComparte] = useState(false), [reporta, setReporta] = useState(false)
++  const elegida = sel != null ? esta.img[sel] : null, soltar = () => { setSel(null); setEncuadrar(false) }
++  useEffect(soltar, [i, todas])
++  // Lo de otras formas de la página se guarda ya ajustado a la de ahora.
++  const conEsta = () => ({ ...F, ...(F[i] ? { [i]: { ...F[i], img: esta.img } } : {}) })
++  const cambiarImagen = (cambios) => guardar({ fondos: conImagen(conEsta(), i, sel, cambios) })
++  const quitarImagen = () => { const antes = F; soltar(); vibrar('golpe'); guardar({ fondos: conImagen(conEsta(), i, sel, null) }); avisar('Imagen quitada', 'success', { texto: 'Deshacer', hacer: () => guardar({ fondos: antes }) }) }
++  const deLaPagina = mio ? B.slice(i * porPagina, (i + 1) * porPagina).filter((b) => b?.id && tengo.has(llave(b))) : [], ids = [...new Set(deLaPagina.map((b) => b.id))].sort()
++  const precios = useQuery({ queryKey: ['precios-pagina', ids.join()], enabled: ids.length > 0, placeholderData: (z) => z, queryFn: () => preciosGuardados(ids) }), [oculto] = usarOculto()
++  const vale = deLaPagina.reduce((n, b) => n + (precioRealDe(precios.data, cartas.data?.get(llave(b))) || 0), 0)
++  useLayoutEffect(() => navigation.setOptions({ title: x?.nombre || '', headerRight: () => x && (mio ? <View style={{ flexDirection: 'row' }}><BotonDeCabecera icono="share" nombre="Compartir la página" onPress={() => setComparte(true)} /><BotonDeCabecera icono="settings" nombre="Ajustes del álbum" onPress={() => setAjustes(true)} /></View> : yo ? <BotonDeCabecera icono="flag" nombre="Reportar el álbum" onPress={() => setReporta(true)} /> : null) }), [x, mio, yo])
+   const poner = (n, c) => { vibrar('bien'); const L = [...B]; while (L.length < n) L.push({}); L[n] = bolsilloDe(c); guardar({ cartas: L.slice(0, MAX_CARTAS) }) }
+   const quitar = (n) => { vibrar('golpe'); guardar({ cartas: sinCola(B.map((b, k) => (k === n ? {} : b))) }) }
+   const mover = (de, a2) => { vibrar('bien'); const L = [...B]; while (L.length <= a2) L.push({}); [L[de], L[a2]] = [L[a2], L[de]]; guardar({ cartas: sinCola(L) }); setCogida(null) }
+-  const alto = height - s.top - s.bottom - 58 - 92 - 26, w = Math.floor(Math.min((width - 2 * M - 28 - 8 * (columnas - 1)) / columnas, ((alto - 28 - 8 * (filas - 1)) / filas) * PROPORCION))
++  const conRotulo = decora || Object.values(F).some((z) => z?.titulo), alto = height - s.top - s.bottom - 58 - (mio ? 124 : 92) - 26 - (conRotulo ? 40 : 0), w = Math.floor(Math.min((width - 2 * M - 28 - 8 * (columnas - 1)) / columnas, ((alto - 28 - 8 * (filas - 1)) / filas) * PROPORCION))
+   const llenos = B.filter((b) => b?.id), tuyas = llenos.filter((b) => tengo.has(llave(b))).length
+   const tocar = (n) => { const b = B[n]; if (cogida != null) return cogida === n ? setCogida(null) : mover(cogida, n); if (!b?.id) return mio && setHueco(n); }
+   const h = w / PROPORCION, PW = w * columnas + 8 * (columnas - 1) + 28, PH = Math.ceil(h * filas + 8 * (filas - 1) + 28)
+-  const { lleva, gesto: llevar, estilo: llevada } = usarLlevar({ activo: mio, i, setI, paginas, porPagina, columnas, filas, w, h, ancho: PW, hay: (n) => B[n]?.id, alCoger: () => setCogida(null), alMover: mover, alSoltarIgual: setCogida })
++  const { lleva, gesto: llevar, estilo: llevada } = usarLlevar({ activo: mio && !elegida, i, setI, paginas, porPagina, columnas, filas, w, h, ancho: PW, hay: (n) => B[n]?.id, alCoger: () => setCogida(null), alMover: mover, alSoltarIgual: setCogida })
+   if (!x) return q.isPending ? <Siluetas n={3} alto={180} /> : <Vacio icono="book" titulo="Este álbum ya no está" />
+   const todasLas = B.map((b) => b?.id && cartas.data?.get(llave(b))).filter(Boolean)
+   const deB = (b) => cartas.data?.get(llave(b))
+   return <Seccion value="Colección"><View style={{ flex: 1 }}>
+-    {todas ? <View style={{ flex: 1 }}><Cuadricula B={B} de={deB} tengo={tengo} porPagina={porPagina} abrirPagina={(k) => { setTodas(false); setI(k) }} /></View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Vecinas L={todasLas}><View style={{ width: PW, height: PH }}>
+-      <Hojear n={paginas} i={i} alCambiar={(k) => { setI(k); vibrar() }} ancho={PW} alto={PH} junto={llevar} estilo={{ flex: 1 }} hoja={(p) => <View style={{ width: PW, height: PH, padding: 11, borderRadius: 20, overflow: 'hidden', backgroundColor: HOJA[estiloDe(x.estilo).hojas] || HOJA.grises, borderWidth: 3, borderColor: (TAPA[x.tapa] || TAPA.azul)[0] }}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{Array.from({ length: porPagina }, (_, k) => { const n = p * porPagina + k, b = B[n], c = b?.id && cartas.data?.get(llave(b)); return <Bolsillo key={k} b={b} c={c} w={w} apagada={!b?.id || !tengo.has(llave(b))} cogida={cogida === n} vacia={lleva === n} mover={cogida != null || lleva != null} mio={mio} color={a.color} alTocar={!b?.id || cogida != null ? () => tocar(n) : null} /> })}</View></View>} />
++    {todas ? <View style={{ flex: 1 }}><Cuadricula B={B} de={deB} tengo={tengo} porPagina={porPagina} abrirPagina={(k) => { setTodas(false); setI(k) }} /></View> : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>{conRotulo && <Toque disabled={!decora} accessibilityLabel={esta.titulo ? `Título: ${esta.titulo}` : 'Poner un título a la página'} onPress={() => setTitula(true)} estilo={{ width: PW, height: 40, flexDirection: 'row', alignItems: 'center', gap: 8 }}>{esta.titulo ? <Texto tipo="titulo" numberOfLines={1} estilo={{ flexShrink: 1, fontSize: 20, lineHeight: 26 }}>{esta.titulo}</Texto> : decora ? <><Icono nombre="edit" tamano={16} color="medio" /><Texto tipo="chico" color="medio">Ponle un título</Texto></> : null}</Toque>}<Vecinas L={todasLas}><View style={{ width: PW, height: PH }}>
++      <Hojear n={paginas} i={i} alCambiar={(k) => { setI(k); vibrar() }} ancho={PW} alto={PH} junto={llevar} estilo={{ flex: 1 }} hoja={(p) => <View style={{ width: PW, height: PH, padding: 11, borderRadius: 20, overflow: 'hidden', backgroundColor: HOJA[estiloDe(x.estilo).hojas] || HOJA.grises, borderWidth: 3, borderColor: (TAPA[x.tapa] || TAPA.azul)[0] }}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{hojaDeP(p).img.map((z, k) => (p === i && sel === k && elegida ? null : <EnSuSitio key={`i${z.r}${k}`} b={z} w={w} alTocar={decora && cogida == null ? () => { vibrar('toque'); setSel(k) } : null} />))}{Array.from({ length: porPagina }, (_, k) => { const n = p * porPagina + k, b = B[n], c = b?.id && cartas.data?.get(llave(b)); return <Bolsillo key={k} b={b} c={c} w={w} apagada={!b?.id || !tengo.has(llave(b))} cogida={cogida === n} vacia={lleva === n} mover={cogida != null || lleva != null} mio={mio} color={a.color} alTocar={!b?.id || cogida != null ? () => tocar(n) : null} /> })}</View></View>} />
++      {elegida && <Elegida b={elegida} tapadas={tapadosPor(esta.img, columnas, sel)} w={w} columnas={columnas} filas={filas} encuadrar={encuadrar && !elegida.e} color={a.color} alCambiar={cambiarImagen} alSoltar={soltar} />}
+       {lleva != null && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: w, zIndex: 9999, boxShadow: '0 16px 30px rgba(0,0,0,.5)', borderRadius: 7 }, llevada]}><Carta carta={cartas.data?.get(llave(B[lleva] || {})) || { name: '' }} ancho={w} /></Animated.View>}
+     </View></Vecinas></View>}
+-    {cogida != null ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 14, paddingTop: 10 }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>Toca dónde va</Texto><Boton suave texto="Quitarla" icono="trash" onPress={() => { quitar(cogida); setCogida(null) }} /><Boton texto="Listo" onPress={() => setCogida(null)} /></View>
+-      : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: M, paddingBottom: s.bottom + 14, paddingTop: 10 }}><View style={{ flex: 1 }}><Texto tipo="fuerte">Página {i + 1} de {paginas}</Texto><Texto tipo="chico" color="medio">Tienes {tuyas} de {llenos.length}</Texto></View><Toque accessibilityLabel={todas ? 'Volver al libro' : 'Ver todas las cartas'} vibra="toque" onPress={() => setTodas(!todas)} estilo={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={todas ? 'book' : 'layoutGrid'} tamano={22} /></Toque>{mio && HAY_HOJAS && !esDeSet(x) && <Toque accessibilityLabel="Llenar esta página con una foto" vibra="toque" onPress={() => navigation.navigate('HojaDeAlbum', { album: { id: x.id, nombre: x.nombre, rejilla: x.rejilla || '3x3' }, pagina: i })} estilo={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre="camera" tamano={22} /></Toque>}{mio && <Boton texto="Añadir" icono="plus" onPress={() => { const de = i * porPagina; let n = -1; for (let k = de; k < de + porPagina; k++) if (!B[k]?.id) { n = k; break } setHueco(n >= 0 ? n : B.length) }} />}</View>}
+-    <ElegirCarta abierta={hueco != null} cerrar={() => setHueco(null)} sugerir={mio && hueco != null && !esDeSet(x) ? { pagina: Array.from({ length: porPagina }, (_, k) => deB(B[Math.floor(hueco / porPagina) * porPagina + k] || {}) || null), hueco: hueco % porPagina, columnas, dentro: new Set(llenos.map((b) => b.id)) } : null} elegir={(c) => { poner(hueco, c); let n = hueco + 1; while (B[n]?.id) n++; setHueco(n) }} />
++    {elegida ? <BarraDeImagen b={elegida} encuadrar={encuadrar} setEncuadrar={setEncuadrar} alCambiar={cambiarImagen} quitar={quitarImagen} listo={soltar} abajo={s.bottom + 14} /> : cogida != null ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 14, paddingTop: 10 }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>Toca dónde va</Texto><Boton suave texto="Quitarla" icono="trash" onPress={() => { quitar(cogida); setCogida(null) }} /><Boton texto="Listo" onPress={() => setCogida(null)} /></View>
++      : <View style={{ gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 14, paddingTop: 10 }}><View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}><Texto tipo="fuerte">Página {i + 1} de {paginas}</Texto><Texto tipo="chico" color="medio" numberOfLines={1} estilo={{ flex: 1 }}>Tienes {tuyas} de {llenos.length}</Texto>{vale > 0 && <Texto tipo="fuerte" accessibilityLabel="Lo que tienes en esta página">{oculto ? TAPADO : `${vale.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}</Texto>}</View>
++        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Redondo icono={todas ? 'book' : 'layoutGrid'} nombre={todas ? 'Volver al libro' : 'Ver todas las cartas'} onPress={() => setTodas(!todas)} />{mio && HAY_HOJAS && !esDeSet(x) && <Redondo icono="camera" nombre="Llenar esta página con una foto" onPress={() => navigation.navigate('HojaDeAlbum', { album: { id: x.id, nombre: x.nombre, rejilla: x.rejilla || '3x3' }, pagina: i })} />}{decora && !todas && <Redondo icono="image" nombre="Añadir una imagen" onPress={() => setAnade(true)} />}{mio && <Boton texto="Añadir" icono="plus" onPress={() => { const de = i * porPagina, tapa = (k) => tapado(F, k, forma); let n = -1; for (let k = de; k < de + porPagina; k++) if (!B[k]?.id && !tapa(k)) { n = k; break } if (n < 0) { n = B.length; while (tapa(n)) n++ } setHueco(n) }} estilo={{ flex: 1 }} />}</View></View>}
++    <ElegirCarta abierta={hueco != null} cerrar={() => setHueco(null)} sugerir={mio && hueco != null && !esDeSet(x) ? { pagina: Array.from({ length: porPagina }, (_, k) => deB(B[Math.floor(hueco / porPagina) * porPagina + k] || {}) || null), hueco: hueco % porPagina, columnas, dentro: new Set(llenos.map((b) => b.id)) } : null} elegir={(c) => { poner(hueco, c); let n = hueco + 1; while (B[n]?.id || tapado(F, n, forma)) n++; setHueco(n) }} />
++    {decora && <><AnadirImagen abierta={anade} cerrar={() => setAnade(false)} x={x} pagina={i} forma={forma} alBorrar={(r) => guardar({ fondos: sinRuta(x.fondos, r) })} alPoner={(b) => { const k = esta.img.length; guardar({ fondos: conImagen(conEsta(), i, null, b) }); setAnade(false); setSel(k) }} /><TituloDePagina abierta={titula} cerrar={() => setTitula(false)} pagina={i} titulo={esta.titulo} guardar={(titulo) => guardar({ fondos: conHoja(F, i, { titulo }) })} /></>}
++    {mio && <CompartirPagina abierta={comparte} cerrar={() => setComparte(false)} titulo={esta.titulo || x.nombre} cartas={Array.from({ length: porPagina }, (_, k) => deB(B[i * porPagina + k] || {}) || null)} imagenes={esta.img} forma={forma} colores={TAPA[x.tapa] || TAPA.azul} hojas={HOJA[estiloDe(x.estilo).hojas] || HOJA.grises} />}
++    <MasDePersona abierta={reporta} cerrar={() => setReporta(false)} persona={{ id: x.user_id }} compartir={false} soloReportar reporte={['album', x.id]} />
+     <AjustesDeAlbum abierta={ajustes} cerrar={() => setAjustes(false)} x={x} alBorrar={() => navigation.goBack()} />
+   </View></Seccion>
+ }
+ // Un bolsillo: su carta crece al tocarla y pasa a las demás del álbum; vacío, se llena.
+ function Bolsillo({ b, c, w, apagada, cogida, vacia, mover, mio, color, alTocar }) {
+   const nav = useNavigation(); const abrir = usarAbrir(nav, c || {})
+-  return <Toque ref={abrir.ref} hunde={0.96} onPress={alTocar || (c ? abrir.tocar : undefined)} onLongPress={!mio && c ? abrir.mantener : undefined} accessibilityLabel={c ? nombreDeCarta(c) : 'Bolsillo vacío'} estilo={{ width: w, height: w / PROPORCION, borderRadius: 7, backgroundColor: 'rgba(8,16,24,.32)', alignItems: 'center', justifyContent: 'center', borderWidth: cogida ? 3 : 0, borderColor: color }}>{b?.id && !vacia ? <Carta carta={c || { name: '' }} ancho={cogida ? w - 6 : w} apagada={apagada} /> : mio ? <Icono nombre={mover ? 'arrowDown' : 'plus'} tamano={24} color="rgba(255,255,255,.5)" /> : null}</Toque>
++  return <Toque ref={abrir.ref} hunde={0.96} onPress={alTocar || (c ? abrir.tocar : undefined)} onLongPress={!mio && c ? abrir.mantener : undefined} accessibilityLabel={c ? nombreDeCarta(c) : 'Bolsillo vacío'} estilo={{ width: w, height: w / PROPORCION, borderRadius: 7, backgroundColor: 'rgba(8,16,24,.32)', alignItems: 'center', justifyContent: 'center', borderWidth: cogida ? 3 : 0, borderColor: color, zIndex: b?.id ? 2 : 0 }}>{b?.id && !vacia ? <Carta carta={c || { name: '' }} ancho={cogida ? w - 6 : w} apagada={apagada} /> : mio ? <Icono nombre={mover ? 'arrowDown' : 'plus'} tamano={24} color="rgba(255,255,255,.5)" /> : null}</Toque>
+ }
+ const HOJA = { grises: '#5b6b78', negras: '#141a20', blancas: '#e9eef2' }
+ export function Tapa({ x, ancho, portada, tres = [] }) {
+@@ -127,6 +151,8 @@ export function AjustesDeAlbum({ abierta, cerrar, x, alBorrar }) {
+   const fin = () => { const n = nombre.trim().slice(0, 80); if (n && n !== x.nombre) guardar({ nombre: n }); cerrar() }
+   const e = { ...estiloDe(x.estilo), ventana: x.estilo?.ventana === 'no' ? 'no' : 'si' }, pon = (k, v) => guardar({ estilo: { ...(x.estilo || {}), ...e, [k]: v } })
+   const [eligiendo, setEligiendo] = useState(false)
++  // En piezas de 63 × 88 mm, para recortar y meter en los bolsillos.
++  const [imprime, setImprime] = useState(false), imprimir = async () => { setImprime(true); try { await imprimirImagenes(x, rejillaDe(x.rejilla)) } catch (err) { vibrar('mal'); avisar(err?.message || 'No se ha podido preparar', 'error') } setImprime(false) }
+   const suyas = [...new Map((x.cartas || []).filter((b) => b?.id).map((b) => [b.id, cartaDe(b)])).entries()].filter(([, c]) => c)
+   const Fila3 = ({ titulo, k, O }) => <View style={{ gap: 9 }}><Texto tipo="fuerte">{titulo}</Texto><View style={{ flexDirection: 'row', gap: 8 }}>{O.map(([v, n]) => { const si = e[k] === v; return <Toque key={v} vibra="toque" accessibilityState={{ selected: si }} onPress={() => pon(k, v)} estilo={{ flex: 1, height: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: si ? `${a.color}2e` : t.caja, borderWidth: 2, borderColor: si ? a.color : 'transparent' }}><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{n}</Texto></Toque> })}</View></View>
+   return <><Hoja abierta={abierta} alCerrar={fin} pie={<Boton texto="Listo" onPress={fin} />}><View style={{ paddingHorizontal: M, gap: 18 }}>
+@@ -136,7 +162,7 @@ export function AjustesDeAlbum({ abierta, cerrar, x, alBorrar }) {
+       {e.ventana === 'si' && suyas.length > 0 && <Boton suave texto="Elegir la carta" icono="image" onPress={() => setEligiendo(true)} />}
+       <Fila3 titulo="Cierre" k="cierre" O={[['cremallera', 'Cremallera'], ['goma', 'Goma'], ['ninguno', 'Ninguno']]} /></>}
+     {ver === 'dentro' && <>{!esDeSet(x) && <Formas puesta={x.rejilla} elegir={(rejilla) => guardar({ rejilla })} />}<Fila3 titulo="Color de las hojas" k="hojas" O={[['grises', 'Grises'], ['negras', 'Negras'], ['blancas', 'Blancas']]} /></>}
+-    {ver === 'mas' && <><TextInput value={nombre} onChangeText={setNombre} maxLength={80} accessibilityLabel="Nombre" style={{ height: 54, borderRadius: 18, paddingHorizontal: 16, fontSize: 18, fontFamily: LETRA.tituloMedio, color: t.texto, backgroundColor: t.caja }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icono nombre="globe" tamano={23} color="medio" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Que lo vea cualquiera</Texto><Switch value={Boolean(x.is_public)} onValueChange={(v) => guardar({ is_public: v })} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" /></View><Boton suave texto="Borrar el álbum" icono="trash" onPress={() => borrar(x, () => { cerrar(); alBorrar?.() })} /></>}
++    {ver === 'mas' && <><TextInput value={nombre} onChangeText={setNombre} maxLength={80} accessibilityLabel="Nombre" style={{ height: 54, borderRadius: 18, paddingHorizontal: 16, fontSize: 18, fontFamily: LETRA.tituloMedio, color: t.texto, backgroundColor: t.caja }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icono nombre="globe" tamano={23} color="medio" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Que lo vea cualquiera</Texto><Switch value={Boolean(x.is_public)} onValueChange={(v) => guardar({ is_public: v })} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" /></View>{hayImagenes(x.fondos) && <Boton suave texto={imprime ? 'Preparando el PDF…' : 'Imprimir las imágenes'} icono="image" desactivado={imprime} onPress={imprimir} />}<Boton suave texto="Borrar el álbum" icono="trash" onPress={() => borrar(x, () => { cerrar(); alBorrar?.() })} /></>}
+   </View></Hoja><ElegirPortada abierta={abierta && eligiendo} cerrar={() => setEligiendo(false)} L={suyas} puesta={x.portada || suyas[0]?.[0]} elegir={(portada) => { guardar({ portada }); setEligiendo(false) }} /></>
+ }
+ // La carta de portada, entre TODAS las del álbum (1744): la tira de antes se quedaba en las cuarenta primeras.
+diff --git a/app-movil/src/pantallas/HojaDeAlbum.js b/app-movil/src/pantallas/HojaDeAlbum.js
+index 5cb0b125..dd895888 100644
+--- a/app-movil/src/pantallas/HojaDeAlbum.js
++++ b/app-movil/src/pantallas/HojaDeAlbum.js
+@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import Animated, { FadeIn, FadeInDown, FlipInYLeft, ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
+ import { aparecer } from '../base/muelle'
+ import { HAY_HOJAS, soltarFoto } from '../../modules/lector'
++import { tapado } from '../../../js/mi-coleccion/encaje.js'
+ import { FIRME, FORMAS, encajar, enPartes, idiomaDeLaHoja, ponerHoja, rejilla, repetidas } from '../base/hoja-de-album'
+ import { M, Seccion, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+@@ -117,8 +118,8 @@ export default function HojaDeAlbum({ route, navigation }) {
+   }
+   const meter = async (x) => {
+     setAAlbum(false)
+-    const { data: f, error } = await supabase.from('user_albums').select('cartas, rejilla, paginas').eq('id', x.id).maybeSingle(); if (error || !f) return avisar('No se ha podido guardar', 'error')
+-    const { porPagina } = rejillaDe(f.rejilla), r = ponerHoja(f.cartas, H.map((y) => (y.carta ? bolsilloDe(y.carta) : null)), { misma: (f.rejilla || '3x3') === forma.id, porPagina, pagina: x.id === album?.id ? pagina : null, tope: MAX_CARTAS })
++    const { data: f, error } = await supabase.from('user_albums').select('*').eq('id', x.id).maybeSingle(); if (error || !f) return avisar('No se ha podido guardar', 'error')
++    const suya = rejillaDe(f.rejilla), { porPagina } = suya, r = ponerHoja(f.cartas, H.map((y) => (y.carta ? bolsilloDe(y.carta) : null)), { misma: (f.rejilla || '3x3') === forma.id, porPagina, pagina: x.id === album?.id ? pagina : null, tope: MAX_CARTAS, tapa: (n) => tapado(f.fondos, n, suya) })
+     const paginas = f.paginas ? Math.max(f.paginas, Math.ceil(r.cartas.length / porPagina)) : f.paginas
+     const g = await supabase.from('user_albums').update({ cartas: r.cartas, paginas, updated_at: new Date().toISOString() }).eq('id', x.id); if (g.error) return avisar('No se ha podido guardar', 'error')
+     qc.setQueryData(['album', x.id], (z) => z && { ...z, cartas: r.cartas, paginas }); qc.invalidateQueries({ queryKey: ['albumes'] }); vibrar('bien'); avisar(r.fuera ? `En ${x.nombre}, menos ${r.fuera}: está lleno` : `En ${x.nombre}, página ${r.pagina + 1}`)
+diff --git a/app-movil/src/piezas/ImagenDeAlbum.js b/app-movil/src/piezas/ImagenDeAlbum.js
+new file mode 100644
+index 00000000..38fd8da6
+--- /dev/null
++++ b/app-movil/src/piezas/ImagenDeAlbum.js
+@@ -0,0 +1,152 @@
++// Imágenes y títulos en las páginas de un álbum (1763), como en la web: ponerlas, moverlas, estirarlas, encuadrarlas y
++// compartir la página. La cuenta de dónde van es la de la web (js/mi-coleccion/encaje.js).
++import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { Alert, TextInput, View, useWindowDimensions } from 'react-native'
++import { Image } from 'expo-image'
++import { LinearGradient } from 'expo-linear-gradient'
++import { useQuery, useQueryClient } from '@tanstack/react-query'
++import { Gesture, GestureDetector } from 'react-native-gesture-handler'
++import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
++import { scheduleOnRN } from 'react-native-worklets'
++import { LETRA, M, usarAcento, usarTema } from '../base/tema'
++import { usarYo } from '../base/sesion'
++import { avisar } from '../base/avisar'
++import { muelle } from '../base/muelle'
++import { Texto } from './Texto'
++import { Toque, vibrar } from './Toque'
++import { Icono } from './Icono'
++import { Carta, PROPORCION } from './Carta'
++import { Hoja } from './Hoja'
++import { Boton, Ficha } from './base'
++import { compartirVista } from './compartir'
++import { borrarImagen, elegirImagen, medir, misImagenes, subirImagen, urlDe } from '../datos/imagenes-de-album'
++import { LARGO_TITULO, MAX_FOTOS, comoSeVe, encuadreMovido, formaDe, hojaDe, ocupadosDe, propuestas } from '../../../js/mi-coleccion/encaje.js'
++
++const entre = (v, a, b) => Math.min(b, Math.max(a, v))
++const largo = (n, lado, hueco) => lado * n + hueco * (n - 1)
++
++// La imagen sobre sus bolsillos, seguida por encima de las costuras, como cuando se recortan las piezas de una sola foto.
++export function Bloque({ b, w, hueco = 8, uri = urlDe(b.r), alCargar, estilo }) {
++  const h = w / PROPORCION, [falla, setFalla] = useState(false), raya = { position: 'absolute', backgroundColor: 'rgba(0,0,0,.26)' }
++  return <View pointerEvents="none" style={[{ width: largo(b.c, w, hueco), height: largo(b.f, h, hueco), borderRadius: Math.min(7, w / 8), overflow: 'hidden', backgroundColor: '#26323c' }, estilo]}>
++    {falla ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="image" tamano={26} color="rgba(255,255,255,.5)" /></View> : <>
++      {b.e && <Image source={{ uri }} blurRadius={16} contentFit="cover" style={{ position: 'absolute', inset: -20, opacity: 0.8 }} />}
++      <Image source={{ uri }} onError={() => setFalla(true)} onLoad={(e) => alCargar?.(e.source)} cachePolicy="disk" contentFit={b.e ? 'contain' : 'cover'} contentPosition={b.e ? 'center' : { left: `${b.px}%`, top: `${b.py}%` }} style={{ flex: 1, transform: [{ scale: b.e ? 1 : b.z }], transformOrigin: `${b.px}% ${b.py}%` }} /></>}
++    {Array.from({ length: b.c - 1 }, (_, k) => <View key={`c${k}`} style={[raya, { left: (k + 1) * (w + hueco) - hueco / 2, width: 1, top: 0, bottom: 0 }]} />)}{Array.from({ length: b.f - 1 }, (_, k) => <View key={`f${k}`} style={[raya, { top: (k + 1) * (h + hueco) - hueco / 2, height: 1, left: 0, right: 0 }]} />)}
++  </View>
++}
++// En su sitio de la página. La toca su dueño para elegirla.
++export const EnSuSitio = ({ b, w, hueco = 8, alTocar }) => <View pointerEvents={alTocar ? 'auto' : 'none'} style={{ position: 'absolute', zIndex: 1, left: b.x * (w + hueco), top: b.y * (w / PROPORCION + hueco) }}>{alTocar ? <Toque hunde={0.98} accessibilityLabel="Tu imagen: tócala para moverla o cambiarla" onPress={alTocar}><Bloque b={b} w={w} hueco={hueco} /></Toque> : <Bloque b={b} w={w} hueco={hueco} />}</View>
++
++// La elegida, por encima de toda la página: con un dedo se mueve, de una esquina se estira, y en «Encuadrar» se mueve lo de
++// dentro (con dos dedos, se acerca). Se queda con todos los toques: así la página no se pasa a mitad.
++export function Elegida({ b, tapadas, w, columnas, filas, margen = 14, encuadrar, color, alCambiar, alSoltar }) {
++  const h = w / PROPORCION, px = w + 8, py = h + 8; const [v, setV] = useState(null), [mal, setMal] = useState(false), lado = useRef({ width: 1, height: 1 }), zona = useRef(null)
++  const dx = useSharedValue(0), dy = useSharedValue(0), modo = useSharedValue(0)
++  const z = v || b, ancho = largo(z.c, w, 8), alto = largo(z.f, h, 8)
++  useLayoutEffect(() => { dx.value = 0; dy.value = 0; setV(null); setMal(false) }, [JSON.stringify(b)])
++  const st = useAnimatedStyle(() => ({ transform: [{ translateX: dx.value }, { translateY: dy.value }] }))
++  const cabe = (q) => { for (let j = 0; j < q.f; j++) for (let i = 0; i < q.c; i++) if (tapadas.has((q.y + j) * columnas + q.x + i)) return false; return true }
++  const mover = (tx, ty) => { const q = { ...b, x: entre(Math.round(b.x + tx / px), 0, columnas - b.c), y: entre(Math.round(b.y + ty / py), 0, filas - b.f) }; if (zona.current && (zona.current.x !== q.x || zona.current.y !== q.y)) vibrar('toque'); zona.current = q; setMal(!cabe(q)) }
++  const estirar = (m, tx, ty) => {
++    let x1 = b.x, y1 = b.y, x2 = b.x + b.c, y2 = b.y + b.f; const cx = Math.round(tx / px), cy = Math.round(ty / py)
++    if (m === 3 || m === 5) x2 = entre(x2 + cx, x1 + 1, columnas); else x1 = entre(x1 + cx, 0, x2 - 1)
++    if (m >= 4) y2 = entre(y2 + cy, y1 + 1, filas); else y1 = entre(y1 + cy, 0, y2 - 1)
++    const q = { ...b, x: x1, y: y1, c: x2 - x1, f: y2 - y1 }, a = zona.current; if (a && a.x === q.x && a.y === q.y && a.c === q.c && a.f === q.f) return
++    vibrar('toque'); zona.current = q; setV(q); setMal(!cabe(q))
++  }
++  const fin = (m) => {
++    const q = zona.current; zona.current = null
++    if (q && cabe(q) && (q.x !== b.x || q.y !== b.y || q.c !== b.c || q.f !== b.f)) {
++      const poner = () => alCambiar({ x: q.x, y: q.y, c: q.c, f: q.f })
++      if (m !== 1) return poner()
++      dx.value = muelle((q.x - b.x) * px); dy.value = muelle((q.y - b.y) * py); setTimeout(poner, 180); return
++    }
++    if (q && !cabe(q)) { vibrar('mal'); avisar('Ahí ya hay otra imagen') }
++    dx.value = muelle(0); dy.value = muelle(0); setV(null); setMal(false)
++  }
++  const base = useRef(null)
++  const dentro = (e) => { const a = base.current; if (!a) return; setV({ ...a, ...encuadreMovido(lado.current.width, lado.current.height, ancho, alto, a, e.translationX, e.translationY) }) }
++  const acercar = (k) => { const a = base.current; if (a) setV({ ...a, z: entre(a.z * k, 1, 4) }) }
++  const guardarDentro = () => { base.current = null; setV((q) => { if (q) setTimeout(() => alCambiar({ px: Math.round(q.px * 10) / 10, py: Math.round(q.py * 10) / 10, z: Math.round(q.z * 100) / 100 }), 0); return q }) }
++  const L = margen + b.x * px, T = margen + b.y * py, R = L + largo(b.c, w, 8), D = T + largo(b.f, h, 8)
++  const dedo = encuadrar
++    ? Gesture.Pan().maxPointers(1).minDistance(2).runOnJS(true).onStart(() => { base.current = z }).onUpdate(dentro).onEnd(guardarDentro)
++    : Gesture.Pan().maxPointers(1).minDistance(5)
++      .onStart((e) => { const x = e.x - e.translationX, y = e.y - e.translationY, c = 30, iz = Math.abs(x - L) < c, de = Math.abs(x - R) < c, ar = Math.abs(y - T) < c, ab = Math.abs(y - D) < c; modo.value = ar && iz ? 2 : ar && de ? 3 : ab && iz ? 4 : ab && de ? 5 : x > L && x < R && y > T && y < D ? 1 : 0 })
++      .onUpdate((e) => { if (modo.value === 1) { dx.value = e.translationX; dy.value = e.translationY; scheduleOnRN(mover, e.translationX, e.translationY) } else if (modo.value) scheduleOnRN(estirar, modo.value, e.translationX, e.translationY) })
++      .onEnd(() => { if (modo.value) scheduleOnRN(fin, modo.value) })
++  const dos = Gesture.Pinch().enabled(Boolean(encuadrar)).runOnJS(true).onStart(() => { base.current = z }).onUpdate((e) => acercar(e.scale)).onEnd(guardarDentro)
++  const toque = Gesture.Tap().runOnJS(true).onEnd((e) => { if (e.x < L || e.x > R || e.y < T || e.y > D) alSoltar() })
++  const accion = (n) => { const [i, j] = { derecha: [1, 0], izquierda: [-1, 0], arriba: [0, -1], abajo: [0, 1] }[n] || [0, 0], q = { ...b, x: entre(b.x + i, 0, columnas - b.c), y: entre(b.y + j, 0, filas - b.f) }; if (cabe(q)) alCambiar({ x: q.x, y: q.y }) }
++  return <GestureDetector gesture={Gesture.Race(dos, dedo, toque)}><View collapsable={false} style={{ position: 'absolute', inset: 0, zIndex: 999 }}>
++    <Animated.View accessible accessibilityLabel={`Tu imagen, ${z.c} por ${z.f} huecos`} accessibilityActions={[['izquierda', 'Mover a la izquierda'], ['derecha', 'Mover a la derecha'], ['arriba', 'Subir'], ['abajo', 'Bajar']].map(([name, label]) => ({ name, label }))} onAccessibilityAction={(e) => accion(e.nativeEvent.actionName)} style={[{ position: 'absolute', left: margen + z.x * px, top: margen + z.y * py, width: ancho, height: alto, boxShadow: '0 10px 26px rgba(0,0,0,.45)' }, st]}>
++      <Bloque b={z} w={w} alCargar={(s) => { if (s?.width) lado.current = s }} estilo={{ opacity: mal ? 0.55 : 1 }} />
++      <View pointerEvents="none" style={{ position: 'absolute', inset: -3, borderWidth: 3, borderRadius: 10, borderStyle: encuadrar ? 'dashed' : 'solid', borderColor: mal ? '#f0525f' : color }} />
++      {!encuadrar && [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => <View key={`${i}${j}`} pointerEvents="none" style={{ position: 'absolute', left: i * ancho - 11, top: j * alto - 11, width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff', borderWidth: 4, borderColor: mal ? '#f0525f' : color }} />)}
++    </Animated.View>
++  </View></GestureDetector>
++}
++export const Redondo = ({ icono, nombre, onPress }) => { const t = usarTema(); return <Toque accessibilityLabel={nombre} vibra="toque" onPress={onPress} estilo={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={icono} tamano={22} /></Toque> }
++// Lo que se puede hacer con la elegida, en el sitio de los botones de la página.
++export function BarraDeImagen({ b, encuadrar, setEncuadrar, alCambiar, quitar, listo, abajo }) {
++  return <View style={{ gap: 12, paddingHorizontal: M, paddingBottom: abajo, paddingTop: 10 }}><Texto tipo="chico" color="medio" centro>{encuadrar ? 'Muévela con un dedo y acércala con dos' : 'Arrástrala a su sitio o estira una esquina'}</Texto>
++    {encuadrar ? <View style={{ flexDirection: 'row', gap: 10 }}><Redondo icono="minus" nombre="Alejar" onPress={() => alCambiar({ z: entre(b.z - 0.25, 1, 4) })} /><Redondo icono="plus" nombre="Acercar" onPress={() => alCambiar({ z: entre(b.z + 0.25, 1, 4) })} /><Boton texto="Listo" estilo={{ flex: 1 }} onPress={() => setEncuadrar(false)} /></View>
++      : <View style={{ flexDirection: 'row', gap: 8 }}>{!b.e && <Boton suave texto="Encuadrar" estilo={{ flex: 1.55, paddingHorizontal: 10 }} onPress={() => setEncuadrar(true)} />}<Boton suave texto={b.e ? 'Llenar' : 'Entera'} estilo={{ flex: 1.1, paddingHorizontal: 10 }} onPress={() => alCambiar({ e: !b.e })} /><Redondo icono="trash" nombre="Quitar de la página" onPress={quitar} /><Boton texto="Listo" estilo={{ flex: 1, paddingHorizontal: 10 }} onPress={listo} /></View>}</View>
++}
++
++// Añadir: tu imagen y cuántos huecos ocupa.
++export function AnadirImagen({ abierta, cerrar, x, pagina, forma, alPoner, alBorrar }) {
++  const yo = usarYo(); const t = usarTema(); const a = usarAcento('Colección'); const qc = useQueryClient(); const { width } = useWindowDimensions(); const { columnas, filas, porPagina } = forma
++  const [img, setImg] = useState(null), [n, setN] = useState(0), [entera, setEntera] = useState(false), [va, setVa] = useState(false)
++  useEffect(() => { if (abierta) { setImg(null); setN(0); setEntera(false) } }, [abierta])
++  const mias = useQuery({ queryKey: ['imagenes-album', yo], enabled: Boolean(abierta && yo), staleTime: 0, queryFn: () => misImagenes(yo) }); const M_ = mias.data || []
++  const hoja = hojaDe(x.fondos, pagina, columnas, filas), ocupados = ocupadosDe(x.cartas || [], pagina, hoja.img, forma)
++  const ops = img ? propuestas(img.ancho / img.alto, columnas, filas, ocupados) : [], z = ops[Math.min(n, ops.length - 1)]
++  const con = async (f) => { setVa(true); try { const r = await f(); if (r) { setImg(r); setN(0); setEntera(false) } } catch (e) { vibrar('mal'); avisar(e?.message || 'Esa imagen no se puede leer', 'error') } setVa(false) }
++  const colocar = async () => { setVa(true); try { const r = img.r || await subirImagen(yo, img.uri); qc.invalidateQueries({ queryKey: ['imagenes-album'] }); setImg({ ...img, r }); vibrar('bien'); alPoner({ r, x: z.x, y: z.y, c: z.c, f: z.f, px: 50, py: 50, z: 1, ...(entera ? { e: true } : {}) }) } catch (e) { vibrar('mal'); avisar(e?.message || 'No se ha podido subir', 'error') } setVa(false) }
++  const borrar = (r) => Alert.alert('¿Borrar esta imagen?', 'Se quita de todos tus álbumes.', [{ text: 'No', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { try { await borrarImagen(r); qc.setQueryData(['imagenes-album', yo], (L) => L?.filter((q) => q !== r)); alBorrar(r); avisar('Imagen borrada') } catch { vibrar('mal'); avisar('No se ha podido borrar', 'error') } } }])
++  const pie = img ? <View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Atrás" estilo={{ flex: 1 }} onPress={() => setImg(null)} /><Boton texto={va ? (img.r ? 'Colocando…' : 'Subiendo…') : 'Colocarla'} desactivado={va || !z} estilo={{ flex: 2 }} onPress={colocar} /></View> : null
++  const wm = Math.min(40, 150 / (filas / PROPORCION)), cuadro = (width - 2 * M - 20) / 3
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo={img ? '¿Cuántos huecos ocupa?' : 'Añadir una imagen'} pie={pie}><View style={{ paddingHorizontal: M, gap: 16, paddingBottom: 8 }}>
++    {img ? <>
++      <View style={{ alignSelf: 'center', width: largo(columnas, wm, 4), height: largo(filas, wm / PROPORCION, 4) }}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>{Array.from({ length: porPagina }, (_, k) => <View key={k} style={{ width: wm, height: wm / PROPORCION, borderRadius: 4, backgroundColor: ocupados.has(k) ? t.tenue : t.cajaAlta }} />)}</View>{z && <View style={{ position: 'absolute', left: z.x * (wm + 4), top: z.y * (wm / PROPORCION + 4) }}><Bloque b={{ c: z.c, f: z.f, px: 50, py: 50, z: 1, e: entera }} uri={img.uri} w={wm} hueco={4} /></View>}</View>
++      {z ? <><View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}><Ficha texto="Llenar los huecos" puesta={!entera} onPress={() => setEntera(false)} /><Ficha texto="Que se vea entera" puesta={entera} onPress={() => setEntera(true)} /></View>
++        <Texto tipo="chico" color="medio" centro>Tu imagen es {formaDe(img.ancho / img.alto)}. Luego la puedes mover, estirar y encuadrar.</Texto>
++        <View style={{ gap: 9 }}>{ops.map((o, k) => { const si = o === z; return <Toque key={k} vibra="toque" accessibilityRole="radio" accessibilityState={{ selected: si }} onPress={() => setN(k)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 15, padding: 12, borderRadius: 20, backgroundColor: t.caja, borderWidth: 2, borderColor: si ? a.color : 'transparent' }}><View style={{ gap: 2.5 }}>{Array.from({ length: filas }, (_, j) => <View key={j} style={{ flexDirection: 'row', gap: 2.5 }}>{Array.from({ length: columnas }, (_, i) => <View key={i} style={{ width: 9, height: 12, borderRadius: 2, backgroundColor: i < o.c && j < o.f ? a.color : t.cajaAlta }} />)}</View>)}</View><View style={{ flex: 1 }}><Texto tipo="fuerte">{o.n} {o.n === 1 ? 'hueco' : 'huecos'} · {o.c} × {o.f}</Texto><Texto tipo="chico" color="medio">{entera ? (o.ve >= 0.93 ? 'Entera, casi sin borde' : 'Entera, con borde') : comoSeVe(o.ve)}</Texto></View>{k === 0 && <Texto tipo="nota" color={a.color}>La mejor</Texto>}</Toque> })}</View></>
++        : <Texto color="medio" centro>En la página {pagina + 1} no queda ningún hueco. Ve a una con sitio o quita alguna carta.</Texto>}
++    </> : <>
++      <Toque onPress={() => (M_.length >= MAX_FOTOS ? avisar(`Ya tienes ${MAX_FOTOS}: borra alguna`) : con(elegirImagen))} disabled={va} estilo={{ height: 128, borderRadius: 24, borderWidth: 2, borderStyle: 'dashed', borderColor: t.tenue, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: t.caja }}><Icono nombre="image" tamano={30} color={a.color} /><Texto tipo="fuerte">{va ? 'Un momento…' : 'Elegir de tus fotos'}</Texto></Toque>
++      {M_.length > 0 && <><Texto tipo="chico" color="medio">Tus imágenes · {M_.length} de {MAX_FOTOS}</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{M_.map((r, k) => <View key={r} style={{ width: cuadro, height: cuadro, borderRadius: 16, overflow: 'hidden', backgroundColor: t.caja }}><Toque accessibilityLabel={`Usar tu imagen ${k + 1}`} onPress={() => con(async () => ({ r, uri: urlDe(r), ...(await medir(urlDe(r))) }))} estilo={{ flex: 1 }}><Image source={{ uri: urlDe(r) }} contentFit="cover" cachePolicy="disk" style={{ flex: 1 }} /></Toque><Toque accessibilityLabel={`Borrar tu imagen ${k + 1}`} onPress={() => borrar(r)} estilo={{ position: 'absolute', right: 0, top: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,16,24,.72)' }}><Icono nombre="trash" tamano={16} color="#fff" /></View></Toque></View>)}</View></>}
++      <Texto tipo="chico" color="medio">Sube solo imágenes que puedas usar. {x.is_public ? 'Este álbum es público: las ve quien lo abra.' : 'Este álbum es privado: solo lo abres tú.'}</Texto>
++    </>}
++  </View></Hoja>
++}
++
++export function TituloDePagina({ abierta, cerrar, pagina, titulo, guardar }) {
++  const t = usarTema(); const [v, setV] = useState(titulo)
++  useEffect(() => { if (abierta) setV(titulo) }, [abierta])
++  const fin = () => { cerrar(); if (v.trim() !== titulo) guardar(v.trim().slice(0, LARGO_TITULO)) }
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo={`Título de la página ${pagina + 1}`} pie={<Boton texto="Guardar" onPress={fin} />}><View style={{ paddingHorizontal: M, paddingBottom: 8 }}><TextInput autoFocus value={v} onChangeText={setV} maxLength={LARGO_TITULO} onSubmitEditing={fin} returnKeyType="done" accessibilityLabel="Título de la página" placeholder="Vacío, se quita" placeholderTextColor={t.medio} style={{ height: 56, borderRadius: 18, paddingHorizontal: 18, fontSize: 19, fontFamily: LETRA.tituloMedio, color: t.texto, backgroundColor: t.caja }} /></View></Hoja>
++}
++
++// La página para compartir: cartas, imágenes y título. Sin precio: PINGU lo quiso así.
++export function CompartirPagina({ abierta, cerrar, titulo, cartas, imagenes, forma, colores, hojas }) {
++  const ref = useRef(null); const [alta, setAlta] = useState(true), [va, setVa] = useState(false); const { columnas, filas } = forma
++  const W = 540, H = alta ? 960 : 675, k = (alta ? 400 : 330) / H, g = 9
++  const w = Math.floor(Math.min((W - 90 - 36 - g * (columnas - 1)) / columnas, ((H - (alta ? 300 : 190) - g * (filas - 1)) / filas) * PROPORCION))
++  const C = useMemo(() => cartas, [abierta])
++  const ya = async () => { setVa(true); try { await compartirVista(ref, 'pagina-pokedoc') } catch { avisar('No se ha podido compartir', 'error') } setVa(false) }
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="Compartir la página" pie={<Boton texto={va ? 'Un momento…' : 'Compartir'} icono="share" desactivado={va} onPress={ya} />}><View style={{ gap: 16, paddingBottom: 8 }}>
++    <View style={{ alignSelf: 'center', width: W * k, height: H * k, borderRadius: 20, overflow: 'hidden' }}><View style={{ width: W, height: H, transform: [{ scale: k }], transformOrigin: '0% 0%' }}><View ref={ref} collapsable={false} style={{ width: W, height: H, backgroundColor: colores[1] }}>
++      <LinearGradient colors={colores} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: alta ? 34 : 20 }}>
++        <Texto tipo="titulo" centro color="#fff" numberOfLines={2} allowFontScaling={false} estilo={{ fontSize: 40, lineHeight: 48, maxWidth: W - 80, textShadowColor: 'rgba(0,0,0,.45)', textShadowRadius: 8 }}>{titulo}</Texto>
++        <View style={{ padding: 18, borderRadius: 26, backgroundColor: hojas, boxShadow: '0 18px 44px rgba(0,0,0,.45)' }}><View style={{ width: largo(columnas, w, g), height: largo(filas, w / PROPORCION, g) }}>
++          {C.map((c, i) => <View key={i} style={{ position: 'absolute', zIndex: c ? 2 : 0, left: (i % columnas) * (w + g), top: Math.floor(i / columnas) * (w / PROPORCION + g), width: w, height: w / PROPORCION, borderRadius: 9, backgroundColor: c ? 'transparent' : 'rgba(8,16,24,.2)' }}>{c && <Carta carta={c} ancho={w} calidad="high" />}</View>)}
++          {imagenes.map((b, i) => <EnSuSitio key={`i${i}`} b={b} w={w} hueco={g} />)}
++        </View></View>
++        <Texto tipo="fuerte" color="rgba(255,255,255,.85)" allowFontScaling={false} estilo={{ fontSize: 22, lineHeight: 28 }}>pokedoc.es</Texto>
++      </LinearGradient></View></View></View>
++    <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}><Ficha texto="Historia" puesta={alta} onPress={() => setAlta(true)} /><Ficha texto="Publicación" puesta={!alta} onPress={() => setAlta(false)} /></View>
++  </View></Hoja>
++}
+diff --git a/app-movil/src/piezas/TuCuenta.js b/app-movil/src/piezas/TuCuenta.js
+index d8128f09..014a1f81 100644
+--- a/app-movil/src/piezas/TuCuenta.js
++++ b/app-movil/src/piezas/TuCuenta.js
+@@ -1,5 +1,6 @@
+ // Lo de tu cuenta que las tiendas piden dentro de la app (1674): el botón de Apple, borrar la
+ // cuenta y la gente que has bloqueado.
++import { vaciarImagenes } from '../../../js/mi-coleccion/encaje.js'
+ import { useEffect, useState } from 'react'
+ import { TextInput, View } from 'react-native'
+ import * as Apple from 'expo-apple-authentication'
+@@ -49,6 +50,7 @@ export function BorrarCuenta({ abierta, cerrar, alBorrar }) {
+     // Sin la migración 1612, el camino de siempre es el de la web.
+     if (error && /cuenta_borrar_ya|PGRST202|42883/.test(`${error.message} ${error.code}`)) return aLaWeb()
+     if (error) { vibrar('mal'); return avisar('No se ha podido borrar. Prueba otra vez', 'error') }
++    await vaciarImagenes(supabase, perfil.id)
+     cerrar(); await salir().catch(() => {}); avisar('Tu cuenta se ha borrado'); alBorrar?.()
+   }
+   const pie = tienda ? <Boton texto="Pedirlo en la web" icono="externalLink" onPress={aLaWeb} />
+diff --git a/app-movil/src/piezas/imagenes-pdf.js b/app-movil/src/piezas/imagenes-pdf.js
+new file mode 100644
+index 00000000..18b148a2
+--- /dev/null
++++ b/app-movil/src/piezas/imagenes-pdf.js
+@@ -0,0 +1,44 @@
++// Las imágenes de un álbum en piezas del tamaño del bolsillo (1763): un PDF A4 a tamaño real, numerado, y detrás el mapa.
++// Puro: se prueba con node. Bajar las fotos y pasarlas a JPEG es cosa de datos/imagenes-de-album.js.
++import { ALTO_MM, ANCHO_MM, hojaDe, paginasConImagen, piezasDe, trozoDe } from '../../../js/mi-coleccion/encaje.js'
++import { hacerPdf } from './pdf'
++
++const MM = 72 / 25.4, GRIS = '#52717f', NEGRA = '#0d1b2a'
++// Cómo se pinta la foto para que en la caja salga justo su trozo. En milímetros.
++const enCaja = (foto, x, caja) => {
++  const W = ANCHO_MM * x.i.c, H = ALTO_MM * x.i.f, X = caja.x - ANCHO_MM * x.c * caja.k, Y = caja.y - ALTO_MM * x.f * caja.k, pon = (f, t, k = caja.k) => ({ foto: f, x: caja.x * MM, y: caja.y * MM, ancho: caja.w * MM, alto: caja.h * MM, fx: (X - t.sx * t.e * k) * MM, fy: (Y - t.sy * t.e * k) * MM, fw: f.ancho * t.e * k * MM, fh: f.alto * t.e * k * MM })
++  const llena = (f, q) => { const t = trozoDe(f.ancho, f.alto, W, H, q); return pon(f, { ...t, e: W / t.sw }) }
++  if (!x.i.e) return [llena(foto, x.i)]
++  const e = Math.min(W / foto.ancho, H / foto.alto), t = { e, sx: -(W / e - foto.ancho) / 2, sy: -(H / e - foto.alto) / 2 }
++  return [llena(foto.mini || foto, { z: 1.2 }), pon(foto, t)]
++}
++export function hojasDeImagenes(album, forma, fotos) {
++  const P = paginasConImagen(album.fondos), L = piezasDe(album, forma, P).filter((x) => fotos.get(x.i.r)), hojas = [], total = Math.ceil(L.length / 9) + 1
++  const pie = (a, k) => [{ texto: a, x: 10.5 * MM, y: 8 * MM, t: 8, color: GRIS }, { texto: `PokeDoc · ${k} de ${total}`, x: 199.5 * MM, y: 8 * MM, t: 8, color: GRIS, fin: true }]
++  for (let q = 0; q < L.length; q += 9) {
++    const S = [], suyas = L.slice(q, q + 9)
++    suyas.forEach((x, k) => {
++      const c = { x: 10.5 + (k % 3) * ANCHO_MM, y: 16.5 + Math.floor(k / 3) * ALTO_MM, w: ANCHO_MM, h: ALTO_MM, k: 1 }
++      S.push(...enCaja(fotos.get(x.i.r), x, c), { caja: true, color: '#ffffff', x: (c.x + c.w - 7) * MM, y: (c.y + c.h - 5) * MM, ancho: 6 * MM, alto: 4 * MM }, { texto: String(x.n), x: (c.x + c.w - 1.8) * MM, y: (c.y + c.h - 2) * MM, t: 8, gordo: true, color: NEGRA, fin: true })
++    })
++    // Las marcas de corte, fuera de las piezas.
++    const col = Math.min(3, suyas.length), fil = Math.ceil(suyas.length / 3), ab = 16.5 + fil * ALTO_MM, de = 10.5 + col * ANCHO_MM, r = (x, y, x2, y2) => ({ raya: true, x: x * MM, y: y * MM, x2: x2 * MM, y2: y2 * MM })
++    for (let k = 0; k <= col; k++) { const x = 10.5 + k * ANCHO_MM; S.push(r(x, 10, x, 15.5), r(x, ab + 1, x, ab + 6.5)) }
++    for (let k = 0; k <= fil; k++) { const y = 16.5 + k * ALTO_MM; S.push(r(3.5, y, 9.5, y), r(de + 1, y, de + 7, y)) }
++    hojas.push([...pie(`${String(album.nombre || 'Mi álbum').slice(0, 50)} · imprime al 100 % (tamaño real)`, hojas.length + 1), ...S])
++  }
++  if (!hojas.length) return []
++  // El mapa: cada página, con el número de cada pieza en su hueco.
++  const V = P.slice(0, 12), por = V.length > 1 ? 2 : 1, filas = Math.ceil(V.length / por), an = (190 - (por - 1) * 10) / por, al = Math.min(150, (270 - filas * 12) / filas), S = []
++  V.forEach((p, k) => {
++    const w = Math.min((an - 2 * (forma.columnas - 1)) / forma.columnas, ((al - 2 * (forma.filas - 1)) / forma.filas) * (ANCHO_MM / ALTO_MM), 30), h = (w * ALTO_MM) / ANCHO_MM, x0 = 10 + (k % por) * (an + 10), y0 = 24 + Math.floor(k / por) * (al + 12), t = hojaDe(album.fondos, p, forma.columnas, forma.filas).titulo
++    S.push({ texto: `Página ${p + 1}${t ? ` · ${t.slice(0, 34)}` : ''}`, x: x0 * MM, y: (y0 - 2.5) * MM, t: 10, gordo: true, color: NEGRA })
++    for (let n = 0; n < forma.porPagina; n++) {
++      const x = L.find((z) => z.p === p && z.hueco === n), cx = x0 + (n % forma.columnas) * (w + 2), cy = y0 + Math.floor(n / forma.columnas) * (h + 2)
++      if (x) S.push(...enCaja(fotos.get(x.i.r), x, { x: cx, y: cy, w, h, k: w / ANCHO_MM }), { caja: true, color: '#ffffff', x: (cx + w / 2 - 4) * MM, y: (cy + h / 2 - 3.5) * MM, ancho: 8 * MM, alto: 7 * MM }, { texto: String(x.n), x: (cx + w / 2 - (x.n > 9 ? 2.4 : 1.2)) * MM, y: (cy + h / 2 + 1.5) * MM, t: 12, gordo: true, color: NEGRA })
++      else S.push({ caja: true, color: '#e6ebee', x: cx * MM, y: cy * MM, ancho: w * MM, alto: h * MM })
++    }
++  })
++  return [...hojas, [...pie('Dónde va cada pieza', total), ...S]]
++}
++export const pdfDeAlbum = (album, forma, fotos) => { const H = hojasDeImagenes(album, forma, fotos); if (!H.length) throw new Error('No hay ninguna imagen que imprimir'); return hacerPdf(H) }
+diff --git a/app-movil/src/piezas/pdf.js b/app-movil/src/piezas/pdf.js
+index b60b5e8b..afea7548 100644
+--- a/app-movil/src/piezas/pdf.js
++++ b/app-movil/src/piezas/pdf.js
+@@ -10,10 +10,14 @@ const color = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255
+ // Cada hoja es una lista de piezas: {t:'texto'} o {t:'caja'}, con el origen arriba a la izquierda.
+ export function hacerPdf(hojas, W = 595, H = 842) {
+   const O = ['<</Type/Catalog/Pages 2 0 R>>', `<</Type/Pages/Count ${hojas.length}/Kids[${hojas.map((_, i) => `${5 + i * 2} 0 R`).join(' ')}]>>`, ...['Helvetica', 'Helvetica-Bold'].map((f) => `<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`)]
++  // Las fotos van al final, una vez cada una aunque salga en varias piezas.
++  const fotos = [...new Set(hojas.flat().filter((p) => p.foto).map((p) => p.foto))], deFoto = (f) => 5 + hojas.length * 2 + fotos.indexOf(f)
++  const n = (v) => Number(v).toFixed(2)
+   hojas.forEach((P, i) => {
+-    const s = P.map((p) => p.caja ? `${color(p.color)} rg ${p.x} ${(H - p.y - p.alto).toFixed(1)} ${p.ancho} ${p.alto} re f` : `BT /F${p.gordo ? 2 : 1} ${p.t || 10} Tf ${color(p.color || '#0d1b2a')} rg ${(p.fin ? p.x - anchoTexto(p.texto, p.t || 10) : p.x).toFixed(1)} ${(H - p.y).toFixed(1)} Td (${texto(p.texto)}) Tj ET`).join('\n')
+-    O.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6 + i * 2} 0 R>>`, `<</Length ${s.length}>>stream\n${s}\nendstream`)
++    const s = P.map((p) => p.foto ? `q ${n(p.x)} ${n(H - p.y - p.alto)} ${n(p.ancho)} ${n(p.alto)} re W n ${n(p.fw)} 0 0 ${n(p.fh)} ${n(p.fx)} ${n(H - p.fy - p.fh)} cm /I${fotos.indexOf(p.foto)} Do Q` : p.raya ? `${color(p.color || '#9aa7ae')} RG 0.6 w ${n(p.x)} ${n(H - p.y)} m ${n(p.x2)} ${n(H - p.y2)} l S` : p.caja ? `${color(p.color)} rg ${p.x} ${(H - p.y - p.alto).toFixed(1)} ${p.ancho} ${p.alto} re f` : `BT /F${p.gordo ? 2 : 1} ${p.t || 10} Tf ${color(p.color || '#0d1b2a')} rg ${(p.fin ? p.x - anchoTexto(p.texto, p.t || 10) : p.x).toFixed(1)} ${(H - p.y).toFixed(1)} Td (${texto(p.texto)}) Tj ET`).join('\n')
++    O.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>${fotos.length ? `/XObject<<${fotos.map((f, k) => `/I${k} ${deFoto(f)} 0 R`).join('')}>>` : ''}>>/Contents ${6 + i * 2} 0 R>>`, `<</Length ${s.length}>>stream\n${s}\nendstream`)
+   })
++  for (const f of fotos) O.push(`<</Type/XObject/Subtype/Image/Width ${f.ancho}/Height ${f.alto}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Interpolate true/Length ${f.datos.length}>>stream\n${f.datos}\nendstream`)
+   let f = '%PDF-1.4\n'; const sitio = []
+   O.forEach((o, i) => { sitio.push(f.length); f += `${i + 1} 0 obj\n${o}\nendobj\n` })
+   const x = f.length
+diff --git a/js/mi-coleccion/encaje.js b/js/mi-coleccion/encaje.js
+index 1377b1a6..828c6dbf 100644
+--- a/js/mi-coleccion/encaje.js
++++ b/js/mi-coleccion/encaje.js
+@@ -119,6 +119,23 @@ export function encuadreMovido(iw, ih, w, h, e, dx, dy) {
+   return { px: libreX > 0.5 ? entre(e.px - (dx / libreX) * 100, 0, 100) : e.px, py: libreY > 0.5 ? entre(e.py - (dy / libreY) * 100, 0, 100) : e.py }
+ }
+ 
++// ── Para imprimir ──
++// Las piezas de unas páginas, en el orden en que se colocan.
++export function piezasDe(album, forma, paginas) {
++  const L = []
++  for (const p of paginas) {
++    hojaDe(album.fondos, p, forma.columnas, forma.filas).img.forEach((i, k) => {
++      for (let f = 0; f < i.f; f++) for (let c = 0; c < i.c; c++) {
++        const hueco = (i.y + f) * forma.columnas + i.x + c
++        L.push({ n: 0, p, k, i, c, f, hueco, conCarta: Boolean(album.cartas[p * forma.porPagina + hueco]?.id) })
++      }
++    })
++  }
++  // Donde ya hay una carta no hace falta pieza: la tapa.
++  return L.filter((x) => !x.conCarta).map((x, n) => ({ ...x, n: n + 1 }))
++}
++export const paginasConImagen = (fondos) => Object.keys(fondos || {}).filter((p) => fondos[p]?.img?.length).map(Number).sort((a, b) => a - b)
++
+ // Al borrar una cuenta se van también sus archivos: la base borra los álbumes, pero no puede
+ // tocar el cubo. Nunca para el borrado si falla.
+ export async function vaciarImagenes(supabase, uid) {
+diff --git a/js/mi-coleccion/imprimir-imagenes.js b/js/mi-coleccion/imprimir-imagenes.js
+index 7802654a..7339cde1 100644
+--- a/js/mi-coleccion/imprimir-imagenes.js
++++ b/js/mi-coleccion/imprimir-imagenes.js
+@@ -4,27 +4,11 @@ import { pdfDeImagenes, PUNTOS_POR_MM } from '../tiendas-puro.js'
+ import { cargarImagen, redondeado } from '../imagen-compartir.js'
+ import { showToast } from '../toast.js'
+ import { icons } from '../icons.js'
+-import { hojaDe } from './encaje.js'
++import { hojaDe, paginasConImagen, piezasDe } from './encaje.js'
+ import { CARTA, POR_HOJA, rejillaA4, marcasDeCorte, comoJpeg, bajar, PX_MM } from './imprimir-huecos.js'
+ import { pintarImagen } from './imagen-pagina.js'
+ import { urlDe } from './album-imagenes.js'
+ 
+-// Puro: las piezas de unas páginas, en el orden en que se colocan.
+-export function piezasDe(album, forma, paginas) {
+-  const L = []
+-  for (const p of paginas) {
+-    hojaDe(album.fondos, p, forma.columnas, forma.filas).img.forEach((i, k) => {
+-      for (let f = 0; f < i.f; f++) for (let c = 0; c < i.c; c++) {
+-        const hueco = (i.y + f) * forma.columnas + i.x + c
+-        L.push({ n: 0, p, k, i, c, f, hueco, conCarta: Boolean(album.cartas[p * forma.porPagina + hueco]?.id) })
+-      }
+-    })
+-  }
+-  // Donde ya hay una carta no hace falta pieza: la tapa.
+-  return L.filter((x) => !x.conCarta).map((x, n) => ({ ...x, n: n + 1 }))
+-}
+-export const paginasConImagen = (fondos) => Object.keys(fondos || {}).filter((p) => fondos[p]?.img?.length).map(Number).sort((a, b) => a - b)
+-
+ const mm = (v) => v * PX_MM
+ const LETRA = 'Inter, system-ui, sans-serif'
+ function hojaBlanca() {
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index d0c2bcef..98c6bd4f 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -1004,6 +1004,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   necesita su enlace de verdad, su icono en `ICONO_AVISO` y su montón en `MONTONES` (`pantallas/Avisos.js`); con botón, solo si espera algo de ti.
+ - **Lo que llevas de un logro sale de `avancesDeLogros`** (1738), con las mismas cuentas que lo dan. Una condición nueva entra en `SE_CUENTAN` solo si
+   su número es el que dice su frase.
++- **Lo que se arrastra sobre la hoja de un álbum va encima de `Hojear`, no dentro** (1763, `Elegida` en `piezas/ImagenDeAlbum.js`): dentro, el gesto de pasar página gana a media arrastrada. Y dónde cae cada imagen lo dice `js/mi-coleccion/encaje.js`, el mismo de la web: quien busque un hueco libre en un álbum pregunta también a `tapado`.
+ - **La app en las tiendas se enciende en un solo sitio** (1741): los dos enlaces de `app-version.json` y `node generar-tiendas.mjs`, que va el ÚLTIMO de
+   los generadores. Una página nueva donde se juegue o se escriba entra en `SIN_AVISO`; algo nuevo fijo arriba en el móvil suma `var(--tira, 0px)` a su
+   `top`. Una ruta nueva que abra la app va en `intentFilters` (app.json) Y en `RUTAS` (`netlify/functions/enlaces-iphone.mjs`): la prueba las compara.
 -- 
 2.43.0
 
