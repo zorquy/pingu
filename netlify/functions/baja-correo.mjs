@@ -40,6 +40,7 @@ const NOMBRES = {
   guide_approved: 'los avisos de cuando se aprueba tu guía',
   guide_rejected: 'los avisos de cuando tu guía necesita cambios',
   // 1602: sin esta clave, la baja desde ese correo apagaría todos.
+  album_foto_quitada: 'los avisos de cuando quitamos una imagen de tus álbumes',
   creador_post_quitado: 'los avisos de cuando quitamos un post de tu perfil',
   // Solo lo recibe el equipo, pero tiene que estar aquí igual: un tipo
   // que esta lista no reconoce apaga TODOS los correos de esa persona

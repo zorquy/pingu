@@ -55,6 +55,9 @@ export function archivadorHtml({
   portada = null,
   // 1048: acabado de la tapa, color de las hojas y cierre (ver `estiloDe`).
   estilo = null,
+  // 1762: el título de una página y las imágenes que ocupan varios bolsillos.
+  tituloDe = null,
+  dentroDe = null,
 }) {
   const e = estiloDe(estilo)
   const POR_PAGINA = porPagina
@@ -63,6 +66,10 @@ export function archivadorHtml({
   let p0 = Math.min(Math.max(0, pagina), paginas - 1)
   p0 -= p0 % deUnaVez
   const hojas = []
+  // Si una de las dos lleva título, las dos le hacen sitio: si no, un lado quedaría más alto.
+  const titulos = new Map()
+  for (let p = p0; tituloDe && p < Math.min(paginas, p0 + deUnaVez); p++) titulos.set(p, tituloDe(p) || '')
+  const conTitulo = [...titulos.values()].some(Boolean)
   const ladoDe = (p) => (deUnaVez > 1 && p === p0 ? 'mc-hoja-izq' : 'mc-hoja-der')
   for (let p = p0; p < Math.min(paginas, p0 + deUnaVez); p++) {
     if (antes && p === 0) {
@@ -73,12 +80,14 @@ export function archivadorHtml({
     const trozo = lista.slice(desde, desde + POR_PAGINA)
     hojas.push(
       // Con la tapa delante, la primera hoja de cartas sigue siendo la 1.
-      `<div class="mc-hoja ${ladoDe(p)}" aria-label="Página ${p + 1 - antes}">` +
+      `<div class="mc-hoja ${ladoDe(p)}" data-pagina="${p}" aria-label="Página ${p + 1 - antes}">` +
         cabeceraHtml(p + 1 - antes, trozo, numeroDe) +
+        (conTitulo ? `<div class="mc-hoja-titulo">${titulos.get(p)}</div>` : '') +
         trozo.map((item, i) => pintarBolsillo(item, desde + i)).join('') +
         (pintarHueco
           ? Array.from({ length: POR_PAGINA - trozo.length }, (_, k) => pintarHueco(desde + trozo.length + k)).join('')
           : '<span class="mc-bolsillo mc-bolsillo-vacio" aria-hidden="true"></span>'.repeat(POR_PAGINA - trozo.length)) +
+        (dentroDe?.(p, conTitulo ? 2 : 1) || '') +
         esquinaHtml(conEsquinas, deUnaVez > 1 && p === p0 ? 'antes' : 'despues', p0, deUnaVez, paginas) +
         '</div>'
     )

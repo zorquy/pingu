@@ -1633,3 +1633,8 @@ img.icono-bola.icono-version { display: inline-block; image-rendering: pixelated
   .cur-barra { grid-column: 1 / -1; }
   .cur-orden { margin-left: 0; }
 }
+
+/* Las imágenes de un álbum reportado (1762). */
+.admin-album-fotos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.admin-album-fotos > span { display: grid; gap: 4px; justify-items: center; }
+.admin-album-fotos img { display: block; width: 96px; height: 96px; object-fit: cover; border-radius: 8px; }

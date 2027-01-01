@@ -108572,6 +108572,24 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1762 — Imágenes y títulos en las páginas de un álbum
+
+`user_albums.fondos` (jsonb, por página desde 0): `{ "0": { titulo, img: [{ r, x, y, c, f, px, py, z, e }] } }`. `r` es la
+ruta en el cubo `album-fotos` (`<uid>/<uuid>.webp`), nunca una URL; `x,y,c,f` son bolsillos; `px,py,z` el encuadre y `e`
+«que se vea entera». La base lo comprueba (`album_fondos_valen`): solo rutas del dueño, seis imágenes por página.
+
+- **El cubo es público con nombres que no se adivinan** (como `tienda-fotos`), para poder dibujarlo en un lienzo. Nadie
+  lista lo de otro. En un álbum privado la imagen no sale en ningún sitio, pero la dirección exacta se abre: así lo dice
+  la privacidad.
+- **La cuenta es una** (`encaje.js`, pura, la usan web y app): formas que se proponen, bolsillos tapados, encuadre.
+  `object-position` + `scale` en pantalla y `trozoDe` en el lienzo dan el mismo recorte.
+- **Una carta nunca cae sola debajo de una imagen**: `sitioLibre` (album-sitio.js) y «Añadir» saltan esos bolsillos.
+  Si la pones tú a mano, va encima.
+- **Veinte imágenes por persona**, de hasta 5 MB; se comprimen a 2.000 px antes de subir.
+- **Moderar**: un álbum público se reporta (`content_reports`, tipo `album`); /admin enseña sus imágenes y «Quitar» las
+  saca de todos los álbumes de su dueño (`album_foto_quitar`), borra el archivo y le avisa (`album_foto_quitada`).
+- **Borrar la cuenta** vacía su carpeta desde el cliente (`vaciarImagenes`): SQL no puede borrar del cubo.
+
 ## Tanda 1761 — Tocar un cameo desde la ficha de una carta
 
 `/cartas` no tiene Pokédex: `?ver=pokedex` allí cae en las expansiones. Todo enlace a un Pokémon va a

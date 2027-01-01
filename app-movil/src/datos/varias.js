@@ -56,7 +56,7 @@ export async function quitarLas(yo, lineas) {
 export function llenarAlbum(album, cartas) {
   const k = (id, m) => `${id}|${m || 'WEST'}`, C = Array.isArray(album.cartas) ? album.cartas : [], hay = new Set(C.filter((b) => b?.id).map((b) => k(b.id, b.m))), cabe = capacidadDe(album)
   let L = C, entran = 0, estaban = 0, fuera = 0
-  for (const c of cartas) { if (hay.has(k(c.id, c.market))) { estaban++; continue } if (sitioLibre({ cartas: L }) >= cabe) { fuera++; continue } L = conLaCarta({ cartas: L }, bolsilloDe(c, c.__variante)); hay.add(k(c.id, c.market)); entran++ }
+  for (const c of cartas) { if (hay.has(k(c.id, c.market))) { estaban++; continue } if (sitioLibre({ ...album, cartas: L }) >= cabe) { fuera++; continue } L = conLaCarta({ ...album, cartas: L }, bolsilloDe(c, c.__variante)); hay.add(k(c.id, c.market)); entran++ }
   return { cartas: L, entran, estaban, fuera }
 }
 export async function meterLasEnAlbum(id, cartas) {

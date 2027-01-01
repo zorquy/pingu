@@ -6,7 +6,7 @@ import { pdfDeImagenes, PUNTOS_POR_MM } from '../tiendas-puro.js'
 import { showToast } from '../toast.js'
 
 // 8 px por mm (203 ppp): la foto se ve nítida en una carta de verdad.
-const PX_MM = 8
+export const PX_MM = 8
 export const CARTA = { w: 63, h: 88 }
 export const POR_HOJA = 9
 // Más de esto es un set entero sin empezar: mejor por partes.
@@ -149,7 +149,7 @@ function dibujarHueco(ctx, caja, { nombre, numero, set, img, conFoto }) {
 }
 
 // Las marcas de corte, fuera de la rejilla: una raya por cada corte.
-function marcasDeCorte(ctx, cajas) {
+export function marcasDeCorte(ctx, cajas) {
   const xs = [...new Set(cajas.flatMap((c) => [c.x, c.x + c.w]))]
   const ys = [...new Set(cajas.flatMap((c) => [c.y, c.y + c.h]))]
   const [x0, x1] = [Math.min(...xs), Math.max(...xs)]
@@ -187,7 +187,7 @@ async function dibujarHoja({ fichas, conFoto, album, pagina, total }) {
   return c
 }
 
-const comoJpeg = (c) => new Promise((ok, mal) => c.toBlob((b) => (b ? b.arrayBuffer().then((a) => ok({ jpeg: new Uint8Array(a), ancho: c.width, alto: c.height }), mal) : mal(new Error('sin imagen'))), 'image/jpeg', 0.85))
+export const comoJpeg = (c) => new Promise((ok, mal) => c.toBlob((b) => (b ? b.arrayBuffer().then((a) => ok({ jpeg: new Uint8Array(a), ancho: c.width, alto: c.height }), mal) : mal(new Error('sin imagen'))), 'image/jpeg', 0.85))
 
 // El PDF entero, en bytes (lo usa la prueba).
 export async function pdfDeHuecos({ album, huecos, cartaDe, nombreDe, conFoto = true, alAvanzar }) {
@@ -205,7 +205,7 @@ export async function pdfDeHuecos({ album, huecos, cartaDe, nombreDe, conFoto = 
   return { bytes: pdfDeImagenes(paginas, { anchoPt: 210 * PUNTOS_POR_MM, altoPt: 297 * PUNTOS_POR_MM }), hojas: hojas.length, fuera }
 }
 
-function bajar(bytes, nombre) {
+export function bajar(bytes, nombre) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }))
   a.download = nombre

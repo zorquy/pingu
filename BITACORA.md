@@ -4,6 +4,14 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2027-01-01 (1001) — PINGU-Claude (1762 — Imágenes y títulos en las páginas de un álbum, web)
+
+- **Qué**: el «Michi method» que pidió PINGU. En un álbum tuyo (binder), «Imagen» sube una foto tuya y te propone cuántos huecos ocupa; luego se mueve, se estira, se encuadra o se ve entera. Cada página puede llevar título, y debajo dice lo que vale lo que tienes ahí. Se imprime en piezas de 63 × 88 mm con su mapa. Al compartir la página sale la imagen, sin precio. Solo imágenes de cada uno: PokeDoc no da ninguna (PINGU).
+- **Ficheros**: `js/mi-coleccion/encaje.js`, `album-imagenes.js`, `album-imagenes-editar.js`, `imprimir-imagenes.js` y `css/album-imagenes.css` (nuevos); `albumes.js`, `archivador.js`, `imagen-pagina.js`, `album-sitio.js`, `imprimir-huecos.js`, `armonia-panel.js`, `mi-coleccion.html`, `cartas.html`, `admin/js/admin.js`, `usuarios-admin.js`, `ajustes.js`, `avisos-grupos.js`, `email-plantilla.js`, `baja-correo.mjs`, `privacidad.html`, `schema-check.js`.
+- **SQL**: `supabase-migration-1762-imagenes-de-album.sql`, ANTES de subir la web (sin ella no sale nada de esto y lo demás va igual).
+- **Pruebas**: `test-tanda-1762.mjs` (base), `-puro`, `-pantalla` (móvil y PC) y `-admin`.
+- **Pendiente**: ejecutar la SQL y «sube». Las apps, en la 1763.
+
 ## 2026-12-31 (1000) — PINGU · Apple: ficha nueva y la 118 reenviada
 
 - Apple rechazó la 1.0.1 (118) por la FICHA (4.1a: contenido que se parece a Pokémon sin permiso), no por la app.

@@ -707,6 +707,7 @@ const REPORT_TYPE_LABELS = {
   forum_post: `${icons.messageSquare(14)} Mensaje del foro`,
   user: `${icons.user(14)} Persona`,
   valoracion: `${icons.star(14)} Valoración`,
+  album: `${icons.image(14)} Álbum`,
 }
 
 function snippet(text, len = 90) {
@@ -715,6 +716,7 @@ function snippet(text, len = 90) {
   return clean.length > len ? clean.slice(0, len) + '…' : clean
 }
 
+const urlDeAlbum = (r) => supabase.storage.from('album-fotos').getPublicUrl(r).data.publicUrl
 async function loadContentPreviews(reports) {
   const idsByType = reports.reduce((acc, r) => {
     acc[r.content_type] = acc[r.content_type] || []
@@ -748,6 +750,19 @@ async function loadContentPreviews(reports) {
         text: `${nombre(v.de)} sobre ${nombre(v.para)} · ${v.valor === 'bien' ? 'Todo bien' : 'Algo falló'}: ${snippet(v.texto, 300)}${v.respuesta ? ` — Le contestó: ${snippet(v.respuesta, 160)}` : ''}`,
         url: de(v.para) ? `${profileUrl(de(v.para))}?opiniones=1` : null,
         quitable: !v.oculta_at,
+      }
+    })
+  }
+
+  // Un álbum (1762): su nombre, sus títulos y las imágenes que ha subido, aunque ya sea privado.
+  if (idsByType.album?.length > 0) {
+    const { data } = await supabase.rpc('albumes_reportados', { p_ids: [...new Set(idsByType.album)] })
+    ;(data || []).forEach((a) => {
+      const hojas = Object.values(a.fondos || {})
+      previews[a.id] = {
+        text: [a.nombre || 'Álbum', ...hojas.map((h) => h?.titulo).filter(Boolean)].join(' · '),
+        url: a.is_public ? `/mi-coleccion?album=${encodeURIComponent(a.id)}` : null,
+        imagenes: [...new Set(hojas.flatMap((h) => (h?.img || []).map((i) => i.r)))],
       }
     })
   }
@@ -1012,7 +1027,7 @@ async function loadReports() {
                   ? `<a href="${preview.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(preview.text)}</a>`
                   : escapeHtml(preview.text)
                 : '<em>Contenido eliminado</em>'
-            }</td>
+            }${preview?.imagenes?.length ? `<span class="admin-album-fotos">${preview.imagenes.map((r) => `<span><a href="${escapeHtml(urlDeAlbum(r))}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(urlDeAlbum(r))}" alt="Imagen del álbum" width="96" height="96" loading="lazy" /></a><button type="button" data-album-foto-quitar="${escapeHtml(r)}" title="La borra de sus álbumes y se le dice">Quitar</button></span>`).join('')}</span>` : ''}</td>
             <td>${escapeHtml(r.reason || '—')}</td>
             <td>${escapeHtml(reporterName)}</td>
             <td>${new Date(r.created_at).toLocaleDateString('es-ES')}</td>
@@ -1050,6 +1065,19 @@ async function loadReports() {
       const { error } = await supabase.rpc('valoracion_ocultar', { p_id: btn.dataset.valoracionQuitar })
       if (error) return showToast('No se ha podido: ' + error.message)
       showToast('Opinión quitada. Se lo hemos dicho a quien la escribió.', 'success')
+      loadReports()
+    })
+  )
+  // Quitar una imagen de un álbum (1762): dos toques. Se borra de verdad y se le avisa.
+  container.querySelectorAll('[data-album-foto-quitar]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      if (!btn.dataset.seguro) { btn.dataset.seguro = '1'; btn.textContent = '¿Seguro?'; return }
+      btn.disabled = true
+      const r = btn.dataset.albumFotoQuitar
+      const { error } = await supabase.rpc('album_foto_quitar', { p_ruta: r })
+      if (error) { btn.disabled = false; return showToast('No se ha podido: ' + error.message) }
+      const b = await supabase.storage.from('album-fotos').remove([r])
+      showToast(b.error ? 'Quitada del álbum, pero el archivo no se ha podido borrar: prueba otra vez desde Supabase.' : 'Imagen quitada. Se lo hemos dicho a su dueño.', b.error ? 'error' : 'success')
       loadReports()
     })
   )
@@ -1172,6 +1200,7 @@ async function loadAccountDeletionRequests() {
         alert(/admin_borrar_cuenta|PGRST202|42883/.test(`${error.message} ${error.code}`) ? 'Falta ejecutar supabase-migration-1612-borrar-cuenta-ya.sql.' : `No se ha podido: ${error.message}`)
         return
       }
+      void import('../../js/mi-coleccion/encaje.js').then((m) => m.vaciarImagenes(supabase, btn.dataset.deletionBorrar)).catch(() => {})
       loadAccountDeletionRequests()
     })
   )

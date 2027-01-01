@@ -144,6 +144,7 @@ export const TEXTOS_POR_TIPO = {
   tienda_aceptada: { cta: 'Crear la cuenta de la tienda', pie: 'Recibes este correo porque pediste acceso para tu tienda en PokeDoc.' },
   tienda_rechazada: { cta: 'Ir a PokeDoc', pie: 'Recibes este correo porque pediste acceso para tu tienda en PokeDoc.' },
   // 1602: el equipo quita un post de un creador (quitar_post_de_creador).
+  album_foto_quitada: { cta: 'Ver las normas', pie: 'Recibes este correo porque el equipo ha quitado una imagen de un álbum tuyo.' },
   creador_post_quitado: { cta: 'Ver qué cuenta', pie: 'Recibes este correo porque el equipo ha quitado un post de tu perfil de creador.' },
 }
 
@@ -194,6 +195,7 @@ export const FAMILIA_POR_TIPO = {
   tienda_aceptada: 'tiendas',
   tienda_rechazada: 'tiendas',
   creador_post_quitado: 'social',
+  album_foto_quitada: 'social',
 }
 
 export function familiaDeTipo(tipo) {

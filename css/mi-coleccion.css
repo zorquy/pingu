@@ -10849,18 +10849,18 @@ html:not(.mc-puede-marcar) [data-seleccionar] {
   }
 }
 
-.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b) {
+.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b, .mc-alb-valor b) {
   position: relative;
   color: transparent !important;
   text-shadow: none;
   user-select: none;
 }
 
-.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b) > * {
+.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b, .mc-alb-valor b) > * {
   visibility: hidden;
 }
 
-.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b)::after {
+.mc-valor-oculto :is(.mc-cifra-valor dd, .mc-cifra-cambio, .mc-cartera-cifra, .mc-cartera .mc-valor-cambio, .mc-valor-ahora, .mc-valor-chip b, .mc-reparto-ficha b, .mc-valor-lectura-globo b, .mc-alb-valor b)::after {
   content: '*****';
   position: absolute;
   inset: 0;
@@ -13564,7 +13564,20 @@ html.mc-set-abierta .mc-hero { display: none; }
 }
 /* 1615: con su palabra también en el móvil, pero el primero, como cuando era solo icono. */
 @media (max-width: 700px) {
-  .mc-alb-fila > .mc-alb-anadir { order: -2; }
+  .mc-alb-fila > :is(.mc-alb-anadir, .mc-alb-imagen) { order: -2; }
+}
+/* Lo que vale la página y «Reportar el álbum» (1762). */
+.mc-alb-valor { color: var(--text-mid); font-size: var(--t-sm); }
+.mc-alb-valor b { color: var(--text); font-variant-numeric: tabular-nums; }
+.mc-alb-reportar {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--text-mid);
+  font: inherit;
+  font-size: var(--t-xs);
+  text-decoration: underline;
+  cursor: pointer;
 }
 .mc-alb-fila .mc-chip-mando[aria-pressed='true'] {
   background: var(--acento);

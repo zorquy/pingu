@@ -250,6 +250,7 @@ async function borrarCuenta(u) {
     const falta = /admin_borrar_cuenta|PGRST202|42883/.test(`${error.message} ${error.code}`)
     return showToast(falta ? 'Falta ejecutar supabase-migration-1612-borrar-cuenta-ya.sql.' : `No se ha podido: ${error.message}`, 'error')
   }
+  void import('../../js/mi-coleccion/encaje.js').then((m) => m.vaciarImagenes(supabase, u.id)).catch(() => {})
   u.borrado_at = new Date().toISOString()
   u.display_name = 'Usuario borrado'
   repintar()

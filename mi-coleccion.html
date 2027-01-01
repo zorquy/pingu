@@ -1422,6 +1422,8 @@
             <!-- 1615: con «+» y la palabra también en el móvil: con la lupa sola parecía «buscar»
                  y en un álbum de set nadie veía que se pueden añadir promos (foro, RySTCGs). -->
             <button type="button" class="mc-chip-mando mc-alb-anadir" id="mcAlbBuscarAbrir" data-icono="plus" aria-label="Añadir cartas"><span class="mc-chip-texto">Añadir</span></button>
+            <!-- 1762: una imagen tuya que ocupa varios bolsillos. -->
+            <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-alb-imagen hidden" id="mcAlbImagen" data-icono="image" aria-label="Poner una imagen en la página"><span class="mc-chip-texto">Imagen</span></button>
             <button type="button" class="mc-chip-mando mc-alb-ciclo" id="mcAlbQue" data-icono="refreshCw" aria-pressed="true" aria-label="Viendo todas. Toca para ver las que tienes"><span class="mc-chip-texto" id="mcAlbQueTexto">Todas</span><small class="mc-alb-ciclo-n" id="mcAlbQueCuenta"></small></button>
             <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcAlbGris" data-icono="droplet" aria-pressed="false" aria-label="Lo que te falta, en color. Toca para ponerlo en gris"><span class="mc-chip-texto" id="mcAlbGrisTexto">En color</span></button>
             <span class="mc-alb-estado" id="mcAlbEstado" role="status"></span>
@@ -1434,6 +1436,7 @@
                 <!-- 1407: la armonía de las páginas que se ven (por color y escena). -->
                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbOrdenar"><span class="mc-menu-icono" data-icono="sparkles" aria-hidden="true"></span><span>Ordenar la página<small class="mc-menu-nota">Que la escena siga de una carta a otra</small></span></button>
                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbLlenar"><span class="mc-menu-icono" data-icono="layoutGrid" aria-hidden="true"></span><span>Llenar los huecos<small class="mc-menu-nota">Con tus cartas que mejor le van</small></span></button>
+                <button type="button" class="mc-menu-opcion hidden" id="mcAlbTituloHoja"><span class="mc-menu-icono" data-icono="edit" aria-hidden="true"></span><span>Título de la página<small class="mc-menu-nota">Sale encima de las cartas</small></span></button>
                 <button type="button" class="mc-menu-opcion" id="mcAlbIconos" aria-pressed="false"><span class="mc-menu-icono" data-icono="image" aria-hidden="true"></span><span id="mcAlbIconosTexto">Ocultar iconos</span></button>
                 <button type="button" class="mc-menu-opcion" id="mcAlbPublico" aria-pressed="false"><span class="mc-menu-icono" data-icono="eye" aria-hidden="true"></span><span id="mcAlbPublicoTexto">Hacer público</span></button>
                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbPagina"><span class="mc-menu-icono" data-icono="camera" aria-hidden="true"></span><span>Compartir la página<small class="mc-menu-nota">Una imagen para Instagram, con sus colores</small></span></button>
@@ -1442,6 +1445,7 @@
                 <button type="button" class="mc-menu-opcion" id="mcAlbChecklist"><span class="mc-menu-icono" data-icono="checkSquare" aria-hidden="true"></span>Lista para imprimir</button>
                 <!-- 1414: las que faltan a tamaño real, para el bolsillo vacío. -->
                 <button type="button" class="mc-menu-opcion hidden" id="mcAlbHuecos"><span class="mc-menu-icono" data-icono="cards" aria-hidden="true"></span><span>Imprimir los huecos<small class="mc-menu-nota">Las que te faltan, a tamaño real</small></span></button>
+                <button type="button" class="mc-menu-opcion hidden" id="mcAlbImprimirImagenes"><span class="mc-menu-icono" data-icono="image" aria-hidden="true"></span><span>Imprimir las imágenes<small class="mc-menu-nota">En piezas del tamaño del bolsillo</small></span></button>
                 <!-- Borrar no va aquí: un álbum se borra desde la hoja de editar (1032). -->
               </div>
             </details>
@@ -1455,6 +1459,8 @@
                página con lo que tienes de ella; se toca para ir. -->
           <div class="mc-album-paginas">
             <span id="mcAlbPaginas"></span>
+            <span class="mc-alb-valor" id="mcAlbValor"></span>
+            <button type="button" class="mc-alb-reportar hidden" id="mcAlbReportar">Reportar el álbum</button>
           </div>
           <div class="mc-alb-mapa" id="mcAlbMapa" role="group" aria-label="Las páginas del álbum"></div>
           <!-- Al arrastrar una carta sale esto abajo (1048): soltarla aquí la

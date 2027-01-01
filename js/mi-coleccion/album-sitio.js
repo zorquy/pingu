@@ -1,4 +1,5 @@
 import { rejillaDe } from './album-forma.js'
+import { tapado } from './encaje.js'
 
 // Un álbum no pasa de aquí (lo comparte albumes.js).
 export const MAX_CARTAS = 1080
@@ -9,8 +10,11 @@ const bolsillos = (a) => (Array.isArray(a?.cartas) ? a.cartas : [])
 
 export function sitioLibre(album) {
   const cartas = bolsillos(album)
-  const i = cartas.findIndex(esHueco)
-  return i >= 0 ? i : cartas.length
+  const forma = rejillaDe(album?.rejilla)
+  // Un bolsillo con una imagen encima (1762) está ocupado: ahí la carta la taparía sin pedirlo.
+  let i = 0
+  while (!esHueco(cartas[i]) || tapado(album?.fondos, i, forma)) i++
+  return i
 }
 
 export function capacidadDe(album) {

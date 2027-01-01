@@ -212,7 +212,7 @@ export async function llenarHuecos(c, paginas, { alAvanzar = null } = {}) {
   const usadas = new Set()
   for (const p of paginas) {
     for (const i of indicesDePagina(p, porPagina)) {
-      if (cartas[i]?.id) continue
+      if (cartas[i]?.id || c.tapado?.(i)) continue
       const pag = await huellasDePagina({ ...c, album: { ...c.album, cartas } }, p)
       if (!pag.huellas.some(Boolean)) break
       const vecinas = vecinasDe(i, columnas, porPagina).map((v) => ({ ...v, huella: pag.huellas[v.indice - p * porPagina] || null }))

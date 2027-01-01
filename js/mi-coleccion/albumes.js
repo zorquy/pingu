@@ -17,6 +17,8 @@ import { activarArrastre } from './arrastre.js'
 import { iniciarAlbumNuevo, abrirAlbumNuevo, esDeLaNumeracion } from './album-nuevo.js'
 import { variantesDeCarta, VARIANTE_POR_DEFECTO } from './variantes.js'
 import { nombreDeSet, nombreDeCarta } from '../catalogo-series.js'
+import { dentroDe, tituloDe, ponerHoja } from './album-imagenes.js'
+import { hayImagenes, tapado } from './encaje.js'
 const $ = (id) => document.getElementById(id)
 const nombreDe = (c) => nombreDeCarta(c) || 'Carta'
 
@@ -312,6 +314,7 @@ async function pasarCarpetasYa() {
 
 async function pintarLista() {
   apagarSeleccion()
+  imagenes?.soltar()
   $('mcAlbumesDetalle').classList.add('hidden')
   $('mcAlbumesLista').classList.remove('hidden')
   $('mcPanelCarpetas')?.classList.remove('mc-album-abierto')
@@ -403,8 +406,10 @@ export async function abrir(id, { soloVer = false, push = true, llegar = null } 
     return false
   }
   if (!fila) return false
+  imagenes?.soltar()
   actual = { ...fila, cartas: Array.isArray(fila.cartas) ? fila.cartas : [] }
   filtro = 'todas'
+  if (Object.keys(actual.fondos || {}).length) await ponerHoja()
   apagarSeleccion()
   pagina = 0
   await traerCartas(actual.cartas, (esDeSet(actual) && actual.set_market) || 'WEST')
@@ -555,6 +560,7 @@ function pintarDetalle() {
       : `<span class="mc-alb-cuenta"><strong>${ids.length}</strong><span>${ids.length === 1 ? 'carta' : 'cartas'}</span></span>`
   const deUnaVez = window.matchMedia('(min-width: 900px)').matches ? 2 : 1
   const conHojas = !filtrando && Number(actual.paginas) > 0
+  const conFondos = conHojas && esBinder() && Boolean(actual.fondos)
   if (!lista.length && !conHojas) {
     $('mcAlbArchivador').innerHTML = `<p class="subtext">${
       filtro === 'faltan' && ids.length ? '¡Ya las tienes todas!'
@@ -578,6 +584,9 @@ function pintarDetalle() {
       numeroDe: ({ item }) => (esHueco(item) ? '' : cartaDe(item.id)?.local_id ?? ''),
       pintarHueco: esMio() && esBinder() && !filtrando && !marcadas ? huecoHtml : null,
       conEsquinas: true,
+      // 1762: los títulos y las imágenes de cada página.
+      tituloDe: conFondos ? tituloDe(actual, forma(), esMio() && !marcadas) : null,
+      dentroDe: conFondos ? dentroDe(actual, forma(), esMio() && !marcadas) : null,
       // Cómo es este álbum (1050); sin la columna, lo de por defecto.
       estilo: actual.estilo,
     })
@@ -601,6 +610,8 @@ function pintarDetalle() {
   pintarVista()
   encajarAlto()
   pintarCabecera()
+  imagenes?.trasPintar()
+  void decirValor()
 }
 
 function pintarCabecera() {
@@ -646,6 +657,7 @@ function pasarPagina(paso) {
   if (paso < 0 && $('mcAlbAnterior').hidden) return
   if (paso > 0 && $('mcAlbSiguiente').hidden) return
   pagina = Math.max(0, pagina + paso * deUnaVez)
+  imagenes?.soltar()
   ultimoPaso = Math.sign(pagina - antes)
   pintarDetalle()
 }
@@ -680,6 +692,59 @@ function pintarMapa(paginas, deUnaVez, filtrando) {
   caja.innerHTML = html
   // El de ahora, a la vista (en el móvil el mapa es una fila que se desliza).
   caja.querySelector('.aqui')?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+}
+
+// ── Las imágenes de las páginas (1762) ──
+// Sin la columna `fondos` (la migración sin ejecutar) no se ofrece nada.
+let imagenes = null
+const conImagenes = () => Boolean(actual && esMio() && esBinder() && 'fondos' in actual && Number(actual.paginas) > 0)
+function ctxImagenes() {
+  const album = actual
+  return {
+    album,
+    forma: forma(),
+    paginas: () => paginasVistas().filter((p) => p < Math.max(Number(album.paginas) || 1, Math.ceil(album.cartas.length / forma().porPagina))),
+    zona: $('mcAlbArchivador'),
+    uid: ctx.sesion.user.id,
+    guardar(fondos, aviso = null) {
+      if (actual?.id !== album.id) return
+      guardarLuego({ fondos })
+      pintarDetalle()
+      if (!aviso) return
+      showToast(aviso.texto, 'success', { accion: { texto: 'Deshacer', alPulsar: () => {
+        if (actual?.id !== album.id) return void guardarAlbum(album.id, { fondos: aviso.deshacer }).catch((err) => showToast(err.message, 'error'))
+        guardarLuego({ fondos: aviso.deshacer })
+        pintarDetalle()
+      } } })
+    },
+  }
+}
+async function conEditorDeImagenes(haz) {
+  if (!conImagenes() || !soloConTodas()) return
+  if (marcadas) seleccionar(false)
+  try {
+    await ponerHoja()
+    imagenes ||= await import('./album-imagenes-editar.js')
+    imagenes.enganchar($('mcAlbArchivador'))
+    await haz(imagenes, ctxImagenes())
+  } catch (err) {
+    showToast(err.message || 'No se ha podido abrir. Prueba otra vez.', 'error')
+  }
+}
+
+// Lo que vale lo que se ve: solo para su dueño, y tapado con el ojo del Panel.
+let turnoValor = 0
+async function decirValor() {
+  const caja = $('mcAlbValor')
+  if (!caja) return
+  const mio = ++turnoValor
+  const { porPagina } = forma()
+  const ids = esMio() && filtro === 'todas' ? paginasVistas().flatMap((p) => actual.cartas.slice(p * porPagina, (p + 1) * porPagina)).filter((c) => c?.id && tieneItem(c)).map((c) => c.id) : []
+  if (!ids.length) return void (caja.innerHTML = '')
+  const guardados = await datos.preciosGuardados([...new Set(ids)]).catch(() => new Map())
+  if (mio !== turnoValor) return
+  const total = ids.reduce((n, id) => n + (guardados.has(id) ? valorDe(precioDeFila(guardados.get(id))) || 0 : 0), 0)
+  caja.innerHTML = total ? `Lo que tienes aquí: <b><span>${escapeHtml(euros(total))}</span></b>` : ''
 }
 
 function apagarSeleccion() {
@@ -840,6 +905,7 @@ function ctxArmonia() {
       return ids.map(cartaDe).filter(Boolean)
     },
     poner: (c, i) => ponerEnElHueco(c, i),
+    tapado: (i) => tapado(actual.fondos, i, forma()),
   }
 }
 // Las páginas que se ven: una en el móvil, dos en el PC.
@@ -972,7 +1038,7 @@ function guardarLuego(cambios) {
   clearTimeout(temporizador)
   temporizador = setTimeout(async () => {
     try {
-      await guardarAlbum(actual.id, { nombre: actual.nombre, descripcion: actual.descripcion || null, cartas: sinHuecosAlFinal(actual.cartas), is_public: actual.is_public, ...('tapa' in actual ? { tapa: actual.tapa } : {}), ...('portada' in actual ? { portada: actual.portada || null } : {}) })
+      await guardarAlbum(actual.id, { nombre: actual.nombre, descripcion: actual.descripcion || null, cartas: sinHuecosAlFinal(actual.cartas), is_public: actual.is_public, ...('tapa' in actual ? { tapa: actual.tapa } : {}), ...('portada' in actual ? { portada: actual.portada || null } : {}), ...('fondos' in actual ? { fondos: actual.fondos || {} } : {}) })
       $('mcAlbEstado').textContent = 'Guardado'
     } catch (err) {
       $('mcAlbEstado').textContent = ''
@@ -1029,7 +1095,11 @@ function pintarVista() {
   $('mcAlbOrdenar')?.classList.toggle('hidden', !armonia)
   $('mcAlbLlenar')?.classList.toggle('hidden', !armonia)
   // Presume de página (1409): de un álbum tuyo con alguna carta.
-  $('mcAlbPagina')?.classList.toggle('hidden', !(actual && esMio() && actual.cartas.some((c) => c?.id)))
+  $('mcAlbPagina')?.classList.toggle('hidden', !(actual && esMio() && (actual.cartas.some((c) => c?.id) || hayImagenes(actual.fondos))))
+  // Imágenes y títulos (1762).
+  for (const id of ['mcAlbImagen', 'mcAlbTituloHoja']) $(id)?.classList.toggle('hidden', !conImagenes())
+  $('mcAlbImprimirImagenes')?.classList.toggle('hidden', !(conImagenes() && hayImagenes(actual.fondos)))
+  $('mcAlbReportar')?.classList.toggle('hidden', !(ctx.sesion && !esMio() && 'fondos' in actual))
   $('mcAlbHuecos')?.classList.toggle('hidden', !(actual && esMio() && actual.cartas.some((c) => c?.id && !tieneItem(c))))
 }
 
@@ -1060,8 +1130,11 @@ function abrirAnadirAlAlbum() {
 function anadir(c) {
   if (!c) return
   // En un binder, al primer bolsillo vacío (760); si no hay, al final.
-  const hueco = esBinder() ? actual.cartas.findIndex(esHueco) : -1
-  const sitio = hueco >= 0 ? hueco : actual.cartas.length
+  // Los que tapa una imagen (1762) se saltan: ahí solo se pone una carta a propósito.
+  const libre = (i) => !tapado(actual.fondos, i, forma())
+  const hueco = esBinder() ? actual.cartas.findIndex((x, i) => esHueco(x) && libre(i)) : -1
+  let sitio = hueco >= 0 ? hueco : actual.cartas.length
+  while (esBinder() && hueco < 0 && sitio < MAX_CARTAS && !libre(sitio)) sitio++
   if (sitio >= MAX_CARTAS) return showToast(`Un álbum admite hasta ${MAX_CARTAS} cartas.`, 'error')
   cartasDelAlbum.set(c.id, c)
   guardarLuego({ cartas: ponerEnBolsillo(actual.cartas, sitio, c.id, extraDe(c)) })
@@ -1277,6 +1350,39 @@ export function iniciarAlbumes(contexto) {
       b.disabled = false
     }
   })
+  // Las imágenes de las páginas (1762): ponerlas, el título, imprimirlas y reportar las de otro.
+  $('mcAlbImagen')?.addEventListener('click', () => void conEditorDeImagenes((m, c) => m.abrirAnadir(c)))
+  $('mcAlbTituloHoja')?.addEventListener('click', () => {
+    cerrarMenu()
+    void conEditorDeImagenes((m, c) => m.abrirTitulo(c, c.paginas()))
+  })
+  $('mcAlbImprimirImagenes')?.addEventListener('click', async () => {
+    cerrarMenu()
+    const b = $('mcAlbImprimirImagenes')
+    b.disabled = true
+    try {
+      const { imprimirImagenes } = await import('./imprimir-imagenes.js')
+      await imprimirImagenes({ album: actual, forma: forma(), paginas: paginasVistas() })
+    } catch (err) {
+      showToast(err.message || 'No se han podido preparar las hojas.', 'error')
+    } finally {
+      b.disabled = false
+    }
+  })
+  $('mcAlbReportar')?.addEventListener('click', async () => {
+    const { abrirMasDePersona } = await import('../persona-mas.js')
+    void abrirMasDePersona({ yo: ctx.sesion.user.id, persona: { id: actual.user_id, display_name: 'este álbum' }, boton: $('mcAlbReportar'), compartir: false, reporte: ['album', actual.id] })
+  })
+  // En el PC, soltar una imagen encima del álbum abre la ventana con ella puesta.
+  const arch = $('mcAlbArchivador')
+  const conArchivo = (e) => conImagenes() && [...(e.dataTransfer?.types || [])].includes('Files')
+  arch?.addEventListener('dragover', (e) => conArchivo(e) && e.preventDefault())
+  arch?.addEventListener('drop', (e) => {
+    if (!conArchivo(e)) return
+    e.preventDefault()
+    const archivo = e.dataTransfer.files?.[0]
+    void conEditorDeImagenes((m, c) => m.abrirAnadir(c, archivo))
+  })
   // Imprimir los huecos (1414): las que faltan, a tamaño real, en un PDF.
   $('mcAlbHuecos')?.addEventListener('click', async () => {
     cerrarMenu()
@@ -1347,9 +1453,15 @@ export function iniciarAlbumes(contexto) {
     e.preventDefault()
     pasarPagina(e.key === 'ArrowLeft' ? -1 : 1)
   })
+  $('mcAlbArchivador')?.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-foto]')) {
+      e.preventDefault()
+      e.target.click()
+    }
+  })
   let toque = null
   $('mcAlbArchivador')?.addEventListener('touchstart', (e) => {
-    toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
+    toque = e.touches.length === 1 && !e.target.closest?.('.mc-foto.puesta') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
   }, { passive: true })
   $('mcAlbArchivador')?.addEventListener('touchend', (e) => {
     const t = toque
@@ -1370,6 +1482,15 @@ export function iniciarAlbumes(contexto) {
         alternarMarca(caja)
       }
       return
+    }
+    if (imagenes?.acabaDeMover()) return
+    const titulo = e.target.closest('[data-titulo-hoja]')
+    if (titulo) return void conEditorDeImagenes((m, c) => m.abrirTitulo(c, [Number(titulo.dataset.tituloHoja)]))
+    const foto = e.target.closest('[data-foto]')
+    if (foto) {
+      if (!esMio() || foto.classList.contains('puesta')) return
+      const [p, k] = foto.dataset.foto.split(':').map(Number)
+      return void conEditorDeImagenes((m, c) => m.seleccionar(c, p, k))
     }
     const sug = e.target.closest('[data-sugerir]')
     if (sug && esMio()) return void sugerirPara(Number(sug.dataset.sugerir))

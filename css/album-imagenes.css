@@ -1,0 +1,250 @@
+/* Las imágenes de un álbum que ocupan varios bolsillos (1762, SCHEMA 1762). */
+.mc-hoja-titulo {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 28px;
+  color: var(--en-hoja, var(--text));
+  font-family: var(--font-display);
+  font-size: var(--t-md);
+  font-weight: 700;
+  text-align: center;
+}
+.mc-hoja-titulo > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mc-hoja-titulo button {
+  padding: var(--e-xs) var(--e-sm);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.mc-hoja-titulo button:hover { background: rgb(128 128 128 / 18%); }
+
+/* Las filas, sin estirarse: una imagen ocupa su bolsillo justo, no lo que sobra de la hoja. */
+.mc-archivador:has(.mc-foto, .mc-hoja-titulo) .mc-hoja { align-content: start; }
+
+.mc-foto {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 6px;
+  outline: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mc-foto-marco {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--bg);
+}
+/* Por dónde se cortan las piezas: las juntas de los bolsillos. */
+.mc-foto-marco::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to right, transparent 0 calc(100% / var(--c) - 1px), rgb(0 0 0 / 26%) 0 calc(100% / var(--c))),
+    repeating-linear-gradient(to bottom, transparent 0 calc(100% / var(--f) - 1px), rgb(0 0 0 / 26%) 0 calc(100% / var(--f)));
+}
+.mc-foto-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mc-foto-entera .mc-foto-img { object-fit: contain; }
+.mc-foto-velo {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.72);
+}
+.mc-foto-rota { display: none; }
+.mc-foto[role='button'] { cursor: pointer; }
+.mc-foto:focus-visible { box-shadow: 0 0 0 2px var(--acento); }
+
+/* Una carta encima de una imagen se ve delante, en su bolsillo. */
+.mc-hoja:has(> .mc-foto) > .mc-bolsillo:not(.mc-bolsillo-vacio) { z-index: 2; }
+/* Llevando una carta, la imagen no estorba: se suelta en el bolsillo de debajo. */
+.mc-arrastrando-carta .mc-foto { pointer-events: none; }
+.mc-arrastrando-carta .mc-foto-marco { opacity: 0.55; }
+.mc-album-marcando .mc-foto { pointer-events: none; }
+
+/* Elegida: se mueve, se estira de las esquinas y se encuadra. */
+.mc-foto.puesta {
+  z-index: 5;
+  box-shadow: 0 0 0 3px var(--acento), 0 12px 30px rgb(0 0 0 / 35%);
+  cursor: grab;
+  touch-action: none;
+}
+.mc-foto.moviendo { cursor: grabbing; opacity: 0.9; }
+.mc-foto.no-cabe { box-shadow: 0 0 0 3px var(--danger); }
+.mc-foto.encuadrando { cursor: move; }
+.mc-foto.encuadrando [data-esq] { display: none; }
+.mc-foto [data-esq] {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  touch-action: none;
+}
+.mc-foto [data-esq]::after {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border: 3px solid var(--acento);
+  border-radius: 50%;
+  background: var(--white);
+}
+.mc-foto [data-esq='no'] { top: -22px; left: -22px; cursor: nwse-resize; }
+.mc-foto [data-esq='ne'] { top: -22px; right: -22px; cursor: nesw-resize; }
+.mc-foto [data-esq='so'] { bottom: -22px; left: -22px; cursor: nesw-resize; }
+.mc-foto [data-esq='se'] { right: -22px; bottom: -22px; cursor: nwse-resize; }
+
+/* La barra de la imagen elegida. */
+.mc-foto-barra {
+  position: fixed;
+  z-index: 70;
+  right: 0;
+  bottom: calc(var(--e-md) + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-xs);
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  margin-inline: auto;
+  padding: var(--e-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+}
+.mc-foto-barra button {
+  display: inline-flex;
+  gap: var(--e-xs);
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--e-md);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.mc-foto-barra button:hover { background: var(--bg); }
+.mc-foto-barra button[data-foto-hacer='quitar'] { color: var(--danger); }
+.mc-foto-barra button[data-foto-hacer='listo'] { background: var(--acento); color: var(--acento-texto); }
+.mc-foto-barra label { display: flex; gap: var(--e-sm); align-items: center; padding: 0 var(--e-md); font-size: var(--t-sm); font-weight: 600; }
+.mc-foto-barra input[type='range'] { width: 140px; accent-color: var(--acento); }
+
+/* ── La ventana de añadir ── */
+.mc-foto-zona {
+  display: grid;
+  gap: var(--e-xs);
+  justify-items: center;
+  padding: var(--e-xl) var(--e-md);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-mid);
+  font-size: var(--t-xs);
+  text-align: center;
+  cursor: pointer;
+}
+.mc-foto-zona b { color: var(--text); font-size: var(--t-md); }
+.mc-foto-zona:hover,
+.mc-foto-zona.encima,
+.mc-foto-zona:focus-within { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 8%, transparent); }
+.mc-foto-zona input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+@media (pointer: coarse) { .mc-foto-solo-pc { display: none; } }
+.mc-foto-mias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--e-sm);
+}
+.mc-foto-mia { position: relative; }
+.mc-foto-mia > button:first-child {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  cursor: pointer;
+}
+.mc-foto-mia img { width: 100%; height: 100%; object-fit: cover; }
+.mc-foto-mia > button:last-child {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 0 var(--radius-sm) 0 var(--radius-sm);
+  background: rgb(0 0 0 / 62%);
+  color: var(--blanco-fijo);
+  cursor: pointer;
+}
+.mc-foto-mia > button.seguro { width: auto; padding: 0 var(--e-sm); background: var(--danger); font: 700 var(--t-2xs) / 1 inherit; }
+.mc-foto-mini {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 4px;
+  width: min(100%, calc(var(--cols) * 62px));
+  margin-inline: auto;
+  padding: var(--e-sm);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.mc-foto-mini > i { aspect-ratio: 63 / 88; border: 1px dashed var(--border-strong); border-radius: 3px; }
+.mc-foto-mini > i.con { border-style: solid; background: var(--border-strong); }
+.mc-foto-mini .mc-foto { inset: 0; }
+.mc-foto-formas { display: grid; gap: var(--e-xs); }
+.mc-foto-forma {
+  display: flex;
+  gap: var(--e-md);
+  align-items: center;
+  min-height: 56px;
+  padding: var(--e-sm) var(--e-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mc-foto-forma[aria-checked='true'] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.mc-foto-forma > span:first-child { display: grid; flex: none; grid-template-columns: repeat(var(--cols), 8px); gap: 2px; }
+.mc-foto-forma > span:first-child i { height: 11px; border-radius: 2px; background: var(--border-strong); }
+.mc-foto-forma > span:first-child i.si { background: var(--acento); }
+.mc-foto-forma b { display: block; font-size: var(--t-sm); }
+.mc-foto-forma small { color: var(--text-mid); font-size: var(--t-xs); }
+.mc-foto-forma em { margin-left: auto; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--acento); color: var(--acento-texto); font-size: var(--t-2xs); font-style: normal; font-weight: 700; }
+.mc-foto-dlg .mc-idioma-chips { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
+.mc-foto-dlg input[type='text'] { width: 100%; min-height: 44px; padding: 0 var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--white); color: var(--text); font: inherit; }
+.mc-foto-titulos { display: grid; gap: var(--e-sm); }

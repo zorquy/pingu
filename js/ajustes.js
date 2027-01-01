@@ -646,6 +646,8 @@ async function montarBorrar(panel) {
         if (!esTienda) {
           const b = await supabase.rpc('cuenta_borrar_ya', { p_motivo: motivo || null })
           if (!b.error) {
+            // Sus imágenes de álbumes (1762): los archivos los borra el cliente.
+            await import('./mi-coleccion/encaje.js').then((m) => m.vaciarImagenes(supabase, session.user.id)).catch(() => {})
             // El servidor ya ha cerrado sus sesiones: aquí solo se olvida la local.
             await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
             location.replace('/?cuenta=borrada')

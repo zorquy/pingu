@@ -581,6 +581,10 @@
 - **Una cuenta larga no se hace de golpe en la app** (tanda 1709): «Tus colores» probaba los 362.880 órdenes de cada hoja dentro de un
   `useMemo` y congelaba también la pantalla de detrás al volver. Lo que crece con la colección se parte en trozos con un `setTimeout 0`,
   se para al salir, y se mide con 300 cartas: en el móvil va varias veces más lento que en el ordenador.
+- **Las imágenes de un álbum (1762) las sube cada persona**: PokeDoc no ofrece ninguna (PINGU), ni dibujos ni artes
+  de cartas. Viven en `user_albums.fondos` y su cuenta es `encaje.js`, la misma en web y app. Quien busque «el primer
+  hueco libre» usa `sitioLibre(album)` con el ÁLBUM entero (con `fondos` y `rejilla`), nunca un `findIndex` propio:
+  pondría la carta debajo de la imagen. Y compartir una página no lleva precio.
 - **Un binder hecho desde otra vista es `crearBinderCon`** (albumes.js, tanda
   1411; lo usan La quiero, Tus colores y Tus ilustradores): 3×3, en el orden
   que le pasas, sin duplicados y con la tapa guardada. Desde fuera de la

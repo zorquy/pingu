@@ -4,7 +4,7 @@ import { seccionDeAviso } from './numeros-seccion.js'
 
 const POR_TIPO = new Set(['new_follower'])
 // Cada post quitado va suelto (1602): juntos, el segundo perdería su porqué.
-const SUELTOS = new Set(['creador_post_quitado'])
+const SUELTOS = new Set(['creador_post_quitado', 'album_foto_quitada'])
 
 // El cuerpo del aviso de un post quitado (1602): el porqué y, en la línea de abajo, la
 // nota del equipo, que se pinta como cita. Lo usa también la vista previa del equipo.

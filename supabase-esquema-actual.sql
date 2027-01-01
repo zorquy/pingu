@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 377 migraciones en el orden en que
+-- (rama pruebas), aplicando las 378 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -741,6 +741,99 @@ begin
     where (f.follower_id = new.user_id and f.following_id = new.bloqueado)
        or (f.follower_id = new.bloqueado and f.following_id = new.user_id);
   return new;
+end $$;
+
+--
+-- Name: album_fondos_valen(jsonb, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.album_fondos_valen(f jsonb, dueno uuid) RETURNS boolean
+    LANGUAGE plpgsql IMMUTABLE
+    SET search_path TO 'public', 'pg_catalog'
+    AS $_$
+declare
+  k text;
+  p jsonb;
+  i jsonb;
+begin
+  if f is null or jsonb_typeof(f) <> 'object' or length(f::text) > 40000 then return false; end if;
+  for k, p in select * from jsonb_each(f) loop
+    if k !~ '^[0-9]{1,3}$' or jsonb_typeof(p) <> 'object' then return false; end if;
+    if p ? 'titulo' and (jsonb_typeof(p->'titulo') <> 'string' or length(p->>'titulo') > 60) then return false; end if;
+    if p ? 'img' then
+      if jsonb_typeof(p->'img') <> 'array' or jsonb_array_length(p->'img') > 16 then return false; end if;
+      for i in select * from jsonb_array_elements(p->'img') loop
+        if coalesce(i->>'r', '') !~ ('^' || dueno::text || '/[0-9a-z-]{8,60}[.](jpg|png|webp)$') then return false; end if;
+      end loop;
+    end if;
+  end loop;
+  return true;
+end $_$;
+
+--
+-- Name: album_foto_quitar(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.album_foto_quitar(p_ruta text) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $_$
+declare
+  v_uid uuid := auth.uid();
+  v_dueno uuid;
+  v_n integer;
+begin
+  if coalesce(p_ruta, '') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-z-]{8,60}[.](jpg|png|webp)$' then
+    raise exception 'Esa imagen no es de un álbum.' using errcode = '22023';
+  end if;
+  v_dueno := split_part(p_ruta, '/', 1)::uuid;
+  if v_uid is null or (v_uid <> v_dueno and not public.is_admin()) then
+    raise exception 'Esa imagen no es tuya.' using errcode = '42501';
+  end if;
+  update user_albums a set fondos = (
+    select coalesce(jsonb_object_agg(z.clave, z.hoja), '{}'::jsonb)
+    from (
+      select e.key as clave, case when e.value ? 'img' then jsonb_set(e.value, '{img}', (
+        select coalesce(jsonb_agg(x.una order by x.orden), '[]'::jsonb)
+        from jsonb_array_elements(e.value->'img') with ordinality as x(una, orden)
+        where x.una->>'r' <> p_ruta)) else e.value end as hoja
+      from jsonb_each(a.fondos) e
+    ) z)
+  where a.user_id = v_dueno and a.fondos::text like '%' || p_ruta || '%';
+  get diagnostics v_n = row_count;
+  if v_uid <> v_dueno then
+    insert into user_notifications (recipient_id, type, title, body, link)
+    values (v_dueno, 'album_foto_quitada', 'Hemos quitado una imagen de tu álbum',
+      'La hemos revisado y no cumple las normas. Si crees que es un error, escríbenos a info@pokedoc.es.', '/terminos.html');
+  end if;
+  return v_n;
+end $_$;
+
+--
+-- Name: album_fotos_caben(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.album_fotos_caben() RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+  select auth.uid() is not null and (select count(*) from storage.objects o
+    where o.bucket_id = 'album-fotos' and o.name like auth.uid()::text || '/%') < 20
+$$;
+
+--
+-- Name: albumes_reportados(uuid[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.albumes_reportados(p_ids uuid[]) RETURNS TABLE(id uuid, nombre text, user_id uuid, is_public boolean, fondos jsonb)
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+begin
+  if not public.is_admin() then
+    raise exception 'Solo el equipo.' using errcode = '42501';
+  end if;
+  return query select a.id, a.nombre::text, a.user_id, a.is_public, a.fondos from user_albums a where a.id = any(p_ids);
 end $$;
 
 --
@@ -20466,8 +20559,10 @@ CREATE TABLE public.user_albums (
     tapa text,
     portada text,
     estilo jsonb,
+    fondos jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT user_albums_cartas CHECK (((jsonb_typeof(cartas) = 'array'::text) AND (jsonb_array_length(cartas) <= 1080))),
     CONSTRAINT user_albums_descripcion CHECK (((descripcion IS NULL) OR (char_length(descripcion) <= 500))),
+    CONSTRAINT user_albums_fondos_check CHECK (public.album_fondos_valen(fondos, user_id)),
     CONSTRAINT user_albums_nombre CHECK (((char_length(nombre) >= 1) AND (char_length(nombre) <= 80))),
     CONSTRAINT user_albums_paginas CHECK (((paginas IS NULL) OR ((paginas >= 1) AND (paginas <= 120)))),
     CONSTRAINT user_albums_rejilla CHECK ((rejilla = ANY (ARRAY['2x2'::text, '3x3'::text, '3x4'::text, '4x4'::text]))),
@@ -21047,7 +21142,7 @@ ALTER TABLE ONLY public.collection_folders
 --
 
 ALTER TABLE public.content_reports
-    ADD CONSTRAINT content_reports_content_type_check CHECK ((content_type = ANY (ARRAY['guide'::text, 'profile_comment'::text, 'guide_comment'::text, 'profile_review'::text, 'private_message'::text, 'forum_post'::text, 'trade_offer'::text, 'user'::text, 'valoracion'::text]))) NOT VALID;
+    ADD CONSTRAINT content_reports_content_type_check CHECK ((content_type = ANY (ARRAY['guide'::text, 'profile_comment'::text, 'guide_comment'::text, 'profile_review'::text, 'private_message'::text, 'forum_post'::text, 'trade_offer'::text, 'user'::text, 'valoracion'::text, 'album'::text]))) NOT VALID;
 
 --
 -- Name: content_reports content_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -29193,6 +29288,27 @@ GRANT ALL ON FUNCTION public.adviento_abrir(p_dia integer) TO service_role;
 --
 
 REVOKE ALL ON FUNCTION public.al_bloquear() FROM PUBLIC;
+
+--
+-- Name: FUNCTION album_foto_quitar(p_ruta text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.album_foto_quitar(p_ruta text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.album_foto_quitar(p_ruta text) TO authenticated;
+
+--
+-- Name: FUNCTION album_fotos_caben(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.album_fotos_caben() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.album_fotos_caben() TO authenticated;
+
+--
+-- Name: FUNCTION albumes_reportados(p_ids uuid[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.albumes_reportados(p_ids uuid[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.albumes_reportados(p_ids uuid[]) TO authenticated;
 
 --
 -- Name: FUNCTION android_avisos_apuntar(p_token text); Type: ACL; Schema: public; Owner: -
