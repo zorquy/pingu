@@ -1,5 +1,6 @@
 // Lo de tu cuenta que las tiendas piden dentro de la app (1674): el botón de Apple, borrar la
 // cuenta y la gente que has bloqueado.
+import { vaciarImagenes } from '../../../js/mi-coleccion/encaje.js'
 import { useEffect, useState } from 'react'
 import { TextInput, View } from 'react-native'
 import * as Apple from 'expo-apple-authentication'
@@ -49,6 +50,7 @@ export function BorrarCuenta({ abierta, cerrar, alBorrar }) {
     // Sin la migración 1612, el camino de siempre es el de la web.
     if (error && /cuenta_borrar_ya|PGRST202|42883/.test(`${error.message} ${error.code}`)) return aLaWeb()
     if (error) { vibrar('mal'); return avisar('No se ha podido borrar. Prueba otra vez', 'error') }
+    await vaciarImagenes(supabase, perfil.id)
     cerrar(); await salir().catch(() => {}); avisar('Tu cuenta se ha borrado'); alBorrar?.()
   }
   const pie = tienda ? <Boton texto="Pedirlo en la web" icono="externalLink" onPress={aLaWeb} />

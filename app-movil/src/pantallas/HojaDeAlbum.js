@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { FadeIn, FadeInDown, FlipInYLeft, ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
 import { aparecer } from '../base/muelle'
 import { HAY_HOJAS, soltarFoto } from '../../modules/lector'
+import { tapado } from '../../../js/mi-coleccion/encaje.js'
 import { FIRME, FORMAS, encajar, enPartes, idiomaDeLaHoja, ponerHoja, rejilla, repetidas } from '../base/hoja-de-album'
 import { M, Seccion, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
@@ -117,8 +118,8 @@ export default function HojaDeAlbum({ route, navigation }) {
   }
   const meter = async (x) => {
     setAAlbum(false)
-    const { data: f, error } = await supabase.from('user_albums').select('cartas, rejilla, paginas').eq('id', x.id).maybeSingle(); if (error || !f) return avisar('No se ha podido guardar', 'error')
-    const { porPagina } = rejillaDe(f.rejilla), r = ponerHoja(f.cartas, H.map((y) => (y.carta ? bolsilloDe(y.carta) : null)), { misma: (f.rejilla || '3x3') === forma.id, porPagina, pagina: x.id === album?.id ? pagina : null, tope: MAX_CARTAS })
+    const { data: f, error } = await supabase.from('user_albums').select('*').eq('id', x.id).maybeSingle(); if (error || !f) return avisar('No se ha podido guardar', 'error')
+    const suya = rejillaDe(f.rejilla), { porPagina } = suya, r = ponerHoja(f.cartas, H.map((y) => (y.carta ? bolsilloDe(y.carta) : null)), { misma: (f.rejilla || '3x3') === forma.id, porPagina, pagina: x.id === album?.id ? pagina : null, tope: MAX_CARTAS, tapa: (n) => tapado(f.fondos, n, suya) })
     const paginas = f.paginas ? Math.max(f.paginas, Math.ceil(r.cartas.length / porPagina)) : f.paginas
     const g = await supabase.from('user_albums').update({ cartas: r.cartas, paginas, updated_at: new Date().toISOString() }).eq('id', x.id); if (g.error) return avisar('No se ha podido guardar', 'error')
     qc.setQueryData(['album', x.id], (z) => z && { ...z, cartas: r.cartas, paginas }); qc.invalidateQueries({ queryKey: ['albumes'] }); vibrar('bien'); avisar(r.fuera ? `En ${x.nombre}, menos ${r.fuera}: está lleno` : `En ${x.nombre}, página ${r.pagina + 1}`)

@@ -4,6 +4,12 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2027-01-01 (1002) — PINGU-Claude (1763 — Imágenes y títulos en los álbumes, apps)
+
+- **Qué**: lo de la 1762 en Android y iPhone (mismo código). El botón de la imagen sube una foto de tu móvil y te propone cuántos huecos ocupa; se arrastra, se estira de las esquinas, se encuadra con dos dedos o se ve entera. Título por página, lo que vale lo que tienes en ella (con el ojo de ocultar), compartir la página sin precio y «Imprimir las imágenes» en los ajustes del álbum. Un álbum ajeno se puede reportar. Las cartas leídas con la cámara no caen debajo de una imagen.
+- **Ficheros**: `app-movil/src/piezas/ImagenDeAlbum.js`, `piezas/imagenes-pdf.js`, `datos/imagenes-de-album.js` (nuevos); `pantallas/Album.js`, `HojaDeAlbum.js`, `base/hoja-de-album.js`, `piezas/pdf.js`, `piezas/TuCuenta.js`; `js/mi-coleccion/encaje.js` (las piezas de imprimir, compartidas).
+- **Pendiente**: llega con la 130. Necesita la SQL 1762; sin ella el álbum se ve como siempre. Mirarlo en un móvil de verdad: aquí se ha probado en la versión de ordenador de la app.
+
 ## 2027-01-01 (1001) — PINGU-Claude (1762 — Imágenes y títulos en las páginas de un álbum, web)
 
 - **Qué**: el «Michi method» que pidió PINGU. En un álbum tuyo (binder), «Imagen» sube una foto tuya y te propone cuántos huecos ocupa; luego se mueve, se estira, se encuadra o se ve entera. Cada página puede llevar título, y debajo dice lo que vale lo que tienes ahí. Se imprime en piezas de 63 × 88 mm con su mapa. Al compartir la página sale la imagen, sin precio. Solo imágenes de cada uno: PokeDoc no da ninguna (PINGU).

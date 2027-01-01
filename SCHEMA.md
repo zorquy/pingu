@@ -108572,6 +108572,12 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1763 — Imágenes y títulos en los álbumes, en las apps
+
+Mismos datos que la 1762 (`user_albums.fondos`, cubo `album-fotos`, tope de 20). `piezas/ImagenDeAlbum.js`: `Bloque` (la imagen con sus costuras), `EnSuSitio`, `Elegida` (encima de `Hojear` solo mientras hay una elegida: se queda con todos los toques, así la página no se pasa), `BarraDeImagen`, `AnadirImagen`, `TituloDePagina` y `CompartirPagina`. La foto se encoge a 2.000 de lado y sube en JPEG.
+
+El PDF: `hojasDeImagenes` (pura) reparte piezas de 63 × 88 mm con marcas de corte y su mapa, y `hacerPdf` sabe ahora meter fotos JPEG recortadas a una caja (`{ foto, x, y, ancho, alto, fx, fy, fw, fh }`) y rayas; cada foto va una sola vez en el fichero. `test-app-imagenes-de-album.mjs` lo pinta con pdftoppm y mira que cada pieza lleve su trozo.
+
 ## Tanda 1762 — Imágenes y títulos en las páginas de un álbum
 
 `user_albums.fondos` (jsonb, por página desde 0): `{ "0": { titulo, img: [{ r, x, y, c, f, px, py, z, e }] } }`. `r` es la

@@ -4,26 +4,10 @@ import { pdfDeImagenes, PUNTOS_POR_MM } from '../tiendas-puro.js'
 import { cargarImagen, redondeado } from '../imagen-compartir.js'
 import { showToast } from '../toast.js'
 import { icons } from '../icons.js'
-import { hojaDe } from './encaje.js'
+import { hojaDe, paginasConImagen, piezasDe } from './encaje.js'
 import { CARTA, POR_HOJA, rejillaA4, marcasDeCorte, comoJpeg, bajar, PX_MM } from './imprimir-huecos.js'
 import { pintarImagen } from './imagen-pagina.js'
 import { urlDe } from './album-imagenes.js'
-
-// Puro: las piezas de unas páginas, en el orden en que se colocan.
-export function piezasDe(album, forma, paginas) {
-  const L = []
-  for (const p of paginas) {
-    hojaDe(album.fondos, p, forma.columnas, forma.filas).img.forEach((i, k) => {
-      for (let f = 0; f < i.f; f++) for (let c = 0; c < i.c; c++) {
-        const hueco = (i.y + f) * forma.columnas + i.x + c
-        L.push({ n: 0, p, k, i, c, f, hueco, conCarta: Boolean(album.cartas[p * forma.porPagina + hueco]?.id) })
-      }
-    })
-  }
-  // Donde ya hay una carta no hace falta pieza: la tapa.
-  return L.filter((x) => !x.conCarta).map((x, n) => ({ ...x, n: n + 1 }))
-}
-export const paginasConImagen = (fondos) => Object.keys(fondos || {}).filter((p) => fondos[p]?.img?.length).map(Number).sort((a, b) => a - b)
 
 const mm = (v) => v * PX_MM
 const LETRA = 'Inter, system-ui, sans-serif'

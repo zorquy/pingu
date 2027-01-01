@@ -63,14 +63,16 @@ export function idiomaDeLaHoja(L, si = 'es') {
 }
 
 // Dónde caen en un álbum. `H`: un bolsillo o null por hueco. Con la misma rejilla, cada una en su sitio de una página
-// nueva (o de la que se diga); con otra, seguidas. Nunca pisa una carta que ya esté.
-export function ponerHoja(cartas, H, { misma, porPagina, pagina = null, tope = 1080 }) {
+// nueva (o de la que se diga); con otra, seguidas. Nunca pisa una carta que ya esté ni, si se puede, una imagen (`tapa`, 1763).
+export function ponerHoja(cartas, H, { misma, porPagina, pagina = null, tope = 1080, tapa = () => false }) {
   const C = [...(cartas || [])]; let fuera = 0
   let ultima = -1; C.forEach((b, i) => { if (b?.id) ultima = i })
-  const nueva = Math.floor(ultima / porPagina) + 1, p = pagina ?? (nueva * porPagina < tope ? nueva : 0), desde = p * porPagina, libre = (i) => !C[i]?.id
+  let nueva = Math.floor(ultima / porPagina) + 1
+  const conImagen = (p) => Array.from({ length: porPagina }, (_, k) => p * porPagina + k).some(tapa); while (nueva * porPagina < tope && conImagen(nueva)) nueva++
+  const p = pagina ?? (nueva * porPagina < tope ? nueva : 0), desde = p * porPagina, libre = (i) => !C[i]?.id
   const meter = (i, b) => { if (i >= tope) { fuera++; return } while (C.length < i) C.push({}); C[i] = b }
   const sueltas = []
   H.forEach((b, i) => { if (!b) return; if (misma && libre(desde + i)) meter(desde + i, b); else sueltas.push(b) })
-  let i = desde; for (const b of sueltas) { while (!libre(i)) i++; meter(i, b) }
+  let i = desde; for (const b of sueltas) { while (!libre(i) || tapa(i)) i++; meter(i, b) }
   return { cartas: C, pagina: p, fuera }
 }

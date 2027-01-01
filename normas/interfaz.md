@@ -1004,6 +1004,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   necesita su enlace de verdad, su icono en `ICONO_AVISO` y su montón en `MONTONES` (`pantallas/Avisos.js`); con botón, solo si espera algo de ti.
 - **Lo que llevas de un logro sale de `avancesDeLogros`** (1738), con las mismas cuentas que lo dan. Una condición nueva entra en `SE_CUENTAN` solo si
   su número es el que dice su frase.
+- **Lo que se arrastra sobre la hoja de un álbum va encima de `Hojear`, no dentro** (1763, `Elegida` en `piezas/ImagenDeAlbum.js`): dentro, el gesto de pasar página gana a media arrastrada. Y dónde cae cada imagen lo dice `js/mi-coleccion/encaje.js`, el mismo de la web: quien busque un hueco libre en un álbum pregunta también a `tapado`.
 - **La app en las tiendas se enciende en un solo sitio** (1741): los dos enlaces de `app-version.json` y `node generar-tiendas.mjs`, que va el ÚLTIMO de
   los generadores. Una página nueva donde se juegue o se escriba entra en `SIN_AVISO`; algo nuevo fijo arriba en el móvil suma `var(--tira, 0px)` a su
   `top`. Una ruta nueva que abra la app va en `intentFilters` (app.json) Y en `RUTAS` (`netlify/functions/enlaces-iphone.mjs`): la prueba las compara.
