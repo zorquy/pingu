@@ -1,18 +1,30 @@
 # ruta: nav:Album|{"id":"a1"}
-# La misma foto de álbum, con una HEIC: el formato de las del iPhone.
+# La misma foto de álbum, con una HEIC: el formato de las del iPhone. En un Mac cargado un toque
+# se pierde, así que cada paso insiste hasta ver lo siguiente.
 appId: es.pokedoc.app
 ---
-- waitForAnimationToEnd: { timeout: 4000 }
-- tapOn: { text: "Añadir una imagen", optional: true }
-- waitForAnimationToEnd: { timeout: 3000 }
+- waitForAnimationToEnd: { timeout: 8000 }
+- repeat:
+    times: 5
+    while: { notVisible: "Elegir de tus fotos" }
+    commands:
+      - tapOn: { text: "Añadir una imagen", optional: true }
+      - extendedWaitUntil: { visible: "Elegir de tus fotos", timeout: 12000, optional: true }
 - takeScreenshot: a01-hoja
-- tapOn: { text: "Elegir de tus fotos", optional: true }
-# La galería puede estar un rato en «Cargando…»: un toque antes de tiempo se pierde.
-- extendedWaitUntil: { visible: "Colecciones", timeout: 90000, optional: true }
-- waitForAnimationToEnd: { timeout: 4000 }
+- repeat:
+    times: 4
+    while: { visible: "Elegir de tus fotos" }
+    commands:
+      - tapOn: { text: "Elegir de tus fotos", optional: true }
+      - extendedWaitUntil: { visible: "Colecciones", timeout: 40000, optional: true }
+- waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: a02-galeria
-- tapOn: { point: "17%,45%" }
-- extendedWaitUntil: { visible: "Colocarla", timeout: 52000, optional: true }
+- repeat:
+    times: 3
+    while: { visible: "Colecciones" }
+    commands:
+      - tapOn: { point: "17%,45%" }
+      - extendedWaitUntil: { visible: "Colocarla", timeout: 52000, optional: true }
 - takeScreenshot: a03-elegida
 - tapOn: { text: "Colocarla", optional: true }
 - waitForAnimationToEnd: { timeout: 6000 }
