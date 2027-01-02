@@ -1,7 +1,7 @@
 From d247a3bd93c9545030dcadc6776b448f7a42d77b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:12:23 +0000
-Subject: [PATCH 1/8] App 1.0.1 (129)
+Subject: [PATCH 1/9] App 1.0.1 (129)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -63,7 +63,7 @@ index 6e470902..f3bf2847 100644
 From 4d6d54e047c21ea26f76777fbec6e231be56d89c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:33:37 +0000
-Subject: [PATCH 2/8] 129: el modelo del iPhone, que no compilaba
+Subject: [PATCH 2/9] 129: el modelo del iPhone, que no compilaba
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -106,7 +106,7 @@ index 72144b5b..c1f3c5be 100644
 From 7428b38525aa65119367338db98029d281a76fcc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 23:04:15 +0000
-Subject: [PATCH 3/8] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
+Subject: [PATCH 3/9] =?UTF-8?q?Bit=C3=A1cora:=20la=20propuesta=20de=20cobr?=
  =?UTF-8?q?os,=20en=20espera?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -138,7 +138,7 @@ index 7f6beafd..4698fa29 100644
 From 6baf804745bc0d91dc190e5bd98a4c02a1dc0dfb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 03:16:36 +0000
-Subject: [PATCH 4/8] 129 de Android: comprobada en Android 14 y 16
+Subject: [PATCH 4/9] 129 de Android: comprobada en Android 14 y 16
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -190,7 +190,7 @@ index 4d2b4d0e..d0c2bcef 100644
 From d125f6b947c63681d69fcfadc68c585bb308a2fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 15:06:09 +0000
-Subject: [PATCH 5/8] =?UTF-8?q?Bit=C3=A1cora:=20ficha=20nueva=20en=20Apple?=
+Subject: [PATCH 5/9] =?UTF-8?q?Bit=C3=A1cora:=20ficha=20nueva=20en=20Apple?=
  =?UTF-8?q?=20y=20la=20118=20reenviada?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -228,7 +228,7 @@ index cbfbb8de..d0881482 100644
 From e4aa921a2efccbf3907929e56ab26fbcd8dc23a7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 19:40:32 +0000
-Subject: [PATCH 6/8] =?UTF-8?q?1762:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
+Subject: [PATCH 6/9] =?UTF-8?q?1762:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
  =?UTF-8?q?en=20las=20p=C3=A1ginas=20de=20un=20=C3=A1lbum=20(web)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2533,7 +2533,7 @@ index 00000000..4500a4e6
 From 7ceeafb1e3cc77227880149df397e8c97fe6757d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 19:48:41 +0000
-Subject: [PATCH 7/8] =?UTF-8?q?1763:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
+Subject: [PATCH 7/9] =?UTF-8?q?1763:=20im=C3=A1genes=20y=20t=C3=ADtulos=20?=
  =?UTF-8?q?en=20los=20=C3=A1lbumes,=20apps?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3123,7 +3123,7 @@ index d0c2bcef..98c6bd4f 100644
 From a276e040985de9cd2c88372174f0aaa0e10da5da Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 19:52:25 +0000
-Subject: [PATCH 8/8] =?UTF-8?q?1764:=20la=20app=20solo=20ofrece=20los=20id?=
+Subject: [PATCH 8/9] =?UTF-8?q?1764:=20la=20app=20solo=20ofrece=20los=20id?=
  =?UTF-8?q?iomas=20en=20que=20sali=C3=B3=20cada=20carta?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -3641,6 +3641,366 @@ index 98c6bd4f..00e94f1d 100644
  - **`category` tiene dos escrituras**, «Pokemon» y «Pokémon» (1667): se filtra con `in`. Con una sola faltaban 3.356
    cartas en «¿Qué carta es?», toda la era Mega.
  - **Un nombre sin importar no lo dice el empaquetado: cierra la pantalla en el móvil** (1668: Logros usaba `Toque` sin
+-- 
+2.43.0
+
+
+From 96d88d13e99dfc83b63cd851f3472c8d9ea45bc4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 11:21:27 +0000
+Subject: [PATCH 9/9] =?UTF-8?q?1765:=20el=20reto=20de=20la=20expansi=C3=B3?=
+ =?UTF-8?q?n,=20sin=20Prize=20Packs=20y=20con=20los=20nombres=20enteros?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                               |  6 ++++++
+ SCHEMA.md                                 |  4 ++++
+ app-movil/src/pantallas/Album.js          |  4 ++--
+ app-movil/src/pantallas/Buscar.js         |  3 ++-
+ app-movil/src/pantallas/Cartas.js         |  4 ++--
+ app-movil/src/pantallas/Expansion.js      |  3 ++-
+ app-movil/src/pantallas/ProductosDeSet.js |  3 ++-
+ app-movil/src/pantallas/Retos.js          |  4 ++--
+ app-movil/src/piezas/ElegirSet.js         |  3 ++-
+ js/catalogo-series.js                     |  5 +++++
+ js/mi-coleccion.js                        |  6 +++---
+ js/que-expansion-juego.js                 |  4 ++--
+ js/que-expansion.js                       | 12 ++++++++++--
+ netlify/functions/que-expansion.mjs       |  4 ++--
+ normas/comunidad.md                       |  5 +++++
+ novedades.json                            |  1 +
+ 16 files changed, 52 insertions(+), 19 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 426298b4..c688c9c5 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,12 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2027-01-02 (1004) — PINGU-Claude (1765 — «¿De qué expansión es?»: ni Prize Packs ni nombres cortados)
++
++- **Qué**: lo reportaron con las cuatro opciones «Play! Pokémon Prize Pac…» en la app. El nombre se cortaba a una línea, y además no tenía respuesta: la carta lleva el número de su expansión y un sello igual en las nueve series. Ya no se preguntan ni salen de opción, tampoco las dos mitades de un mismo kit. Y donde cabe poco (retos, rejilla de expansiones, títulos y buscadores) el nombre va sin «Play! Pokémon», en la web y en las apps.
++- **Ficheros**: `js/que-expansion.js`, `js/catalogo-series.js` (`nombreCortoDeSet`), `netlify/functions/que-expansion.mjs`, `js/que-expansion-juego.js`, `js/mi-coleccion.js`; app: `pantallas/Retos.js`, `Album.js`, `Cartas.js`, `Buscar.js`, `Expansion.js`, `ProductosDeSet.js`, `piezas/ElegirSet.js`.
++- **Pendiente**: sin subir. El sorteo se arregla para todos (apps instaladas incluidas) con el próximo «sube»; el nombre en las apps, con la 130. El reto del 2 de enero lleva una en la ronda 5: se queda. Las pruebas 835 y 976 de pantalla ya fallaban antes (piden fotos por red).
++
+ ## 2027-01-01 (1003) — PINGU-Claude (1764 — La app solo ofrece los idiomas en que salió cada carta)
+ 
+ - **Qué**: lo vio PINGU con un Charmander de Dragon: la web enseña inglés, francés, alemán e italiano, y la app los enseñaba todos. Ahora la app pregunta los de su expansión al añadir, editar, elegir varias, mantener pulsada, «La quiero», la foto compartida, el stock y el mostrador, y en los precios de la ficha. Al añadir sin preguntar se pone el tuyo; si no salió en ese, otro que exista (antes entraba en español). El escáner corrige un idioma imposible y, si hay varios, pregunta.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 6c5b002d..a7b164a2 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,10 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1765 — Lo que no se puede adivinar no se pregunta
++
++`sePuedeAdivinar(set)` (js/que-expansion.js) deja fuera la serie `prize-pack` del sorteo (`nuevas`, en la función) y de las opciones. `opcionesDeExpansion` compara los nombres sin lo del paréntesis, así que «XY trainer Kit (Latios)» y «(Latias)» no salen juntas. `nombreCortoDeSet` (catalogo-series.js) quita «Play! Pokémon » delante de «Prize Pack»: solo para pintar donde no cabe; buscar, compartir y guardar siguen con `nombreDeSet`. Lo vigila `test-tanda-1765.mjs`.
++
+ ## Tanda 1764 — Los idiomas de cada carta, en la app
+ 
+ `datos/idiomas.js` es la regla de la web (`idiomas_de_set` + `idiomasParaAnadirEn`, 911) para la app. `usarIdiomas(carta o cartas, suyo)` da las banderas y suma el idioma que la copia ya tiene; `idiomaPara(carta)`, el que se pone solo (el tuyo, español, inglés o el que haya); `idiomaQueVale`, uno leído o heredado. Se guarda en el móvil 12 horas y un fallo de red no cuenta como respuesta. `usarVersiones` y `mirarVersiones` los piden a la vez, para que «Añadir» no se adelante. Lo vigila `test-app-idiomas.mjs`.
+diff --git a/app-movil/src/pantallas/Album.js b/app-movil/src/pantallas/Album.js
+index 21c366ba..c2aa2984 100644
+--- a/app-movil/src/pantallas/Album.js
++++ b/app-movil/src/pantallas/Album.js
+@@ -35,7 +35,7 @@ import { logosDe, nombreSet, usarCuantas, usarLineas, usarSets } from '../datos/
+ import { cartasDeSets, cartasPorClaves, claveDeCarta, claveDeLineaEnMercado } from '../../../js/mi-coleccion/datos.js'
+ import { REJILLAS, TAPAS, rejillaDe } from '../../../js/mi-coleccion/album-forma.js'
+ import { MAX_CARTAS, bolsilloDe, esDeSet } from '../../../js/mi-coleccion/album-sitio.js'
+-import { nombreDeCarta } from '../../../js/catalogo-series.js'
++import { nombreCortoDeSet, nombreDeCarta } from '../../../js/catalogo-series.js'
+ import { CartaConPrecio } from './Coleccion'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+ import { Sugerir } from '../piezas/Sugerir'
+@@ -205,6 +205,6 @@ export function AlbumNuevo({ abierta, cerrar, abrir }) {
+   return <Hoja abierta={abierta} alCerrar={cerrar} titulo={tipo === 'set' ? '¿De qué expansión?' : 'Un álbum nuevo'} pie={tipo === 'blanco' && <Boton texto={va ? 'Creando…' : 'Crear'} desactivado={!nombre.trim() || va} onPress={() => crear({ nombre: nombre.trim().slice(0, 80), cartas: [], tipo: 'binder', rejilla, paginas: 20, tapa })} />}><View style={{ paddingHorizontal: M, gap: 16 }}>
+     {!tipo && [['blanco', 'plus', 'En blanco', 'Tú pones cada carta', '#7d5bd0'], ['set', 'layers', 'De una expansión', 'Con todos sus huecos', '#1d6fb8'], ['quiero', 'heart', 'Lo que buscas', 'Tu lista de Quiero, en páginas', '#c5434d']].map(([k, i, x, y, c]) => <Toque key={k} onPress={() => (k === 'quiero' ? deQuiero() : setTipo(k))} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 15, padding: 16, borderRadius: 24, backgroundColor: t.caja }}><View style={{ width: 54, height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: c }}><Icono nombre={i} tamano={26} color="#fff" /></View><View style={{ flex: 1 }}><Texto tipo="titulo">{x}</Texto><Texto tipo="chico" color="medio">{y}</Texto></View></Toque>)}
+     {tipo === 'blanco' && <><TextInput value={nombre} onChangeText={setNombre} autoFocus maxLength={80} placeholder="Su nombre" placeholderTextColor={t.medio} style={{ height: 56, borderRadius: 18, paddingHorizontal: 16, fontSize: 18, fontFamily: LETRA.tituloMedio, color: t.texto, backgroundColor: t.caja }} /><Tapas puesta={tapa} elegir={setTapa} /><Formas puesta={rejilla} elegir={setRejilla} /></>}
+-    {tipo === 'set' && <><View style={{ marginHorizontal: -M }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca la expansión" /></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, minHeight: 260 }}>{sets.filter((s) => !f || `${nombreSet(s)} ${s.name_en} ${s.tcg_online_code}`.toLowerCase().includes(f)).sort((x, y) => String(y.release_date).localeCompare(String(x.release_date))).slice(0, 24).map((s) => <Toque key={s.id} disabled={va} onPress={() => deSet(s)} estilo={{ width: w, height: 96, borderRadius: 20, padding: 10, alignItems: 'center', justifyContent: 'space-between', backgroundColor: t.caja }}><Image source={logosDe(s)[0]} style={{ width: '88%', height: 48 }} contentFit="contain" /><Texto tipo="nota" numberOfLines={1}>{nombreSet(s)}</Texto></Toque>)}</View></>}
++    {tipo === 'set' && <><View style={{ marginHorizontal: -M }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca la expansión" /></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, minHeight: 260 }}>{sets.filter((s) => !f || `${nombreSet(s)} ${s.name_en} ${s.tcg_online_code}`.toLowerCase().includes(f)).sort((x, y) => String(y.release_date).localeCompare(String(x.release_date))).slice(0, 24).map((s) => <Toque key={s.id} disabled={va} onPress={() => deSet(s)} estilo={{ width: w, height: 96, borderRadius: 20, padding: 10, alignItems: 'center', justifyContent: 'space-between', backgroundColor: t.caja }}><Image source={logosDe(s)[0]} style={{ width: '88%', height: 48 }} contentFit="contain" /><Texto tipo="nota" numberOfLines={1}>{nombreCortoDeSet(s)}</Texto></Toque>)}</View></>}
+   </View></Hoja>
+ }
+diff --git a/app-movil/src/pantallas/Buscar.js b/app-movil/src/pantallas/Buscar.js
+index 7505bef4..28f1a873 100644
+--- a/app-movil/src/pantallas/Buscar.js
++++ b/app-movil/src/pantallas/Buscar.js
+@@ -31,6 +31,7 @@ import { Version } from '../piezas/Senas'
+ import { nombreDeVariante, pegarVersiones } from '../../../js/mi-coleccion/variantes.js'
+ import { esDeVersion } from '../../../js/version-dicha.js'
+ import { logosDe, nombreSet, usarSets } from '../datos/coleccion'
++import { nombreCortoDeSet } from '../../../js/catalogo-series.js'
+ import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { precioRealDe } from '../datos/precio'
+ import { E } from '../piezas/dinero'
+@@ -84,7 +85,7 @@ export default function Buscar({ navigation }) {
+     {activa ? <TiraDeElegir E={eleccion} alto={52} /> : <View style={{ flexDirection: 'row', alignItems: 'center' }}><Toque accessibilityLabel="Volver" hunde={0.88} onPress={navigation.goBack} estilo={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginRight: -10 }}><Icono nombre="arrowLeft" tamano={24} /></Toque><View style={{ flex: 1 }}><CampoDeBuscar foco={!cartas.length} valor={b} alCambiar={setB} pista="Carta, número, set, persona…" alEnviar={() => guardar(b)} /></View><Toque accessibilityLabel="Escanear una carta" vibra="toque" hunde={0.88} onPress={() => navigation.navigate('Escaner')} estilo={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginLeft: -12, marginRight: 6 }}><Icono nombre="scan" tamano={24} /></Toque></View>}
+     <Elegir E={eleccion} items={porElegir} lista={lista} lados><ScrollView ref={rollo} onScroll={(e) => { donde.current = e.nativeEvent.contentOffset.y }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScrollBeginDrag={() => guardar(b)} contentContainerStyle={{ paddingBottom: s.bottom + (activa ? 130 : 30) }}>
+       {vacio ? <AntesDeBuscar antes={antes} apuntar={apuntar} poner={(x) => { Keyboard.dismiss(); setB(x) }} /> : <>
+-        {S.length > 0 && <><Tramo titulo="Expansiones" estilo={{ marginTop: 10, marginBottom: 0 }} />{S.map((x) => <Fila key={x.id} izquierda={<Image source={logosDe(x)[0]} style={{ width: 78, height: 40 }} contentFit="contain" />} titulo={nombreSet(x)} debajo={x.tcg_online_code} onPress={() => navigation.navigate('Expansion', { id: x.id, market: x.market, set: x })} />)}</>}
++        {S.length > 0 && <><Tramo titulo="Expansiones" estilo={{ marginTop: 10, marginBottom: 0 }} />{S.map((x) => <Fila key={x.id} izquierda={<Image source={logosDe(x)[0]} style={{ width: 78, height: 40 }} contentFit="contain" />} titulo={nombreCortoDeSet(x)} debajo={x.tcg_online_code} onPress={() => navigation.navigate('Expansion', { id: x.id, market: x.market, set: x })} />)}</>}
+         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: M, marginTop: 14, marginBottom: 12 }}>
+           <Texto tipo="titulo" numberOfLines={1} estilo={{ flex: 1 }}>{q.isPending ? '' : q.parecidas ? 'Parecidas' : cartas.length ? `${ver.length} ${ver.length === 1 ? 'carta' : 'cartas'}` : hayOtra ? 'Ninguna aquí' : ''}</Texto>
+           <Desplegable titulo="Catálogo" neutra opciones={CATALOGOS.map((x) => ({ ...x, n: x.id === mirando ? (q.isPending ? null : cartas.length) : hayOtra || null }))} elegida={mirando} alElegir={irA} />
+diff --git a/app-movil/src/pantallas/Cartas.js b/app-movil/src/pantallas/Cartas.js
+index 4ca5b97e..dabb0ce9 100644
+--- a/app-movil/src/pantallas/Cartas.js
++++ b/app-movil/src/pantallas/Cartas.js
+@@ -32,7 +32,7 @@ import { buscarProductos } from '../../../js/productos-valor.js'
+ import { anchoDe, num } from '../piezas/bloques'
+ import { logosDe, nombreSet, usarCuantas, usarLineas, usarSets } from '../datos/coleccion'
+ import { usarRecordado } from '../base/recordado'
+-import { idsDeColeccion } from '../../../js/catalogo-series.js'
++import { idsDeColeccion, nombreCortoDeSet } from '../../../js/catalogo-series.js'
+ import { GENERACIONES } from '../../../js/mi-coleccion/pokedex.js'
+ import { POKEMON_POR_DEX } from '../../../js/pokedex-especies.js'
+ import { cartasPorClaves, mecanicasResumen } from '../../../js/mi-coleccion/datos.js'
+@@ -89,7 +89,7 @@ export const CuadroDeSet = memo(function CuadroDeSet({ s, n, ancho, abrir, fecha
+     {logo && <Image source={logo} blurRadius={24} style={{ position: 'absolute', left: -ancho * 0.25, top: -40, width: ancho * 1.5, height: 200, opacity: t.oscuro ? 0.5 : 0.34 }} contentFit="cover" cachePolicy="memory-disk" />}
+     <LinearGradient colors={[`${t.caja}00`, t.caja]} locations={[0.15, 0.82]} style={{ position: 'absolute', inset: 0 }} />
+     <View style={{ height: 78, alignItems: 'center', justifyContent: 'center', paddingTop: 8 }}>{logo ? <Image source={logo} style={{ width: ancho - 44, height: 58 }} contentFit="contain" cachePolicy="memory-disk" onError={() => setI(i + 1)} recyclingKey={s.id} /> : <Texto tipo="titulo" color="medio">{s.tcg_online_code || s.id.toUpperCase()}</Texto>}</View>
+-    <View style={{ paddingHorizontal: 14, gap: 1 }}><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{nombreSet(s)}</Texto><Texto tipo="nota" color="medio">{n ? `${n} de ${total}` : `${total} cartas`} · {fecha || (s.release_date || '').slice(0, 4)}</Texto></View>
++    <View style={{ paddingHorizontal: 14, gap: 1 }}><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{nombreCortoDeSet(s)}</Texto><Texto tipo="nota" color="medio">{n ? `${n} de ${total}` : `${total} cartas`} · {fecha || (s.release_date || '').slice(0, 4)}</Texto></View>
+     {n > 0 && <View style={{ position: 'absolute', left: 14, right: 14, bottom: 12, height: 5, borderRadius: 3, backgroundColor: t.cajaAlta }}><View style={{ width: `${pct}%`, height: 5, borderRadius: 3, backgroundColor: pct >= 100 ? '#eab308' : t.bien }} /></View>}
+   </Toque>
+ })
+diff --git a/app-movil/src/pantallas/Expansion.js b/app-movil/src/pantallas/Expansion.js
+index 9d5f9d28..1a376690 100644
+--- a/app-movil/src/pantallas/Expansion.js
++++ b/app-movil/src/pantallas/Expansion.js
+@@ -33,6 +33,7 @@ import { vibrar } from '../piezas/Toque'
+ import { Boton, Fila } from '../piezas/base'
+ import { Hoja } from '../piezas/Hoja'
+ import { usarDeseos } from '../datos/coleccion'
++import { nombreCortoDeSet } from '../../../js/catalogo-series.js'
+ import { usarProductosDeSet } from '../datos/sellado'
+ import { usarFiltros } from '../base/recordado'
+ import { favoritosDeSets, marcarFavorito } from '../../../js/mi-coleccion/datos.js'
+@@ -88,7 +89,7 @@ export default function Expansion({ route, navigation }) {
+   const redondo = (nombre, icono, alTocar, puesto) => <Toque key={nombre} accessibilityLabel={nombre} accessibilityState={{ selected: Boolean(puesto) }} vibra={null} onPress={alTocar} estilo={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={icono} tamano={20} color={puesto ? '#f5c542' : 'texto'} /></Toque>
+   // Elegir varias (1722).
+   const E = usarEleccion(), activa = usarActiva(E), lista = useRef(null), porElegir = useMemo(() => L.map((c) => ({ k: claveDeCasilla(c), carta: c })), [L])
+-  useLayoutEffect(() => { navigation.setOptions(cabeceraDeElegir(E, activa, { title: set ? nombreSet(set) : '', headerRight: () => <View style={{ flexDirection: 'row', gap: 8 }}><BotonDeElegir E={E} />{yo && redondo(favorita ? 'Quitar de favoritas' : 'Favorita', favorita ? 'starLlena' : 'star', marcar, favorita)}{redondo('Más', 'moreHorizontal', () => { vibrar('toque'); setMas(true) })}</View> })) }, [set, favorita, yo, t, activa])
++  useLayoutEffect(() => { navigation.setOptions(cabeceraDeElegir(E, activa, { title: set ? nombreCortoDeSet(set) : '', headerRight: () => <View style={{ flexDirection: 'row', gap: 8 }}><BotonDeElegir E={E} />{yo && redondo(favorita ? 'Quitar de favoritas' : 'Favorita', favorita ? 'starLlena' : 'star', marcar, favorita)}{redondo('Más', 'moreHorizontal', () => { vibrar('toque'); setMas(true) })}</View> })) }, [set, favorita, yo, t, activa])
+   const mando = { height: 42, paddingHorizontal: width > 370 ? 11 : 8, borderRadius: 21, flexGrow: 1, flexDirection: 'row', gap: 5, alignItems: 'center', justifyContent: 'center' }, letra = { fontFamily: 'Inter_600SemiBold', fontSize: 13 }
+   const cabeza = (
+     <View style={{ paddingHorizontal: M, paddingBottom: 14, gap: 14 }}>
+diff --git a/app-movil/src/pantallas/ProductosDeSet.js b/app-movil/src/pantallas/ProductosDeSet.js
+index c690192b..a7e461c1 100644
+--- a/app-movil/src/pantallas/ProductosDeSet.js
++++ b/app-movil/src/pantallas/ProductosDeSet.js
+@@ -13,6 +13,7 @@ import { FilaDeFiltros } from '../piezas/Desplegable'
+ import { E } from '../piezas/dinero'
+ import { usarProductosDeSet, usarSellado } from '../datos/sellado'
+ import { nombreSet, usarSets } from '../datos/coleccion'
++import { nombreCortoDeSet } from '../../../js/catalogo-series.js'
+ import { TIPOS, nombreDeTipo, precioDeProducto, tipoDeProducto } from '../../../js/productos.js'
+ 
+ const tipoDe = (p) => p.tipo || tipoDeProducto(p.name)
+@@ -21,7 +22,7 @@ export default function ProductosDeSet({ route, navigation }) {
+   const set = usarSets(market).sets.find((s) => s.id === id) || route.params.set
+   const q = usarProductosDeSet(set); const [tipo, setTipo] = useState('')
+   const mios = new Map(); for (const x of usarSellado().data || []) mios.set(x.product_id, (mios.get(x.product_id) || 0) + x.cantidad)
+-  useLayoutEffect(() => navigation.setOptions({ title: set ? nombreSet(set) : '' }), [set])
++  useLayoutEffect(() => navigation.setOptions({ title: set ? nombreCortoDeSet(set) : '' }), [set])
+   // Lo gordo primero: la caja y la ETB antes que un sobre suelto, que es como se buscan.
+   const T = useMemo(() => (q.data || []).map((p) => ({ p, tipo: tipoDe(p), precio: precioDeProducto(p)?.valor || 0 })).sort((a, b) => b.precio - a.precio), [q.data])
+   const tipos = TIPOS.map((x) => x.id).concat('otro').filter((x) => T.some((y) => y.tipo === x)); const L = tipo ? T.filter((x) => x.tipo === tipo) : T
+diff --git a/app-movil/src/pantallas/Retos.js b/app-movil/src/pantallas/Retos.js
+index 73145e1f..51f3895f 100644
+--- a/app-movil/src/pantallas/Retos.js
++++ b/app-movil/src/pantallas/Retos.js
+@@ -33,7 +33,7 @@ import { usarRetardo } from '../datos/buscar'
+ import { logosDe, nombreSet, usarSets } from '../datos/coleccion'
+ import { buscarCartasUnaVez, buscarComoEnCartas } from '../../../js/buscar-cartas.js'
+ import { ordenarPorExpansion } from '../../../js/buscador.js'
+-import { nombreDeCarta } from '../../../js/catalogo-series.js'
++import { nombreCortoDeSet, nombreDeCarta } from '../../../js/catalogo-series.js'
+ import { diaLibre, otraLibre } from '../../../js/retos-libre.js'
+ import { euros } from '../../../js/cardmarket.js'
+ import { RETOS, xpDe, xpDelSiguienteCaro, xpSiAciertasCarta } from '../../../js/retos-xp.js'
+@@ -215,7 +215,7 @@ function Expa({ E, pub, mandar, conXP }) {
+   const [va, setVa] = useState(null)
+   if (!r) return null
+   const toca = async (id) => { setVa(id); const e = await mandar({ set: id }, 800); setVa(null); if (e) setEco({ ...e, mia: id }) }
+-  return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.tira} n={5} /><Hueco>{({ w, h }) => <Animated.View key={n} entering={aparecer()}><FotoReto src={r.foto} ancho={Math.min(w * 0.7, (h - 8) * PROPORCION)} /></Animated.View>}</Hueco><Reaccion clave={`${n}${eco ? 'e' : ''}`} r={reaccionDeExpansion({ n, eco, buena: eco && r.opciones.find((o) => o.id === eco.buena)?.name, xp: conXP ? 4 : 0 })} /><View style={{ height: 6 }} /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>{r.opciones.map((o) => { const st = eco && (o.id === eco.buena ? 'bien' : o.id === eco.mia ? 'mal' : null); return <Blanco key={o.id} estado={st} latiendo={va === o.id} onPress={() => !eco && !va && toca(o.id)} estilo={{ width: (width - 42) / 2, minHeight: 92, flexDirection: 'column', gap: 6, paddingVertical: 10 }}>{lg(o) && !st && <Image source={lg(o)} blurRadius={22} style={{ position: 'absolute', left: -40, right: -40, top: -30, bottom: -30, opacity: 0.5 }} contentFit="cover" cachePolicy="memory-disk" />}{lg(o) && <Image source={lg(o)} style={{ width: '86%', height: 42 }} contentFit="contain" cachePolicy="memory-disk" />}<Texto tipo="nota" color="#fff" centro numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{o.name}</Texto></Blanco> })}</View></View>
++  return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.tira} n={5} /><Hueco>{({ w, h }) => <Animated.View key={n} entering={aparecer()}><FotoReto src={r.foto} ancho={Math.min(w * 0.7, (h - 8) * PROPORCION)} /></Animated.View>}</Hueco><Reaccion clave={`${n}${eco ? 'e' : ''}`} r={reaccionDeExpansion({ n, eco, buena: eco && r.opciones.find((o) => o.id === eco.buena)?.name, xp: conXP ? 4 : 0 })} /><View style={{ height: 6 }} /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>{r.opciones.map((o) => { const st = eco && (o.id === eco.buena ? 'bien' : o.id === eco.mia ? 'mal' : null); return <Blanco key={o.id} estado={st} latiendo={va === o.id} onPress={() => !eco && !va && toca(o.id)} estilo={{ width: (width - 42) / 2, minHeight: 92, flexDirection: 'column', gap: 6, paddingVertical: 10 }}>{lg(o) && !st && <Image source={lg(o)} blurRadius={22} style={{ position: 'absolute', left: -40, right: -40, top: -30, bottom: -30, opacity: 0.5 }} contentFit="cover" cachePolicy="memory-disk" />}{lg(o) && <Image source={lg(o)} style={{ width: '86%', height: 42 }} contentFit="contain" cachePolicy="memory-disk" />}<Texto tipo="nota" color="#fff" centro numberOfLines={2} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{nombreCortoDeSet(o)}</Texto></Blanco> })}</View></View>
+ }
+ function Parejas({ E, pub, mandar }) {
+   const [vistas, setVistas] = useState(() => ({ ...E.descubiertas, ...(E.abierta ? { [E.abierta.hueco]: E.abierta.carta } : {}) }))
+diff --git a/app-movil/src/piezas/ElegirSet.js b/app-movil/src/piezas/ElegirSet.js
+index 1c663ba5..432ef289 100644
+--- a/app-movil/src/piezas/ElegirSet.js
++++ b/app-movil/src/piezas/ElegirSet.js
+@@ -4,6 +4,7 @@ import { View, useWindowDimensions } from 'react-native'
+ import { Image } from 'expo-image'
+ import { M, usarTema } from '../base/tema'
+ import { logosDe, nombreSet, usarSets } from '../datos/coleccion'
++import { nombreCortoDeSet } from '../../../js/catalogo-series.js'
+ import { normalizeSearch } from '../../../js/texto.js'
+ import { CampoDeBuscar } from './CampoDeBuscar'
+ import { Hoja } from './Hoja'
+@@ -15,5 +16,5 @@ export function ElegirSet({ abierta, cerrar, elegir, market = 'WEST' }) {
+   const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 10); const [b, setB] = useState('')
+   const { sets } = usarSets(market); const f = normalizeSearch(b)
+   const L = sets.filter((s) => !f || normalizeSearch(`${nombreSet(s)} ${s.name_en || ''} ${s.tcg_online_code || ''}`).includes(f)).sort((x, y) => String(y.release_date || '').localeCompare(String(x.release_date || ''))).slice(0, 40)
+-  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="¿De qué expansión?"><View style={{ marginBottom: 14 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca la expansión" /></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M, minHeight: 300 }}>{L.map((s) => <Toque key={s.id} vibra="toque" accessibilityLabel={nombreSet(s)} onPress={() => { elegir(s); setB('') }} estilo={{ width: w, height: 104, borderRadius: 20, padding: 12, alignItems: 'center', justifyContent: 'space-between', backgroundColor: t.caja }}><Image source={logosDe(s)[0]} style={{ width: w - 34, height: 48 }} contentFit="contain" cachePolicy="memory-disk" /><Texto tipo="nota" color="medio" numberOfLines={1}>{nombreSet(s)}</Texto></Toque>)}</View></Hoja>
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="¿De qué expansión?"><View style={{ marginBottom: 14 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca la expansión" /></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M, minHeight: 300 }}>{L.map((s) => <Toque key={s.id} vibra="toque" accessibilityLabel={nombreSet(s)} onPress={() => { elegir(s); setB('') }} estilo={{ width: w, height: 104, borderRadius: 20, padding: 12, alignItems: 'center', justifyContent: 'space-between', backgroundColor: t.caja }}><Image source={logosDe(s)[0]} style={{ width: w - 34, height: 48 }} contentFit="contain" cachePolicy="memory-disk" /><Texto tipo="nota" color="medio" numberOfLines={1}>{nombreCortoDeSet(s)}</Texto></Toque>)}</View></Hoja>
+ }
+diff --git a/js/catalogo-series.js b/js/catalogo-series.js
+index 1b48ac74..216a7c2c 100644
+--- a/js/catalogo-series.js
++++ b/js/catalogo-series.js
+@@ -155,6 +155,11 @@ export function nombreDeSet(set) {
+   return propio || set?.name_en || ''
+ }
+ 
++// El nombre donde no cabe entero (tanda 1765). Las nueve «Play! Pokémon Prize
++// Pack Series …» empiezan igual y llevan el mismo logo: cortado por el final,
++// lo único que las distingue es justo lo que no se lee.
++export const nombreCortoDeSet = (set) => nombreDeSet(set).replace(/^Play! Pok[eé]mon (?=Prize Pack)/i, '')
++
+ export function nombreDeCarta(carta, { enEspanol = true } = {}) {
+   const es = typeof carta?.name_es === 'string' ? corregirNombreEs(carta.name_es.trim()) : ''
+   if (es && enEspanol) return es
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index cd69c6e4..60c55946 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -12,7 +12,7 @@ import { tieneCJK, variantesDeMarcas } from './texto.js'
+ import { rutaDeCarta, urlDeLogo, urlDeLogoPorPartes } from './carta-ruta.js'
+ import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
+ import { rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, marcaDeCartaHtml, categoriaEs, tipoEs, entrenadorEs, faseEs, familiaDeBrillo, formasDeRareza, marcaDeRarezaHtml, CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES, RAREZAS_JP, formasDeRarezaJp } from './carta-traducciones.js'
+-import { esDelTCG, padreDeColeccion, idsDeColeccion, plegarHermanos, registrarEpisodios, variacionSemanal, eraDeSet, nombreDeSet, nombreDeCarta, nombresDeCartaParaBuscar, logosDePago, deSetVisible } from './catalogo-series.js'
++import { esDelTCG, padreDeColeccion, idsDeColeccion, plegarHermanos, registrarEpisodios, variacionSemanal, eraDeSet, nombreCortoDeSet, nombreDeSet, nombreDeCarta, nombresDeCartaParaBuscar, logosDePago, deSetVisible } from './catalogo-series.js'
+ import {
+   IDIOMAS,
+   ESTADOS,
+@@ -2378,7 +2378,7 @@ function tarjetaDeSet(set, tengo) {
+         <span class="mc-set-mini"><span class="mc-set-logo">${dibujos.length ? `<img ${atributosDeEscaneo(dibujos)} alt="" loading="lazy" />` : ''}</span></span>
+         <span class="mc-set-info">
+           <span class="mc-set-titulo">
+-            <span class="mc-set-nombre">${simboloDeSetHtml(set)}${escapeHtml(nombreDeSet(set) || set.id)}</span>
++            <span class="mc-set-nombre">${simboloDeSetHtml(set)}${escapeHtml(nombreCortoDeSet(set) || set.id)}</span>
+             ${codigo ? `<span class="mc-set-codigo">${escapeHtml(codigo)}</span>` : ''}
+           </span>
+           ${era || fecha ? `<span class="mc-set-sub">${escapeHtml([era, fecha].filter(Boolean).join(' · '))}</span>` : ''}
+@@ -2435,7 +2435,7 @@ function filaDeSet(set, tengo) {
+       ${logo ? `<span class="mc-set-fondo" aria-hidden="true"><img ${atributosDeEscaneo(dibujos)} alt="" loading="lazy" width="96" height="48" /></span>` : ''}
+       ${marca}
+       <span class="mc-set-info">
+-        <span class="mc-set-nombre">${simboloDeSetHtml(set)}${escapeHtml(nombreDeSet(set) || set.id)}</span>
++        <span class="mc-set-nombre">${simboloDeSetHtml(set)}${escapeHtml(nombreCortoDeSet(set) || set.id)}</span>
+         <span class="mc-set-corta">${codigoEnLinea}${escapeHtml(corta)}${completo && mia ? ' · <b class="mc-set-completa">Completa</b>' : ''}${valorEnLinea(set)}</span>
+         ${pct !== null ? `<span class="mc-set-barra" aria-hidden="true"><i style="--ancho:${pct}%"></i></span>` : ''}
+       </span>
+diff --git a/js/que-expansion-juego.js b/js/que-expansion-juego.js
+index d5f87207..38d1bb06 100644
+--- a/js/que-expansion-juego.js
++++ b/js/que-expansion-juego.js
+@@ -2,7 +2,7 @@ import { escapeHtml } from './html.js'
+ import { getSession, getProfile } from './app.js'
+ import { showToast } from './toast.js'
+ import { icons } from './icons.js'
+-import { nombreDeCarta, nombreDeSet, logosDePago } from './catalogo-series.js'
++import { nombreCortoDeSet, nombreDeCarta, nombreDeSet, logosDePago } from './catalogo-series.js'
+ import { urlDeLogo } from './carta-ruta.js'
+ import { RONDAS, numeroDelDia, textoParaCompartir, ENLACE } from './que-expansion.js'
+ import { xpDe, mejorQue } from './retos-xp.js'
+@@ -80,7 +80,7 @@ function pintarRonda(revelar = null) {
+   $('qxOpciones').innerHTML = r.opciones.map((s) => {
+     const clase = elegida ? (s.id === buenas[i] ? ' acierto' : s.id === elegida ? ' fallo' : '') : ''
+     const ano = String(s.release_date || '').slice(0, 4)
+-    return `<button type="button" class="qx-opcion${clase}" data-set="${escapeHtml(s.id)}"${elegida ? ' disabled' : ''}><span class="qx-logo">${logoHtml(s)}</span><span><b>${escapeHtml(nombreDeSet(s) || s.id)}</b>${ano ? `<small>${ano}</small>` : ''}</span>${clase === ' acierto' ? icons.checkCircle(22) : clase === ' fallo' ? icons.xCircle(22) : ''}</button>`
++    return `<button type="button" class="qx-opcion${clase}" data-set="${escapeHtml(s.id)}"${elegida ? ' disabled' : ''}><span class="qx-logo">${logoHtml(s)}</span><span><b>${escapeHtml(nombreCortoDeSet(s) || s.id)}</b>${ano ? `<small>${ano}</small>` : ''}</span>${clase === ' acierto' ? icons.checkCircle(22) : clase === ' fallo' ? icons.xCircle(22) : ''}</button>`
+   }).join('')
+ }
+ 
+diff --git a/js/que-expansion.js b/js/que-expansion.js
+index 8c7a7f10..d8dc8a0b 100644
+--- a/js/que-expansion.js
++++ b/js/que-expansion.js
+@@ -8,13 +8,21 @@ export const RONDAS = 5
+ export const OPCIONES = 4
+ export const ENLACE = 'pokedoc.es/que-expansion'
+ 
++// Las que NO se pueden adivinar mirando la carta (tanda 1765): una de Prize Pack
++// lleva el número y el símbolo de su expansión de origen y un sello que es igual
++// en todas las series. Ni se preguntan ni salen de opción.
++const SIN_PISTA = new Set(['prize-pack'])
++export const sePuedeAdivinar = (set) => !SIN_PISTA.has(String(set?.serie_id || ''))
++
+ const dias = (a, b) => Math.abs((Date.parse(a || '1990-01-01') - Date.parse(b || '1990-01-01')) / 86400000)
+ 
+ export function opcionesDeExpansion(bueno, sets, dia, ronda = 0, secreto = 0) {
+-  const nombre = (s) => String(nombreDeSet(s) || s?.id || '').trim().toLowerCase()
++  // Sin lo del paréntesis (1765): «XY trainer Kit (Latios)» y «(Latias)» son dos
++  // mitades del mismo kit, y juntas serían dos respuestas buenas.
++  const nombre = (s) => String(nombreDeSet(s) || s?.id || '').replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase()
+   const vistos = new Set([nombre(bueno)])
+   const otros = (sets || []).filter((s) => {
+-    if (!s?.id || s.id === bueno?.id || vistos.has(nombre(s))) return false
++    if (!s?.id || s.id === bueno?.id || !sePuedeAdivinar(s) || vistos.has(nombre(s))) return false
+     vistos.add(nombre(s))
+     return true
+   })
+diff --git a/netlify/functions/que-expansion.mjs b/netlify/functions/que-expansion.mjs
+index a948c68c..29b42a1f 100644
+--- a/netlify/functions/que-expansion.mjs
++++ b/netlify/functions/que-expansion.mjs
+@@ -13,7 +13,7 @@
+ // dorso en la carta 2. Con `revisar` (el navegador ha visto una sin foto),
+ // las rondas sin foto del día guardado se cambian por otras y se reescribe.
+ import { indicesDelDia } from '../../js/mas-caro.js'
+-import { opcionesDeExpansion, numeroDelDia, RONDAS } from '../../js/que-expansion.js'
++import { opcionesDeExpansion, sePuedeAdivinar, numeroDelDia, RONDAS } from '../../js/que-expansion.js'
+ import { esDelTCG, ID_DE_POCKET, plegarHermanos, padreDeColeccion } from '../../js/catalogo-series.js'
+ import { hoyUTC, segundosHastaManana, rest, libreDePeticion, CABECERAS_LIBRE } from './mas-caro.mjs'
+ import { diaLibre } from '../../js/retos-libre.js'
+@@ -67,7 +67,7 @@ export async function elegirExpansion({ dia, pedir, guardar, actualizar = null,
+     for (const c of await conFoto(filas.filter((c) => c?.id && !fuera.includes(c.id)), { probar, pedir })) {
+       if (elegidas.length >= cuantas) break
+       const e = expansionDe(c.set_id)
+-      if (!e || usadas.includes(e)) continue
++      if (!e || usadas.includes(e) || !sePuedeAdivinar(e)) continue
+       usadas.push(e)
+       elegidas.push(c)
+     }
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index bb1f93c7..53146aee 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -295,6 +295,11 @@
+   pinte carga esa hoja. Y el foro ya
+   no anuncia «[[Arven]]» en ninguna parte (PINGU: «yo lo obviaría»): el
+   código de la 819 sigue, pero no se promete.
++- **Un reto solo pregunta lo que se puede saber MIRANDO** (1765): una carta de
++  Prize Pack lleva el número de su expansión y un sello igual en las nueve
++  series, y «¿De qué expansión es?» pedía la serie. `sePuedeAdivinar`
++  (`js/que-expansion.js`) la deja fuera del sorteo y de las opciones; una
++  serie nueva así se apunta ahí. Y donde no cabe, `nombreCortoDeSet`.
+ - **Los retos son seis y el sexto es «Parejas»** (tanda 989): «El reto de
+   hoy» (el quiz) salió de `RETOS`, de la portada y del onboarding, y `/reto`
+   es un 301 a `/retos`. Un reto nuevo es una entrada de `RETOS`
+diff --git a/novedades.json b/novedades.json
+index 7c4020fe..c4cf33e0 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2027-01-02", "tipo": "arreglo", "titulo": "El reto de la expansión, más justo", "texto": "En «¿De qué expansión es?» ya no salen cartas de Prize Pack, que eran imposibles de acertar, y los nombres de las expansiones se leen enteros.", "enlace": "/que-expansion" },
+     { "fecha": "2027-01-01", "tipo": "nuevo", "titulo": "Tus imágenes en los álbumes", "texto": "Sube una foto y ponla en varios huecos de una página: se mueve, se estira y se encuadra, y las cartas van alrededor. Cada página puede llevar su título, y las imágenes se imprimen a tamaño de bolsillo.", "enlace": "/mi-coleccion?ver=carpetas" },
+     { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "Los cameos de cada carta", "texto": "Cada carta te dice qué otros Pokémon salen en su ilustración. Y en la Pokédex, dentro de cada Pokémon, «Cameos» te enseña las cartas de otros en las que aparece.", "enlace": "/mi-coleccion?ver=pokedex&dex=6&cameos=1" },
+     { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "La Pokédex, también por mecánica", "texto": "En la Pokédex puedes elegir «Por mecánica» y ver todas las ex, VMAX, GX, TAG TEAM… con cuántas llevas de cada una. Y dentro de un Pokémon, filtrar solo las suyas.", "enlace": "/mi-coleccion?ver=pokedex&por=mecanica" },
 -- 
 2.43.0
 
