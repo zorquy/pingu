@@ -1,7 +1,7 @@
 From 206fef0f2701a129ab1d6907ccfa9377cc4d308d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 11:42:51 +0000
-Subject: [PATCH 1/5] App 1.0.1 (130)
+Subject: [PATCH 1/6] App 1.0.1 (130)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -61,7 +61,7 @@ index f3bf2847..29bb451c 100644
 From b618f8d9f66c0486fdf7e6ef95a797956e1b1f30 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 12:01:49 +0000
-Subject: [PATCH 2/5] 130: comprobada en Android 14 y 16 y entregada a Apple
+Subject: [PATCH 2/6] 130: comprobada en Android 14 y 16 y entregada a Apple
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -88,7 +88,7 @@ index fc54c15d..b6a0a1ed 100644
 From e9f258feed3bfae2dc229fd1ce489c07883d7b66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 13:52:15 +0000
-Subject: [PATCH 3/5] =?UTF-8?q?1766:=20iPhone,=20la=20galer=C3=ADa=20y=20C?=
+Subject: [PATCH 3/6] =?UTF-8?q?1766:=20iPhone,=20la=20galer=C3=ADa=20y=20C?=
  =?UTF-8?q?ompartir=20por=20delante=20de=20las=20hojas?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -869,7 +869,7 @@ index 00e94f1d..d513575f 100644
 From 228d6d12707e48ccd5b03fef95ca866dde942716 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 14:42:50 +0000
-Subject: [PATCH 4/5] 1766: las fotos se abren ya encogidas
+Subject: [PATCH 4/6] 1766: las fotos se abren ya encogidas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1017,7 +1017,7 @@ index a343062c..cb537f28 100644
 From 1ac7c0736d5fa9aa3cd6f0fcae6251c472f7b75c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 14:54:23 +0000
-Subject: [PATCH 5/5] 1766: si una foto no se abre, se dice
+Subject: [PATCH 5/6] 1766: si una foto no se abre, se dice
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1059,6 +1059,157 @@ index 1862dae1..b0310b6b 100644
 +  let t; const tope = new Promise((_, mal) => { t = setTimeout(() => mal(new Error('Esa foto no se deja abrir. Prueba con otra o con una captura de ella.')), TOPE) })
 +  return Promise.race([hacer(uri, lado, calidad), tope]).finally(() => clearTimeout(t))
 +}
+-- 
+2.43.0
+
+
+From 60ac9ff92f43bfe5c968a76fb67db6e908f229dd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 15:25:26 +0000
+Subject: [PATCH 6/6] App 1.0.1 (131)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                    |  6 ++++++
+ SCHEMA.md                                      |  2 +-
+ app-movil/app.json                             |  2 +-
+ app-movil/modules/lector/index.js              |  2 ++
+ app-movil/modules/lector/index.web.js          |  1 +
+ .../modules/lector/ios/LectorModule.swift      | 18 ++++++++++++++++++
+ app-movil/src/base/encoger.js                  |  2 ++
+ app-movil/src/base/version.js                  |  2 +-
+ 8 files changed, 32 insertions(+), 3 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 05f1cfea..1c9b79ae 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,12 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2027-01-02 (1007) — PINGU-Claude (App 1.0.1, la 131, para Android y iPhone)
++
++- **Qué**: la 131 (PAQUETE 29): la foto de un álbum en el iPhone (1766). Además las fotos se abren ya encogidas (menos memoria), y si una no se deja abrir en 45 s lo dice. En el iPhone las encoge nuestra pieza y no la de Expo, que trabaja en prioridad de fondo.
++- **Ficheros**: `app-movil/app.json`, `src/base/version.js`, `src/base/encoger.js` (nuevo), `modules/lector` (`encoger`), `datos/imagenes-de-album.js`, `datos/adjuntos.js`, `tienda/fotos.js`, `piezas/ColgarPost.js`.
++- **Pendiente**: que PINGU suba el `.aab` a la prueba cerrada. La 118 sigue en revisión en Apple: no se toca su ficha.
++
+ ## 2027-01-02 (1006) — PINGU-Claude (1766 — iPhone: la galería salía detrás de la hoja que la pedía)
+ 
+ - **Qué**: PINGU, al poner una foto en un álbum: la hoja se quedaba delante, había que tocar fuera para llegar a la galería y la foto elegida se perdía. En el iPhone una `Capa` va por encima de todo, también de la galería, la cámara, «Compartir» y el navegador; al tocar fuera se cerraba la hoja que esperaba la foto. Ahora esas ventanas se piden por `base/sistema.js`, que aparta las hojas sin desmontarlas mientras están, y luego vuelven. Lo mismo arregla el logo y las fotos del stock de una tienda, la foto de un post de creador, compartir la página de un álbum y demás.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index bbb411dc..266a4aa9 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108574,7 +108574,7 @@ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombr
+ 
+ ## Tanda 1766 — Las hojas del iPhone se apartan de las ventanas del móvil
+ 
+-`FullWindowOverlay` se cuelga de la ventana de iOS, por encima de lo que presente cualquier controlador. `base/sistema.js` envuelve `Share`, `Fotos`, `Compartir`, `WebBrowser` y `pickFileAsync`: mientras su promesa no acaba, `usarFuera()` dice cuál hay y `Capa` se queda montada con opacidad 0 y sin toques. `yaEstaAqui` (un toque en la raíz de la app, pasado segundo y medio) las devuelve si una ventana se fuera sin avisar. `EsperandoFoto` dice «Trayendo tu foto…» mientras baja de iCloud. `base/encoger.js` abre la foto ya encogida (`maxWidth`), en vez de cargarla entera y encogerla después: lo usan álbumes, mensajes, posts y stock. Si en 45 s no lo consigue, lo dice. Prueba: `test-tanda-1766.mjs`; en el simulador, `disparo.txt` con «solo album».
++`FullWindowOverlay` se cuelga de la ventana de iOS, por encima de lo que presente cualquier controlador. `base/sistema.js` envuelve `Share`, `Fotos`, `Compartir`, `WebBrowser` y `pickFileAsync`: mientras su promesa no acaba, `usarFuera()` dice cuál hay y `Capa` se queda montada con opacidad 0 y sin toques. `yaEstaAqui` (un toque en la raíz de la app, pasado segundo y medio) las devuelve si una ventana se fuera sin avisar. `EsperandoFoto` dice «Trayendo tu foto…» mientras baja de iCloud. `base/encoger.js` abre la foto ya encogida (`maxWidth`), en vez de cargarla entera y encogerla después: lo usan álbumes, mensajes, posts y stock. Si en 45 s no lo consigue, lo dice. En el iPhone la encoge `encoger` de `modules/lector` (ImageIO, prioridad normal): `expo-image-manipulator` trabaja en prioridad de fondo y, en un Mac cargado, tardó 106 s en lo que luego hizo en medio. Prueba: `test-tanda-1766.mjs`; en el simulador, `disparo.txt` con «solo album».
+ 
+ ## Tanda 1765 — Lo que no se puede adivinar no se pregunta
+ 
+diff --git a/app-movil/app.json b/app-movil/app.json
+index 97e6bd8b..23705c9b 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -17,7 +17,7 @@
+       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
+       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
+       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 130, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": false,
++    "android": { "package": "es.pokedoc.app", "versionCode": 131, "googleServicesFile": "./google-services.json", "allowBackup": false, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": false,
+       "intentFilters": [{ "action": "VIEW", "autoVerify": true, "category": ["DEFAULT", "BROWSABLE"], "data": [
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/carta/" },
+         { "scheme": "https", "host": "pokedoc.es", "pathPrefix": "/guia/" },
+diff --git a/app-movil/modules/lector/index.js b/app-movil/modules/lector/index.js
+index a23db192..af6fb128 100644
+--- a/app-movil/modules/lector/index.js
++++ b/app-movil/modules/lector/index.js
+@@ -11,6 +11,8 @@ export const leerFoto = (uri, idioma = '') => (nativo ? nativo.leerFoto(uri, idi
+ export const HAY_HOJAS = Boolean(nativo?.leerHueco)
+ export const leerHueco = (uri, caja, idioma = '') => nativo.leerHueco(uri, caja, idioma)
+ export const soltarFoto = () => { try { nativo?.soltarFoto() } catch {} }
++// Una foto encogida y en JPEG, lista para subir: { uri, ancho, alto }. Solo en el iPhone; donde no está, es null.
++export const encogerFoto = nativo?.encoger ? (uri, lado, calidad) => nativo.encoger(uri, lado, calidad) : null
+ // Las que llevan ese número y ese total, con lo que se parecen a la última que se ha mirado.
+ export const conNumero = (numeros, total) => (nativo?.conNumero && total ? nativo.conNumero(numeros, total).catch(() => []) : Promise.resolve([]))
+ // Las huellas de las cartas: cuáles lleva puestas, y poner otras bajadas (dos ficheros).
+diff --git a/app-movil/modules/lector/index.web.js b/app-movil/modules/lector/index.web.js
+index 10006c7c..7d704a19 100644
+--- a/app-movil/modules/lector/index.web.js
++++ b/app-movil/modules/lector/index.web.js
+@@ -18,3 +18,4 @@ export const conNumero = async () => []
+ export const HAY_HOJAS = finge
+ export const leerHueco = async (uri, caja) => { await new Promise((r) => setTimeout(r, 90)); return globalThis.__HUECO(caja) }
+ export const soltarFoto = () => {}
++export const encogerFoto = null
+diff --git a/app-movil/modules/lector/ios/LectorModule.swift b/app-movil/modules/lector/ios/LectorModule.swift
+index 304cd941..ea4d38b1 100644
+--- a/app-movil/modules/lector/ios/LectorModule.swift
++++ b/app-movil/modules/lector/ios/LectorModule.swift
+@@ -1,5 +1,6 @@
+ import AVFoundation
+ import ExpoModulesCore
++import ImageIO
+ import UIKit
+ import Vision
+ 
+@@ -23,6 +24,23 @@ public class LectorModule: Module {
+       }
+     }
+ 
++    // Una foto para subir: abierta ya encogida a `lado`, derecha y en JPEG. Lo hacía la pieza de Expo, pero en prioridad de
++    // fondo: con el móvil cargado o ahorrando batería, la hoja se quedaba en «Un momento…» (1766).
++    AsyncFunction("encoger") { (uri: String, lado: Int, calidad: Double, promesa: Promise) in
++      DispatchQueue.global(qos: .userInitiated).async { autoreleasepool {
++        let como: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: lado]
++        guard let u = URL(string: uri), let s = CGImageSourceCreateWithURL(u as CFURL, nil), let g = CGImageSourceCreateThumbnailAtIndex(s, 0, como as CFDictionary), let d = UIImage(cgImage: g).jpegData(compressionQuality: calidad) else {
++          promesa.reject("ERR_FOTO", "Esa foto no se deja abrir. Prueba con otra o con una captura de ella."); return
++        }
++        do {
++          let c = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("encogidas")
++          try FileManager.default.createDirectory(at: c, withIntermediateDirectories: true)
++          let f = c.appendingPathComponent(UUID().uuidString + ".jpg"); try d.write(to: f, options: .atomic)
++          promesa.resolve(["uri": f.absoluteString, "ancho": g.width, "alto": g.height])
++        } catch { promesa.reject("ERR_FOTO", "No se ha podido guardar la foto: ¿queda sitio en el móvil?") }
++      } }
++    }
++
+     // Una hoja de álbum, hueco a hueco, como en Android.
+     AsyncFunction("leerHueco") { (uri: String, caja: [Double], idioma: String, promesa: Promise) in
+       Hoja.hilo.async {
+diff --git a/app-movil/src/base/encoger.js b/app-movil/src/base/encoger.js
+index b0310b6b..7416e129 100644
+--- a/app-movil/src/base/encoger.js
++++ b/app-movil/src/base/encoger.js
+@@ -1,9 +1,11 @@
+ // Una foto del móvil, encogida a `lado` y en JPEG, lista para subir (1766). Se abre YA encogida (`maxWidth`): cargar entera
+ // una de 48 megapíxeles son casi 200 MB, y ahí un móvil justo se queda parado o cierra la app.
+ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
++import { encogerFoto } from '../../modules/lector'
+ 
+ const TOPE = 45000 // Si el móvil no consigue abrirla, se dice: quedarse en «Un momento…» para siempre no es una respuesta.
+ async function hacer(uri, lado, calidad) {
++  if (encogerFoto) return encogerFoto(uri, lado, calidad) // iPhone: la de Expo va en prioridad de fondo y se hacía esperar.
+   const c = ImageManipulator.manipulate(uri, { maxWidth: lado, maxHeight: lado }), i = await c.renderAsync()
+   const x = await i.saveAsync({ format: SaveFormat.JPEG, compress: calidad })
+   c.release?.(); i.release?.()
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index 29bb451c..c1453480 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,7 +1,7 @@
+ // El número de esta app (y `ultima` de app-version.json, en la web, al publicarla). Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 28
++export const PAQUETE = 29
+ // El número de las tiendas (`versionCode` de app.json): lo que enseña /admin → La app. Suben a la vez.
+ export const NUMERO = PAQUETE + 102
+ export const VERSION = '1.0.1'
 -- 
 2.43.0
 
