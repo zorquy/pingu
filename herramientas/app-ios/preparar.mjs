@@ -32,3 +32,14 @@ async function pruebaDeEscaner(n) {
 }
 `], ["const s = Linking.addEventListener('url', (e) => ir(e.url))", `const s = Linking.addEventListener('url', (e) => ir(e.url))
     setInterval(() => fetch('http://127.0.0.1:8899/ruta').then((x) => x.text()).then((u) => u && (u.startsWith('escaner:') ? pruebaDeEscaner(u.slice(8)) : u.startsWith('foto:') ? conFoto(...u.slice(5).split('|')) : u.startsWith('nav:') ? nav.navigate(u.slice(4).split('|')[0], u.includes('|') ? JSON.parse(u.slice(u.indexOf('|') + 1)) : undefined) : ir('es.pokedoc.app://' + u))).catch(() => {}), 700)`]])
+
+// La foto de un álbum (1766), paso a paso y con lo que tarda cada uno; y la manera de antes, a la vez, para compararlas.
+ed('src/base/encoger.js', [
+  ["import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'\n", `import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
+const cuenta = (t) => fetch('http://127.0.0.1:8899/anota?t=' + encodeURIComponent('FOTO ' + t)).catch(() => {})
+async function comoAntes(uri) { const a = Date.now(); cuenta('antes: empieza'); const c = ImageManipulator.manipulate(uri); c.resize({ width: 2000 }); const i = await c.renderAsync(); cuenta('antes: dibujada ' + (Date.now() - a)); const x = await i.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 }); cuenta('antes: guardada ' + (Date.now() - a) + ' ' + x.width + 'x' + x.height) }
+`],
+  ['  const c = ImageManipulator.manipulate(uri, { maxWidth: lado, maxHeight: lado }), i = await c.renderAsync()\n', "  const a = Date.now(); cuenta('empieza ' + uri.slice(-20)); const c = ImageManipulator.manipulate(uri, { maxWidth: lado, maxHeight: lado }), i = await c.renderAsync(); cuenta('dibujada ' + (Date.now() - a))\n"],
+  ['  c.release?.(); i.release?.()\n', "  cuenta('guardada ' + (Date.now() - a) + ' ' + x.width + 'x' + x.height); setTimeout(() => comoAntes(uri).catch((e) => cuenta('antes: falla ' + e.message)), 300); c.release?.(); i.release?.()\n"],
+])
+ed('src/base/sistema.js', [["  try { return await f(...a) } finally { poner(", "  const di = (t) => fetch('http://127.0.0.1:8899/anota?t=' + encodeURIComponent('VENTANA ' + que + ' ' + t)).catch(() => {}); di('sale'); try { return await f(...a) } finally { di('acaba ' + (Date.now() - yo.en)); poner("], ["export const yaEstaAqui = () => { if (fuera.length", "export const yaEstaAqui = () => { if (fuera.length) fetch('http://127.0.0.1:8899/anota?t=TOQUE%20EN%20LA%20APP').catch(() => {}); if (fuera.length"]])

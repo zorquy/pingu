@@ -12,7 +12,7 @@ xcrun simctl privacy "$UD" grant camera $B; xcrun simctl privacy "$UD" grant pho
 foto() { xcrun simctl io "$UD" screenshot --type=png "/tmp/f.png" > /dev/null 2>&1 && sips -s format jpeg -s formatOptions 80 --resampleWidth 603 /tmp/f.png --out "$SAL/$1.jpg" > /dev/null; }
 xcrun simctl launch "$UD" $B; sleep 2; foto 00-arranque; sleep 14; foto 01-inicio
 # «… solo NOMBRE» en la última línea de disparo.txt: solo ese recorrido, que lo demás tarda un cuarto de hora.
-SOLO=$(tail -1 "$AQUI/disparo.txt" | sed -nE 's/.* solo ([a-z]+).*/\1/p')
+case "$GITHUB_WORKFLOW" in Mirar*) D=mirar.txt;; *) D=disparo.txt;; esac; SOLO=$(tail -1 "$AQUI/$D" | sed -nE 's/.* solo ([a-z]+).*/\1/p')
 if [ -n "$SOLO" ]; then
   xcrun simctl listapps "$UD" > /dev/null; curl -fsS -o /tmp/mia.jpg https://assets.tcgdex.net/es/sv/sv03/223/high.jpg && xcrun simctl addmedia "$UD" /tmp/mia.jpg
   curl -fsSL "https://get.maestro.mobile.dev" | bash > /tmp/maestro.log 2>&1

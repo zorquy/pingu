@@ -1,7 +1,7 @@
 From 206fef0f2701a129ab1d6907ccfa9377cc4d308d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 11:42:51 +0000
-Subject: [PATCH 1/3] App 1.0.1 (130)
+Subject: [PATCH 1/4] App 1.0.1 (130)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -61,7 +61,7 @@ index f3bf2847..29bb451c 100644
 From b618f8d9f66c0486fdf7e6ef95a797956e1b1f30 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 12:01:49 +0000
-Subject: [PATCH 2/3] 130: comprobada en Android 14 y 16 y entregada a Apple
+Subject: [PATCH 2/4] 130: comprobada en Android 14 y 16 y entregada a Apple
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -88,7 +88,7 @@ index fc54c15d..b6a0a1ed 100644
 From e9f258feed3bfae2dc229fd1ce489c07883d7b66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 13:52:15 +0000
-Subject: [PATCH 3/3] =?UTF-8?q?1766:=20iPhone,=20la=20galer=C3=ADa=20y=20C?=
+Subject: [PATCH 3/4] =?UTF-8?q?1766:=20iPhone,=20la=20galer=C3=ADa=20y=20C?=
  =?UTF-8?q?ompartir=20por=20delante=20de=20las=20hojas?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -862,6 +862,154 @@ index 00e94f1d..d513575f 100644
  - **Lo que la web hace, la app también** (1679-1680; Denis, un tendero, no pudo añadir sellado ni poner lo que pagó): simplificar
    una pantalla es plegar, no quitar. Antes de darla por hecha se abre la de la web al lado y se mira qué escribe cada una en la
    base (`rpc(` y `from(`). Lo que se deje fuera se DICE, en la bitácora y a PINGU.
+-- 
+2.43.0
+
+
+From 228d6d12707e48ccd5b03fef95ca866dde942716 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 14:42:50 +0000
+Subject: [PATCH 4/4] 1766: las fotos se abren ya encogidas
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ SCHEMA.md                                |  2 +-
+ app-movil/src/base/encoger.js            | 10 ++++++++++
+ app-movil/src/datos/adjuntos.js          |  7 +++----
+ app-movil/src/datos/imagenes-de-album.js |  5 ++---
+ app-movil/src/piezas/ColgarPost.js       |  4 ++--
+ app-movil/src/tienda/fotos.js            |  5 ++---
+ 6 files changed, 20 insertions(+), 13 deletions(-)
+ create mode 100644 app-movil/src/base/encoger.js
+
+diff --git a/SCHEMA.md b/SCHEMA.md
+index f82bf3c7..f3516f5d 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108574,7 +108574,7 @@ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombr
+ 
+ ## Tanda 1766 — Las hojas del iPhone se apartan de las ventanas del móvil
+ 
+-`FullWindowOverlay` se cuelga de la ventana de iOS, por encima de lo que presente cualquier controlador. `base/sistema.js` envuelve `Share`, `Fotos`, `Compartir`, `WebBrowser` y `pickFileAsync`: mientras su promesa no acaba, `usarFuera()` dice cuál hay y `Capa` se queda montada con opacidad 0 y sin toques. `yaEstaAqui` (un toque en la raíz de la app, pasado segundo y medio) las devuelve si una ventana se fuera sin avisar. `EsperandoFoto` dice «Trayendo tu foto…» mientras baja de iCloud. Prueba: `test-tanda-1766.mjs`; en el simulador, `disparo.txt` con «solo album».
++`FullWindowOverlay` se cuelga de la ventana de iOS, por encima de lo que presente cualquier controlador. `base/sistema.js` envuelve `Share`, `Fotos`, `Compartir`, `WebBrowser` y `pickFileAsync`: mientras su promesa no acaba, `usarFuera()` dice cuál hay y `Capa` se queda montada con opacidad 0 y sin toques. `yaEstaAqui` (un toque en la raíz de la app, pasado segundo y medio) las devuelve si una ventana se fuera sin avisar. `EsperandoFoto` dice «Trayendo tu foto…» mientras baja de iCloud. `base/encoger.js` abre la foto ya encogida (`maxWidth`), en vez de cargarla entera y encogerla después: lo usan álbumes, mensajes, posts y stock. Prueba: `test-tanda-1766.mjs`; en el simulador, `disparo.txt` con «solo album».
+ 
+ ## Tanda 1765 — Lo que no se puede adivinar no se pregunta
+ 
+diff --git a/app-movil/src/base/encoger.js b/app-movil/src/base/encoger.js
+new file mode 100644
+index 00000000..1862dae1
+--- /dev/null
++++ b/app-movil/src/base/encoger.js
+@@ -0,0 +1,10 @@
++// Una foto del móvil, encogida a `lado` y en JPEG, lista para subir (1766). Se abre YA encogida (`maxWidth`): cargar entera
++// una de 48 megapíxeles son casi 200 MB, y ahí un móvil justo se queda parado o cierra la app.
++import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
++
++export async function encoger(uri, lado, calidad = 0.85) {
++  const c = ImageManipulator.manipulate(uri, { maxWidth: lado, maxHeight: lado }), i = await c.renderAsync()
++  const x = await i.saveAsync({ format: SaveFormat.JPEG, compress: calidad })
++  c.release?.(); i.release?.()
++  return { uri: x.uri, ancho: x.width, alto: x.height }
++}
+diff --git a/app-movil/src/datos/adjuntos.js b/app-movil/src/datos/adjuntos.js
+index ffe563f5..3c3e0c97 100644
+--- a/app-movil/src/datos/adjuntos.js
++++ b/app-movil/src/datos/adjuntos.js
+@@ -1,10 +1,10 @@
+ // Las fotos de los mensajes: van a un cajón privado y se ven con una dirección que caduca. El mismo sitio y la
+ // misma forma que en la web (js/mensajes-adjuntos.js); aquí las encoge el móvil.
+ import { File } from 'expo-file-system'
+-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
+ import { useQuery } from '@tanstack/react-query'
+ import { supabase } from '../base/supabase'
+-import { MAX_FOTOS, adjuntosDe, cartasDe, medidaReducida } from '../../../js/mensajes-puro.js'
++import { encoger } from '../base/encoger'
++import { MAX_FOTOS, adjuntosDe, cartasDe } from '../../../js/mensajes-puro.js'
+ import { cartasPorClaves } from '../../../js/mi-coleccion/datos.js'
+ import { productosPorIds } from '../../../js/productos-valor.js'
+ import { Fotos } from '../base/sistema'
+@@ -19,8 +19,7 @@ export async function subirFotos(conversacion, L) {
+   const hechas = []
+   try {
+     for (const f of L) {
+-      const m = medidaReducida(f.width || 1600, f.height || 1600); const w = Math.round(m.ancho ?? m.w ?? 1600), h = Math.round(m.alto ?? m.h ?? 1600)
+-      const c = ImageManipulator.manipulate(f.uri); c.resize({ width: w, height: h }); const r = await (await c.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.82 })
++      const r = await encoger(f.uri, 1600, 0.82), w = r.ancho, h = r.alto
+       const ruta = `${conversacion}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.jpg`
+       const { error } = await supabase.storage.from(CUBO).upload(ruta, await new File(r.uri).arrayBuffer(), { contentType: 'image/jpeg', upsert: false }); if (error) throw error
+       hechas.push({ ruta, w, h })
+diff --git a/app-movil/src/datos/imagenes-de-album.js b/app-movil/src/datos/imagenes-de-album.js
+index 04d20935..2ad7a357 100644
+--- a/app-movil/src/datos/imagenes-de-album.js
++++ b/app-movil/src/datos/imagenes-de-album.js
+@@ -4,6 +4,7 @@ import { File, Paths } from 'expo-file-system'
+ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
+ import { randomUUID } from 'expo-crypto'
+ import { supabase } from '../base/supabase'
++import { encoger } from '../base/encoger'
+ import { compartirFichero } from '../piezas/compartir'
+ import { pdfDeAlbum } from '../piezas/imagenes-pdf'
+ import { CUBO, MAX_FOTOS, hojaDe, paginasConImagen } from '../../../js/mi-coleccion/encaje.js'
+@@ -14,9 +15,7 @@ export const medir = (uri) => new Promise((ok, mal) => Image.getSize(uri, (ancho
+ // Del carrete, encogida a 2.000 de lado: se ve igual en la página y en papel, y sube en un momento.
+ export async function elegirImagen() {
+   const r = await Fotos.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 }); const f = r.canceled ? null : r.assets?.[0]; if (!f) return null
+-  const c = ImageManipulator.manipulate(f.uri); if (Math.max(f.width || 0, f.height || 0) > 2000) c.resize(f.width > f.height ? { width: 2000 } : { height: 2000 })
+-  const x = await (await c.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.85 })
+-  return { uri: x.uri, ancho: x.width, alto: x.height }
++  return encoger(f.uri, 2000)
+ }
+ export async function subirImagen(yo, uri) {
+   const r = `${yo}/${randomUUID()}.jpg`
+diff --git a/app-movil/src/piezas/ColgarPost.js b/app-movil/src/piezas/ColgarPost.js
+index 0675e893..d54c6cfa 100644
+--- a/app-movil/src/piezas/ColgarPost.js
++++ b/app-movil/src/piezas/ColgarPost.js
+@@ -5,12 +5,12 @@ import { TextInput, View } from 'react-native'
+ import { File } from 'expo-file-system'
+ import { Image } from 'expo-image'
+ import * as Portapapeles from 'expo-clipboard'
+-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
+ import { LETRA, M, usarAcento, usarTema } from '../base/tema'
+ import { supabase } from '../base/supabase'
+ import { avisar } from '../base/avisar'
+ import { Boton } from './base'
+ import { elegirFoto } from './foto'
++import { encoger } from '../base/encoger'
+ import { Hoja } from './Hoja'
+ import { Icono } from './Icono'
+ import { Texto } from './Texto'
+@@ -20,7 +20,7 @@ import { ENLACE_DE_POST } from '../../../js/perfil-redes.js'
+ import { redDePost } from '../../../js/portada-post.js'
+ 
+ async function subir(yo, uri) {
+-  const c = ImageManipulator.manipulate(uri); c.resize({ width: 800 }); const r = await (await c.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.82 })
++  const r = await encoger(uri, 800, 0.82)
+   const ruta = `${yo}/${Date.now()}.jpg`; const { error } = await supabase.storage.from('creadores').upload(ruta, await new File(r.uri).arrayBuffer(), { contentType: 'image/jpeg' }); if (error) throw error
+   return supabase.storage.from('creadores').getPublicUrl(ruta).data.publicUrl
+ }
+diff --git a/app-movil/src/tienda/fotos.js b/app-movil/src/tienda/fotos.js
+index a343062c..cb537f28 100644
+--- a/app-movil/src/tienda/fotos.js
++++ b/app-movil/src/tienda/fotos.js
+@@ -1,14 +1,13 @@
+ // Las fotos de una tienda, en su cubo público y con los nombres de la web (js/tienda-fotos.js).
+ import { File } from 'expo-file-system'
+-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
+ import { supabase } from '../base/supabase'
++import { encoger } from '../base/encoger'
+ 
+ const CUBO = 'tienda-fotos'
+ export const urlDeFotoDeTienda = (ruta) => (ruta ? supabase.storage.from(CUBO).getPublicUrl(ruta).data.publicUrl : null)
+ async function subir(ruta, foto) {
+   // Una foto del móvil pesa entre 3 y 8 MB: a 1.400 de lado se ve igual y sube en un momento.
+-  const c = ImageManipulator.manipulate(foto.uri); if (Math.max(foto.width || 0, foto.height || 0) > 1400) c.resize(foto.width > foto.height ? { width: 1400 } : { height: 1400 })
+-  const r = await (await c.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.8 })
++  const r = await encoger(foto.uri, 1400, 0.8)
+   const { error } = await supabase.storage.from(CUBO).upload(ruta, await new File(r.uri).arrayBuffer(), { contentType: 'image/jpeg' })
+   if (error) throw error
+   return ruta
 -- 
 2.43.0
 
