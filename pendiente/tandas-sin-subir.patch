@@ -1,7 +1,7 @@
 From 206fef0f2701a129ab1d6907ccfa9377cc4d308d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 11:42:51 +0000
-Subject: [PATCH 1/6] App 1.0.1 (130)
+Subject: [PATCH 1/7] App 1.0.1 (130)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -61,7 +61,7 @@ index f3bf2847..29bb451c 100644
 From b618f8d9f66c0486fdf7e6ef95a797956e1b1f30 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 12:01:49 +0000
-Subject: [PATCH 2/6] 130: comprobada en Android 14 y 16 y entregada a Apple
+Subject: [PATCH 2/7] 130: comprobada en Android 14 y 16 y entregada a Apple
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -88,7 +88,7 @@ index fc54c15d..b6a0a1ed 100644
 From e9f258feed3bfae2dc229fd1ce489c07883d7b66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 13:52:15 +0000
-Subject: [PATCH 3/6] =?UTF-8?q?1766:=20iPhone,=20la=20galer=C3=ADa=20y=20C?=
+Subject: [PATCH 3/7] =?UTF-8?q?1766:=20iPhone,=20la=20galer=C3=ADa=20y=20C?=
  =?UTF-8?q?ompartir=20por=20delante=20de=20las=20hojas?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -869,7 +869,7 @@ index 00e94f1d..d513575f 100644
 From 228d6d12707e48ccd5b03fef95ca866dde942716 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 14:42:50 +0000
-Subject: [PATCH 4/6] 1766: las fotos se abren ya encogidas
+Subject: [PATCH 4/7] 1766: las fotos se abren ya encogidas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1017,7 +1017,7 @@ index a343062c..cb537f28 100644
 From 1ac7c0736d5fa9aa3cd6f0fcae6251c472f7b75c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 14:54:23 +0000
-Subject: [PATCH 5/6] 1766: si una foto no se abre, se dice
+Subject: [PATCH 5/7] 1766: si una foto no se abre, se dice
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1066,7 +1066,7 @@ index 1862dae1..b0310b6b 100644
 From 60ac9ff92f43bfe5c968a76fb67db6e908f229dd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 15:25:26 +0000
-Subject: [PATCH 6/6] App 1.0.1 (131)
+Subject: [PATCH 6/7] App 1.0.1 (131)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1210,6 +1210,330 @@ index 29bb451c..c1453480 100644
  // El número de las tiendas (`versionCode` de app.json): lo que enseña /admin → La app. Suben a la vez.
  export const NUMERO = PAQUETE + 102
  export const VERSION = '1.0.1'
+-- 
+2.43.0
+
+
+From 67cc20a11eff9fb5dec162d3490ccd317e4af505 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 16:55:56 +0000
+Subject: [PATCH 7/7] 1767: Parejas, el tiempo cuenta desde que se ve la carta
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                      |  6 ++++++
+ SCHEMA.md                        |  6 ++++++
+ app-movil/src/pantallas/Retos.js |  9 ++++++--
+ js/parejas-juego.js              | 35 +++++++++++++++++++++++++-------
+ js/reto-fotos.js                 | 20 ++++++++++++++++--
+ netlify/functions/parejas.mjs    | 13 +++++++++---
+ netlify/lib/fotos-reto.mjs       | 22 +++++++++++++++++++-
+ normas/comunidad.md              |  2 ++
+ novedades.json                   |  1 +
+ 9 files changed, 99 insertions(+), 15 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 1c9b79ae..0af58099 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,12 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2027-01-02 (1008) — PINGU-Claude (1767 — Parejas: cartas que se tapaban sin verse)
++
++- **Qué**: un jugador avisó de que salían cartas en negro y desaparecían. Cuando TCGdex no tiene la foto de una carta (hoy, Golett y Honedge), cada vez que se giraba se volvía a pedir allí, daba 404 y luego se probaba la siguiente; a los 0,9 s se tapaba aunque no hubiera llegado. Ahora la función manda cada carta con su foto ya comprobada, la web recuerda la que funcionó, y en la web y en las apps el tiempo cuenta desde que se ven las dos. Las parejas hechas ya no parpadean.
++- **Ficheros**: `netlify/functions/parejas.mjs`, `netlify/lib/fotos-reto.mjs`, `js/parejas-juego.js`, `js/reto-fotos.js`, `app-movil/src/pantallas/Retos.js`.
++- **Pendiente**: sin subir. PC, móvil y las apps YA instaladas mejoran con el próximo «sube» (la función les da la foto buena); que la app espere a la foto, con la 132. `test-tanda-1767.mjs`: 6 rojas con lo de antes. La 989 tiene 7 rojas de antes (sin PostgreSQL y dos medidas).
++
+ ## 2027-01-02 (1007) — PINGU-Claude (App 1.0.1, la 131, para Android y iPhone)
+ 
+ - **Qué**: la 131 (PAQUETE 29): la foto de un álbum en el iPhone (1766). Además las fotos se abren ya encogidas (menos memoria), y si una no se deja abrir en 45 s lo dice. En el iPhone las encoge nuestra pieza y no la de Expo, que trabaja en prioridad de fondo.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 266a4aa9..2e270058 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,12 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1767 — Parejas: el reloj empieza cuando la carta se ve
++
++`fotoQueVale` (`netlify/lib/fotos-reto.mjs`) da la primera dirección de la cadena que contesta, con la de TCGGO (la original, medio mega o más) detrás de las ligeras. `/parejas` la manda en cada carta dos veces: `foto` (la web, y la descarga por adelantado de la app) y `__imagen` (la que `Carta` de la app mira primero, también en las versiones instaladas). En la web `reto-fotos.js` apunta qué dirección dio la foto (`primeroLaBuena`), `pintarMesa` solo rehace el hueco que cambia y `fotosALaVista` retrasa los 900 ms hasta que están las dos, con tope de 5 s; en la app, `yaBajada`.
++
++Scrydex contesta 200 con una imagen genérica cuando no tiene la carta: se reconoce por su peso exacto en cada tamaño (`GENERICA_SCRYDEX`), y vale para los seis retos.
++
+ ## Tanda 1766 — Las hojas del iPhone se apartan de las ventanas del móvil
+ 
+ `FullWindowOverlay` se cuelga de la ventana de iOS, por encima de lo que presente cualquier controlador. `base/sistema.js` envuelve `Share`, `Fotos`, `Compartir`, `WebBrowser` y `pickFileAsync`: mientras su promesa no acaba, `usarFuera()` dice cuál hay y `Capa` se queda montada con opacidad 0 y sin toques. `yaEstaAqui` (un toque en la raíz de la app, pasado segundo y medio) las devuelve si una ventana se fuera sin avisar. `EsperandoFoto` dice «Trayendo tu foto…» mientras baja de iCloud. `base/encoger.js` abre la foto ya encogida (`maxWidth`), en vez de cargarla entera y encogerla después: lo usan álbumes, mensajes, posts y stock. Si en 45 s no lo consigue, lo dice. En el iPhone la encoge `encoger` de `modules/lector` (ImageIO, prioridad normal): `expo-image-manipulator` trabaja en prioridad de fondo y, en un Mac cargado, tardó 106 s en lo que luego hizo en medio. Prueba: `test-tanda-1766.mjs`; en el simulador, `disparo.txt` con «solo album».
+diff --git a/app-movil/src/pantallas/Retos.js b/app-movil/src/pantallas/Retos.js
+index 51f3895f..e8ca8a6a 100644
+--- a/app-movil/src/pantallas/Retos.js
++++ b/app-movil/src/pantallas/Retos.js
+@@ -217,7 +217,11 @@ function Expa({ E, pub, mandar, conXP }) {
+   const toca = async (id) => { setVa(id); const e = await mandar({ set: id }, 800); setVa(null); if (e) setEco({ ...e, mia: id }) }
+   return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.tira} n={5} /><Hueco>{({ w, h }) => <Animated.View key={n} entering={aparecer()}><FotoReto src={r.foto} ancho={Math.min(w * 0.7, (h - 8) * PROPORCION)} /></Animated.View>}</Hueco><Reaccion clave={`${n}${eco ? 'e' : ''}`} r={reaccionDeExpansion({ n, eco, buena: eco && r.opciones.find((o) => o.id === eco.buena)?.name, xp: conXP ? 4 : 0 })} /><View style={{ height: 6 }} /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>{r.opciones.map((o) => { const st = eco && (o.id === eco.buena ? 'bien' : o.id === eco.mia ? 'mal' : null); return <Blanco key={o.id} estado={st} latiendo={va === o.id} onPress={() => !eco && !va && toca(o.id)} estilo={{ width: (width - 42) / 2, minHeight: 92, flexDirection: 'column', gap: 6, paddingVertical: 10 }}>{lg(o) && !st && <Image source={lg(o)} blurRadius={22} style={{ position: 'absolute', left: -40, right: -40, top: -30, bottom: -30, opacity: 0.5 }} contentFit="cover" cachePolicy="memory-disk" />}{lg(o) && <Image source={lg(o)} style={{ width: '86%', height: 42 }} contentFit="contain" cachePolicy="memory-disk" />}<Texto tipo="nota" color="#fff" centro numberOfLines={2} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{nombreCortoDeSet(o)}</Texto></Blanco> })}</View></View>
+ }
++// El reloj de taparlas no corre hasta que las dos fotos están en el móvil (1767), con un tope: con una red
++// lenta se tapaban en gris, sin haberse visto.
++const yaBajada = (c) => Promise.race([c?.foto ? Image.prefetch(deLaWeb(c.foto), 'memory-disk').catch(() => {}) : new Promise((r) => setTimeout(r, 700)), new Promise((r) => setTimeout(r, 5000))])
+ function Parejas({ E, pub, mandar }) {
++  useEffect(() => { pub.cartas.forEach(yaBajada) }, [pub])
+   const [vistas, setVistas] = useState(() => ({ ...E.descubiertas, ...(E.abierta ? { [E.abierta.hueco]: E.abierta.carta } : {}) }))
+   const [hechas, setHechas] = useState(() => new Set(Object.keys(E.descubiertas || {}).map(Number)))
+   const [abierta, setAbierta] = useState(E.abierta?.hueco ?? null)
+@@ -231,8 +235,9 @@ function Parejas({ E, pub, mandar }) {
+     setUltima(e.pareja ?? null)
+     if (e.pareja == null) return setAbierta(h)
+     setAbierta(null)
+-    if (e.pareja) setHechas((s) => new Set([...s, h, e.otro]))
+-    else setTimeout(() => setVistas((v) => { const n = { ...v }; delete n[h]; delete n[e.otro]; return n }), 900)
++    if (e.pareja) return setHechas((s) => new Set([...s, h, e.otro]))
++    await Promise.all([e.carta, e.otraCarta].map((i) => yaBajada(pub.cartas[i])))
++    setTimeout(() => setVistas((v) => { const n = { ...v }; delete n[h]; delete n[e.otro]; return n }), 900)
+   }
+   return <View style={{ flex: 1, justifyContent: 'space-between' }}><Reaccion clave={`${hechas.size}${ultima}`} r={reaccionDeParejas({ hechas: hechas.size / 2, movimientos: E.movimientos, pareja: ultima })} /><Hueco>{({ w: W, h: H }) => { const w = Math.min((W - 32 - 20) / 3, ((H - 30) / 4) * PROPORCION); return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', width: w * 3 + 24, alignSelf: 'center' }}>{Array.from({ length: 12 }, (_, h) => <CartaVuelta key={h} ancho={w} carta={vistas[h] != null ? pub.cartas[vistas[h]] : null} hecha={hechas.has(h)} onPress={() => toca(h)} />)}</View> }}</Hueco></View>
+ }
+diff --git a/js/parejas-juego.js b/js/parejas-juego.js
+index 6d5ee585..23256f14 100644
+--- a/js/parejas-juego.js
++++ b/js/parejas-juego.js
+@@ -2,7 +2,7 @@ import { escapeHtml } from './html.js'
+ import { getSession } from './app.js'
+ import { icons } from './icons.js'
+ import { nombreDeCarta } from './catalogo-series.js'
+-import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
++import { atributosDeEscaneo } from './escaneo-carta.js'
+ import { rutaDeCarta } from './carta-ruta.js'
+ import { hoyISO } from './reto-diario.js'
+ import { PAREJAS, numeroDelDia, xpQueQueda, xpDeMovimientos, textoParaCompartir, ENLACE } from './parejas.js'
+@@ -15,7 +15,7 @@ import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
+ import { hechoHoy } from './retos-siguiente.js'
+ import { rachaDeDias } from './reto-compartir.js'
+ import { libreDeDireccion, claveLibre } from './retos-libre.js'
+-import { traerRetoConFotos, TEXTO_SIN_FOTO } from './reto-fotos.js'
++import { traerRetoConFotos, cadenaDeReto, primeroLaBuena, probarCadena, TEXTO_SIN_FOTO } from './reto-fotos.js'
+ 
+ const $ = (id) => document.getElementById(id)
+ const libre = libreDeDireccion(location.search)
+@@ -24,6 +24,8 @@ const CLAVE = claveLibre('pokedoc-parejas', libre)
+ const CLAVE_DIAS = 'pokedoc-parejas-jugados'
+ // Lo que tarda en taparse una pareja que no lo es: lo justo para verla.
+ const ESPERA = 900
++// Y el reloj no empieza hasta que se ven las dos fotos (1767), con este tope.
++const TOPE_FOTO = 5000
+ 
+ let dia = null
+ let cartas = []
+@@ -55,13 +57,16 @@ function aplicar(r) {
+ const diasJugados = () => { const d = leer(CLAVE_DIAS, []); return Array.isArray(d) ? d : [] }
+ 
+ function fotoHtml(c, carga = 'eager') {
+-  const a = atributosDeEscaneo(cadenaDeEscaneo(c, c?.tcg_sets?.tcg_online_code || null))
++  const a = atributosDeEscaneo(primeroLaBuena(cadenaDeReto(c)))
+   return a ? `<img ${a} alt="" width="245" height="342" loading="${carga}" draggable="false" />` : ''
+ }
+ 
+-// Una carta tapada no lleva su cara en la página (1268): solo la que se ve.
++// Una carta tapada no lleva su cara en la página (1268): solo la que se ve. Solo se rehace
++// el hueco que cambia (1767): las parejas ya hechas parpadeaban en cada jugada.
++let puesta = []
+ function pintarMesa() {
+-  $('paMesa').innerHTML = Array.from({ length: HUECOS }, (_, k) => {
++  const mesa = $('paMesa')
++  const nueva = Array.from({ length: HUECOS }, (_, k) => {
+     const i = vistas[k]
+     const hecha = i != null && estado.hechas.includes(i)
+     const vuelta = i != null && (hecha || abiertas.includes(k))
+@@ -69,7 +74,21 @@ function pintarMesa() {
+       <span class="pa-dorso" aria-hidden="true"></span>
+       <span class="pa-cara">${vuelta ? fotoHtml(cartas[i]) : ''}</span>
+     </button>`
+-  }).join('')
++  })
++  if (puesta.length !== HUECOS) mesa.innerHTML = nueva.join('')
++  else nueva.forEach((h, k) => { if (h !== puesta[k]) mesa.children[k].outerHTML = h })
++  puesta = nueva
++}
++
++// Cuando se ven de verdad las fotos que hay vueltas ahora mismo, o a los TOPE_FOTO.
++function fotosALaVista() {
++  const fotos = abiertas.map((k) => $('paMesa').children[k]?.querySelector('img')).filter(Boolean)
++  const una = (img) => (img.complete && img.naturalWidth > 0 ? null : new Promise((fin) => {
++    img.addEventListener('load', fin)
++    // Sin más direcciones, el propio `onerror` quita la foto de la mesa: no hay a qué esperar.
++    img.addEventListener('error', () => setTimeout(() => { if (!img.isConnected) fin() }, 0))
++  }))
++  return Promise.race([Promise.all(fotos.map(una)), new Promise((fin) => setTimeout(fin, TOPE_FOTO))])
+ }
+ 
+ function pintarMarcador() {
+@@ -177,6 +196,7 @@ async function tocar(k) {
+   // No es pareja: se ven las dos un momento y se tapan.
+   pintarMesa()
+   pintarMarcador()
++  await fotosALaVista()
+   setTimeout(() => { abiertas = []; bloqueado = false; pintarMesa() }, ESPERA)
+ }
+ 
+@@ -224,7 +244,8 @@ async function init() {
+   dia = r.dia
+   cartas = (r.cartas || []).slice(0, PAREJAS)
+   if (cartas.length < PAREJAS) { sinMesa('Hoy no hay cartas para este reto. Vuelve mañana.'); return }
+-  for (const c of cartas) { const u = cadenaDeEscaneo(c, c?.tcg_sets?.tcg_online_code || null)[0]; if (u) new Image().src = u }
++  // `traerRetoConFotos` ya las ha bajado; si alguna iba tarde, aquí sigue bajando.
++  for (const c of cartas) probarCadena(primeroLaBuena(cadenaDeReto(c)), 30000)
+   try {
+     arbitro = partida('parejas', { dia, libre })
+     aplicar(await arbitro.abrir())
+diff --git a/js/reto-fotos.js b/js/reto-fotos.js
+index 06f013f5..13ff9cfa 100644
+--- a/js/reto-fotos.js
++++ b/js/reto-fotos.js
+@@ -2,6 +2,14 @@ import { cadenaDeEscaneo, esDorsoDePokemonTCG } from './escaneo-carta.js'
+ 
+ export const TEXTO_SIN_FOTO = 'Una de las cartas de hoy no tiene foto y la estamos cambiando. Vuelve en un rato.'
+ 
++// Qué dirección de cada cadena dio la foto (1767). Quien la pinte después va derecho a ella:
++// volver a empezar por una que da 404 costaba medio segundo cada vez.
++const buenas = new Map()
++export const primeroLaBuena = (cadena) => {
++  const u = buenas.get((cadena || []).join(' '))
++  return u ? [u, ...cadena.filter((x) => x !== u)] : cadena || []
++}
++
+ // 'ok', 'falla' (toda la cadena dice que no) o 'tarde'.
+ export function probarCadena(cadena, ms = 6000) {
+   return new Promise((fin) => {
+@@ -12,14 +20,22 @@ export function probarCadena(cadena, ms = 6000) {
+     const reloj = setTimeout(() => acabar('tarde'), ms)
+     const img = new Image()
+     img.onerror = () => { i++; if (i < cadena.length) img.src = cadena[i]; else acabar('falla') }
+-    img.onload = () => (esDorsoDePokemonTCG(img) ? img.onerror() : acabar(img.naturalWidth > 0 ? 'ok' : 'falla'))
++    img.onload = () => {
++      if (esDorsoDePokemonTCG(img)) return img.onerror()
++      if (img.naturalWidth > 0) buenas.set(cadena.join(' '), cadena[i])
++      acabar(img.naturalWidth > 0 ? 'ok' : 'falla')
++    }
+     img.src = cadena[0]
+   })
+ }
+ 
++// La cadena de una carta de un reto: delante, la foto que la función ya ha comprobado.
++export const cadenaDeReto = (c, calidad = 'low') =>
++  [...new Set([c?.foto, ...cadenaDeEscaneo(c, c?.tcg_sets?.tcg_online_code || null, calidad)].filter(Boolean))]
++
+ export async function cartasSinFoto(cartas, calidad = 'low') {
+   const lista = (cartas || []).filter(Boolean)
+-  const r = await Promise.all(lista.map((c) => probarCadena(cadenaDeEscaneo(c, c?.tcg_sets?.tcg_online_code || null, calidad))))
++  const r = await Promise.all(lista.map((c) => probarCadena(cadenaDeReto(c, calidad))))
+   return lista.filter((_, i) => r[i] === 'falla').map((c) => c.id)
+ }
+ 
+diff --git a/netlify/functions/parejas.mjs b/netlify/functions/parejas.mjs
+index 084d7e10..0c2dbf4d 100644
+--- a/netlify/functions/parejas.mjs
++++ b/netlify/functions/parejas.mjs
+@@ -12,7 +12,7 @@ import { numeroDelDia, PAREJAS } from '../../js/parejas.js'
+ import { diaLibre } from '../../js/retos-libre.js'
+ import { FILTRO_ELEGIBLES } from './carta-del-dia.mjs'
+ import { hoyUTC, segundosHastaManana, rest, libreDePeticion, CABECERAS_LIBRE } from './mas-caro.mjs'
+-import { conFoto, sinFoto, revisarDePeticion, CABECERAS_REVISADO } from '../lib/fotos-reto.mjs'
++import { conFoto, sinFoto, fotoQueVale, revisarDePeticion, CABECERAS_REVISADO } from '../lib/fotos-reto.mjs'
+ 
+ export const JUEGO = 'parejas'
+ export const CANDIDATAS = 24
+@@ -107,8 +107,15 @@ export async function elegirParejas({ dia, pedir, guardar, actualizar = null, li
+       if (!sinTabla(e)) throw e
+     }
+   }
+-  const cartas = await cartasDe(ids, pedir)
+-  if (cartas.length < PAREJAS) return { error: 'Las cartas del día ya no están en el catálogo.' }
++  const base = await cartasDe(ids, pedir)
++  if (base.length < PAREJAS) return { error: 'Las cartas del día ya no están en el catálogo.' }
++  // Cada carta sale con la dirección de su foto ya comprobada (1767): `foto` la usan la web y
++  // la descarga por adelantado de la app; `__imagen` es la que la app mira primero al pintarla,
++  // también las versiones que ya están instaladas.
++  const cartas = await Promise.all(base.map(async (c) => {
++    const foto = await fotoQueVale(c, { probar, pedir }).catch(() => null)
++    return foto ? { ...c, foto, __imagen: foto } : c
++  }))
+   return libre ? { dia, libre, cartas } : { dia, numero: numeroDelDia(dia), cartas, ...(revisar ? { sinFoto: quedanSinFoto } : {}) }
+ }
+ 
+diff --git a/netlify/lib/fotos-reto.mjs b/netlify/lib/fotos-reto.mjs
+index 0f6338b9..f175f90c 100644
+--- a/netlify/lib/fotos-reto.mjs
++++ b/netlify/lib/fotos-reto.mjs
+@@ -17,6 +17,14 @@ import { cadenaDeEscaneo } from '../../js/escaneo-carta.js'
+ 
+ const NO_ES_UN_NO = [403, 405, 501]
+ 
++// Scrydex no da error cuando no tiene una carta (1767): contesta 200 con una imagen
++// genérica. Se la conoce por lo que pesa en cada tamaño.
++const GENERICA_SCRYDEX = { small: 45551, medium: 82623, large: 275368 }
++const esGenerica = (url, res) => {
++  const t = /^https:\/\/images\.scrydex\.com\/.+\/(small|medium|large)$/.exec(url)?.[1]
++  return Boolean(t) && Number(res.headers.get('content-length')) === GENERICA_SCRYDEX[t]
++}
++
+ // ¿Esa dirección da una imagen? HEAD primero (no baja nada); las CDN que no
+ // lo aceptan contestan 403/405 y se prueban con un GET del primer byte.
+ export async function urlContesta(url, ms = 3000) {
+@@ -29,7 +37,7 @@ export async function urlContesta(url, ms = 3000) {
+     }
+     try { await res.body?.cancel?.() } catch {}
+     // Una página que contesta 200 con HTML («no encontrado» bonito) no es una foto.
+-    if (res.ok) return !/^text\//i.test(res.headers.get('content-type') || '')
++    if (res.ok) return !/^text\//i.test(res.headers.get('content-type') || '') && !esGenerica(url, res)
+     if (!NO_ES_UN_NO.includes(res.status)) return false
+   }
+   return false
+@@ -76,6 +84,18 @@ export async function conFoto(cartas, opciones = {}) {
+   return lista.filter((_, i) => r[i] !== false)
+ }
+ 
++// La PRIMERA dirección que da la foto, o null si no se sabe (1767). Para un juego con reloj:
++// buscarla al girar la carta cuesta más que lo que la carta está a la vista. La de TCGGO
++// es la original (medio mega o más), así que va detrás de las ligeras.
++export async function fotoQueVale(carta, { probar = urlContesta, calidad = 'low', pedir = null } = {}) {
++  const propia = await sinFotosCompartidas(carta, pedir)
++  const pesa = (u) => (/images\.tcggo\.com/.test(u) ? 1 : 0)
++  const cadena = cadenaDeEscaneo(propia, propia?.tcg_sets?.tcg_online_code || null, calidad).sort((a, b) => pesa(a) - pesa(b))
++  const respuestas = await Promise.all(cadena.map((u) => probar(u).catch(() => null)))
++  const i = respuestas.indexOf(true)
++  return i < 0 ? null : cadena[i]
++}
++
+ // Los ids de las que seguro que NO tienen foto (para cambiarlas).
+ export async function sinFoto(cartas, opciones = {}) {
+   const lista = (cartas || []).filter(Boolean)
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 53146aee..a1997ac9 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -202,6 +202,8 @@
+   le pasa su `numero` y su `lema`, no un «Reto #N» en el detalle. Lo que
+   sale de las preguntas del día (la portada, la chapa) dice el TEMA y no
+   el enunciado: el reto es el mismo para todos y no se destripa.
++- **Un juego con tiempo cuenta desde que la foto SE VE** (1767), no desde que contesta el
++  árbitro, y no busca la foto al girar la carta: la trae comprobada de la función (`fotoQueVale`).
+ - **Un reto con cartas no sale con una carta sin foto** (tanda 1111, PINGU:
+   «que no se pueda entrar al juego»): una COLUMNA de foto llena no es una
+   foto que exista. Quien elige pasa por `conFoto` (`netlify/lib/fotos-reto.mjs`,
+diff --git a/novedades.json b/novedades.json
+index c4cf33e0..5e473a92 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2027-01-02", "tipo": "arreglo", "titulo": "Parejas: ya no hay cartas en negro", "texto": "En Parejas, si la foto de una carta tarda en llegar, la carta espera a que la veas antes de taparse.", "enlace": "/parejas" },
+     { "fecha": "2027-01-02", "tipo": "arreglo", "titulo": "El reto de la expansión, más justo", "texto": "En «¿De qué expansión es?» ya no salen cartas de Prize Pack, que eran imposibles de acertar, y los nombres de las expansiones se leen enteros.", "enlace": "/que-expansion" },
+     { "fecha": "2027-01-01", "tipo": "nuevo", "titulo": "Tus imágenes en los álbumes", "texto": "Sube una foto y ponla en varios huecos de una página: se mueve, se estira y se encuadra, y las cartas van alrededor. Cada página puede llevar su título, y las imágenes se imprimen a tamaño de bolsillo.", "enlace": "/mi-coleccion?ver=carpetas" },
+     { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "Los cameos de cada carta", "texto": "Cada carta te dice qué otros Pokémon salen en su ilustración. Y en la Pokédex, dentro de cada Pokémon, «Cameos» te enseña las cartas de otros en las que aparece.", "enlace": "/mi-coleccion?ver=pokedex&dex=6&cameos=1" },
 -- 
 2.43.0
 
