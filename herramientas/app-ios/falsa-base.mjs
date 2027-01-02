@@ -10,6 +10,7 @@ const REAL = 'https://zqamujmfavwrsqlgbead.supabase.co'
 // la «x» contestaba 401 y todo lo público salía «No ha llegado».
 const CLAVE = /sb_publishable_[\w-]+/.exec(fs.readFileSync(new URL('./preparar.mjs', import.meta.url), 'utf8'))[0]
 let ruta = ''
+const CUBO = new Map(), ALBUM = {}
 http.createServer(async (q, r) => {
   const u = new URL(q.url, REAL), trozos = []; for await (const t of q) trozos.push(t)
   const cuerpo = Buffer.concat(trozos), lee = /^(GET|HEAD)$/.test(q.method)
@@ -22,7 +23,19 @@ http.createServer(async (q, r) => {
     if (u.pathname === '/modo') { ({ PRIVADO, SESION, RPC } = u.searchParams.get('m') === 'tienda' ? DE_TIENDA : DE_PERSONA); return json({}) }
     if (u.pathname.startsWith('/cartas/')) { const f = '/tmp/cartas/' + u.pathname.slice(8).replace(/[^\w.-]/g, ''); r.writeHead(200, { 'content-type': 'image/jpeg' }); return r.end(fs.readFileSync(f)) }
     if (u.pathname.startsWith('/auth')) return json(u.pathname.includes('token') ? SESION : SESION.user)
+    // Las fotos que se suben (1766): en memoria, para verlas puestas.
+    if (u.pathname.startsWith('/storage/v1/object/')) {
+      const f = decodeURIComponent(u.pathname.slice(19)).replace(/^(public|sign|authenticated)\//, '')
+      if (f.startsWith('list/')) return json([...CUBO.keys()].filter((k) => k.startsWith(f.slice(5) + '/')).map((k) => ({ name: k.split('/').at(-1), id: k, created_at: new Date().toISOString(), metadata: {} })))
+      if (lee) { const x = CUBO.get(f); if (!x) return json({ message: 'no está' }, {}, 404); r.writeHead(200, { 'content-type': 'image/jpeg' }); return r.end(x) }
+      console.log('REG> CUBO', q.method, f.replace(/[0-9a-f-]{36}/g, '…'), cuerpo.length, q.headers['content-type'])
+      if (q.method === 'DELETE') return json([])
+      const ini = cuerpo.indexOf(Buffer.from([0xff, 0xd8, 0xff])); CUBO.set(f, ini > 0 ? cuerpo.subarray(ini) : cuerpo); return json({ Key: f, Id: 'x' })
+    }
+    // Lo que se guarda de un álbum se queda, para ver la imagen en su página.
     const tabla = u.pathname.split('/rest/v1/')[1] || ''
+    if (tabla === 'user_albums' && q.method === 'PATCH') { const c = JSON.parse(cuerpo.toString() || '{}'); Object.assign(ALBUM, c); console.log('REG> ALBUM', JSON.stringify(c).replace(/[0-9a-f-]{36}/g, '…').slice(0, 300)) }
+    if (tabla === 'user_albums' && PRIVADO.user_albums) { const uno = /pgrst\.object/.test(q.headers.accept || ''), L = PRIVADO.user_albums(u, { method: () => 'GET', headers: () => q.headers, postData: () => '' }).map((x) => ({ fondos: {}, paginas: 3, ...x, ...(x.id === 'a1' ? { cartas: (x.cartas || []).slice(0, 4), ...ALBUM } : {}) })); return json(uno ? L[0] ?? null : L, { 'content-range': `0-${L.length}/${L.length}` }) }
     if (tabla.startsWith('rpc/')) { const f = RPC[tabla.slice(4)]; if (f) return json(f(JSON.parse(cuerpo.toString() || '{}'))) }
     else if (tabla && PRIVADO[tabla]) {
       const uno = /pgrst\.object/.test(q.headers.accept || ''), pet = { method: () => q.method, headers: () => q.headers, postData: () => cuerpo.toString() }

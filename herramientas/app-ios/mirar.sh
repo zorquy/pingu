@@ -11,6 +11,18 @@ xcrun simctl install "$UD" "$APP" || exit 1
 xcrun simctl privacy "$UD" grant camera $B; xcrun simctl privacy "$UD" grant photos $B
 foto() { xcrun simctl io "$UD" screenshot --type=png "/tmp/f.png" > /dev/null 2>&1 && sips -s format jpeg -s formatOptions 80 --resampleWidth 603 /tmp/f.png --out "$SAL/$1.jpg" > /dev/null; }
 xcrun simctl launch "$UD" $B; sleep 2; foto 00-arranque; sleep 14; foto 01-inicio
+# «… solo NOMBRE» en la última línea de disparo.txt: solo ese recorrido, que lo demás tarda un cuarto de hora.
+SOLO=$(tail -1 "$AQUI/disparo.txt" | sed -nE 's/.* solo ([a-z]+).*/\1/p')
+if [ -n "$SOLO" ]; then
+  xcrun simctl listapps "$UD" > /dev/null; curl -fsS -o /tmp/mia.jpg https://assets.tcgdex.net/es/sv/sv03/223/high.jpg && xcrun simctl addmedia "$UD" /tmp/mia.jpg
+  curl -fsSL "https://get.maestro.mobile.dev" | bash > /tmp/maestro.log 2>&1
+  export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=240000 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 17+ 2>/dev/null)}
+  curl -s -G --data-urlencode "r=$(head -1 "$AQUI/$SOLO.yaml" | sed 's/^# ruta: //')" http://127.0.0.1:8899/abre > /dev/null; sleep 9; foto 02-antes
+  mkdir -p /tmp/rec; (cd /tmp/rec && maestro --device "$UD" test "$AQUI/$SOLO.yaml" 2>&1 | tail -80 > "$SAL_ABS/maestro.log")
+  find ~/.maestro/tests -name 'a[0-9]*.png' -exec cp {} /tmp/rec/ \; 2>/dev/null
+  for f in /tmp/rec/*.png; do [ -f "$f" ] && sips -s format jpeg -s formatOptions 80 --resampleWidth 603 "$f" --out "$SAL/$(basename "$f" .png).jpg" > /dev/null; done
+  cp ~/Library/Logs/DiagnosticReports/PokeDoc* "$SAL/" 2>/dev/null; ls "$SAL"; exit 0
+fi
 N=2; while read -r nombre ruta espera; do [ -z "$nombre" ] && continue
   curl -s -G --data-urlencode "r=$ruta" http://127.0.0.1:8899/abre > /dev/null; sleep "${espera:-6}"; foto "$(printf %02d $N)-$nombre"; N=$((N+1))
   xcrun simctl spawn "$UD" launchctl list | grep -q "$B" || { echo "SE HA CERRADO en $nombre"; xcrun simctl launch "$UD" $B; sleep 8; }

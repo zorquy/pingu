@@ -1,7 +1,7 @@
 From 206fef0f2701a129ab1d6907ccfa9377cc4d308d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 11:42:51 +0000
-Subject: [PATCH 1/2] App 1.0.1 (130)
+Subject: [PATCH 1/3] App 1.0.1 (130)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -61,7 +61,7 @@ index f3bf2847..29bb451c 100644
 From b618f8d9f66c0486fdf7e6ef95a797956e1b1f30 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 12:01:49 +0000
-Subject: [PATCH 2/2] 130: comprobada en Android 14 y 16 y entregada a Apple
+Subject: [PATCH 2/3] 130: comprobada en Android 14 y 16 y entregada a Apple
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -81,6 +81,787 @@ index fc54c15d..b6a0a1ed 100644
  - **Pendiente**: que PINGU suba el `.aab` a la prueba cerrada y mire en un móvil subir una foto a un álbum. La 118 sigue en revisión en Apple: no se toca su ficha.
  
  ## 2027-01-02 (1004) — PINGU-Claude (1765 — «¿De qué expansión es?»: ni Prize Packs ni nombres cortados)
+-- 
+2.43.0
+
+
+From e9f258feed3bfae2dc229fd1ce489c07883d7b66 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 13:52:15 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?1766:=20iPhone,=20la=20galer=C3=ADa=20y=20C?=
+ =?UTF-8?q?ompartir=20por=20delante=20de=20las=20hojas?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                              |  6 +++++
+ SCHEMA.md                                |  4 +++
+ app-movil/src/App.js                     |  5 +++-
+ app-movil/src/base/sesion.js             |  2 +-
+ app-movil/src/base/sistema.js            | 31 ++++++++++++++++++++++++
+ app-movil/src/datos/adjuntos.js          |  2 +-
+ app-movil/src/datos/imagenes-de-album.js |  2 +-
+ app-movil/src/enlaces.js                 |  2 +-
+ app-movil/src/pantallas/Carta.js         |  2 +-
+ app-movil/src/pantallas/Cuenta.js        |  2 +-
+ app-movil/src/pantallas/Evento.js        |  3 ++-
+ app-movil/src/pantallas/Expansion.js     |  2 +-
+ app-movil/src/pantallas/Foto.js          |  3 ++-
+ app-movil/src/pantallas/Guia.js          |  3 ++-
+ app-movil/src/pantallas/Historia.js      |  2 +-
+ app-movil/src/pantallas/HojaDeAlbum.js   |  2 +-
+ app-movil/src/pantallas/Mazo.js          |  3 ++-
+ app-movil/src/pantallas/MenuDeAlbum.js   |  2 +-
+ app-movil/src/pantallas/MenuDeCarta.js   |  3 ++-
+ app-movil/src/pantallas/Persona.js       |  3 ++-
+ app-movil/src/pantallas/Producto.js      |  3 ++-
+ app-movil/src/pantallas/Torneo.js        |  3 ++-
+ app-movil/src/pantallas/TuAnio.js        |  2 +-
+ app-movil/src/pantallas/Tuyo.js          |  3 ++-
+ app-movil/src/piezas/Camara.js           |  2 +-
+ app-movil/src/piezas/Capa.js             | 10 +++++---
+ app-movil/src/piezas/Duelo.js            |  3 ++-
+ app-movil/src/piezas/Elegir.js           |  3 ++-
+ app-movil/src/piezas/EsperandoFoto.js    | 14 +++++++++++
+ app-movil/src/piezas/Html.js             |  2 +-
+ app-movil/src/piezas/LoCompartido.js     |  2 +-
+ app-movil/src/piezas/MasDePersona.js     |  3 ++-
+ app-movil/src/piezas/TuCuenta.js         |  2 +-
+ app-movil/src/piezas/compartir.js        |  5 ++--
+ app-movil/src/piezas/foto.js             |  2 +-
+ app-movil/src/tienda/Mostrador.js        |  2 +-
+ normas/interfaz.md                       |  2 ++
+ 37 files changed, 110 insertions(+), 37 deletions(-)
+ create mode 100644 app-movil/src/base/sistema.js
+ create mode 100644 app-movil/src/piezas/EsperandoFoto.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index b6a0a1ed..05f1cfea 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,12 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2027-01-02 (1006) — PINGU-Claude (1766 — iPhone: la galería salía detrás de la hoja que la pedía)
++
++- **Qué**: PINGU, al poner una foto en un álbum: la hoja se quedaba delante, había que tocar fuera para llegar a la galería y la foto elegida se perdía. En el iPhone una `Capa` va por encima de todo, también de la galería, la cámara, «Compartir» y el navegador; al tocar fuera se cerraba la hoja que esperaba la foto. Ahora esas ventanas se piden por `base/sistema.js`, que aparta las hojas sin desmontarlas mientras están, y luego vuelven. Lo mismo arregla el logo y las fotos del stock de una tienda, la foto de un post de creador, compartir la página de un álbum y demás.
++- **Ficheros**: `app-movil/src/base/sistema.js` y `piezas/EsperandoFoto.js` (nuevos), `piezas/Capa.js`, `App.js` y los 31 que abrían una de esas ventanas (solo el import).
++- **Pendiente**: sin subir. Solo cambia en el iPhone: en Android la galería ya iba delante, y la web no lo tiene.
++
+ ## 2027-01-02 (1005) — PINGU-Claude (App 1.0.1, la 130, para Android y iPhone)
+ 
+ - **Qué**: la 130 (PAQUETE 28): imágenes y títulos en los álbumes (1763), solo los idiomas en que salió cada carta (1764) y los nombres enteros de las expansiones (1765). La web, subida hasta la 1765.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index a7b164a2..f82bf3c7 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108572,6 +108572,10 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
+ En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
+ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
+ 
++## Tanda 1766 — Las hojas del iPhone se apartan de las ventanas del móvil
++
++`FullWindowOverlay` se cuelga de la ventana de iOS, por encima de lo que presente cualquier controlador. `base/sistema.js` envuelve `Share`, `Fotos`, `Compartir`, `WebBrowser` y `pickFileAsync`: mientras su promesa no acaba, `usarFuera()` dice cuál hay y `Capa` se queda montada con opacidad 0 y sin toques. `yaEstaAqui` (un toque en la raíz de la app, pasado segundo y medio) las devuelve si una ventana se fuera sin avisar. `EsperandoFoto` dice «Trayendo tu foto…» mientras baja de iCloud. Prueba: `test-tanda-1766.mjs`; en el simulador, `disparo.txt` con «solo album».
++
+ ## Tanda 1765 — Lo que no se puede adivinar no se pregunta
+ 
+ `sePuedeAdivinar(set)` (js/que-expansion.js) deja fuera la serie `prize-pack` del sorteo (`nuevas`, en la función) y de las opciones. `opcionesDeExpansion` compara los nombres sin lo del paréntesis, así que «XY trainer Kit (Latios)» y «(Latias)» no salen juntas. `nombreCortoDeSet` (catalogo-series.js) quita «Play! Pokémon » delante de «Prize Pack»: solo para pintar donde no cabe; buscar, compartir y guardar siguen con `nombreDeSet`. Lo vigila `test-tanda-1765.mjs`.
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 972f8159..9937014f 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -34,6 +34,8 @@ import { conCerrojo } from './piezas/Cerrojo'
+ import { DejarWidgets } from './datos/widgets'
+ import { AlEntrar } from './datos/alEntrar'
+ import { AvisosDelMovil } from './datos/avisos-movil'
++import { yaEstaAqui } from './base/sistema'
++import { EsperandoFoto } from './piezas/EsperandoFoto'
+ import { EnQueMovil } from './datos/en-que-movil'
+ import { abrirAviso } from './datos/abrir-aviso'
+ import { OfrecerAvisos } from './piezas/OfrecerAvisos'
+@@ -251,6 +253,7 @@ function Todo() {
+       <LoCompartido nav={nav} ir={irAvisado} />
+       <PideCodigo />
+       <Estrenar nav={nav} />
++      <EsperandoFoto />
+       <UnirAlEntrar />
+       {!tienda && <Bienvenida />}
+       <VersionNueva />
+@@ -263,7 +266,7 @@ function Todo() {
+ export default function App() {
+   useEffect(() => { const s = AppState.addEventListener('change', (e) => focusManager.setFocused(e === 'active')); return () => s.remove() }, [])
+   return (
+-    <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><KeyboardProvider>
++    <GestureHandlerRootView style={{ flex: 1 }} onTouchStart={yaEstaAqui}><SafeAreaProvider><KeyboardProvider>
+       <PersistQueryClientProvider client={cliente} persistOptions={persistir}>
+         <Preferencias>{(modo, tema) => <Tema modo={modo} tema={tema}><Sesion><Guarda nombre="todo"><Todo /></Guarda></Sesion></Tema>}</Preferencias>
+       </PersistQueryClientProvider>
+diff --git a/app-movil/src/base/sesion.js b/app-movil/src/base/sesion.js
+index c395f4e7..9f146709 100644
+--- a/app-movil/src/base/sesion.js
++++ b/app-movil/src/base/sesion.js
+@@ -3,7 +3,6 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from
+ import { Platform } from 'react-native'
+ import * as Apple from 'expo-apple-authentication'
+ import * as Crypto from 'expo-crypto'
+-import * as WebBrowser from 'expo-web-browser'
+ import { supabase } from './supabase'
+ import { cliente } from './datos'
+ import { avisar } from './avisar'
+@@ -13,6 +12,7 @@ import { guardarPreferencia, leerPreferencia } from './preferencias'
+ import { olvidarCuenta, recordarCuenta, tipoDe } from './cuentas'
+ import { celebrarNivel } from '../puentes/celebrar'
+ import { nivelDeXp } from '../../../js/niveles.js'
++import { WebBrowser } from './sistema'
+ 
+ // Tu ficha de la última vez: sin red, o mientras llega, sigues siendo tú (y no «Entra y ponlo a tu gusto»).
+ const perfilGuardado = (id) => { try { return id ? JSON.parse(leerPreferencia(`perfil-${id}`) || 'null') : null } catch { return null } }
+diff --git a/app-movil/src/base/sistema.js b/app-movil/src/base/sistema.js
+new file mode 100644
+index 00000000..0f5454d1
+--- /dev/null
++++ b/app-movil/src/base/sistema.js
+@@ -0,0 +1,31 @@
++// Las ventanas del propio móvil: la galería, la cámara, «Compartir», el navegador y los ficheros (1766). En el iPhone una
++// `Capa` va por encima de TODO, también de ellas: la galería salía detrás de la hoja que la pedía, y al tocar fuera se
++// cerraba justo la que esperaba la foto. Mientras hay una fuera, las capas se apartan sin desmontarse, y luego vuelven.
++// Por eso se piden SIEMPRE desde aquí, nunca de su librería (lo vigila test-tanda-1766.mjs).
++import { useSyncExternalStore } from 'react'
++import { Platform, Share as Compartidor } from 'react-native'
++import * as Galeria from 'expo-image-picker'
++import * as Hoja from 'expo-sharing'
++import * as Navegador from 'expo-web-browser'
++import { File } from 'expo-file-system'
++
++let fuera = [], oyen = new Set()
++const poner = (L) => { fuera = L; oyen.forEach((f) => f()) }
++const oir = (f) => { oyen.add(f); return () => oyen.delete(f) }
++// '' si no hay ninguna; si no, cuál ('foto' u 'otra').
++export const usarFuera = () => useSyncExternalStore(oir, () => fuera.at(-1)?.que || '', () => '')
++const sacar = (que, f) => async (...a) => {
++  if (Platform.OS !== 'ios') return f(...a)
++  const yo = { que, en: Date.now() }; poner([...fuera, yo])
++  try { return await f(...a) } finally { poner(fuera.filter((x) => x !== yo)) }
++}
++
++// Si una ventana del móvil se fuera sin decirlo, las hojas no volverían nunca. Un toque en la app es la prueba de que no está.
++export const yaEstaAqui = () => { if (fuera.length && Date.now() - fuera.at(-1).en > 1500) poner([]) }
++
++export const Share = { share: sacar('otra', (...a) => Compartidor.share(...a)) }
++export const Fotos = { requestCameraPermissionsAsync: Galeria.requestCameraPermissionsAsync, launchCameraAsync: sacar('foto', Galeria.launchCameraAsync), launchImageLibraryAsync: sacar('foto', Galeria.launchImageLibraryAsync) }
++export const launchImageLibraryAsync = Fotos.launchImageLibraryAsync
++export const Compartir = { ...Hoja, shareAsync: sacar('otra', Hoja.shareAsync) }
++export const WebBrowser = { ...Navegador, openBrowserAsync: sacar('otra', Navegador.openBrowserAsync), openAuthSessionAsync: sacar('otra', Navegador.openAuthSessionAsync) }
++export const pickFileAsync = sacar('otra', (o) => File.pickFileAsync(o))
+diff --git a/app-movil/src/datos/adjuntos.js b/app-movil/src/datos/adjuntos.js
+index 39728389..ffe563f5 100644
+--- a/app-movil/src/datos/adjuntos.js
++++ b/app-movil/src/datos/adjuntos.js
+@@ -1,6 +1,5 @@
+ // Las fotos de los mensajes: van a un cajón privado y se ven con una dirección que caduca. El mismo sitio y la
+ // misma forma que en la web (js/mensajes-adjuntos.js); aquí las encoge el móvil.
+-import * as Fotos from 'expo-image-picker'
+ import { File } from 'expo-file-system'
+ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
+ import { useQuery } from '@tanstack/react-query'
+@@ -8,6 +7,7 @@ import { supabase } from '../base/supabase'
+ import { MAX_FOTOS, adjuntosDe, cartasDe, medidaReducida } from '../../../js/mensajes-puro.js'
+ import { cartasPorClaves } from '../../../js/mi-coleccion/datos.js'
+ import { productosPorIds } from '../../../js/productos-valor.js'
++import { Fotos } from '../base/sistema'
+ 
+ const CUBO = 'mensajes-adjuntos'
+ export async function elegirFotos(deCamara) {
+diff --git a/app-movil/src/datos/imagenes-de-album.js b/app-movil/src/datos/imagenes-de-album.js
+index 3abfa8ad..04d20935 100644
+--- a/app-movil/src/datos/imagenes-de-album.js
++++ b/app-movil/src/datos/imagenes-de-album.js
+@@ -2,12 +2,12 @@
+ import { Image } from 'react-native'
+ import { File, Paths } from 'expo-file-system'
+ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
+-import * as Fotos from 'expo-image-picker'
+ import { randomUUID } from 'expo-crypto'
+ import { supabase } from '../base/supabase'
+ import { compartirFichero } from '../piezas/compartir'
+ import { pdfDeAlbum } from '../piezas/imagenes-pdf'
+ import { CUBO, MAX_FOTOS, hojaDe, paginasConImagen } from '../../../js/mi-coleccion/encaje.js'
++import { Fotos } from '../base/sistema'
+ 
+ export const urlDe = (r) => supabase.storage.from(CUBO).getPublicUrl(r).data.publicUrl
+ export const medir = (uri) => new Promise((ok, mal) => Image.getSize(uri, (ancho, alto) => ok({ ancho, alto }), () => mal(new Error('Esa imagen no se puede leer'))))
+diff --git a/app-movil/src/enlaces.js b/app-movil/src/enlaces.js
+index 62a09c35..2c87c393 100644
+--- a/app-movil/src/enlaces.js
++++ b/app-movil/src/enlaces.js
+@@ -1,9 +1,9 @@
+ // Un enlace de PokeDoc abre su pantalla; lo de fuera, el navegador del móvil.
+ import { Platform } from 'react-native'
+-import * as WebBrowser from 'expo-web-browser'
+ import { WEB } from './base/arranque'
+ import { RETOS } from '../../js/retos-xp.js'
+ import { retaDeLaDireccion } from '../../js/reta-puro.js'
++import { WebBrowser } from './base/sistema'
+ 
+ // Al navegador, por su nombre: la app abre los enlaces de pokedoc.es (1696), y sin decir cuál el sistema se los devolvía a
+ // ella misma y no pasaba nada.
+diff --git a/app-movil/src/pantallas/Carta.js b/app-movil/src/pantallas/Carta.js
+index 7eeff4ce..8804bef3 100644
+--- a/app-movil/src/pantallas/Carta.js
++++ b/app-movil/src/pantallas/Carta.js
+@@ -9,7 +9,7 @@ import Animated, { FadeIn, SensorType, interpolate, useAnimatedScrollHandler, us
+ import { latido, muelle } from '../base/muelle'
+ import { scheduleOnRN } from 'react-native-worklets'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+-import { Share } from 'react-native'
++import { Share } from '../base/sistema'
+ import { M, Seccion, usarAcento, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index 44a09784..b9cfafbf 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -6,7 +6,6 @@ import { FlashList } from '../piezas/Lista'
+ import { useQuery } from '@tanstack/react-query'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+-import * as WebBrowser from 'expo-web-browser'
+ import { BotonDeCabecera } from '../navegacion'
+ import { LETRA, M, Seccion, enNavidad, temasDeHoy, usarTema } from '../base/tema'
+ import { Deslizable } from '../piezas/Deslizable'
+@@ -39,6 +38,7 @@ import { cartasPorClaves, claveDeLineaEnMercado, preciosGuardados } from '../../
+ import { anchoDe } from '../piezas/bloques'
+ import { usarRecordado } from '../base/recordado'
+ import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
++import { WebBrowser } from '../base/sistema'
+ 
+ // Editar tu perfil viéndolo: tocas lo que quieres cambiar y se cambia ahí mismo.
+ export function MisCartas({ navigation }) {
+diff --git a/app-movil/src/pantallas/Evento.js b/app-movil/src/pantallas/Evento.js
+index 4b125003..54912d49 100644
+--- a/app-movil/src/pantallas/Evento.js
++++ b/app-movil/src/pantallas/Evento.js
+@@ -1,6 +1,6 @@
+ // Un evento: su color, cuándo y dónde, quién va y «Voy».
+ import { useLayoutEffect } from 'react'
+-import { Linking, ScrollView, Share, View } from 'react-native'
++import { Linking, ScrollView, View } from 'react-native'
+ import { Image } from 'expo-image'
+ import { useQuery, useQueryClient } from '@tanstack/react-query'
+ import { BotonDeCabecera } from '../navegacion'
+@@ -16,6 +16,7 @@ import { Icono } from '../piezas/Icono'
+ import { Avatar, Boton, Fallo, Fila, Tramo, Vacio, nombreDe } from '../piezas/base'
+ import { Html } from '../piezas/Html'
+ import { CrucesDelEvento } from '../piezas/Encontrar'
++import { Share } from '../base/sistema'
+ 
+ export default function Evento({ route, navigation }) {
+   const { slug, evento } = route.params
+diff --git a/app-movil/src/pantallas/Expansion.js b/app-movil/src/pantallas/Expansion.js
+index 1a376690..d5e8358b 100644
+--- a/app-movil/src/pantallas/Expansion.js
++++ b/app-movil/src/pantallas/Expansion.js
+@@ -24,7 +24,7 @@ import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { precioRealDe } from '../datos/precio'
+ import { usarYo } from '../base/sesion'
+ import { celebrar } from '../base/escena'
+-import { Share } from 'react-native'
++import { Share } from '../base/sistema'
+ import * as Portapapeles from 'expo-clipboard'
+ import { useQueryClient } from '@tanstack/react-query'
+ import { WEB } from '../base/arranque'
+diff --git a/app-movil/src/pantallas/Foto.js b/app-movil/src/pantallas/Foto.js
+index e3761e22..8380de8f 100644
+--- a/app-movil/src/pantallas/Foto.js
++++ b/app-movil/src/pantallas/Foto.js
+@@ -1,5 +1,5 @@
+ // Una foto a pantalla completa: se amplía con dos dedos o dos toques y se tira hacia abajo.
+-import { Share, View, useWindowDimensions } from 'react-native'
++import { View, useWindowDimensions } from 'react-native'
+ import { Image } from 'expo-image'
+ import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+@@ -8,6 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { deLaWeb } from '../piezas/base'
+ import { Redondo } from './Guia'
++import { Share } from '../base/sistema'
+ 
+ export default function Foto({ route, navigation }) {
+   const { width, height } = useWindowDimensions(); const s = useSafeAreaInsets()
+diff --git a/app-movil/src/pantallas/Guia.js b/app-movil/src/pantallas/Guia.js
+index 99f64ba1..c819ca35 100644
+--- a/app-movil/src/pantallas/Guia.js
++++ b/app-movil/src/pantallas/Guia.js
+@@ -2,7 +2,7 @@
+ // el índice en una hoja y, al final, lo que se puede hacer con ella.
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
+-import { Share, View, useWindowDimensions } from 'react-native'
++import { View, useWindowDimensions } from 'react-native'
+ import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+ import { Image } from 'expo-image'
+ import { LinearGradient } from 'expo-linear-gradient'
+@@ -27,6 +27,7 @@ import { useNavigation } from '@react-navigation/native'
+ import { cambiarGuardada, leerPrivado } from '../../../js/perfil-privado.js'
+ import { COLOR_TEMA, esCurso, usarGuias, usarProgreso } from './Aprender'
+ import { markGuideRead } from '../../../js/gamification.js'
++import { Share } from '../base/sistema'
+ 
+ export default function Guia({ route, navigation }) {
+   const { slug, previa } = route.params
+diff --git a/app-movil/src/pantallas/Historia.js b/app-movil/src/pantallas/Historia.js
+index bd1e99a0..87b74647 100644
+--- a/app-movil/src/pantallas/Historia.js
++++ b/app-movil/src/pantallas/Historia.js
+@@ -4,7 +4,6 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { View, useWindowDimensions } from 'react-native'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { File } from 'expo-file-system'
+-import * as Compartir from 'expo-sharing'
+ import { captureRef } from 'react-native-view-shot'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { M } from '../base/tema'
+@@ -22,6 +21,7 @@ import { colorDeCarta } from './Carta'
+ import { Medalla } from './Logros'
+ import { Semanas } from '../piezas/RetosDeTodos'
+ import { num } from '../piezas/bloques'
++import { Compartir } from '../base/sistema'
+ 
+ const FONDOS = [['#5a2c8a', '#1b1140'], ['#1f5a7c', '#0b2033'], ['#8f1f33', '#35091a'], ['#1f8f60', '#0a2b1f'], ['#c8860f', '#3d2503'], ['#22303c', '#0b1219']]
+ const TITULO = { carta: ['Mi última joya', 'La busco', 'La cambio'], logro: ['¡Conseguido!'], torneo: ['¡Campeón!'], mes: ['Mi mes en PokeDoc'] }
+diff --git a/app-movil/src/pantallas/HojaDeAlbum.js b/app-movil/src/pantallas/HojaDeAlbum.js
+index e40c3593..dd9798d5 100644
+--- a/app-movil/src/pantallas/HojaDeAlbum.js
++++ b/app-movil/src/pantallas/HojaDeAlbum.js
+@@ -3,7 +3,6 @@
+ import { useEffect, useRef, useState } from 'react'
+ import { ScrollView, View, useWindowDimensions } from 'react-native'
+ import { CameraView, useCameraPermissions } from 'expo-camera'
+-import { launchImageLibraryAsync } from 'expo-image-picker'
+ import { Image } from 'expo-image'
+ import { useIsFocused } from '@react-navigation/native'
+ import { useQueryClient } from '@tanstack/react-query'
+@@ -39,6 +38,7 @@ import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
+ import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { MAX_CARTAS, bolsilloDe, esDeSet } from '../../../js/mi-coleccion/album-sitio.js'
+ import { rejillaDe } from '../../../js/mi-coleccion/album-forma.js'
++import { launchImageLibraryAsync } from '../base/sistema'
+ 
+ const AMBAR = '#f0a940', VERDE = '#0b8a60'
+ // `tienda`: la página es de un álbum de TU TIENDA (1746). Las leídas se buscan en tu stock y va cada una a su hueco.
+diff --git a/app-movil/src/pantallas/Mazo.js b/app-movil/src/pantallas/Mazo.js
+index f2c0f741..ebe592c2 100644
+--- a/app-movil/src/pantallas/Mazo.js
++++ b/app-movil/src/pantallas/Mazo.js
+@@ -1,6 +1,6 @@
+ // Un mazo tuyo: se ve como un abanico de cartas, se cambia tocando y se guarda solo.
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+-import { Alert, ScrollView, Share, Switch, TextInput, View, useWindowDimensions } from 'react-native'
++import { Alert, ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
+ import Animated, { LinearTransition } from 'react-native-reanimated'
+ import { aparecer, recolocar } from '../base/muelle'
+ import { LinearGradient } from 'expo-linear-gradient'
+@@ -26,6 +26,7 @@ import { categoriaDe, claveDeNombre, esBasico, esEnergiaBasica, leerLista, nombr
+ import { estadoDelMazo, reparto } from '../../../js/mazos-nucleo.js'
+ import { costeDeResueltas } from '../../../js/coste-mazo.js'
+ import { anadirDeseos } from '../../../js/mi-coleccion/cambios.js'
++import { Share } from '../base/sistema'
+ 
+ const FORMATOS = [['standard', 'Estándar'], ['expanded', 'Expandido'], ['libre', 'Libre']]
+ const CLASE = [['P', 'Pokémon', '#7cbae4'], ['T', 'Entrenadores', '#9d7bf5'], ['E', 'Energías', '#e4b44a']]
+diff --git a/app-movil/src/pantallas/MenuDeAlbum.js b/app-movil/src/pantallas/MenuDeAlbum.js
+index f488425e..c42dff61 100644
+--- a/app-movil/src/pantallas/MenuDeAlbum.js
++++ b/app-movil/src/pantallas/MenuDeAlbum.js
+@@ -1,9 +1,9 @@
+ // Mantener pulsado un álbum, o su ⋯: editarlo, enseñarlo o borrarlo sin tener que entrar (1739). Lo mismo que el ⋯ de la
+ // web (js/mi-coleccion/albumes.js); la hoja de editar y el borrado son los de dentro del álbum, no otros.
+-import { Share } from 'react-native'
+ import { WEB } from '../base/arranque'
+ import { ALTO, Levantada, Opciones, usarLevantada } from '../piezas/Levantada'
+ import { Tapa, usarCambiarAlbum } from './Album'
++import { Share } from '../base/sistema'
+ 
+ export function MenuDeAlbum({ x, desde, abrir, editar, cerrar }) {
+   const L = usarLevantada(cerrar), { fuera } = L
+diff --git a/app-movil/src/pantallas/MenuDeCarta.js b/app-movil/src/pantallas/MenuDeCarta.js
+index d738a68b..070d6549 100644
+--- a/app-movil/src/pantallas/MenuDeCarta.js
++++ b/app-movil/src/pantallas/MenuDeCarta.js
+@@ -1,7 +1,7 @@
+ // Mantener pulsada una carta: se levanta de la lista y sale lo que se suele hacer con ella, sin
+ // abrirla. Uno para toda la app (App.js); lo pide piezas/abrir.js.
+ import { useEffect, useState } from 'react'
+-import { ScrollView, Share, View, useWindowDimensions } from 'react-native'
++import { ScrollView, View, useWindowDimensions } from 'react-native'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import Animated, { FadeIn } from 'react-native-reanimated'
+ import { useQueryClient } from '@tanstack/react-query'
+@@ -26,6 +26,7 @@ import { usarVersiones } from '../datos/versiones'
+ import { meterEnAlbum } from '../datos/meterEnAlbum'
+ import { TAPA, usarAlbumes } from './Album'
+ import { idiomaPara } from '../datos/idiomas'
++import { Share } from '../base/sistema'
+ 
+ export function MenuDeCarta({ nav }) {
+   const [x, setX] = useState(null)
+diff --git a/app-movil/src/pantallas/Persona.js b/app-movil/src/pantallas/Persona.js
+index c9358921..fe825e2d 100644
+--- a/app-movil/src/pantallas/Persona.js
++++ b/app-movil/src/pantallas/Persona.js
+@@ -1,6 +1,6 @@
+ // La ficha de otra persona (y la tuya): quién es y tres partes, sin más.
+ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+-import { Alert, Linking, ScrollView, Share, View, useWindowDimensions } from 'react-native'
++import { Alert, Linking, ScrollView, View, useWindowDimensions } from 'react-native'
+ import { Image } from 'expo-image'
+ import { useQuery, useQueryClient } from '@tanstack/react-query'
+ import { useNavigation } from '@react-navigation/native'
+@@ -43,6 +43,7 @@ import { precioRealDe } from '../datos/precio'
+ import { nivelDeXp } from '../../../js/niveles.js'
+ import { haceCuanto } from '../../../js/foro-comun.js'
+ import { findOrCreateConversation } from '../../../js/messages.js'
++import { Share } from '../base/sistema'
+ 
+ const REDES = [['red_instagram', 'instagram', (u) => `https://instagram.com/${u}`], ['red_youtube', 'youtube', (u) => `https://youtube.com/@${u}`], ['red_tiktok', 'tiktok', (u) => `https://tiktok.com/@${u}`], ['red_x', 'xLogo', (u) => `https://x.com/${u}`]]
+ export default function Persona({ route, navigation }) {
+diff --git a/app-movil/src/pantallas/Producto.js b/app-movil/src/pantallas/Producto.js
+index 3e51ab3c..53ffd604 100644
+--- a/app-movil/src/pantallas/Producto.js
++++ b/app-movil/src/pantallas/Producto.js
+@@ -1,6 +1,6 @@
+ // UN PRODUCTO SELLADO: lo que vale en cada idioma, los que tienes y lo que pagaste, qué lleva dentro y en qué viene.
+ import { useLayoutEffect, useState } from 'react'
+-import { ScrollView, Share, View, useWindowDimensions } from 'react-native'
++import { ScrollView, View, useWindowDimensions } from 'react-native'
+ import { Image } from 'expo-image'
+ import { useQuery } from '@tanstack/react-query'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+@@ -25,6 +25,7 @@ import { Boton, Fallo, Fila, Siluetas, Tramo, Vacio } from '../piezas/base'
+ import { idiomaDe } from '../../../js/cardmarket.js'
+ import { productosPorIds } from '../../../js/productos-valor.js'
+ import { cuentaDelPack, enlaceCardmarketDeProducto, enlaceTcgplayerDeProducto, esPreventa, idiomasDeProducto, nombreDeIdioma, nombreDeTipo, pagadoDeLineas, precioDeProducto, preciosPorIdioma, relacionConPvp, rutaDeProducto, tipoDeProducto } from '../../../js/productos.js'
++import { Share } from '../base/sistema'
+ 
+ const Miniatura = ({ src, n }) => <View style={{ width: 54, height: 54, borderRadius: 14, padding: 5, backgroundColor: fondoDeFoto(usarTema()) }}>{!!src && <Image source={src} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" />}{n > 1 && <View style={{ position: 'absolute', right: -5, top: -5, minWidth: 24, height: 22, paddingHorizontal: 5, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e4b44a' }}><Texto tipo="nota" color="#08131c" estilo={{ fontFamily: 'Inter_700Bold' }}>×{n}</Texto></View>}</View>
+ const Paso = ({ icono, nombre, onPress }) => <Toque accessibilityLabel={nombre} vibra="toque" hunde={0.85} onPress={onPress} estilo={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={icono} tamano={19} color="medio" /></Toque>
+diff --git a/app-movil/src/pantallas/Torneo.js b/app-movil/src/pantallas/Torneo.js
+index 04b94c40..554fbce3 100644
+--- a/app-movil/src/pantallas/Torneo.js
++++ b/app-movil/src/pantallas/Torneo.js
+@@ -1,7 +1,7 @@
+ // Un torneo por dentro: antes, la sala; mientras se juega, tu mesa, las mesas, la tabla y el cuadro;
+ // al acabar, el podio. Quien lo lleva o arbitra tiene además su consola.
+ import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+-import { Alert, ScrollView, Share, TextInput, View, useWindowDimensions } from 'react-native'
++import { Alert, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+ import { Image } from 'expo-image'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { useQuery } from '@tanstack/react-query'
+@@ -34,6 +34,7 @@ import { usarRondaViva } from '../datos/ronda-viva'
+ import { cargarSets, cartasPorIds, misMazos } from '../../../js/constructor/datos.js'
+ import { textoTcgLive } from '../../../js/constructor/nucleo.js'
+ import { parseDecklist, validateDecklist } from '../../../js/torneos/motor.js'
++import { Share } from '../base/sistema'
+ 
+ const ANTES = ['draft', 'registration_open', 'registration_closed']
+ export default function Torneo({ route, navigation }) {
+diff --git a/app-movil/src/pantallas/TuAnio.js b/app-movil/src/pantallas/TuAnio.js
+index c9f4c839..9cc53a05 100644
+--- a/app-movil/src/pantallas/TuAnio.js
++++ b/app-movil/src/pantallas/TuAnio.js
+@@ -4,7 +4,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { TAPADO, estaOculto } from '../datos/oculto'
+ import { Pressable, View, useWindowDimensions } from 'react-native'
+ import { File } from 'expo-file-system'
+-import * as Compartir from 'expo-sharing'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import { captureRef } from 'react-native-view-shot'
+ import Animated, { Easing, FadeIn, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated'
+@@ -29,6 +28,7 @@ import { datosDeTuAnio } from '../../../js/tu-anio-datos.js'
+ import { cifrasDeFuera, historias, nombreDeMes, textoDeCompartir } from '../../../js/tu-anio-puro.js'
+ import { euros } from '../../../js/cardmarket.js'
+ import { nombreDeCarta } from '../../../js/catalogo-series.js'
++import { Compartir } from '../base/sistema'
+ 
+ const PASO = 6500, ORO = '#e4b44a'
+ const FONDO = { oro: ['#c8860f', '#3d2503'], azul: ['#1f6fa8', '#0b2033'], noche: ['#2c3e6b', '#0b1024'], fuego: ['#c2410c', '#35091a'], verde: ['#1f8f60', '#0a2b1f'], violeta: ['#6d3fe0', '#1b1140'], morado: ['#8f2f8a', '#2a0d33'], 'tipo-G': ['#2f8f4a', '#0a2b14'], 'tipo-R': ['#c2410c', '#3a0f05'], 'tipo-W': ['#1d6fb8', '#082239'], 'tipo-L': ['#c99a10', '#3a2c03'], 'tipo-P': ['#7c3aed', '#1f0f45'], 'tipo-F': ['#9a4a1f', '#2e1306'], 'tipo-D': ['#33506b', '#0b141d'], 'tipo-M': ['#64748b', '#161d27'], 'tipo-N': ['#8a6d1d', '#2a2006'], 'tipo-C': ['#7b8794', '#1c232b'], 'tipo-Y': ['#c0478a', '#380f27'] }
+diff --git a/app-movil/src/pantallas/Tuyo.js b/app-movil/src/pantallas/Tuyo.js
+index d2dedc9e..d659bf8d 100644
+--- a/app-movil/src/pantallas/Tuyo.js
++++ b/app-movil/src/pantallas/Tuyo.js
+@@ -1,6 +1,6 @@
+ // Lo que cuelga de «Tú»: los logros, lo guardado, tu código QR e invitar a un amigo.
+ import { useLayoutEffect, useMemo, useRef } from 'react'
+-import { ScrollView, Share, View, useWindowDimensions } from 'react-native'
++import { ScrollView, View, useWindowDimensions } from 'react-native'
+ import { FlashList } from '../piezas/Lista'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import Svg, { Path } from 'react-native-svg'
+@@ -19,6 +19,7 @@ import { SinCuenta } from './Coleccion'
+ import { leerPrivado, misInvitados } from '../../../js/perfil-privado.js'
+ import { matrizQR } from '../../../js/qr.js'
+ import { enlaceDeInvitacion, progresoEmbajador, textoDeFalta } from '../../../js/invitar-puro.js'
++import { Share } from '../base/sistema'
+ 
+ const titulo = (navigation, title) => useLayoutEffect(() => navigation.setOptions({ title }), [])
+ export function Guardados({ navigation }) {
+diff --git a/app-movil/src/piezas/Camara.js b/app-movil/src/piezas/Camara.js
+index 5884f838..f1f92997 100644
+--- a/app-movil/src/piezas/Camara.js
++++ b/app-movil/src/piezas/Camara.js
+@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
+ import { View, useWindowDimensions } from 'react-native'
+ import { useCameraPermissions } from 'expo-camera'
+ import { useKeepAwake } from 'expo-keep-awake'
+-import { launchImageLibraryAsync } from 'expo-image-picker'
+ import { Image } from 'expo-image'
+ import { useIsFocused } from '@react-navigation/native'
+ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
+@@ -25,6 +24,7 @@ import { nombreDeCarta } from '../../../js/catalogo-series.js'
+ import { COLUMNAS_CARTA } from '../../../js/mi-coleccion/datos.js'
+ import { buscarLeida } from '../../../js/mi-coleccion/escaner-buscar.js'
+ import { elegir } from '../../../js/mi-coleccion/escaner-leer.js'
++import { launchImageLibraryAsync } from '../base/sistema'
+ 
+ // La fila que trae el móvil basta para saber cuál es; su foto y lo demás, de la base. Se piden en
+ // cuanto asoma, y sin cobertura se queda con lo que hay.
+diff --git a/app-movil/src/piezas/Capa.js b/app-movil/src/piezas/Capa.js
+index 6252b6fa..1db4f477 100644
+--- a/app-movil/src/piezas/Capa.js
++++ b/app-movil/src/piezas/Capa.js
+@@ -1,13 +1,15 @@
+ // Lo que va por encima de toda la pantalla: hojas, menús, celebraciones (tanda 1675). En Android es una ventana (`Modal`),
+ // que además coge el botón de atrás. En el iPhone NO: allí solo cabe una a la vez, así que una hoja abierta mientras otra se
+ // cerraba no llegaba a salir, y una carta abierta desde una hoja se cerraba con ella. Una capa propia no tiene ese límite.
+-import { Modal, Platform } from 'react-native'
++import { Modal, Platform, View } from 'react-native'
+ import { FullWindowOverlay } from 'react-native-screens'
+ import { GestureHandlerRootView } from 'react-native-gesture-handler'
++import { usarFuera } from '../base/sistema'
+ 
+-const LLENA = { flex: 1 }
++const LLENA = { flex: 1 }, APARTADA = { flex: 1, opacity: 0 }
+ export function Capa({ alCerrar, animacion = 'none', children }) {
+-  const dentro = <GestureHandlerRootView style={LLENA}>{children}</GestureHandlerRootView>
+-  if (Platform.OS === 'ios') return <FullWindowOverlay>{dentro}</FullWindowOverlay>
++  const dentro = <GestureHandlerRootView style={LLENA}>{children}</GestureHandlerRootView>, aparte = Boolean(usarFuera())
++  // Con la galería o «Compartir» delante no se ve ni coge toques, pero sigue montada: espera la foto.
++  if (Platform.OS === 'ios') return <FullWindowOverlay unstable_accessibilityContainerViewIsModal={!aparte}><View collapsable={false} pointerEvents={aparte ? 'none' : 'auto'} style={aparte ? APARTADA : LLENA}>{dentro}</View></FullWindowOverlay>
+   return <Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={alCerrar} animationType={animacion}>{dentro}</Modal>
+ }
+diff --git a/app-movil/src/piezas/Duelo.js b/app-movil/src/piezas/Duelo.js
+index 4c68f010..ee2a24c3 100644
+--- a/app-movil/src/piezas/Duelo.js
++++ b/app-movil/src/piezas/Duelo.js
+@@ -1,7 +1,7 @@
+ // Retar a un amigo: el mismo reto para los dos. Quien llega por el enlace ve quién le reta y, al
+ // acabar, el cara a cara. Las cuentas y los textos son los de la web (js/reta-puro.js).
+ import { useEffect, useState } from 'react'
+-import { Share, View } from 'react-native'
++import { View } from 'react-native'
+ import Animated from 'react-native-reanimated'
+ import { aparecer } from '../base/muelle'
+ import { usarSesion } from '../base/sesion'
+@@ -10,6 +10,7 @@ import { TITULO_DEL_DUELO, duelo, enlaceDeReta, fraseDeLlegada, textoDeReta } fr
+ import { Icono } from './Icono'
+ import { Texto } from './Texto'
+ import { vibrar } from './Toque'
++import { Share } from '../base/sistema'
+ 
+ // Lo que se compara de cada juego: `p` (null si no salió) y cómo se escribe.
+ export function marcadorDe(juego, E) {
+diff --git a/app-movil/src/piezas/Elegir.js b/app-movil/src/piezas/Elegir.js
+index dfca9668..b9f6d1d4 100644
+--- a/app-movil/src/piezas/Elegir.js
++++ b/app-movil/src/piezas/Elegir.js
+@@ -2,7 +2,7 @@
+ // el menú de una carta o manteniendo una y arrastrando. Una pantalla: `const E = usarEleccion()`, <Elegir> alrededor de
+ // su lista, <BotonDeElegir> donde quepa, su cabecera mientras se elige y <BarraDeElegir> al final.
+ import { useEffect, useMemo, useRef, useState } from 'react'
+-import { BackHandler, Share, View } from 'react-native'
++import { BackHandler, View } from 'react-native'
+ import { onlineManager, useQueryClient } from '@tanstack/react-query'
+ import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+ import Animated, { FadeIn, FadeOut, useSharedValue } from 'react-native-reanimated'
+@@ -33,6 +33,7 @@ import { LinearGradient } from 'expo-linear-gradient'
+ import { ESTADO_POR_DEFECTO } from '../../../js/cardmarket.js'
+ import { nombreDeCarta } from '../../../js/catalogo-series.js'
+ import { versionPosible } from '../../../js/mi-coleccion/variantes.js'
++import { Share } from '../base/sistema'
+ 
+ const LETRA = { fontFamily: 'Inter_600SemiBold' }
+ export const usarActiva = (E) => usarDeEleccion(E, (e) => e.activa())
+diff --git a/app-movil/src/piezas/EsperandoFoto.js b/app-movil/src/piezas/EsperandoFoto.js
+new file mode 100644
+index 00000000..c8fe6396
+--- /dev/null
++++ b/app-movil/src/piezas/EsperandoFoto.js
+@@ -0,0 +1,14 @@
++// Entre que eliges la foto y llega (si está en iCloud, hay que bajarla) la galería ya se ha ido y la hoja aún no ha vuelto:
++// sin esto parecía que no había pasado nada. Va DEBAJO de la galería, así que solo se ve en ese rato. Solo en el iPhone.
++import { useEffect, useState } from 'react'
++import { ActivityIndicator, View } from 'react-native'
++import { usarFuera } from '../base/sistema'
++import { usarTema } from '../base/tema'
++import { Texto } from './Texto'
++
++export function EsperandoFoto() {
++  const t = usarTema(), va = usarFuera() === 'foto', [ve, setVe] = useState(false)
++  useEffect(() => { if (!va) { setVe(false); return } const r = setTimeout(() => setVe(true), 900); return () => clearTimeout(r) }, [va])
++  if (!va || !ve) return null
++  return <View pointerEvents="none" style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16, paddingHorizontal: 22, borderRadius: 22, backgroundColor: t.caja, boxShadow: '0 12px 34px rgba(0,0,0,.35)' }}><ActivityIndicator color={t.medio} /><Texto tipo="fuerte">Trayendo tu foto…</Texto></View></View>
++}
+diff --git a/app-movil/src/piezas/Html.js b/app-movil/src/piezas/Html.js
+index 5862f84d..327e99fc 100644
+--- a/app-movil/src/piezas/Html.js
++++ b/app-movil/src/piezas/Html.js
+@@ -3,7 +3,6 @@
+ import { memo, useMemo, useState } from 'react'
+ import { View, useWindowDimensions } from 'react-native'
+ import { Image } from 'expo-image'
+-import * as WebBrowser from 'expo-web-browser'
+ import { useNavigation } from '@react-navigation/native'
+ import { bloquesDe, leerHtml } from '../base/html'
+ import { deLaWeb } from './base'
+@@ -13,6 +12,7 @@ import { Icono } from './Icono'
+ import { Texto } from './Texto'
+ import { Toque } from './Toque'
+ import { CartasPorId } from './CartasPorId'
++import { WebBrowser } from '../base/sistema'
+ 
+ const COLOR = { verde: ['#0b8a60', '#34d399'], rojo: ['#dc2626', '#f87171'], naranja: ['#c8720a', '#f0a940'], rosa: ['#be185d', '#f472b6'], morado: ['#7040b8', '#b389ee'], azul: ['#1e5175', '#7cbae4'], gris: ['#52717f', '#9fb3bd'], amarillo: ['#a6790a', '#f0c048'] }
+ export const Html = memo(function Html({ html, bloques, chico = false, alCabecera, margen = M }) {
+diff --git a/app-movil/src/piezas/LoCompartido.js b/app-movil/src/piezas/LoCompartido.js
+index bc9bd670..58d8fc32 100644
+--- a/app-movil/src/piezas/LoCompartido.js
++++ b/app-movil/src/piezas/LoCompartido.js
+@@ -1,9 +1,9 @@
+ // Lo que llega de «Compartir» desde otra app (tanda 1685): una foto se mira y un enlace de PokeDoc se abre. Va en App.js.
+ import { useEffect } from 'react'
+ import { AppState } from 'react-native'
+-import * as Compartir from 'expo-sharing'
+ import { File, Paths } from 'expo-file-system'
+ import { loQueAbre } from '../../modules/casa'
++import { Compartir } from '../base/sistema'
+ 
+ // `clearSharedPayloads` borra también la foto: antes se copia a lo que el móvil puede tirar cuando quiera.
+ const guardar = (u) => { const f = new File(Paths.cache, 'compartida.jpg'); if (f.exists) f.delete(); new File(u).copy(f); return `${f.uri}?${Date.now()}` }
+diff --git a/app-movil/src/piezas/MasDePersona.js b/app-movil/src/piezas/MasDePersona.js
+index f16986cd..f4726edf 100644
+--- a/app-movil/src/piezas/MasDePersona.js
++++ b/app-movil/src/piezas/MasDePersona.js
+@@ -1,6 +1,6 @@
+ // El «⋯» de una persona (1674): compartir, reportar y bloquear, en una hoja que va cambiando.
+ import { useEffect, useState } from 'react'
+-import { Share, TextInput, View } from 'react-native'
++import { TextInput, View } from 'react-native'
+ import { M, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { avisar } from '../base/avisar'
+@@ -12,6 +12,7 @@ import { Hoja } from './Hoja'
+ import { Icono } from './Icono'
+ import { Texto } from './Texto'
+ import { Toque, vibrar } from './Toque'
++import { Share } from '../base/sistema'
+ 
+ // `reporte` es lo que se reporta: por defecto la persona; en el foro, ese mensaje. `soloReportar` va directa a los motivos.
+ export function MasDePersona({ abierta, cerrar, persona, compartir = true, reporte, soloReportar }) {
+diff --git a/app-movil/src/piezas/TuCuenta.js b/app-movil/src/piezas/TuCuenta.js
+index 014a1f81..89a7d262 100644
+--- a/app-movil/src/piezas/TuCuenta.js
++++ b/app-movil/src/piezas/TuCuenta.js
+@@ -4,7 +4,6 @@ import { vaciarImagenes } from '../../../js/mi-coleccion/encaje.js'
+ import { useEffect, useState } from 'react'
+ import { TextInput, View } from 'react-native'
+ import * as Apple from 'expo-apple-authentication'
+-import * as WebBrowser from 'expo-web-browser'
+ import { useQuery, useQueryClient } from '@tanstack/react-query'
+ import { LETRA, M, usarTema } from '../base/tema'
+ import { APPLE, salir, tieneApple, unirApple, usarSesion, usarYo } from '../base/sesion'
+@@ -18,6 +17,7 @@ import { Hoja } from './Hoja'
+ import { Icono } from './Icono'
+ import { Texto } from './Texto'
+ import { vibrar } from './Toque'
++import { WebBrowser } from '../base/sistema'
+ 
+ // El de Apple, sin tocar: sus normas no dejan cambiarle ni el texto ni el logo.
+ export const BotonApple = ({ oscuro, onPress }) => <Apple.AppleAuthenticationButton buttonType={Apple.AppleAuthenticationButtonType.CONTINUE} buttonStyle={oscuro ? Apple.AppleAuthenticationButtonStyle.WHITE : Apple.AppleAuthenticationButtonStyle.BLACK} cornerRadius={25} style={{ height: 50 }} onPress={onPress} />
+diff --git a/app-movil/src/piezas/compartir.js b/app-movil/src/piezas/compartir.js
+index dac88eb3..76be7561 100644
+--- a/app-movil/src/piezas/compartir.js
++++ b/app-movil/src/piezas/compartir.js
+@@ -1,8 +1,7 @@
+ // Sacar cosas de la app: una foto de una pieza de la pantalla o un fichero, por la hoja del móvil.
+-import { Share } from 'react-native'
+-import * as Compartir from 'expo-sharing'
+ import { File, Paths } from 'expo-file-system'
+ import { captureRef } from 'react-native-view-shot'
++import { Compartir, Share, pickFileAsync } from '../base/sistema'
+ 
+ export async function compartirVista(ref, nombre = 'pokedoc') {
+   const uri = await captureRef(ref, { format: 'png', quality: 1, result: 'tmpfile', fileName: nombre })
+@@ -17,7 +16,7 @@ export async function compartirFichero(nombre, contenido, mimeType) {
+   await Compartir.shareAsync(f.uri, { mimeType, dialogTitle: nombre })
+ }
+ export async function elegirFichero(tipos) {
+-  const r = await File.pickFileAsync({ mimeTypes: tipos })
++  const r = await pickFileAsync({ mimeTypes: tipos })
+   const f = r?.result ?? r
+   if (!f || r?.canceled) return null
+   return { nombre: f.name, texto: await f.text() }
+diff --git a/app-movil/src/piezas/foto.js b/app-movil/src/piezas/foto.js
+index 76faee06..f9dd1978 100644
+--- a/app-movil/src/piezas/foto.js
++++ b/app-movil/src/piezas/foto.js
+@@ -1,7 +1,7 @@
+ // Elegir una foto del móvil y subirla donde las guarda la web (el mismo sitio y los mismos nombres).
+-import * as Fotos from 'expo-image-picker'
+ import { File } from 'expo-file-system'
+ import { supabase } from '../base/supabase'
++import { Fotos } from '../base/sistema'
+ 
+ export async function elegirFoto(aspect) {
+   const r = await Fotos.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect, quality: 0.85 })
+diff --git a/app-movil/src/tienda/Mostrador.js b/app-movil/src/tienda/Mostrador.js
+index 815225db..8d806d3d 100644
+--- a/app-movil/src/tienda/Mostrador.js
++++ b/app-movil/src/tienda/Mostrador.js
+@@ -12,7 +12,6 @@ import { aparecer, recolocar } from '../base/muelle'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller'
+ import { LinearGradient } from 'expo-linear-gradient'
+-import * as Fotos from 'expo-image-picker'
+ import { HAY_LECTOR } from '../../modules/lector'
+ import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+@@ -44,6 +43,7 @@ import { Recibo } from './Recibo'
+ import { SacarDelAlbum } from './SacarDelAlbum'
+ import { medias } from './medias'
+ import { casaConLoEscrito } from '../../../js/busqueda-pistas.js'
++import { Fotos } from '../base/sistema'
+ 
+ const NOMBRE = { vender: 'Vender', comprar: 'Comprar', cambio: 'Cambio' }
+ // «2 cartas», «1 lote», «3 productos»: un sobre no es una carta.
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 00e94f1d..d513575f 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -918,6 +918,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   suyos, en inglés. Al añadir una, `npx expo prebuild --no-install` en una copia y mirar `Info.plist` y `AndroidManifest.xml`.
+ - **Lo que va por encima de toda la pantalla es `<Capa>`** (1675, `piezas/Capa.js`), nunca `<Modal>` suelto: en el iPhone solo
+   cabe una ventana a la vez, y la segunda no sale.
++- **La galería, la cámara, «Compartir» y el navegador se piden por `base/sistema.js`** (1766), nunca de su librería: en el iPhone
++  una `Capa` las tapa, y esa puerta la aparta mientras. Una hoja que espera una foto NO se cierra antes de pedirla.
+ - **Lo que la web hace, la app también** (1679-1680; Denis, un tendero, no pudo añadir sellado ni poner lo que pagó): simplificar
+   una pantalla es plegar, no quitar. Antes de darla por hecha se abre la de la web al lado y se mira qué escribe cada una en la
+   base (`rpc(` y `from(`). Lo que se deje fuera se DICE, en la bitácora y a PINGU.
 -- 
 2.43.0
 
