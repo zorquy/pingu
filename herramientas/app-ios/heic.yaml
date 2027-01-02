@@ -7,7 +7,9 @@ appId: es.pokedoc.app
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: a01-hoja
 - tapOn: { text: "Elegir de tus fotos", optional: true }
-- waitForAnimationToEnd: { timeout: 5000 }
+# La galería puede estar un rato en «Cargando…»: un toque antes de tiempo se pierde.
+- extendedWaitUntil: { visible: "Colecciones", timeout: 90000, optional: true }
+- waitForAnimationToEnd: { timeout: 4000 }
 - takeScreenshot: a02-galeria
 - tapOn: { point: "17%,45%" }
 - extendedWaitUntil: { visible: "Colocarla", timeout: 52000, optional: true }
