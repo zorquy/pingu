@@ -35,6 +35,6 @@ async function pruebaDeEscaner(n) {
 
 // La foto de un álbum (1766), paso a paso y con lo que tarda cada uno.
 ed('src/base/encoger.js', [
-  ['  if (encogerFoto) return encogerFoto(uri, lado, calidad)', "  if (encogerFoto) { const di = (t) => fetch('http://127.0.0.1:8899/anota?t=' + encodeURIComponent('FOTO ' + t)).catch(() => {}), a = Date.now(); di('empieza ' + uri.slice(-14)); return encogerFoto(uri, lado, calidad).then((r) => { di('encogida en ' + (Date.now() - a) + ' ' + r.ancho + 'x' + r.alto); return r }, (e) => { di('MAL ' + e.message); throw e }) }"],
+  ['Promise.race([hacer(uri, lado, calidad), tope])', "Promise.race([(async () => { const di = (t) => fetch('http://127.0.0.1:8899/anota?t=' + encodeURIComponent('FOTO ' + t)).catch(() => {}), a = Date.now(); di('empieza ' + uri.slice(-14)); try { const r = await hacer(uri, lado, calidad); di('encogida en ' + (Date.now() - a) + ' ' + r.ancho + 'x' + r.alto); return r } catch (e) { di('MAL ' + e.message); throw e } })(), tope])"],
 ])
 ed('src/base/sistema.js', [["  try { return await f(...a) } finally { poner(", "  const di = (t) => fetch('http://127.0.0.1:8899/anota?t=' + encodeURIComponent('VENTANA ' + que + ' ' + t)).catch(() => {}); di('sale'); try { return await f(...a) } finally { di('acaba ' + (Date.now() - yo.en)); poner("], ["export const yaEstaAqui = () => { if (fuera.length", "export const yaEstaAqui = () => { if (fuera.length) fetch('http://127.0.0.1:8899/anota?t=TOQUE%20EN%20LA%20APP').catch(() => {}); if (fuera.length"]])
