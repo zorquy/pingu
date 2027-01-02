@@ -13,6 +13,7 @@ import { FilaDeFiltros } from '../piezas/Desplegable'
 import { E } from '../piezas/dinero'
 import { usarProductosDeSet, usarSellado } from '../datos/sellado'
 import { nombreSet, usarSets } from '../datos/coleccion'
+import { nombreCortoDeSet } from '../../../js/catalogo-series.js'
 import { TIPOS, nombreDeTipo, precioDeProducto, tipoDeProducto } from '../../../js/productos.js'
 
 const tipoDe = (p) => p.tipo || tipoDeProducto(p.name)
@@ -21,7 +22,7 @@ export default function ProductosDeSet({ route, navigation }) {
   const set = usarSets(market).sets.find((s) => s.id === id) || route.params.set
   const q = usarProductosDeSet(set); const [tipo, setTipo] = useState('')
   const mios = new Map(); for (const x of usarSellado().data || []) mios.set(x.product_id, (mios.get(x.product_id) || 0) + x.cantidad)
-  useLayoutEffect(() => navigation.setOptions({ title: set ? nombreSet(set) : '' }), [set])
+  useLayoutEffect(() => navigation.setOptions({ title: set ? nombreCortoDeSet(set) : '' }), [set])
   // Lo gordo primero: la caja y la ETB antes que un sobre suelto, que es como se buscan.
   const T = useMemo(() => (q.data || []).map((p) => ({ p, tipo: tipoDe(p), precio: precioDeProducto(p)?.valor || 0 })).sort((a, b) => b.precio - a.precio), [q.data])
   const tipos = TIPOS.map((x) => x.id).concat('otro').filter((x) => T.some((y) => y.tipo === x)); const L = tipo ? T.filter((x) => x.tipo === tipo) : T

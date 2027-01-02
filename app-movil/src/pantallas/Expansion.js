@@ -33,6 +33,7 @@ import { vibrar } from '../piezas/Toque'
 import { Boton, Fila } from '../piezas/base'
 import { Hoja } from '../piezas/Hoja'
 import { usarDeseos } from '../datos/coleccion'
+import { nombreCortoDeSet } from '../../../js/catalogo-series.js'
 import { usarProductosDeSet } from '../datos/sellado'
 import { usarFiltros } from '../base/recordado'
 import { favoritosDeSets, marcarFavorito } from '../../../js/mi-coleccion/datos.js'
@@ -88,7 +89,7 @@ export default function Expansion({ route, navigation }) {
   const redondo = (nombre, icono, alTocar, puesto) => <Toque key={nombre} accessibilityLabel={nombre} accessibilityState={{ selected: Boolean(puesto) }} vibra={null} onPress={alTocar} estilo={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={icono} tamano={20} color={puesto ? '#f5c542' : 'texto'} /></Toque>
   // Elegir varias (1722).
   const E = usarEleccion(), activa = usarActiva(E), lista = useRef(null), porElegir = useMemo(() => L.map((c) => ({ k: claveDeCasilla(c), carta: c })), [L])
-  useLayoutEffect(() => { navigation.setOptions(cabeceraDeElegir(E, activa, { title: set ? nombreSet(set) : '', headerRight: () => <View style={{ flexDirection: 'row', gap: 8 }}><BotonDeElegir E={E} />{yo && redondo(favorita ? 'Quitar de favoritas' : 'Favorita', favorita ? 'starLlena' : 'star', marcar, favorita)}{redondo('Más', 'moreHorizontal', () => { vibrar('toque'); setMas(true) })}</View> })) }, [set, favorita, yo, t, activa])
+  useLayoutEffect(() => { navigation.setOptions(cabeceraDeElegir(E, activa, { title: set ? nombreCortoDeSet(set) : '', headerRight: () => <View style={{ flexDirection: 'row', gap: 8 }}><BotonDeElegir E={E} />{yo && redondo(favorita ? 'Quitar de favoritas' : 'Favorita', favorita ? 'starLlena' : 'star', marcar, favorita)}{redondo('Más', 'moreHorizontal', () => { vibrar('toque'); setMas(true) })}</View> })) }, [set, favorita, yo, t, activa])
   const mando = { height: 42, paddingHorizontal: width > 370 ? 11 : 8, borderRadius: 21, flexGrow: 1, flexDirection: 'row', gap: 5, alignItems: 'center', justifyContent: 'center' }, letra = { fontFamily: 'Inter_600SemiBold', fontSize: 13 }
   const cabeza = (
     <View style={{ paddingHorizontal: M, paddingBottom: 14, gap: 14 }}>

@@ -31,6 +31,7 @@ import { Version } from '../piezas/Senas'
 import { nombreDeVariante, pegarVersiones } from '../../../js/mi-coleccion/variantes.js'
 import { esDeVersion } from '../../../js/version-dicha.js'
 import { logosDe, nombreSet, usarSets } from '../datos/coleccion'
+import { nombreCortoDeSet } from '../../../js/catalogo-series.js'
 import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
 import { precioRealDe } from '../datos/precio'
 import { E } from '../piezas/dinero'
@@ -84,7 +85,7 @@ export default function Buscar({ navigation }) {
     {activa ? <TiraDeElegir E={eleccion} alto={52} /> : <View style={{ flexDirection: 'row', alignItems: 'center' }}><Toque accessibilityLabel="Volver" hunde={0.88} onPress={navigation.goBack} estilo={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginRight: -10 }}><Icono nombre="arrowLeft" tamano={24} /></Toque><View style={{ flex: 1 }}><CampoDeBuscar foco={!cartas.length} valor={b} alCambiar={setB} pista="Carta, número, set, persona…" alEnviar={() => guardar(b)} /></View><Toque accessibilityLabel="Escanear una carta" vibra="toque" hunde={0.88} onPress={() => navigation.navigate('Escaner')} estilo={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginLeft: -12, marginRight: 6 }}><Icono nombre="scan" tamano={24} /></Toque></View>}
     <Elegir E={eleccion} items={porElegir} lista={lista} lados><ScrollView ref={rollo} onScroll={(e) => { donde.current = e.nativeEvent.contentOffset.y }} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScrollBeginDrag={() => guardar(b)} contentContainerStyle={{ paddingBottom: s.bottom + (activa ? 130 : 30) }}>
       {vacio ? <AntesDeBuscar antes={antes} apuntar={apuntar} poner={(x) => { Keyboard.dismiss(); setB(x) }} /> : <>
-        {S.length > 0 && <><Tramo titulo="Expansiones" estilo={{ marginTop: 10, marginBottom: 0 }} />{S.map((x) => <Fila key={x.id} izquierda={<Image source={logosDe(x)[0]} style={{ width: 78, height: 40 }} contentFit="contain" />} titulo={nombreSet(x)} debajo={x.tcg_online_code} onPress={() => navigation.navigate('Expansion', { id: x.id, market: x.market, set: x })} />)}</>}
+        {S.length > 0 && <><Tramo titulo="Expansiones" estilo={{ marginTop: 10, marginBottom: 0 }} />{S.map((x) => <Fila key={x.id} izquierda={<Image source={logosDe(x)[0]} style={{ width: 78, height: 40 }} contentFit="contain" />} titulo={nombreCortoDeSet(x)} debajo={x.tcg_online_code} onPress={() => navigation.navigate('Expansion', { id: x.id, market: x.market, set: x })} />)}</>}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: M, marginTop: 14, marginBottom: 12 }}>
           <Texto tipo="titulo" numberOfLines={1} estilo={{ flex: 1 }}>{q.isPending ? '' : q.parecidas ? 'Parecidas' : cartas.length ? `${ver.length} ${ver.length === 1 ? 'carta' : 'cartas'}` : hayOtra ? 'Ninguna aquí' : ''}</Texto>
           <Desplegable titulo="Catálogo" neutra opciones={CATALOGOS.map((x) => ({ ...x, n: x.id === mirando ? (q.isPending ? null : cartas.length) : hayOtra || null }))} elegida={mirando} alElegir={irA} />

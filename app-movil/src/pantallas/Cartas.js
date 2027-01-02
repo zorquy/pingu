@@ -32,7 +32,7 @@ import { buscarProductos } from '../../../js/productos-valor.js'
 import { anchoDe, num } from '../piezas/bloques'
 import { logosDe, nombreSet, usarCuantas, usarLineas, usarSets } from '../datos/coleccion'
 import { usarRecordado } from '../base/recordado'
-import { idsDeColeccion } from '../../../js/catalogo-series.js'
+import { idsDeColeccion, nombreCortoDeSet } from '../../../js/catalogo-series.js'
 import { GENERACIONES } from '../../../js/mi-coleccion/pokedex.js'
 import { POKEMON_POR_DEX } from '../../../js/pokedex-especies.js'
 import { cartasPorClaves, mecanicasResumen } from '../../../js/mi-coleccion/datos.js'
@@ -89,7 +89,7 @@ export const CuadroDeSet = memo(function CuadroDeSet({ s, n, ancho, abrir, fecha
     {logo && <Image source={logo} blurRadius={24} style={{ position: 'absolute', left: -ancho * 0.25, top: -40, width: ancho * 1.5, height: 200, opacity: t.oscuro ? 0.5 : 0.34 }} contentFit="cover" cachePolicy="memory-disk" />}
     <LinearGradient colors={[`${t.caja}00`, t.caja]} locations={[0.15, 0.82]} style={{ position: 'absolute', inset: 0 }} />
     <View style={{ height: 78, alignItems: 'center', justifyContent: 'center', paddingTop: 8 }}>{logo ? <Image source={logo} style={{ width: ancho - 44, height: 58 }} contentFit="contain" cachePolicy="memory-disk" onError={() => setI(i + 1)} recyclingKey={s.id} /> : <Texto tipo="titulo" color="medio">{s.tcg_online_code || s.id.toUpperCase()}</Texto>}</View>
-    <View style={{ paddingHorizontal: 14, gap: 1 }}><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{nombreSet(s)}</Texto><Texto tipo="nota" color="medio">{n ? `${n} de ${total}` : `${total} cartas`} · {fecha || (s.release_date || '').slice(0, 4)}</Texto></View>
+    <View style={{ paddingHorizontal: 14, gap: 1 }}><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{nombreCortoDeSet(s)}</Texto><Texto tipo="nota" color="medio">{n ? `${n} de ${total}` : `${total} cartas`} · {fecha || (s.release_date || '').slice(0, 4)}</Texto></View>
     {n > 0 && <View style={{ position: 'absolute', left: 14, right: 14, bottom: 12, height: 5, borderRadius: 3, backgroundColor: t.cajaAlta }}><View style={{ width: `${pct}%`, height: 5, borderRadius: 3, backgroundColor: pct >= 100 ? '#eab308' : t.bien }} /></View>}
   </Toque>
 })

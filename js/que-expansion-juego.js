@@ -2,7 +2,7 @@ import { escapeHtml } from './html.js'
 import { getSession, getProfile } from './app.js'
 import { showToast } from './toast.js'
 import { icons } from './icons.js'
-import { nombreDeCarta, nombreDeSet, logosDePago } from './catalogo-series.js'
+import { nombreCortoDeSet, nombreDeCarta, nombreDeSet, logosDePago } from './catalogo-series.js'
 import { urlDeLogo } from './carta-ruta.js'
 import { RONDAS, numeroDelDia, textoParaCompartir, ENLACE } from './que-expansion.js'
 import { xpDe, mejorQue } from './retos-xp.js'
@@ -80,7 +80,7 @@ function pintarRonda(revelar = null) {
   $('qxOpciones').innerHTML = r.opciones.map((s) => {
     const clase = elegida ? (s.id === buenas[i] ? ' acierto' : s.id === elegida ? ' fallo' : '') : ''
     const ano = String(s.release_date || '').slice(0, 4)
-    return `<button type="button" class="qx-opcion${clase}" data-set="${escapeHtml(s.id)}"${elegida ? ' disabled' : ''}><span class="qx-logo">${logoHtml(s)}</span><span><b>${escapeHtml(nombreDeSet(s) || s.id)}</b>${ano ? `<small>${ano}</small>` : ''}</span>${clase === ' acierto' ? icons.checkCircle(22) : clase === ' fallo' ? icons.xCircle(22) : ''}</button>`
+    return `<button type="button" class="qx-opcion${clase}" data-set="${escapeHtml(s.id)}"${elegida ? ' disabled' : ''}><span class="qx-logo">${logoHtml(s)}</span><span><b>${escapeHtml(nombreCortoDeSet(s) || s.id)}</b>${ano ? `<small>${ano}</small>` : ''}</span>${clase === ' acierto' ? icons.checkCircle(22) : clase === ' fallo' ? icons.xCircle(22) : ''}</button>`
   }).join('')
 }
 

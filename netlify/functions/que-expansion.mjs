@@ -13,7 +13,7 @@
 // dorso en la carta 2. Con `revisar` (el navegador ha visto una sin foto),
 // las rondas sin foto del día guardado se cambian por otras y se reescribe.
 import { indicesDelDia } from '../../js/mas-caro.js'
-import { opcionesDeExpansion, numeroDelDia, RONDAS } from '../../js/que-expansion.js'
+import { opcionesDeExpansion, sePuedeAdivinar, numeroDelDia, RONDAS } from '../../js/que-expansion.js'
 import { esDelTCG, ID_DE_POCKET, plegarHermanos, padreDeColeccion } from '../../js/catalogo-series.js'
 import { hoyUTC, segundosHastaManana, rest, libreDePeticion, CABECERAS_LIBRE } from './mas-caro.mjs'
 import { diaLibre } from '../../js/retos-libre.js'
@@ -67,7 +67,7 @@ export async function elegirExpansion({ dia, pedir, guardar, actualizar = null, 
     for (const c of await conFoto(filas.filter((c) => c?.id && !fuera.includes(c.id)), { probar, pedir })) {
       if (elegidas.length >= cuantas) break
       const e = expansionDe(c.set_id)
-      if (!e || usadas.includes(e)) continue
+      if (!e || usadas.includes(e) || !sePuedeAdivinar(e)) continue
       usadas.push(e)
       elegidas.push(c)
     }

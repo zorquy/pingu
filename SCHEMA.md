@@ -108572,6 +108572,10 @@ del servidor la ficha de una cuenta con usuario, `UnirAlEntrar` lo ofrece una ve
 En la ventana de entrar con Google sale el dominio de Supabase (el de la vuelta) hasta que Google verifica la marca. Mira la portada SIN
 cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombre entero, «PokeDoc es…», va en la primera frase. No quitarlo.
 
+## Tanda 1765 — Lo que no se puede adivinar no se pregunta
+
+`sePuedeAdivinar(set)` (js/que-expansion.js) deja fuera la serie `prize-pack` del sorteo (`nuevas`, en la función) y de las opciones. `opcionesDeExpansion` compara los nombres sin lo del paréntesis, así que «XY trainer Kit (Latios)» y «(Latias)» no salen juntas. `nombreCortoDeSet` (catalogo-series.js) quita «Play! Pokémon » delante de «Prize Pack»: solo para pintar donde no cabe; buscar, compartir y guardar siguen con `nombreDeSet`. Lo vigila `test-tanda-1765.mjs`.
+
 ## Tanda 1764 — Los idiomas de cada carta, en la app
 
 `datos/idiomas.js` es la regla de la web (`idiomas_de_set` + `idiomasParaAnadirEn`, 911) para la app. `usarIdiomas(carta o cartas, suyo)` da las banderas y suma el idioma que la copia ya tiene; `idiomaPara(carta)`, el que se pone solo (el tuyo, español, inglés o el que haya); `idiomaQueVale`, uno leído o heredado. Se guarda en el móvil 12 horas y un fallo de red no cuenta como respuesta. `usarVersiones` y `mirarVersiones` los piden a la vez, para que «Añadir» no se adelante. Lo vigila `test-app-idiomas.mjs`.

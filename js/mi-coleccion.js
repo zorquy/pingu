@@ -12,7 +12,7 @@ import { tieneCJK, variantesDeMarcas } from './texto.js'
 import { rutaDeCarta, urlDeLogo, urlDeLogoPorPartes } from './carta-ruta.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
 import { rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, marcaDeCartaHtml, categoriaEs, tipoEs, entrenadorEs, faseEs, familiaDeBrillo, formasDeRareza, marcaDeRarezaHtml, CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES, RAREZAS_JP, formasDeRarezaJp } from './carta-traducciones.js'
-import { esDelTCG, padreDeColeccion, idsDeColeccion, plegarHermanos, registrarEpisodios, variacionSemanal, eraDeSet, nombreDeSet, nombreDeCarta, nombresDeCartaParaBuscar, logosDePago, deSetVisible } from './catalogo-series.js'
+import { esDelTCG, padreDeColeccion, idsDeColeccion, plegarHermanos, registrarEpisodios, variacionSemanal, eraDeSet, nombreCortoDeSet, nombreDeSet, nombreDeCarta, nombresDeCartaParaBuscar, logosDePago, deSetVisible } from './catalogo-series.js'
 import {
   IDIOMAS,
   ESTADOS,
@@ -2378,7 +2378,7 @@ function tarjetaDeSet(set, tengo) {
         <span class="mc-set-mini"><span class="mc-set-logo">${dibujos.length ? `<img ${atributosDeEscaneo(dibujos)} alt="" loading="lazy" />` : ''}</span></span>
         <span class="mc-set-info">
           <span class="mc-set-titulo">
-            <span class="mc-set-nombre">${simboloDeSetHtml(set)}${escapeHtml(nombreDeSet(set) || set.id)}</span>
+            <span class="mc-set-nombre">${simboloDeSetHtml(set)}${escapeHtml(nombreCortoDeSet(set) || set.id)}</span>
             ${codigo ? `<span class="mc-set-codigo">${escapeHtml(codigo)}</span>` : ''}
           </span>
           ${era || fecha ? `<span class="mc-set-sub">${escapeHtml([era, fecha].filter(Boolean).join(' · '))}</span>` : ''}
@@ -2435,7 +2435,7 @@ function filaDeSet(set, tengo) {
       ${logo ? `<span class="mc-set-fondo" aria-hidden="true"><img ${atributosDeEscaneo(dibujos)} alt="" loading="lazy" width="96" height="48" /></span>` : ''}
       ${marca}
       <span class="mc-set-info">
-        <span class="mc-set-nombre">${simboloDeSetHtml(set)}${escapeHtml(nombreDeSet(set) || set.id)}</span>
+        <span class="mc-set-nombre">${simboloDeSetHtml(set)}${escapeHtml(nombreCortoDeSet(set) || set.id)}</span>
         <span class="mc-set-corta">${codigoEnLinea}${escapeHtml(corta)}${completo && mia ? ' · <b class="mc-set-completa">Completa</b>' : ''}${valorEnLinea(set)}</span>
         ${pct !== null ? `<span class="mc-set-barra" aria-hidden="true"><i style="--ancho:${pct}%"></i></span>` : ''}
       </span>

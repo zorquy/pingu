@@ -4,6 +4,12 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2027-01-02 (1004) — PINGU-Claude (1765 — «¿De qué expansión es?»: ni Prize Packs ni nombres cortados)
+
+- **Qué**: lo reportaron con las cuatro opciones «Play! Pokémon Prize Pac…» en la app. El nombre se cortaba a una línea, y además no tenía respuesta: la carta lleva el número de su expansión y un sello igual en las nueve series. Ya no se preguntan ni salen de opción, tampoco las dos mitades de un mismo kit. Y donde cabe poco (retos, rejilla de expansiones, títulos y buscadores) el nombre va sin «Play! Pokémon», en la web y en las apps.
+- **Ficheros**: `js/que-expansion.js`, `js/catalogo-series.js` (`nombreCortoDeSet`), `netlify/functions/que-expansion.mjs`, `js/que-expansion-juego.js`, `js/mi-coleccion.js`; app: `pantallas/Retos.js`, `Album.js`, `Cartas.js`, `Buscar.js`, `Expansion.js`, `ProductosDeSet.js`, `piezas/ElegirSet.js`.
+- **Pendiente**: sin subir. El sorteo se arregla para todos (apps instaladas incluidas) con el próximo «sube»; el nombre en las apps, con la 130. El reto del 2 de enero lleva una en la ronda 5: se queda. Las pruebas 835 y 976 de pantalla ya fallaban antes (piden fotos por red).
+
 ## 2027-01-01 (1003) — PINGU-Claude (1764 — La app solo ofrece los idiomas en que salió cada carta)
 
 - **Qué**: lo vio PINGU con un Charmander de Dragon: la web enseña inglés, francés, alemán e italiano, y la app los enseñaba todos. Ahora la app pregunta los de su expansión al añadir, editar, elegir varias, mantener pulsada, «La quiero», la foto compartida, el stock y el mostrador, y en los precios de la ficha. Al añadir sin preguntar se pone el tuyo; si no salió en ese, otro que exista (antes entraba en español). El escáner corrige un idioma imposible y, si hay varios, pregunta.

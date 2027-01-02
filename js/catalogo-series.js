@@ -155,6 +155,11 @@ export function nombreDeSet(set) {
   return propio || set?.name_en || ''
 }
 
+// El nombre donde no cabe entero (tanda 1765). Las nueve «Play! Pokémon Prize
+// Pack Series …» empiezan igual y llevan el mismo logo: cortado por el final,
+// lo único que las distingue es justo lo que no se lee.
+export const nombreCortoDeSet = (set) => nombreDeSet(set).replace(/^Play! Pok[eé]mon (?=Prize Pack)/i, '')
+
 export function nombreDeCarta(carta, { enEspanol = true } = {}) {
   const es = typeof carta?.name_es === 'string' ? corregirNombreEs(carta.name_es.trim()) : ''
   if (es && enEspanol) return es

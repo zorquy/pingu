@@ -8,13 +8,21 @@ export const RONDAS = 5
 export const OPCIONES = 4
 export const ENLACE = 'pokedoc.es/que-expansion'
 
+// Las que NO se pueden adivinar mirando la carta (tanda 1765): una de Prize Pack
+// lleva el número y el símbolo de su expansión de origen y un sello que es igual
+// en todas las series. Ni se preguntan ni salen de opción.
+const SIN_PISTA = new Set(['prize-pack'])
+export const sePuedeAdivinar = (set) => !SIN_PISTA.has(String(set?.serie_id || ''))
+
 const dias = (a, b) => Math.abs((Date.parse(a || '1990-01-01') - Date.parse(b || '1990-01-01')) / 86400000)
 
 export function opcionesDeExpansion(bueno, sets, dia, ronda = 0, secreto = 0) {
-  const nombre = (s) => String(nombreDeSet(s) || s?.id || '').trim().toLowerCase()
+  // Sin lo del paréntesis (1765): «XY trainer Kit (Latios)» y «(Latias)» son dos
+  // mitades del mismo kit, y juntas serían dos respuestas buenas.
+  const nombre = (s) => String(nombreDeSet(s) || s?.id || '').replace(/\s*\(.*\)\s*$/, '').trim().toLowerCase()
   const vistos = new Set([nombre(bueno)])
   const otros = (sets || []).filter((s) => {
-    if (!s?.id || s.id === bueno?.id || vistos.has(nombre(s))) return false
+    if (!s?.id || s.id === bueno?.id || !sePuedeAdivinar(s) || vistos.has(nombre(s))) return false
     vistos.add(nombre(s))
     return true
   })

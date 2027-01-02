@@ -295,6 +295,11 @@
   pinte carga esa hoja. Y el foro ya
   no anuncia «[[Arven]]» en ninguna parte (PINGU: «yo lo obviaría»): el
   código de la 819 sigue, pero no se promete.
+- **Un reto solo pregunta lo que se puede saber MIRANDO** (1765): una carta de
+  Prize Pack lleva el número de su expansión y un sello igual en las nueve
+  series, y «¿De qué expansión es?» pedía la serie. `sePuedeAdivinar`
+  (`js/que-expansion.js`) la deja fuera del sorteo y de las opciones; una
+  serie nueva así se apunta ahí. Y donde no cabe, `nombreCortoDeSet`.
 - **Los retos son seis y el sexto es «Parejas»** (tanda 989): «El reto de
   hoy» (el quiz) salió de `RETOS`, de la portada y del onboarding, y `/reto`
   es un 301 a `/retos`. Un reto nuevo es una entrada de `RETOS`
