@@ -1,7 +1,7 @@
 From 206fef0f2701a129ab1d6907ccfa9377cc4d308d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 11:42:51 +0000
-Subject: [PATCH 1/7] App 1.0.1 (130)
+Subject: [PATCH 1/8] App 1.0.1 (130)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -61,7 +61,7 @@ index f3bf2847..29bb451c 100644
 From b618f8d9f66c0486fdf7e6ef95a797956e1b1f30 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 12:01:49 +0000
-Subject: [PATCH 2/7] 130: comprobada en Android 14 y 16 y entregada a Apple
+Subject: [PATCH 2/8] 130: comprobada en Android 14 y 16 y entregada a Apple
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -88,7 +88,7 @@ index fc54c15d..b6a0a1ed 100644
 From e9f258feed3bfae2dc229fd1ce489c07883d7b66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 13:52:15 +0000
-Subject: [PATCH 3/7] =?UTF-8?q?1766:=20iPhone,=20la=20galer=C3=ADa=20y=20C?=
+Subject: [PATCH 3/8] =?UTF-8?q?1766:=20iPhone,=20la=20galer=C3=ADa=20y=20C?=
  =?UTF-8?q?ompartir=20por=20delante=20de=20las=20hojas?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -869,7 +869,7 @@ index 00e94f1d..d513575f 100644
 From 228d6d12707e48ccd5b03fef95ca866dde942716 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 14:42:50 +0000
-Subject: [PATCH 4/7] 1766: las fotos se abren ya encogidas
+Subject: [PATCH 4/8] 1766: las fotos se abren ya encogidas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1017,7 +1017,7 @@ index a343062c..cb537f28 100644
 From 1ac7c0736d5fa9aa3cd6f0fcae6251c472f7b75c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 14:54:23 +0000
-Subject: [PATCH 5/7] 1766: si una foto no se abre, se dice
+Subject: [PATCH 5/8] 1766: si una foto no se abre, se dice
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1066,7 +1066,7 @@ index 1862dae1..b0310b6b 100644
 From 60ac9ff92f43bfe5c968a76fb67db6e908f229dd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 15:25:26 +0000
-Subject: [PATCH 6/7] App 1.0.1 (131)
+Subject: [PATCH 6/8] App 1.0.1 (131)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1217,7 +1217,7 @@ index 29bb451c..c1453480 100644
 From 67cc20a11eff9fb5dec162d3490ccd317e4af505 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 16:55:56 +0000
-Subject: [PATCH 7/7] 1767: Parejas, el tiempo cuenta desde que se ve la carta
+Subject: [PATCH 7/8] 1767: Parejas, el tiempo cuenta desde que se ve la carta
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1534,6 +1534,33 @@ index c4cf33e0..5e473a92 100644
      { "fecha": "2027-01-02", "tipo": "arreglo", "titulo": "El reto de la expansión, más justo", "texto": "En «¿De qué expansión es?» ya no salen cartas de Prize Pack, que eran imposibles de acertar, y los nombres de las expansiones se leen enteros.", "enlace": "/que-expansion" },
      { "fecha": "2027-01-01", "tipo": "nuevo", "titulo": "Tus imágenes en los álbumes", "texto": "Sube una foto y ponla en varios huecos de una página: se mueve, se estira y se encuadra, y las cartas van alrededor. Cada página puede llevar su título, y las imágenes se imprimen a tamaño de bolsillo.", "enlace": "/mi-coleccion?ver=carpetas" },
      { "fecha": "2026-12-30", "tipo": "nuevo", "titulo": "Los cameos de cada carta", "texto": "Cada carta te dice qué otros Pokémon salen en su ilustración. Y en la Pokédex, dentro de cada Pokémon, «Cameos» te enseña las cartas de otros en las que aparece.", "enlace": "/mi-coleccion?ver=pokedex&dex=6&cameos=1" },
+-- 
+2.43.0
+
+
+From c04c6d9506df45b141f4adcf89dae824c12bc076 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 17:44:03 +0000
+Subject: [PATCH 8/8] 131: comprobada en los dos sistemas y en TestFlight
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 0af58099..55a44834 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -15,6 +15,7 @@ antes de cada push (ver CLAUDE.md). Formato:
+ - **Qué**: la 131 (PAQUETE 29): la foto de un álbum en el iPhone (1766). Además las fotos se abren ya encogidas (menos memoria), y si una no se deja abrir en 45 s lo dice. En el iPhone las encoge nuestra pieza y no la de Expo, que trabaja en prioridad de fondo.
+ - **Ficheros**: `app-movil/app.json`, `src/base/version.js`, `src/base/encoger.js` (nuevo), `modules/lector` (`encoger`), `datos/imagenes-de-album.js`, `datos/adjuntos.js`, `tienda/fotos.js`, `piezas/ColgarPost.js`.
+ - **Pendiente**: que PINGU suba el `.aab` a la prueba cerrada. La 118 sigue en revisión en Apple: no se toca su ficha.
++- **Comprobado**: Android 14 y 16 (se abre, secciones, y la foto de galería en un álbum de principio a fin); iPhone simulado, con JPEG y con HEIC (encogida en 0,8 s, colocada y guardada). La 131 está en TestFlight desde el 2 de enero; falta probarla en un iPhone de verdad.
+ 
+ ## 2027-01-02 (1006) — PINGU-Claude (1766 — iPhone: la galería salía detrás de la hoja que la pedía)
+ 
 -- 
 2.43.0
 
