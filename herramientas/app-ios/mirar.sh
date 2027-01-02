@@ -18,6 +18,9 @@ if [ -n "$SOLO" ]; then
   curl -fsSL "https://get.maestro.mobile.dev" | bash > /tmp/maestro.log 2>&1
   export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=240000 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 17+ 2>/dev/null)}
   curl -s -G --data-urlencode "r=$(head -1 "$AQUI/$SOLO.yaml" | sed 's/^# ruta: //')" http://127.0.0.1:8899/abre > /dev/null; sleep 9; foto 02-antes
+  # Si la foto se atasca al abrirla, qué está haciendo la app por dentro en ese momento.
+  (until grep -q "FOTO empieza" "$SAL/base.log"; do sleep 1; done; sleep 9; P=$(pgrep -x PokeDoc | head -1); echo "REG> MUESTRA de $P" >> "$SAL/base.log"; sample "$P" 2 -file "$SAL_ABS/muestra.txt" > /dev/null 2>&1
+   grep -nE "Thread_|ImageManip|Transformer|CGImageSource|UIGraphics|swift_task|RenderBox|loadImage" "$SAL/muestra.txt" | cut -c1-190 | head -90 | sed 's/^/REG> M /' >> "$SAL/base.log"; uptime | sed 's/^/REG> /' >> "$SAL/base.log") &
   mkdir -p /tmp/rec; (cd /tmp/rec && maestro --device "$UD" test "$AQUI/$SOLO.yaml" 2>&1 | tail -80 > "$SAL_ABS/maestro.log")
   find ~/.maestro/tests -name 'a[0-9]*.png' -exec cp {} /tmp/rec/ \; 2>/dev/null
   for f in /tmp/rec/*.png; do [ -f "$f" ] && sips -s format jpeg -s formatOptions 80 --resampleWidth 603 "$f" --out "$SAL/$(basename "$f" .png).jpg" > /dev/null; done
