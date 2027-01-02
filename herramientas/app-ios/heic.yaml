@@ -1,0 +1,19 @@
+# ruta: nav:Album|{"id":"a1"}
+# La misma foto de álbum, con una HEIC: el formato de las del iPhone.
+appId: es.pokedoc.app
+---
+- waitForAnimationToEnd: { timeout: 4000 }
+- tapOn: { text: "Añadir una imagen", optional: true }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: a01-hoja
+- tapOn: { text: "Elegir de tus fotos", optional: true }
+- waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: a02-galeria
+- tapOn: { point: "17%,45%" }
+- extendedWaitUntil: { visible: "Colocarla", timeout: 52000, optional: true }
+- takeScreenshot: a03-elegida
+- tapOn: { text: "Colocarla", optional: true }
+- waitForAnimationToEnd: { timeout: 6000 }
+- tapOn: { text: "Listo", optional: true }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: a04-lista
