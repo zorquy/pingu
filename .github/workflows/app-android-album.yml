@@ -39,6 +39,7 @@ jobs:
         working-directory: web/app-movil
         env: { CI: 1, EXPO_NO_TELEMETRY: 1, NODE_ENV: production }
         run: |
+          sed -i "s#/home/user/pingu#$GITHUB_WORKSPACE/web#g" ../../pruebas/herramientas/app-ios/*.mjs
           node ../../pruebas/herramientas/app-ios/preparar.mjs .
           npx expo prebuild -p android --no-install | tail -1
           sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
