@@ -14,8 +14,9 @@ appId: es.pokedoc.app
 - takeScreenshot: a03-cancelada
 - tapOn: { text: "Elegir de tus fotos", optional: true }
 - waitForAnimationToEnd: { timeout: 5000 }
-- tapOn: { point: "17%,45%" }
-- waitForAnimationToEnd: { timeout: 5000 }
+# La del medio es JPEG. La primera es HEIC y va al final: sin tarjeta gráfica, el Mac de GitHub puede no abrirla.
+- tapOn: { point: "50%,45%" }
+- extendedWaitUntil: { visible: "Colocarla", timeout: 25000, optional: true }
 - takeScreenshot: a04-elegida
 - tapOn: { text: "Colocarla", optional: true }
 - waitForAnimationToEnd: { timeout: 6000 }
@@ -32,3 +33,10 @@ appId: es.pokedoc.app
 - swipe: { start: "50%,45%", end: "50%,98%", duration: 250 }
 - waitForAnimationToEnd: { timeout: 4000 }
 - takeScreenshot: a09-de-vuelta
+- tapOn: { text: "Añadir una imagen", optional: true }
+- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: { text: "Elegir de tus fotos", optional: true }
+- waitForAnimationToEnd: { timeout: 5000 }
+- tapOn: { point: "17%,45%" }
+- extendedWaitUntil: { visible: "Colocarla", timeout: 52000, optional: true }
+- takeScreenshot: a10-heic

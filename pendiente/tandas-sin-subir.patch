@@ -1,7 +1,7 @@
 From 206fef0f2701a129ab1d6907ccfa9377cc4d308d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 11:42:51 +0000
-Subject: [PATCH 1/4] App 1.0.1 (130)
+Subject: [PATCH 1/5] App 1.0.1 (130)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -61,7 +61,7 @@ index f3bf2847..29bb451c 100644
 From b618f8d9f66c0486fdf7e6ef95a797956e1b1f30 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 12:01:49 +0000
-Subject: [PATCH 2/4] 130: comprobada en Android 14 y 16 y entregada a Apple
+Subject: [PATCH 2/5] 130: comprobada en Android 14 y 16 y entregada a Apple
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -88,7 +88,7 @@ index fc54c15d..b6a0a1ed 100644
 From e9f258feed3bfae2dc229fd1ce489c07883d7b66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 13:52:15 +0000
-Subject: [PATCH 3/4] =?UTF-8?q?1766:=20iPhone,=20la=20galer=C3=ADa=20y=20C?=
+Subject: [PATCH 3/5] =?UTF-8?q?1766:=20iPhone,=20la=20galer=C3=ADa=20y=20C?=
  =?UTF-8?q?ompartir=20por=20delante=20de=20las=20hojas?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -869,7 +869,7 @@ index 00e94f1d..d513575f 100644
 From 228d6d12707e48ccd5b03fef95ca866dde942716 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 2 Jan 2027 14:42:50 +0000
-Subject: [PATCH 4/4] 1766: las fotos se abren ya encogidas
+Subject: [PATCH 4/5] 1766: las fotos se abren ya encogidas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1010,6 +1010,55 @@ index a343062c..cb537f28 100644
    const { error } = await supabase.storage.from(CUBO).upload(ruta, await new File(r.uri).arrayBuffer(), { contentType: 'image/jpeg' })
    if (error) throw error
    return ruta
+-- 
+2.43.0
+
+
+From 1ac7c0736d5fa9aa3cd6f0fcae6251c472f7b75c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 14:54:23 +0000
+Subject: [PATCH 5/5] 1766: si una foto no se abre, se dice
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ SCHEMA.md                     | 2 +-
+ app-movil/src/base/encoger.js | 7 ++++++-
+ 2 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/SCHEMA.md b/SCHEMA.md
+index f3516f5d..bbb411dc 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -108574,7 +108574,7 @@ cuenta: el logo son dos trozos y leído es «Poke» y «Doc», así que el nombr
+ 
+ ## Tanda 1766 — Las hojas del iPhone se apartan de las ventanas del móvil
+ 
+-`FullWindowOverlay` se cuelga de la ventana de iOS, por encima de lo que presente cualquier controlador. `base/sistema.js` envuelve `Share`, `Fotos`, `Compartir`, `WebBrowser` y `pickFileAsync`: mientras su promesa no acaba, `usarFuera()` dice cuál hay y `Capa` se queda montada con opacidad 0 y sin toques. `yaEstaAqui` (un toque en la raíz de la app, pasado segundo y medio) las devuelve si una ventana se fuera sin avisar. `EsperandoFoto` dice «Trayendo tu foto…» mientras baja de iCloud. `base/encoger.js` abre la foto ya encogida (`maxWidth`), en vez de cargarla entera y encogerla después: lo usan álbumes, mensajes, posts y stock. Prueba: `test-tanda-1766.mjs`; en el simulador, `disparo.txt` con «solo album».
++`FullWindowOverlay` se cuelga de la ventana de iOS, por encima de lo que presente cualquier controlador. `base/sistema.js` envuelve `Share`, `Fotos`, `Compartir`, `WebBrowser` y `pickFileAsync`: mientras su promesa no acaba, `usarFuera()` dice cuál hay y `Capa` se queda montada con opacidad 0 y sin toques. `yaEstaAqui` (un toque en la raíz de la app, pasado segundo y medio) las devuelve si una ventana se fuera sin avisar. `EsperandoFoto` dice «Trayendo tu foto…» mientras baja de iCloud. `base/encoger.js` abre la foto ya encogida (`maxWidth`), en vez de cargarla entera y encogerla después: lo usan álbumes, mensajes, posts y stock. Si en 45 s no lo consigue, lo dice. Prueba: `test-tanda-1766.mjs`; en el simulador, `disparo.txt` con «solo album».
+ 
+ ## Tanda 1765 — Lo que no se puede adivinar no se pregunta
+ 
+diff --git a/app-movil/src/base/encoger.js b/app-movil/src/base/encoger.js
+index 1862dae1..b0310b6b 100644
+--- a/app-movil/src/base/encoger.js
++++ b/app-movil/src/base/encoger.js
+@@ -2,9 +2,14 @@
+ // una de 48 megapíxeles son casi 200 MB, y ahí un móvil justo se queda parado o cierra la app.
+ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
+ 
+-export async function encoger(uri, lado, calidad = 0.85) {
++const TOPE = 45000 // Si el móvil no consigue abrirla, se dice: quedarse en «Un momento…» para siempre no es una respuesta.
++async function hacer(uri, lado, calidad) {
+   const c = ImageManipulator.manipulate(uri, { maxWidth: lado, maxHeight: lado }), i = await c.renderAsync()
+   const x = await i.saveAsync({ format: SaveFormat.JPEG, compress: calidad })
+   c.release?.(); i.release?.()
+   return { uri: x.uri, ancho: x.width, alto: x.height }
+ }
++export function encoger(uri, lado, calidad = 0.85) {
++  let t; const tope = new Promise((_, mal) => { t = setTimeout(() => mal(new Error('Esa foto no se deja abrir. Prueba con otra o con una captura de ella.')), TOPE) })
++  return Promise.race([hacer(uri, lado, calidad), tope]).finally(() => clearTimeout(t))
++}
 -- 
 2.43.0
 
